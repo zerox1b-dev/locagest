@@ -21,8 +21,9 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   resto igual). Nada de permissões granulares por enquanto.
 - Sem emissão de nota fiscal. Contrato é gerado em PDF e assinado **fora** do sistema.
 - Avisos de vencimento só dentro do sistema (sem e-mail/WhatsApp).
-- Orçamento só é **gerado** (PDF), nunca enviado. Reserva de estoque é **opcional**: o sistema
-  pergunta ao gerar cada orçamento. No contrato, a reserva acontece ao gerar o PDF, e o
+- Orçamento só é **gerado** (PDF), nunca enviado. Gerar o orçamento **não reserva**
+  estoque; a reserva acontece ao **aprovar** (7 dias corridos). O orçamento tem só produto e
+  quantidade, sem unidade nem patrimônio. No contrato, a reserva acontece ao gerar o PDF, e o
   contrato pode ser criado direto, sem orçamento.
 - Multa, atraso e caução são definidos **antes** de gerar o contrato (passo a passo: modelo →
   condições → revisão → PDF). O modelo é escolhido nesse momento; vem um padrão de
@@ -39,8 +40,8 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   unidade (vai no contrato); os demais, opcional. Estados: ativo, manutenção e baixa.
 - Manutenção e baixa mantêm o item no inventário; item vinculado a orçamento/contrato não pode
   ser excluído, mas pode ser editado normalmente.
-- Aprovar o orçamento reserva o estoque por 7 dias corridos (editável em Configurações); sem
-  contrato nesse prazo, a reserva é liberada.
+- Prazo da reserva ao aprovar: 7 dias corridos, editável em Configurações; sem contrato nesse
+  prazo, a reserva é liberada.
 - Período sempre pelo calendário (data inicial e final), podendo misturar mensal, semanal e
   diária; há modo **automático** e **manual**, e a tabela de preços é editável por item.
 - CNPJ: preenchimento automático via API pública; CPF: digitação manual com validação de dígitos.

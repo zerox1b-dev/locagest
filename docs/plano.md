@@ -15,8 +15,8 @@ empresa, então não há preocupação com domínio, hospedagem pública ou aces
    (CNPJ preenche sozinho via API pública). Cada cliente tem sua **pasta** com todo o histórico.
 3. **Orçamento**: escolhe o período num **calendário** e os produtos, vê quantos estão
    **disponíveis**, define quantidade e valores (com cálculo de período automático, se quiser) e
-   **gera o PDF**. Na hora de gerar, o sistema **pergunta se quer reservar o estoque**: sim
-   reserva, não deixa livre. O orçamento é só *gerado* (baixado/impresso); o sistema não envia nada.
+   **gera o PDF**. Gerar o orçamento **não reserva** nada: a reserva só acontece quando o
+   orçamento é **aprovado**. O orçamento é só *gerado* (baixado/impresso); o sistema não envia nada.
 4. **Contrato**: se o cliente seguir, o orçamento vira contrato num passo a passo: escolhe o
    **modelo**, define **multa, atraso e caução**, revisa e **gera o PDF**. O contrato também pode
    ser criado **direto, sem orçamento**. Ao gerar o PDF, o estoque já fica **reservado**.
@@ -86,7 +86,8 @@ revisto).
 ### 3.4 Orçamentos
 - Cliente, validade do orçamento, período de locação (início e fim previstos) escolhido num
   **calendário** ("de tal dia até tal dia"), observações.
-- Itens: produto, quantidade (ou unidades específicas, nos produtos por unidade), **composição
+- Itens: produto e **quantidade** (o orçamento não escolhe unidade nem patrimônio; isso fica
+  para o contrato), **composição
   do período** com seus valores e desconto opcional. O período pode **misturar** mensal,
   semanal e diária (ex.: 45 dias = 1 mês + 2 semanas + 1 dia). Dois modos:
   - **Período automático** (botão): o sistema divide o intervalo do calendário em meses de
@@ -97,18 +98,17 @@ revisto).
   Nos dois modos a tabela de preços do item é **editável** antes de gerar.
 - **Disponibilidade na hora**: ao adicionar um produto o sistema mostra quantos estão livres
   no período escolhido e não deixa passar da disponibilidade.
-- **Reserva de estoque opcional**: ao gerar, o sistema **pergunta** *"Reservar estoque até a
-  validade do orçamento?"* (pergunta simples ao lado do botão de gerar). **Sim** reserva; **não**
-  não reserva nada. Com reserva, as quantidades/unidades ficam indisponíveis para outros
-  orçamentos e contratos no período, até a validade. A reserva termina quando o orçamento é
-  recusado, expira, é cancelado ou vira contrato (o contrato assume a retenção). O usuário
-  também pode liberar a reserva manualmente.
-- **Aprovar o orçamento já reserva** os equipamentos, mas por tempo limitado: **7 dias
-  corridos** a partir da aprovação (valor padrão, **editável** em Configurações). Se o contrato
-  não for gerado nesse prazo, a reserva é liberada e o equipamento volta a ficar disponível.
-  O orçamento continua `aprovado`; ao converter depois, o sistema confere a disponibilidade de
-  novo. Ao aprovar, o sistema também confere a disponibilidade e avisa se algo já foi
-  reservado por outro documento.
+- **Gerar o orçamento não reserva estoque.** Orçamento `gerado` só mostra a disponibilidade do
+  momento e não segura nada.
+- **Aprovar o orçamento reserva** as quantidades, por tempo limitado: **7 dias corridos** a
+  partir da aprovação (valor padrão, **editável** em Configurações). Nesse tempo, as
+  quantidades ficam indisponíveis para outros orçamentos e contratos no período. Se o contrato
+  não for gerado no prazo, a reserva é liberada e o equipamento volta a ficar disponível. A
+  reserva também termina se o orçamento for cancelado ou virar contrato (o contrato assume a
+  retenção), e o usuário pode liberá-la manualmente.
+- O orçamento continua `aprovado` depois que a reserva acaba; ao converter em contrato, o
+  sistema confere a disponibilidade de novo. Ao aprovar, o sistema confere a disponibilidade e
+  avisa se a quantidade já foi reservada por outro documento.
 - Totais calculados pelo sistema (centavos, sem erro de arredondamento).
 - Status: `rascunho` → `gerado` → `aprovado` | `recusado` | `expirado`.
 - **PDF do orçamento** com os dados da empresa (se preenchidos). Gerar de novo cria uma nova
@@ -193,11 +193,11 @@ revisto).
 ## 4. Regras de negócio importantes
 
 - **Estoque indisponível** num período = o que está em contratos `gerado`/`ativo` **mais** o que
-  está em orçamentos com **reserva ativa** (`gerado` com reserva escolhida, dentro da validade; ou
-  `aprovado`, dentro dos dias de reserva da aprovação), desde que o período se sobreponha.
+  está em orçamentos `aprovado` com **reserva ativa** (dentro dos dias de reserva da aprovação),
+  desde que o período se sobreponha.
 - **Período** sempre segue o calendário: escolhido por data inicial e final, e dividido em
   meses de calendário, semanas de 7 dias e dias avulsos (ver `arquitetura.md`).
-- Orçamento **sem** reserva não segura nada: só mostra a disponibilidade do momento.
+- Orçamento `rascunho` ou `gerado` não segura nada: só mostra a disponibilidade do momento.
 - Numeração sequencial e legível: `ORC-2026-0001`, `CTR-2026-0001`, reiniciando por ano.
 - PDF gerado é **imutável**: gerar de novo cria nova versão e mantém a anterior.
 - Valores sempre em **centavos** no banco, formatados em R$ na tela e no PDF.
@@ -217,7 +217,8 @@ revisto).
 | Perfis | Administrador e usuário; só o administrador gerencia usuários |
 | Estoque | Por unidade **e** por quantidade; todo produto com código interno |
 | Preço | Tabela por período como sugestão, editável no orçamento |
-| Reserva de estoque | **Opcional** no orçamento (o sistema pergunta ao gerar); no contrato, reserva ao gerar o PDF |
+| Reserva de estoque | Gerar orçamento **não reserva**; aprovar reserva por 7 dias; no contrato, reserva ao gerar o PDF |
+| Itens do orçamento | Só produto e quantidade; unidade e patrimônio ficam para o contrato |
 | Ativação do contrato | Botão **Ativar contrato** ou anexar o PDF assinado (ativa sozinho) |
 | Período e preço | Calendário (data inicial e final); mistura de mensal/semanal/diária; modo automático ou manual; tabela de preços editável por item |
 | Reserva após aprovar | Orçamento aprovado reserva por **7 dias corridos** (editável); sem contrato nesse prazo, libera |
@@ -258,7 +259,7 @@ revisto).
 | 1 | Esqueleto: monorepo, API, front, banco e migrations, login, administrador padrão, usuários |
 | 2 | Cadastro de produtos (unidade/quantidade, preços, códigos internos) |
 | 3 | Clientes: cadastro, consulta de CNPJ, validação de CPF e pasta do cliente |
-| 4 | Orçamentos: itens, disponibilidade, reserva opcional, totais e PDF |
+| 4 | Orçamentos: itens, disponibilidade, aprovação com reserva de 7 dias, totais e PDF |
 | 5 | Modelos de contrato (padrão de equipamentos de obra + editor) e geração do PDF |
 | 6 | Contratos: passo a passo, condições, status, estoque, PDF assinado |
 | 7 | Avisos de vencimento: agendador, sino e painel |

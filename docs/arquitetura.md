@@ -122,21 +122,20 @@ documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
 - **orcamentos**: id, numero (`ORC-2026-0001`), cliente_id, status (`rascunho` | `gerado` |
   `aprovado` | `recusado` | `expirado`), validade_ate, inicio_previsto, fim_previsto,
   observacoes, subtotal_centavos, desconto_centavos, total_centavos, criado_por,
-  **reserva_estoque** (booleano, escolhido ao gerar), **reserva_liberada_em** (liberação manual),
-  **aprovado_em** e **reserva_aprovacao_ate** (aprovado_em + dias configurados, padrão 7
-  corridos). A reserva está ativa quando `reserva_liberada_em` é nulo e uma destas vale:
-  `status = 'gerado'`, `reserva_estoque = 1` e `hoje <= validade_ate`; ou
-  `status = 'aprovado'` e `hoje <= reserva_aprovacao_ate`. Aprovar sempre reserva, mesmo que a
-  reserva não tenha sido escolhida ao gerar, e a aprovação confere a disponibilidade na mesma transação.
-  Passado o prazo, o orçamento segue `aprovado`, mas sem reserva (a conversão em contrato
-  confere a disponibilidade de novo). O período (início e fim) é escolhido no calendário.
+  **aprovado_em**, **reserva_aprovacao_ate** (aprovado_em + dias configurados, padrão 7
+  corridos) e **reserva_liberada_em** (liberação manual). Gerar o orçamento **não reserva**; a
+  reserva só existe após a aprovação: está ativa quando `status = 'aprovado'`,
+  `reserva_liberada_em` é nulo e `hoje <= reserva_aprovacao_ate`. A aprovação confere a
+  disponibilidade na mesma transação. Passado o prazo, o orçamento segue `aprovado`, mas sem
+  reserva (a conversão em contrato confere a disponibilidade de novo). O período (início e fim)
+  é escolhido no calendário.
 - **orcamento_itens**: id, orcamento_id, produto_id, quantidade, desconto_centavos. O preço fica
   na **composição do período**, em **orcamento_item_periodos** (item_id, periodo
   `diaria` | `semanal` | `mensal`, quantidade_periodos, valor_unitario_centavos): por exemplo,
   1 mensal + 2 semanais + 1 diária, com a tabela de preços já editada para aquele item (copiada
   de `produto_precos`, sem alterar o cadastro). Total do item = quantidade × soma(quantidade_periodos
-  × valor_unitario) − desconto. Para produtos por unidade, **orcamento_item_unidades**
-  (item_id, unidade_id) quando o usuário escolhe unidades específicas.
+  × valor_unitario) − desconto. O orçamento guarda só produto e quantidade: **não há unidade
+  nem patrimônio** no orçamento, mesmo nos produtos por unidade.
 - **modelos_contrato**: id, nome, corpo (HTML com `{{campos}}`), ativo, versao. Em `{{tabela_itens}}`
   o patrimônio da empresa aparece junto de cada unidade (quando houver).
 - **contratos**: id, numero (`CTR-2026-0001`), cliente_id, orcamento_id (opcional), modelo_id,
@@ -178,17 +177,20 @@ disponivel = produto.quantidade_total
            - soma(contrato_itens.quantidade)
              dos contratos 'gerado' ou 'ativo' cujo [inicio_em, vencimento_em] se sobrepõe a [ini, fim]
            - soma(orcamento_itens.quantidade)
-             dos orçamentos com reserva ativa cujo [inicio_previsto, fim_previsto] se sobrepõe a [ini, fim]
+             dos orçamentos aprovados com reserva ativa cujo [inicio_previsto, fim_previsto] se sobrepõe a [ini, fim]
 ```
 
-Para produto por **unidade**: unidades com estado `ativo` que **não** estão em nenhum
-contrato `gerado`/`ativo` nem em orçamento com reserva ativa com período sobreposto.
+Para produto por **unidade**, como o orçamento reserva só quantidade, a disponibilidade é uma
+contagem: unidades com estado `ativo` que **não** estão em contrato `gerado`/`ativo` com período
+sobreposto, **menos** a soma das quantidades de orçamentos aprovados com reserva ativa e período
+sobreposto. As unidades específicas (e seus patrimônios) só são escolhidas ao gerar o contrato,
+entre as livres, e a reserva do próprio orçamento é descontada nessa conferência.
 Sobreposição: `inicio_a <= fim_b AND inicio_b <= fim_a`.
 
 Ao consultar a disponibilidade **para editar um orçamento ou contrato existente**, o serviço
 ignora o próprio registro (senão ele "bloquearia" a si mesmo). Ao converter orçamento em
 contrato, a reserva do orçamento termina e o contrato assume a retenção na mesma transação.
-Expiração de reserva é calculada pela data (`hoje <= validade_ate`), sem depender de job.
+Expiração de reserva é calculada pela data (`hoje <= reserva_aprovacao_ate`), sem depender de job.
 Essa lógica fica em um único serviço, com testes cobrindo os casos de borda (mesmo dia,
 contrato vencido não encerrado, renovação, reserva expirada, edição do próprio registro).
 
@@ -221,7 +223,7 @@ Função pura em `packages/shared`, usada pelo front (para mostrar) e pela API (
 ## 5. Geração de PDF
 
 - **Orçamento**: template fixo do sistema (cabeçalho com dados da empresa, tabela de itens,
-  totais, validade, e a indicação "estoque reservado até dd/mm" quando houver reserva).
+  totais e validade; sem indicação de reserva, porque gerar o orçamento não reserva).
 - **Contrato**: o `corpo` do modelo passa por substituição de `{{campos}}` com escape de HTML,
   é embrulhado no layout da empresa e convertido em PDF. `{{tabela_itens}}` expande para a tabela.
   Multa, juros e caução entram pelos campos `{{contrato.multa_atraso}}`, `{{contrato.juros_mora}}`
@@ -254,6 +256,6 @@ Função pura em `packages/shared`, usada pelo front (para mostrar) e pela API (
 - Unidade: validação de CPF/CNPJ, dinheiro em centavos, substituição de campos de contrato,
   cálculo de marcos de aviso, composição automática do período (fevereiro, ano bissexto, meses
   de 31 dias, início no dia 31).
-- Integração: disponibilidade (casos de borda), reserva opcional do orçamento, fluxo
+- Integração: disponibilidade (casos de borda), reserva de 7 dias ao aprovar o orçamento (e liberação ao vencer), fluxo
   orçamento → contrato → alocação, versões de PDF gerado e assinado.
 - Dados de teste **fictícios** (CPF/CNPJ de geradores públicos de teste).
