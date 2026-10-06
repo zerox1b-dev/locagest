@@ -7,6 +7,8 @@ import { ErroNegocio, naoAutenticado } from './erros';
 import { COOKIE_SESSAO, rotasAuth } from './modulos/auth/rotas';
 import { AuthServico } from './modulos/auth/servico';
 import { SessoesRepositorio } from './modulos/auth/sessoes';
+import { rotasProdutos } from './modulos/produtos/rotas';
+import { ProdutosServico, semVinculos, type Vinculos } from './modulos/produtos/servico';
 import { UsuariosRepositorio } from './modulos/usuarios/repositorio';
 import { rotasUsuarios } from './modulos/usuarios/rotas';
 import { UsuariosServico } from './modulos/usuarios/servico';
@@ -30,7 +32,11 @@ export interface App {
   usuariosRepo: UsuariosRepositorio;
 }
 
-export function criarApp(db: Db, config: Pick<Config, 'sessaoHoras'>): App {
+export function criarApp(
+  db: Db,
+  config: Pick<Config, 'sessaoHoras'>,
+  opcoes: { vinculos?: Vinculos } = {},
+): App {
   const fastify = Fastify({ logger: false });
   const usuariosRepo = new UsuariosRepositorio(db);
   const sessoes = new SessoesRepositorio(db, config.sessaoHoras * 3_600_000);
@@ -61,7 +67,7 @@ export function criarApp(db: Db, config: Pick<Config, 'sessaoHoras'>): App {
     if (e.statusCode && e.statusCode < 500) {
       return reply.code(e.statusCode).send({ erro: 'Requisição inválida.' });
     }
-    fastify.log.error(erro);
+    console.error('Erro não tratado na API:', erro);
     return reply.code(500).send({ erro: 'Erro interno. Tente novamente.' });
   });
 
@@ -69,6 +75,7 @@ export function criarApp(db: Db, config: Pick<Config, 'sessaoHoras'>): App {
 
   rotasAuth(fastify, { auth, sessoes });
   rotasUsuarios(fastify, usuarios);
+  rotasProdutos(fastify, new ProdutosServico(db, opcoes.vinculos ?? semVinculos));
 
   return { fastify, usuariosRepo };
 }

@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const usuarios = sqliteTable('usuarios', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -31,3 +31,90 @@ export const sessoes = sqliteTable(
 
 export type UsuarioRow = typeof usuarios.$inferSelect;
 export type NovoUsuarioRow = typeof usuarios.$inferInsert;
+
+export const categorias = sqliteTable('categorias', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nome: text('nome').notNull().unique(),
+  criadoEm: text('criado_em').notNull(),
+});
+
+export const produtos = sqliteTable(
+  'produtos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Prefixo do código interno (ex.: NOT). Único; imutável depois da primeira unidade. */
+    prefixo: text('prefixo').notNull().unique(),
+    categoriaId: integer('categoria_id').references(() => categorias.id, { onDelete: 'set null' }),
+    nome: text('nome').notNull(),
+    /** Nome em minúsculas e sem acentos, para busca e ordenação. */
+    nomeBusca: text('nome_busca').notNull(),
+    descricao: text('descricao'),
+    observacoes: text('observacoes'),
+    fotoCaminho: text('foto_caminho'),
+    controle: text('controle', { enum: ['unidade', 'quantidade'] }).notNull(),
+    patrimoniado: integer('patrimoniado', { mode: 'boolean' }).notNull().default(false),
+    /** Só usado em produtos por quantidade. */
+    quantidadeTotal: integer('quantidade_total').notNull().default(0),
+    /** Próximo número sequencial de unidade; nunca reaproveita número já usado. */
+    proximaUnidade: integer('proxima_unidade').notNull().default(1),
+    ativo: integer('ativo', { mode: 'boolean' }).notNull().default(true),
+    criadoEm: text('criado_em').notNull(),
+    atualizadoEm: text('atualizado_em').notNull(),
+  },
+  (t) => [index('produtos_nome_idx').on(t.nomeBusca), index('produtos_categoria_idx').on(t.categoriaId)],
+);
+
+export const produtoPrecos = sqliteTable(
+  'produto_precos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    produtoId: integer('produto_id')
+      .notNull()
+      .references(() => produtos.id, { onDelete: 'cascade' }),
+    periodo: text('periodo', { enum: ['diaria', 'semanal', 'mensal'] }).notNull(),
+    valorCentavos: integer('valor_centavos').notNull(),
+  },
+  (t) => [uniqueIndex('produto_precos_unico').on(t.produtoId, t.periodo)],
+);
+
+export const unidades = sqliteTable(
+  'unidades',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    produtoId: integer('produto_id')
+      .notNull()
+      .references(() => produtos.id, { onDelete: 'cascade' }),
+    /** Código interno: prefixo + número (NOT01). Só para controle e busca. */
+    codigo: text('codigo').notNull().unique(),
+    /** Número de patrimônio da empresa (vai para o contrato). Nulo quando não há; único se preenchido. */
+    patrimonio: text('patrimonio').unique(),
+    estado: text('estado', { enum: ['ativo', 'manutencao', 'baixa'] }).notNull().default('ativo'),
+    observacoes: text('observacoes'),
+    criadoEm: text('criado_em').notNull(),
+    atualizadoEm: text('atualizado_em').notNull(),
+  },
+  (t) => [index('unidades_produto_estado_idx').on(t.produtoId, t.estado)],
+);
+
+export const estoqueAjustes = sqliteTable(
+  'estoque_ajustes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    produtoId: integer('produto_id')
+      .notNull()
+      .references(() => produtos.id, { onDelete: 'cascade' }),
+    tipo: text('tipo', { enum: ['manutencao', 'baixa', 'ativo'] }).notNull(),
+    quantidade: integer('quantidade').notNull(),
+    observacoes: text('observacoes'),
+    criadoPor: integer('criado_por')
+      .notNull()
+      .references(() => usuarios.id),
+    criadoEm: text('criado_em').notNull(),
+  },
+  (t) => [index('estoque_ajustes_produto_idx').on(t.produtoId)],
+);
+
+export type CategoriaRow = typeof categorias.$inferSelect;
+export type ProdutoRow = typeof produtos.$inferSelect;
+export type UnidadeRow = typeof unidades.$inferSelect;
+export type AjusteRow = typeof estoqueAjustes.$inferSelect;
