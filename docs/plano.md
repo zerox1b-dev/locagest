@@ -226,7 +226,10 @@ revisto).
 | Patrimônio | Produto marcado como patrimoniado exige patrimônio por unidade (vai no contrato); senão é opcional |
 | Código interno | Curto, só para o sistema e a busca: prefixo do produto + número (`NOT01`); não vai no contrato |
 | Estado do equipamento | Ativo, manutenção ou baixa |
-| Stack | Confirmada (ver `arquitetura.md` §1), exceto estilo/UI, a definir na conversa de estética |
+| Stack | Confirmada (ver `arquitetura.md` §1), incluindo UI: Tailwind + shadcn/ui |
+| Visual | Painel administrativo convencional, com acabamento no nível do Conta Azul e do Bling |
+| Cores e fonte | Cor de destaque azul e fonte Inter, em tokens centralizados e fáceis de trocar; sem tela de personalização para o cliente (pode vir depois, se ele pedir) |
+| Ícones e emoji | Ícones da biblioteca Lucide; **nunca emoji** na interface, nos PDFs ou nas mensagens |
 | Manutenção / baixa / exclusão | Manutenção e baixa mantêm o item no inventário; item vinculado a orçamento/contrato não é excluído, mas pode ser editado |
 | Contrato sem orçamento | Permitido; orçamento não é obrigatório |
 | Orçamento | Só é **gerado** (PDF); o sistema não envia |
@@ -245,9 +248,7 @@ revisto).
    sugerir ao cliente a revisão por advogado.
 2. **Valores padrão** de multa, juros e caução: o cliente informa os que usa hoje.
 3. **Logotipo e dados da empresa**: por conta do cliente, em Configurações.
-4. **Estética e UI** (Tailwind com componentes próprios ou shadcn/ui, identidade visual):
-   conversa a fazer antes da etapa 1. O resto da stack já está confirmado.
-5. **Backup**: o cliente optou por não ter; tentar convencê-lo no futuro. Nada a fazer no código
+4. **Backup**: o cliente optou por não ter; tentar convencê-lo no futuro. Nada a fazer no código
    agora, a pasta de dados já fica num caminho único.
 
 ## 7. Roadmap
@@ -255,7 +256,7 @@ revisto).
 | Etapa | Entrega |
 | --- | --- |
 | 0 | Planejamento e documentos |
-| 1 | Esqueleto: monorepo, API, front, banco e migrations, login, administrador padrão, usuários |
+| 1 | Esqueleto: monorepo, API, front (shadcn/ui, tema em tokens, fonte e ícones instalados), banco e migrations, login, administrador padrão, usuários |
 | 2 | Cadastro de produtos (unidade/quantidade, preços, códigos internos) |
 | 3 | Clientes: cadastro, consulta de CNPJ, validação de CPF e pasta do cliente |
 | 4 | Orçamentos: itens, disponibilidade, aprovação com reserva de 7 dias, totais e PDF |

@@ -4,8 +4,7 @@ Ajustar conforme as etapas do roadmap (`plano.md`).
 
 ## 1. Stack
 
-Confirmada em 2026-10-06, **exceto a camada de UI** (Tailwind, componentes próprios ou
-shadcn/ui), que fica para a conversa de estética.
+Confirmada em 2026-10-06, incluindo a camada de UI (Tailwind + shadcn/ui + ícones Lucide).
 
 Monorepo TypeScript com dois apps e um pacote compartilhado.
 
@@ -22,7 +21,9 @@ locagest/
 | Camada | Escolha | Motivo |
 | --- | --- | --- |
 | Front | React + Vite + TS, React Router, TanStack Query | Padrão, rápido de desenvolver, tudo servido como web |
-| UI | **A definir** (Tailwind + componentes próprios, ou shadcn/ui) | Interface administrativa rápida de fazer; decisão na conversa de estética |
+| UI | Tailwind + **shadcn/ui** | Tabelas, formulários, calendário e janelas de confirmação já prontos e acessíveis; acabamento de painel administrativo |
+| Ícones | **Lucide** (`lucide-react`, o padrão do shadcn/ui) | **Sem emoji** na interface; todo símbolo é um ícone da biblioteca |
+| Fonte | Inter (variável), hospedada no próprio sistema (`@fontsource-variable/inter`) | Funciona sem internet na rede interna e vale também no PDF; números tabulares para valores e datas |
 | API | Fastify + zod | Leve, validação tipada ponta a ponta |
 | Dados | SQLite (`better-sqlite3`) + **Drizzle ORM** + migrations | Arquivo único, sem servidor; Drizzle também fala Postgres, o que facilita migrar |
 | PDF | HTML/CSS renderizado em PDF pelo **Chromium (Playwright)** | **Decidido**: o PDF precisa ficar igual à tela; vale o peso extra do Chromium (~150 MB) |
@@ -30,6 +31,15 @@ locagest/
 | Auth | Sessão em cookie `httpOnly` + senha com `argon2` | Simples e seguro para rede interna; se `argon2` falhar ao compilar no Windows, usar `@node-rs/argon2` |
 | Testes | Vitest | Mesmo ecossistema do Vite, roda no front, na API e no `shared` |
 | Monorepo | pnpm workspaces | Gerencia `apps/*` e `packages/*` |
+
+**Tema e identidade visual**: direção escolhida em 2026-10-06 é o painel administrativo
+convencional, bem executado, com acabamento no nível do Conta Azul e do Bling. Cores, fonte,
+arredondamento e espaçamentos ficam em **tokens centralizados** (variáveis CSS do shadcn/ui,
+num único arquivo), então trocar a cor de destaque ou a fonte é uma mudança em um lugar só, para
+o front e para os PDFs. **Não há tela de personalização para o cliente** em Configurações; se o
+cliente pedir, ela pode ser criada depois sobre os mesmos tokens. Cor de destaque inicial: azul
+(`#1D4ED8`), com neutros acinzentados e verde, âmbar e vermelho só para estados (ativo, a vencer,
+vencido). Fontes e bibliotecas são instaladas no projeto (nada carregado de CDN).
 
 **Por que o SQLite exige uma API**: o navegador não acessa o arquivo do banco. A API Node é a
 dona do `.db`; o front só fala com ela por HTTP. Em rede interna basta um computador da empresa

@@ -7,7 +7,7 @@
 web
 
 ## Stack
-React + Vite + TypeScript no front, API Node + Fastify (ver `docs/arquitetura.md` §1). Camada de UI (Tailwind com componentes próprios ou shadcn/ui) ainda a definir.
+React + Vite + TypeScript no front, API Node + Fastify (ver `docs/arquitetura.md` §1). UI com Tailwind + shadcn/ui, ícones Lucide (`lucide-react`) e fonte Inter hospedada no projeto (sem CDN, o sistema roda em rede interna).
 
 ## Users
 O **dono** da empresa de locação é quem mais usa o sistema; hoje há 1 usuário (o administrador), podendo crescer. Usa em três situações: no **balcão**, com o cliente na frente; no **escritório**, em computador com tela grande; e em **tablet ou celular** no depósito/pátio, na devolução de equipamentos. O uso do dono tende a ser de consulta rápida (o que está alugado, o que vence) além de montar orçamentos e contratos.
@@ -32,6 +32,8 @@ Funcionalidades confirmadas em `docs/plano.md`. Restrições: só web, sem Elect
 O cliente tem logotipo, que aparece no topo do sistema e nos PDFs; o arquivo ainda não foi fornecido e é preenchido por ele em Configurações (dados da empresa são opcionais). A interface em si é livre: não há cores nem identidade obrigatórias.
 
 Direção visual escolhida pelo usuário (2026-10-06): o **padrão da categoria**, um painel administrativo convencional executado com todo o capricho, sem excentricidade. Referências de acabamento: **Conta Azul e Bling** (sistemas de gestão brasileiros que o dono provavelmente conhece). Isso vale como compromisso permanente para o sistema todo, salvo mudança pedida pelo usuário.
+
+Regras de identidade confirmadas: **nunca usar emoji** (interface, PDFs, mensagens); todo símbolo é um ícone de biblioteca (Lucide). Cor de destaque (azul) e fonte (Inter) ficam em tokens centralizados e fáceis de trocar, **sem** tela de personalização para o cliente por enquanto; ela pode ser criada se ele pedir.
 
 ## Evidence on Hand
 Nenhuma ainda: não há logotipo, nome da empresa, dados reais, capturas de tela nem código. Não inventar clientes, preços ou números como se fossem reais; qualquer dado de demonstração deve ser fictício e marcado como tal.
