@@ -177,7 +177,9 @@ documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
   garante um aviso por marco.
 - **configuracoes**: chave, valor (marcos de aviso, validade padrão do orçamento, dias de reserva
   após aprovar, valores padrão de multa/juros/caução, prefixos, **aparência**: cor de destaque,
-  fonte e arredondamento).
+  fonte e arredondamento). Padrões provisórios de instalação: multa 50% do valor do contrato
+  (`percentual`), juros 2% ao mês, caução 30% do valor do contrato. A caução padrão é um
+  percentual; ao preencher as condições o sistema converte em `caucao_centavos`.
 - **empresa**: registro único, **todos os campos opcionais** (razao_social, cnpj, endereço,
   telefone, e-mail, logotipo_caminho, rodapé). Vem vazio na instalação.
 - **auditoria**: id, usuario_id, entidade, entidade_id, acao, resumo, em.

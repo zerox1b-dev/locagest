@@ -189,6 +189,12 @@ revisto).
 - Outras configurações: marcos de aviso, validade padrão de orçamento, **dias de reserva após
   aprovar o orçamento** (padrão 7 corridos), valores padrão de multa/juros/caução, prefixos de
   numeração.
+- **Valores padrão de multa, juros e caução** (provisórios, para testes; o cliente define os
+  definitivos em Configurações, e o administrador pode editá-los a qualquer momento):
+  - **Multa por atraso**: 50% do valor do contrato.
+  - **Juros de mora**: 2% ao mês.
+  - **Caução**: 30% do valor do contrato (o sistema converte em reais ao preencher as
+    condições; o usuário ainda pode ajustar no contrato).
 
 ### 3.9 Auditoria simples
 - Registro de quem criou/alterou orçamento, contrato e usuário e quando.
@@ -241,18 +247,19 @@ revisto).
 | Modelos | Um padrão de **equipamentos de obra** instalado + quantos outros o usuário criar |
 | PDF assinado | Anexo **opcional**; guarda a versão sem assinatura e a assinada |
 | Dados da empresa | Opcionais; instalação crua com placeholders; cliente preenche |
+| Condições padrão | Provisórias: multa 50% do contrato, juros 2% ao mês, caução 30% do contrato; editáveis em Configurações, o cliente define os finais |
 | Avisos | Só dentro do sistema |
 | Assinatura | Fora do sistema; sem nota fiscal |
 | Consulta CNPJ | API pública (ver `arquitetura.md`); CPF só validação local |
 
 ## 6. Pendências
 
-1. **Texto do modelo padrão**: redigir o contrato genérico de equipamentos de obra (etapa 5) e
-   sugerir ao cliente a revisão por advogado.
-2. **Valores padrão** de multa, juros e caução: o cliente informa os que usa hoje.
-3. **Logotipo e dados da empresa**: por conta do cliente, em Configurações.
-4. **Backup**: o cliente optou por não ter; tentar convencê-lo no futuro. Nada a fazer no código
-   agora, a pasta de dados já fica num caminho único.
+1. **Texto do modelo padrão**: redigir um contrato genérico de equipamentos de obra (etapa 5)
+   como **base provisória**; o cliente decide o texto final, de preferência com revisão
+   por advogado.
+2. **Valores padrão** de multa, juros e caução: já definidos como provisórios (ver §3.8); o
+   cliente decide os finais e edita em Configurações.
+3. **Logotipo e dados da empresa**: ficam com placeholders; o cliente preenche em Configurações.
 
 ## 7. Roadmap
 
