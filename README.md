@@ -5,7 +5,8 @@ automática do CNPJ), emite orçamentos e contratos em PDF a partir de modelos, 
 contratos estão perto de vencer.
 
 - Roda na rede interna da empresa (sem domínio, sem exposição à internet)
-- Web primeiro (React); possibilidade de empacotar como desktop Windows (Electron) depois
+- Só web (React + API Node); se o cliente decidir, instala como serviço do Windows, sem versão desktop
+- Feito para escalar: hoje 1 usuário, mas pronto para mais usuários, mais dados e outro banco
 - Banco SQLite local; estrutura preparada para migrar para Postgres/Supabase no futuro
 - Dois perfis: administrador e usuário
 - Orçamento com reserva de estoque opcional, pasta com o histórico de cada cliente, contrato

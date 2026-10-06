@@ -159,7 +159,9 @@ cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e n
 
 | Tema | Decisão |
 | --- | --- |
-| Plataforma | Web (React) primeiro; Electron só se for preciso virar desktop |
+| Plataforma | **Só web** (React). Sem desktop/Electron. Se o cliente decidir instalar no Windows: serviço do Windows + navegador |
+| Escala | Hoje 1 usuário (administrador), mas tudo é projetado para crescer (multiusuário, mais dados, outro banco) |
+| PDF | Chromium (Playwright): precisa ficar idêntico à tela |
 | Rede | Uso interno, sem preocupação com domínio ou exposição pública |
 | Banco | SQLite local; estrutura pensada para migrar para Postgres/Supabase depois |
 | Backup / nuvem | Fora do escopo por decisão do cliente; tudo local |
@@ -197,4 +199,4 @@ cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e n
 | 6 | Contratos: passo a passo, condições, status, estoque, PDF assinado |
 | 7 | Avisos de vencimento: agendador, sino e painel |
 | 8 | Dados da empresa, configurações padrão e auditoria |
-| 9 | Empacotamento (serviço no Windows ou Electron) e homologação com o cliente |
+| 9 | Homologação com o cliente. Instalação como serviço do Windows **só se o cliente decidir** |

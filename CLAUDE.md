@@ -35,6 +35,15 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   código interno gerado pelo sistema.
 - CNPJ: preenchimento automático via API pública; CPF: digitação manual com validação de dígitos.
 
+## Plataforma e escala
+
+- **Só web.** Sem Electron nem versão desktop. Windows (serviço + navegador) só se o cliente
+  decidir; até lá, nada específico de Windows no código.
+- PDF de orçamento e contrato via **Chromium (Playwright)**, para ficar igual à tela.
+- Hoje há 1 usuário, mas **sempre projetar pensando em escala**: API sem estado em memória,
+  listagens paginadas com índices, transação única para operações de estoque, arquivos atrás
+  de uma interface, configuração por variável de ambiente. Detalhes em `docs/arquitetura.md` §1.1.
+
 ## Banco de dados
 
 - SQLite local por enquanto. Toda regra de negócio fica na camada de serviço e todo acesso a
