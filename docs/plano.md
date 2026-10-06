@@ -183,6 +183,9 @@ revisto).
   responsabilidade é do cliente.
 - Enquanto não preenchido, o PDF sai sem cabeçalho de empresa (ou com o texto de exemplo
   claramente marcado) e o sistema mostra um lembrete discreto para completar os dados.
+- **Aparência**: o cliente escolhe no painel a **cor de destaque**, a **fonte** (entre as
+  incluídas no sistema), o arredondamento dos cantos e demais ajustes de tema. Vale para a tela
+  e para os PDFs, com pré-visualização, validação de contraste e botão **restaurar o padrão**.
 - Outras configurações: marcos de aviso, validade padrão de orçamento, **dias de reserva após
   aprovar o orçamento** (padrão 7 corridos), valores padrão de multa/juros/caução, prefixos de
   numeração.
@@ -228,7 +231,7 @@ revisto).
 | Estado do equipamento | Ativo, manutenção ou baixa |
 | Stack | Confirmada (ver `arquitetura.md` §1), incluindo UI: Tailwind + shadcn/ui |
 | Visual | Painel administrativo convencional, com acabamento no nível do Conta Azul e do Bling |
-| Cores e fonte | Cor de destaque azul e fonte Inter, em tokens centralizados e fáceis de trocar; sem tela de personalização para o cliente (pode vir depois, se ele pedir) |
+| Cores e fonte | Padrão: destaque azul e fonte Inter, em tokens centralizados. **O cliente edita no painel** (Configurações > Aparência): cor de destaque, fonte, arredondamento e afins, com botão de restaurar o padrão |
 | Ícones e emoji | Ícones da biblioteca Lucide; **nunca emoji** na interface, nos PDFs ou nas mensagens |
 | Manutenção / baixa / exclusão | Manutenção e baixa mantêm o item no inventário; item vinculado a orçamento/contrato não é excluído, mas pode ser editado |
 | Contrato sem orçamento | Permitido; orçamento não é obrigatório |
@@ -263,5 +266,5 @@ revisto).
 | 5 | Modelos de contrato (padrão de equipamentos de obra + editor) e geração do PDF |
 | 6 | Contratos: passo a passo, condições, status, estoque, PDF assinado |
 | 7 | Avisos de vencimento: agendador, sino e painel |
-| 8 | Dados da empresa, configurações padrão e auditoria |
+| 8 | Dados da empresa, configurações padrão, aparência (cores e fonte) e auditoria |
 | 9 | Homologação com o cliente. Instalação como serviço do Windows **só se o cliente decidir** |

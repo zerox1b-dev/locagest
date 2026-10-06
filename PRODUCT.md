@@ -33,7 +33,7 @@ O cliente tem logotipo, que aparece no topo do sistema e nos PDFs; o arquivo ain
 
 Direção visual escolhida pelo usuário (2026-10-06): o **padrão da categoria**, um painel administrativo convencional executado com todo o capricho, sem excentricidade. Referências de acabamento: **Conta Azul e Bling** (sistemas de gestão brasileiros que o dono provavelmente conhece). Isso vale como compromisso permanente para o sistema todo, salvo mudança pedida pelo usuário.
 
-Regras de identidade confirmadas: **nunca usar emoji** (interface, PDFs, mensagens); todo símbolo é um ícone de biblioteca (Lucide). Cor de destaque (azul) e fonte (Inter) ficam em tokens centralizados e fáceis de trocar, **sem** tela de personalização para o cliente por enquanto; ela pode ser criada se ele pedir.
+Regras de identidade confirmadas: **nunca usar emoji** (interface, PDFs, mensagens); todo símbolo é um ícone de biblioteca (Lucide). Cor de destaque (azul) e fonte (Inter) são o padrão, guardados em tokens centralizados, e o **cliente pode editar a aparência no painel** (Configurações > Aparência: cor de destaque, fonte, arredondamento e afins), com botão de restaurar o padrão. O design precisa funcionar bem com qualquer cor de destaque que passe na validação de contraste.
 
 ## Evidence on Hand
 Nenhuma ainda: não há logotipo, nome da empresa, dados reais, capturas de tela nem código. Não inventar clientes, preços ou números como se fossem reais; qualquer dado de demonstração deve ser fictício e marcado como tal.

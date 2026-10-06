@@ -23,7 +23,7 @@ locagest/
 | Front | React + Vite + TS, React Router, TanStack Query | Padrão, rápido de desenvolver, tudo servido como web |
 | UI | Tailwind + **shadcn/ui** | Tabelas, formulários, calendário e janelas de confirmação já prontos e acessíveis; acabamento de painel administrativo |
 | Ícones | **Lucide** (`lucide-react`, o padrão do shadcn/ui) | **Sem emoji** na interface; todo símbolo é um ícone da biblioteca |
-| Fonte | Inter (variável), hospedada no próprio sistema (`@fontsource-variable/inter`) | Funciona sem internet na rede interna e vale também no PDF; números tabulares para valores e datas |
+| Fonte | Inter (padrão), hospedada no próprio sistema (`@fontsource-variable/inter`), mais um conjunto pequeno de alternativas também hospedadas | Funciona sem internet na rede interna e vale também no PDF; números tabulares para valores e datas. O cliente escolhe entre as incluídas, sem envio de fonte própria |
 | API | Fastify + zod | Leve, validação tipada ponta a ponta |
 | Dados | SQLite (`better-sqlite3`) + **Drizzle ORM** + migrations | Arquivo único, sem servidor; Drizzle também fala Postgres, o que facilita migrar |
 | PDF | HTML/CSS renderizado em PDF pelo **Chromium (Playwright)** | **Decidido**: o PDF precisa ficar igual à tela; vale o peso extra do Chromium (~150 MB) |
@@ -36,8 +36,12 @@ locagest/
 convencional, bem executado, com acabamento no nível do Conta Azul e do Bling. Cores, fonte,
 arredondamento e espaçamentos ficam em **tokens centralizados** (variáveis CSS do shadcn/ui,
 num único arquivo), então trocar a cor de destaque ou a fonte é uma mudança em um lugar só, para
-o front e para os PDFs. **Não há tela de personalização para o cliente** em Configurações; se o
-cliente pedir, ela pode ser criada depois sobre os mesmos tokens. Cor de destaque inicial: azul
+o front e para os PDFs. **O cliente edita a aparência no painel**, em Configurações > Aparência: cor
+de destaque, fonte (entre algumas já incluídas no sistema), arredondamento dos cantos e demais
+ajustes de tema que couberem nos tokens. O valor fica em `configuracoes`, vale para todos os
+usuários e também para os PDFs, e há botão para **restaurar o padrão**. A tela valida o
+contraste da cor escolhida (texto branco sobre o destaque precisa ser legível) e mostra uma
+pré-visualização antes de salvar. Cor de destaque inicial: azul
 (`#1D4ED8`), com neutros acinzentados e verde, âmbar e vermelho só para estados (ativo, a vencer,
 vencido). Fontes e bibliotecas são instaladas no projeto (nada carregado de CDN).
 
@@ -171,8 +175,9 @@ documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
 - **avisos_vencimento**: id, contrato_id, marco_dias, vencimento_considerado, criado_em,
   lido_em, lido_por. Chave única (`contrato_id`, `marco_dias`, `vencimento_considerado`)
   garante um aviso por marco.
-- **configuracoes**: chave, valor (marcos de aviso, validade padrão do orçamento, valores padrão
-  de multa/juros/caução, prefixos).
+- **configuracoes**: chave, valor (marcos de aviso, validade padrão do orçamento, dias de reserva
+  após aprovar, valores padrão de multa/juros/caução, prefixos, **aparência**: cor de destaque,
+  fonte e arredondamento).
 - **empresa**: registro único, **todos os campos opcionais** (razao_social, cnpj, endereço,
   telefone, e-mail, logotipo_caminho, rodapé). Vem vazio na instalação.
 - **auditoria**: id, usuario_id, entidade, entidade_id, acao, resumo, em.

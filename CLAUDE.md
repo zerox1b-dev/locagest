@@ -76,4 +76,5 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - Interface: Tailwind + shadcn/ui, ícones **Lucide**, fonte Inter hospedada no projeto (sem CDN).
   **Nunca emoji** em tela, PDF ou mensagem: sempre ícone da biblioteca.
 - Cores, fonte e arredondamento ficam em tokens centralizados (variáveis CSS num único arquivo),
-  nunca valores soltos nos componentes. Não há tela de personalização para o cliente.
+  nunca valores soltos nos componentes. O cliente edita cor de destaque, fonte e arredondamento
+  no painel (Configurações > Aparência), com validação de contraste e botão de restaurar o padrão.
