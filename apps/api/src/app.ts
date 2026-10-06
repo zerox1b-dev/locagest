@@ -1,0 +1,74 @@
+import cookie from '@fastify/cookie';
+import Fastify, { type FastifyInstance } from 'fastify';
+import type { Config } from './config';
+import type { Db } from './db/conexao';
+import type { UsuarioRow } from './db/schema';
+import { ErroNegocio, naoAutenticado } from './erros';
+import { COOKIE_SESSAO, rotasAuth } from './modulos/auth/rotas';
+import { AuthServico } from './modulos/auth/servico';
+import { SessoesRepositorio } from './modulos/auth/sessoes';
+import { UsuariosRepositorio } from './modulos/usuarios/repositorio';
+import { rotasUsuarios } from './modulos/usuarios/rotas';
+import { UsuariosServico } from './modulos/usuarios/servico';
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    usuario?: UsuarioRow;
+  }
+}
+
+const ROTAS_PUBLICAS = new Set(['POST /api/auth/login']);
+// Com troca de senha pendente, só estas rotas funcionam.
+const ROTAS_COM_TROCA_PENDENTE = new Set([
+  'GET /api/auth/me',
+  'POST /api/auth/logout',
+  'POST /api/auth/trocar-senha',
+]);
+
+export interface App {
+  fastify: FastifyInstance;
+  usuariosRepo: UsuariosRepositorio;
+}
+
+export function criarApp(db: Db, config: Pick<Config, 'sessaoHoras'>): App {
+  const fastify = Fastify({ logger: false });
+  const usuariosRepo = new UsuariosRepositorio(db);
+  const sessoes = new SessoesRepositorio(db, config.sessaoHoras * 3_600_000);
+  const auth = new AuthServico(usuariosRepo, sessoes);
+  const usuarios = new UsuariosServico(usuariosRepo, sessoes);
+
+  fastify.register(cookie);
+
+  fastify.addHook('onRequest', async (req) => {
+    const chave = `${req.method} ${req.url.split('?')[0]}`;
+    if (!req.url.startsWith('/api/') || ROTAS_PUBLICAS.has(chave)) return;
+
+    const token = req.cookies[COOKIE_SESSAO];
+    const usuario = token ? sessoes.usuarioDoToken(token) : undefined;
+    if (!usuario) throw naoAutenticado();
+    req.usuario = usuario;
+
+    if (usuario.trocarSenha && !ROTAS_COM_TROCA_PENDENTE.has(chave)) {
+      throw new ErroNegocio('Troque a senha provisória para continuar.', 403);
+    }
+  });
+
+  fastify.setErrorHandler((erro, _req, reply) => {
+    if (erro instanceof ErroNegocio) {
+      return reply.code(erro.status).send({ erro: erro.message, campos: erro.campos });
+    }
+    const e = erro as { statusCode?: number };
+    if (e.statusCode && e.statusCode < 500) {
+      return reply.code(e.statusCode).send({ erro: 'Requisição inválida.' });
+    }
+    fastify.log.error(erro);
+    return reply.code(500).send({ erro: 'Erro interno. Tente novamente.' });
+  });
+
+  fastify.setNotFoundHandler((_req, reply) => reply.code(404).send({ erro: 'Rota não encontrada.' }));
+
+  rotasAuth(fastify, { auth, sessoes });
+  rotasUsuarios(fastify, usuarios);
+
+  return { fastify, usuariosRepo };
+}

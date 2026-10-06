@@ -1,0 +1,28 @@
+import { criarApp } from './app';
+import { carregarArquivoEnv, carregarConfig } from './config';
+import { abrirBanco } from './db/conexao';
+import { aplicarMigrations } from './db/migrar';
+import { criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './seed';
+
+carregarArquivoEnv();
+const config = carregarConfig();
+
+const { db } = abrirBanco(`${config.dataDir}/locagest.db`);
+aplicarMigrations(db);
+
+const { fastify, usuariosRepo } = criarApp(db, config);
+
+const senhaInicial = await criarAdminPadrao(usuariosRepo);
+if (senhaInicial) {
+  console.log('');
+  console.log('============================================================');
+  console.log(' Administrador padrão criado (mostrado uma única vez):');
+  console.log(`   login: ${LOGIN_ADMIN_PADRAO}`);
+  console.log(`   senha provisória: ${senhaInicial}`);
+  console.log(' A troca da senha é obrigatória no primeiro acesso.');
+  console.log('============================================================');
+  console.log('');
+}
+
+await fastify.listen({ port: config.port, host: config.host });
+console.log(`API do LocaGest em http://localhost:${config.port}`);
