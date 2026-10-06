@@ -198,8 +198,11 @@ contrato vencido não encerrado, renovação, reserva expirada, edição do pró
 
 Função pura em `packages/shared`, usada pelo front (para mostrar) e pela API (para validar):
 
-1. Entrada: data inicial e data final escolhidas no calendário (convenção de contagem do dia
-   final em aberto, ver `plano.md` §6).
+1. Entrada: data inicial e data final escolhidas no calendário. A data final é o dia da
+   **devolução** e **não conta** como diária: total de dias = final − inicial (1/4 a 16/4 =
+   15 diárias). No contrato, `vencimento_em` é essa data final. A checagem de disponibilidade
+   continua bloqueando o dia da devolução (sobreposição inclusiva), porque o equipamento
+   precisa ser conferido ao voltar.
 2. **Meses**: quantos meses de calendário cabem a partir da data inicial (de 5/1 a 5/2 é 1 mês
    de 31 dias; de 5/2 a 5/3 é 1 mês de 28 dias).
 3. O que sobra vira **semanas** de 7 dias, e o resto vira **diárias**.

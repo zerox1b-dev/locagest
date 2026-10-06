@@ -221,6 +221,7 @@ revisto).
 | Itens do orçamento | Só produto e quantidade; unidade e patrimônio ficam para o contrato |
 | Ativação do contrato | Botão **Ativar contrato** ou anexar o PDF assinado (ativa sozinho) |
 | Período e preço | Calendário (data inicial e final); mistura de mensal/semanal/diária; modo automático ou manual; tabela de preços editável por item |
+| Contagem de dias | A data final é o dia da **devolução** e **não conta** como diária (1/4 a 16/4 = 15 diárias); o dia da devolução continua bloqueado na disponibilidade |
 | Reserva após aprovar | Orçamento aprovado reserva por **7 dias corridos** (editável); sem contrato nesse prazo, libera |
 | Patrimônio | Produto marcado como patrimoniado exige patrimônio por unidade (vai no contrato); senão é opcional |
 | Código interno | Curto, só para o sistema e a busca: prefixo do produto + número (`NOT01`); não vai no contrato |
@@ -244,11 +245,9 @@ revisto).
    sugerir ao cliente a revisão por advogado.
 2. **Valores padrão** de multa, juros e caução: o cliente informa os que usa hoje.
 3. **Logotipo e dados da empresa**: por conta do cliente, em Configurações.
-4. **Contagem de dias do período**: definir se o dia final conta (ex.: 1/4 a 16/4 são 15 ou 16
-   diárias), porque isso muda o cálculo automático e o valor cobrado.
-5. **Estética e UI** (Tailwind com componentes próprios ou shadcn/ui, identidade visual):
+4. **Estética e UI** (Tailwind com componentes próprios ou shadcn/ui, identidade visual):
    conversa a fazer antes da etapa 1. O resto da stack já está confirmado.
-6. **Backup**: o cliente optou por não ter; tentar convencê-lo no futuro. Nada a fazer no código
+5. **Backup**: o cliente optou por não ter; tentar convencê-lo no futuro. Nada a fazer no código
    agora, a pasta de dados já fica num caminho único.
 
 ## 7. Roadmap
