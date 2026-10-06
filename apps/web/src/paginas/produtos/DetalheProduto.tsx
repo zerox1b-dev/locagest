@@ -1,7 +1,7 @@
 import { PERIODOS, ROTULO_PERIODO, formatarReais, type ProdutoDto } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -11,8 +11,18 @@ import { Carregando } from '@/componentes/Carregando';
 import { Confirmar } from '@/componentes/Confirmar';
 import { FotoProduto } from '@/componentes/produtos/FotoProduto';
 import { api, ApiError } from '@/lib/api';
+import { formatarData } from '@/lib/formatar';
 import { MovimentosEstoque } from './MovimentosEstoque';
 import { UnidadesProduto } from './UnidadesProduto';
+
+function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 py-2 text-sm first:pt-0 last:pb-0">
+      <dt className="text-muted-foreground">{rotulo}</dt>
+      <dd className="text-right font-medium">{children}</dd>
+    </div>
+  );
+}
 
 export function DetalheProduto() {
   const { id } = useParams();
@@ -54,15 +64,15 @@ export function DetalheProduto() {
   }
 
   const numeros = [
-    { rotulo: p.controle === 'unidade' ? 'Unidades' : 'Total', valor: p.estoque.total },
-    { rotulo: 'Disponíveis', valor: p.estoque.ativas },
-    { rotulo: 'Em manutenção', valor: p.estoque.manutencao },
-    { rotulo: 'Baixa', valor: p.estoque.baixa },
+    { rotulo: p.controle === 'unidade' ? 'Unidades' : 'Total', valor: p.estoque.total, cor: '' },
+    { rotulo: 'Disponíveis', valor: p.estoque.ativas, cor: 'text-success' },
+    { rotulo: 'Em manutenção', valor: p.estoque.manutencao, cor: p.estoque.manutencao > 0 ? 'text-warning' : '' },
+    { rotulo: 'Baixa', valor: p.estoque.baixa, cor: '' },
   ];
-  const temPreco = PERIODOS.some((x) => p.precos[x] !== null);
+  const precosDefinidos = PERIODOS.filter((x) => p.precos[x] !== null);
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <Link to="/produtos" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden />
         Produtos
@@ -77,30 +87,28 @@ export function DetalheProduto() {
               <span className="font-mono">{p.prefixo}</span>
               <span aria-hidden>·</span>
               <span>{p.categoriaNome ?? 'Sem categoria'}</span>
-              <span aria-hidden>·</span>
-              <span>{p.controle === 'unidade' ? 'Por unidade' : 'Por quantidade'}</span>
               {p.patrimoniado && <Badge variant="outline">Patrimoniado</Badge>}
               {!p.ativo && <Badge variant="secondary">Inativo</Badge>}
             </div>
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" render={<Link to={`/produtos/${p.id}/editar`} />} nativeButton={false}>
-            <Pencil />
-            Editar
-          </Button>
-          <Button variant="outline" onClick={() => setExcluindo(true)}>
+          <Button variant="danger" onClick={() => setExcluindo(true)}>
             <Trash2 />
             Excluir
+          </Button>
+          <Button render={<Link to={`/produtos/${p.id}/editar`} />} nativeButton={false}>
+            <Pencil />
+            Editar produto
           </Button>
         </div>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {numeros.map((n) => (
           <div key={n.rotulo} className="rounded-lg border bg-card px-4 py-3">
             <dt className="text-xs text-muted-foreground">{n.rotulo}</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums">{n.valor}</dd>
+            <dd className={`mt-1 text-2xl font-semibold tabular-nums ${n.cor}`}>{n.valor}</dd>
           </div>
         ))}
       </dl>
@@ -108,25 +116,47 @@ export function DetalheProduto() {
         Disponíveis é o que está no estoque; as reservas de orçamentos aprovados e os contratos entram nessa conta nas próximas etapas.
       </p>
 
-      {(temPreco || p.descricao || p.observacoes) && (
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {temPreco && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Preços base</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <dl className="space-y-1.5 text-sm">
-                  {PERIODOS.filter((x) => p.precos[x] !== null).map((x) => (
-                    <div key={x} className="flex justify-between gap-4">
-                      <dt className="text-muted-foreground">{ROTULO_PERIODO[x]}</dt>
-                      <dd className="font-medium tabular-nums">{formatarReais(p.precos[x]!)}</dd>
-                    </div>
+      <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">{p.controle === 'unidade' ? <UnidadesProduto produto={p} /> : <MovimentosEstoque produto={p} />}</div>
+
+        <aside className="space-y-4" aria-label="Informações do produto">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Informações</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="divide-y">
+                <Linha rotulo="Prefixo">
+                  <span className="font-mono">{p.prefixo}</span>
+                </Linha>
+                <Linha rotulo="Categoria">{p.categoriaNome ?? '—'}</Linha>
+                <Linha rotulo="Controle">{p.controle === 'unidade' ? 'Por unidade' : 'Por quantidade'}</Linha>
+                {p.controle === 'unidade' && <Linha rotulo="Patrimônio">{p.patrimoniado ? 'Obrigatório' : 'Opcional'}</Linha>}
+                <Linha rotulo="Situação">{p.ativo ? 'Ativo' : 'Inativo'}</Linha>
+                <Linha rotulo="Cadastrado em">{formatarData(p.criadoEm)}</Linha>
+              </dl>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Preços base</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {precosDefinidos.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Nenhum preço definido. Dá para informar na hora do orçamento.</p>
+              ) : (
+                <dl className="divide-y">
+                  {precosDefinidos.map((x) => (
+                    <Linha key={x} rotulo={ROTULO_PERIODO[x]}>
+                      <span className="tabular-nums">{formatarReais(p.precos[x]!)}</span>
+                    </Linha>
                   ))}
                 </dl>
-              </CardContent>
-            </Card>
-          )}
+              )}
+            </CardContent>
+          </Card>
+
           {(p.descricao || p.observacoes) && (
             <Card>
               <CardHeader>
@@ -148,10 +178,8 @@ export function DetalheProduto() {
               </CardContent>
             </Card>
           )}
-        </div>
-      )}
-
-      {p.controle === 'unidade' ? <UnidadesProduto produto={p} /> : <MovimentosEstoque produto={p} />}
+        </aside>
+      </div>
 
       <Confirmar
         aberto={excluindo}

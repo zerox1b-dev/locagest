@@ -42,7 +42,7 @@ export function MovimentosEstoque({ produto }: { produto: ProdutoDto }) {
   });
 
   return (
-    <section aria-labelledby="titulo-movimentos" className="mt-8">
+    <section aria-labelledby="titulo-movimentos">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 id="titulo-movimentos" className="text-lg font-semibold tracking-tight">
           Manutenção e baixa
@@ -75,18 +75,23 @@ export function MovimentosEstoque({ produto }: { produto: ProdutoDto }) {
                   <TableHead>Quando</TableHead>
                   <TableHead>Movimentação</TableHead>
                   <TableHead className="text-right">Qtd.</TableHead>
-                  <TableHead className="hidden sm:table-cell">Por</TableHead>
-                  <TableHead className="hidden md:table-cell">Observações</TableHead>
+                  <TableHead className="hidden 2xl:table-cell">Por</TableHead>
+                  <TableHead className="hidden 2xl:table-cell">Observações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.itens.map((a) => (
                   <TableRow key={a.id}>
                     <TableCell className="whitespace-nowrap tabular-nums">{formatarDataHora(a.criadoEm)}</TableCell>
-                    <TableCell>{ROTULO_AJUSTE[a.tipo]}</TableCell>
+                    <TableCell>
+                      {ROTULO_AJUSTE[a.tipo]}
+                      <span className="block text-xs text-muted-foreground 2xl:hidden">
+                        {[a.criadoPor, a.observacoes].filter(Boolean).join(" · ")}
+                      </span>
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">{a.quantidade}</TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">{a.criadoPor}</TableCell>
-                    <TableCell className="hidden max-w-xs truncate text-muted-foreground md:table-cell">{a.observacoes ?? '—'}</TableCell>
+                    <TableCell className="hidden text-muted-foreground 2xl:table-cell">{a.criadoPor}</TableCell>
+                    <TableCell className="hidden max-w-xs truncate text-muted-foreground 2xl:table-cell">{a.observacoes ?? '—'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

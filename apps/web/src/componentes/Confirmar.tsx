@@ -31,7 +31,7 @@ export function Confirmar({ aberto, titulo, descricao, rotuloConfirmar, enviando
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <Button variant="destructive" disabled={enviando} onClick={aoConfirmar}>
+          <Button variant="danger" disabled={enviando} onClick={aoConfirmar}>
             {enviando && <Loader2 className="animate-spin" />}
             {rotuloConfirmar}
           </Button>

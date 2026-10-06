@@ -68,7 +68,7 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
   const semNenhuma = data?.total === 0 && !busca && estado === TODOS;
 
   return (
-    <section aria-labelledby="titulo-unidades" className="mt-8">
+    <section aria-labelledby="titulo-unidades">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 id="titulo-unidades" className="text-lg font-semibold tracking-tight">
           Unidades
