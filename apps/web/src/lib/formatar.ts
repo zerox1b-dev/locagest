@@ -3,7 +3,12 @@ import { formatarCep } from '@locagest/shared';
 export const formatarDataHora = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
-export const formatarData = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
+/** Aceita data ("2026-10-06") ou data e hora ISO; a data pura não sofre deslocamento de fuso. */
+export function formatarData(iso: string): string {
+  const dia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (dia) return `${dia[3]}/${dia[2]}/${dia[1]}`;
+  return new Date(iso).toLocaleDateString('pt-BR');
+}
 
 export const plural = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;
 

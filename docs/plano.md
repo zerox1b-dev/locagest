@@ -210,7 +210,7 @@ revisto).
 - Numeração sequencial e legível: `ORC-2026-0001`, `CTR-2026-0001`, reiniciando por ano.
 - PDF gerado é **imutável**: gerar de novo cria nova versão e mantém a anterior.
 - Valores sempre em **centavos** no banco, formatados em R$ na tela e no PDF.
-- Documentos (CPF/CNPJ) guardados só com dígitos e exibidos com máscara.
+- Documentos (CPF/CNPJ) guardados sem pontuação e exibidos com máscara (o CNPJ novo pode ter letras).
 - Multa, juros e caução são definidos **antes** de gerar o contrato e viram campos do texto.
 
 ## 5. Decisões tomadas

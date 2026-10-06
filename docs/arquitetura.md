@@ -90,8 +90,13 @@ usuários ao mesmo tempo, mais dados e, no futuro, outro banco ou outro servidor
 - Campos usados (conferir nomes na implementação): razão social, nome fantasia, situação
   cadastral, CNAE principal, logradouro, número, complemento, bairro, município, UF, CEP,
   telefone, e-mail, quadro societário.
-- A chamada parte **do servidor** (não do navegador), com timeout curto, cache por CNPJ
-  (ex.: 24 h) e limite de requisições. Se falhar: mensagem clara e cadastro manual.
+- A chamada parte **do servidor** (não do navegador), com timeout curto (6 s), cache por CNPJ
+  (24 h, em memória; é só otimização, a API segue sem estado) e limite de 30 consultas por minuto.
+  Se falhar: mensagem clara e cadastro manual. A BrasilAPI recusa (403) requisições sem
+  identificação, então a chamada envia um `User-Agent` próprio.
+- **CNPJ alfanumérico**: desde julho de 2026 a Receita emite CNPJ com letras nas 12 primeiras
+  posições. O sistema aceita os dois formatos (mesmo cálculo dos dígitos, valor do caractere ASCII
+  menos 48); o exemplo oficial `12.ABC.345/01DE-35` está nos testes.
 - Plano B se a BrasilAPI cair ou limitar: ReceitaWS ou publica.cnpj.ws (mesma interface interna
   `ConsultaCnpj`, trocável por configuração).
 - **Precisa de internet** só nessa consulta; o resto do sistema funciona offline na rede interna.
@@ -101,7 +106,7 @@ usuários ao mesmo tempo, mais dados e, no futuro, outro banco ou outro servidor
 ## 3. Modelo de dados (SQLite)
 
 Convenções: chaves `id` inteiras, `criado_em`/`atualizado_em` em ISO 8601, valores em centavos,
-documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
+documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`) em vez de apagar.
 
 ### Acesso
 - **usuarios**: id, nome, login (único), senha_hash, perfil (`admin` | `usuario`), ativo,
@@ -126,10 +131,13 @@ documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
 - **estoque_ajustes** (só produtos por `quantidade`): id, produto_id, tipo (`manutencao` |
   `baixa` | `ativo`, este último devolve quantidade da manutenção), quantidade, observacoes,
   criado_por, criado_em. Manutenção em aberto e baixas saem da quantidade disponível.
-- **clientes**: id, tipo (`PF` | `PJ`), documento (único), nome_razao_social, nome_fantasia,
-  rg, situacao_cadastral, cnae, dados_cnpj_json (resposta original), consultado_em,
-  email, telefone, ativo, observacoes.
-- **cliente_enderecos**: id, cliente_id, cep, logradouro, numero, complemento, bairro, cidade, uf.
+- **clientes**: id, tipo (`PF` | `PJ`), documento (único; CPF com 11 dígitos ou CNPJ com 14 caracteres,
+  sem pontuação), nome, nome_busca (sem acento, para busca), nome_fantasia, rg (só PF), email,
+  telefone (só dígitos, com DDD), endereço nas próprias colunas (cep, logradouro, numero,
+  complemento, bairro, cidade, uf), observacoes, ativo. Dados da Receita conferidos no cadastro:
+  situacao_cadastral, cnae, dados_cnpj_json (só os campos usados: natureza jurídica, porte,
+  abertura e sócios com nome e qualificação; **não** a resposta inteira, por minimização de dados)
+  e consultado_em.
 - **cliente_contatos**: id, cliente_id, nome, cargo, telefone, email.
 
 ### Comercial

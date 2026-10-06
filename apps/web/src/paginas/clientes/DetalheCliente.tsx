@@ -119,8 +119,11 @@ export function DetalheCliente() {
                 <Linha rotulo="Telefone">{c.telefone ? <span className="tabular-nums">{formatarTelefone(c.telefone)}</span> : '—'}</Linha>
                 <Linha rotulo="E-mail">{c.email ?? '—'}</Linha>
                 {c.rg && <Linha rotulo="RG">{c.rg}</Linha>}
-                <Linha rotulo="Endereço">{endereco || '—'}</Linha>
               </dl>
+              <div className="mt-2 border-t pt-3 text-sm">
+                <p className="text-muted-foreground">Endereço</p>
+                <p className="mt-0.5 font-medium">{endereco || '—'}</p>
+              </div>
             </CardContent>
           </Card>
 

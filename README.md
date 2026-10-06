@@ -13,7 +13,7 @@ contratos estão perto de vencer.
   pasta com o histórico de cada cliente, contrato em passo a passo (modelo, multa/atraso/caução)
   e PDF assinado como anexo opcional (anexar ativa o contrato; há também o botão de ativar)
 
-> Status: **etapa 2 concluída** (esqueleto, login e usuários; produtos com unidades, estoque por quantidade, preços e foto). Próxima: etapa 3, clientes.
+> Status: **etapa 3 concluída** (login e usuários; produtos; clientes com consulta de CNPJ e pasta do cliente). Próxima: etapa 4, orçamentos.
 
 ## Como rodar (desenvolvimento)
 

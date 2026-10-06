@@ -201,6 +201,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
   }, [docValido, docNormalizado, tipo, editando, existente]);
 
   const montarCorpo = () => ({
+    tipo,
     documento,
     nome,
     nomeFantasia,
@@ -226,7 +227,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
     onError: (e) => {
       if (e instanceof ApiError) {
         setCampos(e.campos);
-        setErro(Object.keys(e.campos).length === 0 ? e.message : 'Confira os campos destacados.');
+        setErro(Object.keys(e.campos).length === 0 ? e.message : mensagemGeral(e.campos));
       } else setErro('Não foi possível salvar. Tente novamente.');
     },
   });
@@ -235,7 +236,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
     e.preventDefault();
     setErro('');
     const rascunho = montarCorpo();
-    const r = editando ? editarClienteSchema.safeParse(rascunho) : criarClienteSchema.safeParse({ ...rascunho, tipo });
+    const r = editando ? editarClienteSchema.safeParse(rascunho) : criarClienteSchema.safeParse(rascunho);
     const problemas: Record<string, string> = {};
     if (!r.success) for (const i of r.error.issues) problemas[i.path.join('.')] ??= i.message;
     if (editando && !validarDocumento(tipo, docNormalizado)) {
@@ -244,7 +245,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
     if (existente) problemas.documento = `Esse ${ROTULO_DOCUMENTO[tipo]} já está cadastrado.`;
     if (Object.keys(problemas).length > 0) {
       setCampos(problemas);
-      setErro('Confira os campos destacados.');
+      setErro(mensagemGeral(problemas));
       return;
     }
     setCampos({});
@@ -544,6 +545,14 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
       </form>
     </div>
   );
+}
+
+const CAMPOS_NA_TELA = /^(documento|nome|nomeFantasia|rg|email|telefone|observacoes|endereco.|contatos.)/;
+
+/** Erro de um campo que não aparece na tela (ex.: dados da Receita) vira mensagem geral. */
+function mensagemGeral(problemas: Record<string, string>): string {
+  const oculto = Object.entries(problemas).find(([chave]) => !CAMPOS_NA_TELA.test(chave));
+  return oculto ? oculto[1] : 'Confira os campos destacados.';
 }
 
 function EstadoDaConsulta({ estado }: { estado: EstadoConsulta }) {
