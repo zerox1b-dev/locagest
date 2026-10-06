@@ -21,6 +21,16 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   resto igual). Nada de permissões granulares por enquanto.
 - Sem emissão de nota fiscal. Contrato é gerado em PDF e assinado **fora** do sistema.
 - Avisos de vencimento só dentro do sistema (sem e-mail/WhatsApp).
+- Orçamento só é **gerado** (PDF), nunca enviado. Reserva de estoque é **opcional**, escolhida
+  ao gerar cada orçamento.
+- Multa, atraso e caução são definidos **antes** de gerar o contrato (passo a passo: modelo →
+  condições → revisão → PDF). O modelo é escolhido nesse momento; vem um padrão de
+  equipamentos de obra instalado.
+- PDF assinado é anexo opcional; sempre manter a versão sem assinatura e a assinada, sem
+  sobrescrever nada (nova versão a cada geração/anexo).
+- Cada cliente tem uma pasta com o histórico completo (orçamentos, contratos, anexos).
+- Dados da empresa (logotipo, razão social etc.) são opcionais e preenchidos pelo cliente.
+- Sem backup e sem nuvem: decisão do cliente, tudo local.
 - Produto controlado **por unidade** (com patrimônio) **ou por quantidade**; todo produto tem
   código interno gerado pelo sistema.
 - CNPJ: preenchimento automático via API pública; CPF: digitação manual com validação de dígitos.

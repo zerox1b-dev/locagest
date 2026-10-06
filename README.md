@@ -8,6 +8,8 @@ contratos estão perto de vencer.
 - Web primeiro (React); possibilidade de empacotar como desktop Windows (Electron) depois
 - Banco SQLite local; estrutura preparada para migrar para Postgres/Supabase no futuro
 - Dois perfis: administrador e usuário
+- Orçamento com reserva de estoque opcional, pasta com o histórico de cada cliente, contrato
+  em passo a passo (modelo, multa/atraso/caução) e PDF assinado como anexo opcional
 
 > Status: **planejamento**. Ainda não há código; os documentos abaixo definem o escopo.
 
