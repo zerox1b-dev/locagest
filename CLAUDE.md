@@ -1,0 +1,45 @@
+# LocaGest — regras do projeto
+
+Sistema interno de gestão de locação: cadastro de produtos, clientes (CPF/CNPJ), orçamentos,
+contratos em PDF e controle de vencimento. Roda na rede interna da empresa do cliente.
+Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquitetura.md`.
+
+## Commits
+
+- Conventional Commits em pt-BR (`feat:`, `fix:`, `chore:`, `docs:`), um commit por etapa:
+  sempre que alterar algo, já commitar.
+- **Nunca** adicionar `Co-Authored-By` nem qualquer atribuição ao Claude (vale também para PRs).
+- Até o lançamento em produção, tudo vai direto na branch principal (`master`). Quando o
+  usuário avisar que foi para produção, passa a valer fluxo de desenvolvimento (branches).
+- Push: HTTPS com o `gh` como credential helper (SSH não funciona no shell do Claude), conta
+  `jbug0x`:
+  `git -c credential.helper= -c credential.helper='!gh auth git-credential' push https://github.com/jbug0x/locagest.git master`
+
+## Produto
+
+- Dois perfis apenas: **administrador** (único que cria/edita usuários) e **usuário** (todo o
+  resto igual). Nada de permissões granulares por enquanto.
+- Sem emissão de nota fiscal. Contrato é gerado em PDF e assinado **fora** do sistema.
+- Avisos de vencimento só dentro do sistema (sem e-mail/WhatsApp).
+- Produto controlado **por unidade** (com patrimônio) **ou por quantidade**; todo produto tem
+  código interno gerado pelo sistema.
+- CNPJ: preenchimento automático via API pública; CPF: digitação manual com validação de dígitos.
+
+## Banco de dados
+
+- SQLite local por enquanto. Toda regra de negócio fica na camada de serviço e todo acesso a
+  dados passa pelo ORM/repositórios, para permitir migrar para Postgres/Supabase depois.
+- Nada de SQL específico de SQLite fora da camada de dados. Datas em ISO 8601 (texto), valores
+  monetários em **centavos** (inteiro).
+- Mudança de schema = nova migration versionada; nunca editar migration já commitada.
+
+## Dados pessoais (LGPD)
+
+- CPF, CNPJ de MEI/empresário individual, endereço e contatos são dados pessoais: nunca logar
+  documento completo, nunca commitar dados reais de cliente, usar dados fictícios em seeds e testes.
+- `.env`, banco `.db` e PDFs gerados ficam fora do git.
+
+## Código
+
+- TypeScript estrito. Textos da interface e mensagens de erro em pt-BR.
+- Validar toda entrada no servidor (a validação do front é só conveniência).

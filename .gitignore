@@ -1,0 +1,30 @@
+# dependências
+node_modules/
+
+# build
+dist/
+build/
+.vite/
+
+# banco de dados local (SQLite) e arquivos gerados
+data/
+*.db
+*.db-shm
+*.db-wal
+storage/
+
+# ambiente
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.*
+
+# sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
