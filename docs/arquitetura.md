@@ -18,11 +18,11 @@ locagest/
 
 | Camada | Escolha | Motivo |
 | --- | --- | --- |
-| Front | React + Vite + TS, React Router, TanStack Query | Padrão, fácil de empacotar no Electron depois |
+| Front | React + Vite + TS, React Router, TanStack Query | Padrão, rápido de desenvolver, tudo servido como web |
 | UI | Tailwind + componentes próprios (ou shadcn/ui) | Interface administrativa rápida de fazer |
 | API | Fastify + zod | Leve, validação tipada ponta a ponta |
 | Dados | SQLite (`better-sqlite3`) + **Drizzle ORM** + migrations | Arquivo único, sem servidor; Drizzle também fala Postgres, o que facilita migrar |
-| PDF | HTML/CSS renderizado em PDF (Chromium via Playwright, ou `pdfmake`) | Contratos e orçamentos são texto formatado; decidir na etapa 4 |
+| PDF | HTML/CSS renderizado em PDF pelo **Chromium (Playwright)** | **Decidido**: o PDF precisa ficar igual à tela; vale o peso extra do Chromium (~150 MB) |
 | Agendador | `node-cron` dentro da API | Roda os avisos uma vez por dia e ao iniciar |
 | Auth | Sessão em cookie `httpOnly` + senha com `argon2` | Simples e seguro para rede interna |
 
@@ -30,12 +30,39 @@ locagest/
 dona do `.db`; o front só fala com ela por HTTP. Em rede interna basta um computador da empresa
 rodar a API e os demais abrirem o endereço no navegador.
 
-**Caminho para desktop**: o Electron sobe a mesma API em processo local e abre o front numa
-janela; nada precisa ser reescrito. Alternativa mais simples: instalar a API como serviço do
-Windows e usar o navegador.
+**Plataforma: só web.** Não haverá versão desktop nem Electron. O desenvolvimento e a
+homologação são todos web. **Se e quando o cliente decidir** instalar no Windows, o caminho é
+**serviço do Windows + navegador**: a API sobe sozinha quando o computador liga e o pessoal
+acessa pelo navegador. Nada disso entra no código antes dessa decisão.
 
 **Caminho para Postgres/Supabase**: a regra de negócio fica em serviços que usam repositórios;
 trocar o driver do Drizzle e rodar as migrations no Postgres. Evitar recursos exclusivos do SQLite.
+
+## 1.1 Escalabilidade (princípio de projeto)
+
+Hoje deve haver 1 usuário (o administrador), mas o sistema nasce pronto para crescer: mais
+usuários ao mesmo tempo, mais dados e, no futuro, outro banco ou outro servidor. Regras:
+
+- **Multiusuário de verdade desde o início**: nada de estado do usuário na memória da API.
+  Sessões ficam no banco; a API é *stateless* e pode ter mais de uma instância no futuro.
+- **Concorrência**: SQLite em modo **WAL** com `busy_timeout`. Operações que mexem em estoque
+  (checar disponibilidade + reservar/alocar) rodam em **uma transação só**, para duas pessoas
+  não venderem a mesma unidade ao mesmo tempo.
+- **Listagens sempre paginadas, com filtro, ordenação e índices** (documento, número, status,
+  vencimento). Nunca carregar uma tabela inteira para filtrar no front.
+- **Banco trocável**: Drizzle + repositórios; sem SQL específico de SQLite fora da camada de
+  dados; migrations testadas para também rodar em Postgres quando chegar a hora.
+- **Arquivos atrás de uma interface** (`Armazenamento`): hoje grava em disco (`storage/`);
+  depois pode ser outro disco ou serviço de objetos, sem mudar o resto do código.
+- **Configuração por variáveis de ambiente** (porta, caminho dos dados, etc.); nenhum caminho
+  ou endereço fixo no código.
+- **Agendador idempotente**: a verificação de vencimentos pode rodar duas vezes sem duplicar
+  aviso (chave única) e deve ter trava para rodar em uma instância só quando houver várias.
+- **PDF em fila**: o Chromium é pesado; a geração usa uma instância reaproveitada com limite de
+  gerações simultâneas, para um pico de uso não derrubar a máquina.
+- **Módulos isolados** na API (produtos, clientes, orçamentos, contratos...), cada um com
+  rotas, serviço e repositório; um módulo pode virar serviço separado no futuro sem reescrita.
+- **Não é multiempresa**: um banco por empresa. Se algum dia virar, será uma decisão nova.
 
 ## 2. Consulta de CNPJ
 
