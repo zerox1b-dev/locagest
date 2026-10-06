@@ -31,6 +31,8 @@ Funcionalidades confirmadas em `docs/plano.md`. Restrições: só web, sem Elect
 ## Brand Commitments
 O cliente tem logotipo, que aparece no topo do sistema e nos PDFs; o arquivo ainda não foi fornecido e é preenchido por ele em Configurações (dados da empresa são opcionais). A interface em si é livre: não há cores nem identidade obrigatórias.
 
+Direção visual escolhida pelo usuário (2026-10-06): o **padrão da categoria**, um painel administrativo convencional executado com todo o capricho, sem excentricidade. Referências de acabamento: **Conta Azul e Bling** (sistemas de gestão brasileiros que o dono provavelmente conhece). Isso vale como compromisso permanente para o sistema todo, salvo mudança pedida pelo usuário.
+
 ## Evidence on Hand
 Nenhuma ainda: não há logotipo, nome da empresa, dados reais, capturas de tela nem código. Não inventar clientes, preços ou números como se fossem reais; qualquer dado de demonstração deve ser fictício e marcado como tal.
 
