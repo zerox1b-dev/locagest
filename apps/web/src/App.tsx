@@ -5,6 +5,9 @@ import { useSessao } from '@/lib/sessao';
 import { Inicio } from '@/paginas/Inicio';
 import { Login } from '@/paginas/Login';
 import { TrocarSenha } from '@/paginas/TrocarSenha';
+import { DetalheProduto } from '@/paginas/produtos/DetalheProduto';
+import { FormProduto } from '@/paginas/produtos/FormProduto';
+import { ListaProdutos } from '@/paginas/produtos/ListaProdutos';
 import { Usuarios } from '@/paginas/Usuarios';
 
 export function App() {
@@ -34,6 +37,10 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
+        <Route path="produtos" element={<ListaProdutos />} />
+        <Route path="produtos/novo" element={<FormProduto />} />
+        <Route path="produtos/:id" element={<DetalheProduto />} />
+        <Route path="produtos/:id/editar" element={<FormProduto />} />
         <Route path="minha-senha" element={<TrocarSenha />} />
         {usuario.perfil === 'admin' && <Route path="usuarios" element={<Usuarios />} />}
         <Route path="entrar" element={<Navigate to="/" replace />} />
