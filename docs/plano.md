@@ -2,26 +2,28 @@
 
 ## 1. Contexto
 
-Cliente com negócio de **locação de produtos** que precisa de controle interno: o que tem para
-alugar, o que já está alugado, para quem, por quanto tempo e quando cada contrato vence. Hoje
-isso não tem sistema. O programa roda **internamente** na empresa, então não há preocupação com
-domínio, hospedagem pública ou acesso externo.
+Cliente com negócio de **locação de equipamentos** (a maioria, equipamentos de obra) que precisa
+de controle interno: o que tem para alugar, o que já está alugado, para quem, por quanto tempo e
+quando cada contrato vence. Hoje isso não tem sistema. O programa roda **internamente** na
+empresa, então não há preocupação com domínio, hospedagem pública ou acesso externo. Tudo é
+**local** (SQLite); sem nuvem e sem rotina de backup por decisão do cliente.
 
 ## 2. Fluxo principal
 
 1. **Produtos**: o cliente cadastra tudo o que tem para locação.
 2. **Cliente**: quando alguém quer alugar, busca pelo CPF/CNPJ. Se não existe, cadastra na hora
-   (CNPJ preenche sozinho via API pública).
+   (CNPJ preenche sozinho via API pública). Cada cliente tem sua **pasta** com todo o histórico.
 3. **Orçamento**: escolhe os produtos, vê quantos estão **disponíveis** no período, define
-   quantidade e valores e **emite o PDF** do orçamento.
-4. **Contrato**: orçamento aprovado vira contrato a partir de um **modelo**; o sistema só
-   substitui os campos variáveis (dados do cliente, itens, valores, datas) e **emite o PDF**.
-5. **Assinatura**: feita **fora** do sistema (impressa ou ferramenta externa).
+   quantidade e valores e **gera o PDF**. Na hora de gerar, decide se **reserva o estoque** ou não.
+   O orçamento é só *gerado* (baixado/impresso); o sistema não envia nada.
+4. **Contrato**: se o cliente seguir, o orçamento vira contrato num passo a passo: escolhe o
+   **modelo**, define **multa, atraso e caução**, revisa e **gera o PDF**.
+5. **Assinatura**: feita **fora** do sistema. Depois, se quiser, anexa o **PDF assinado** ao contrato.
 6. **Acompanhamento**: o contrato fica ativo e o sistema **avisa** quando se aproxima do
    vencimento.
 
 Fora de escopo (por enquanto): emissão de nota fiscal, assinatura eletrônica dentro do sistema,
-pagamento/cobrança, acesso externo de clientes, integração com e-mail/WhatsApp.
+cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e nuvem.
 
 ## 3. Módulos
 
@@ -29,7 +31,8 @@ pagamento/cobrança, acesso externo de clientes, integração com e-mail/WhatsAp
 - Login com usuário e senha.
 - Dois perfis: **administrador** e **usuário**. Os dois enxergam e operam tudo igual, exceto
   que **só o administrador cria, edita, desativa usuários** e redefine senhas.
-- Sempre existe ao menos um administrador ativo (o primeiro é criado na instalação).
+- A instalação já vem com **um administrador padrão** (senha provisória, troca obrigatória no
+  primeiro acesso). Sempre existe ao menos um administrador ativo.
 
 ### 3.2 Produtos
 - Categoria, nome, descrição, foto opcional, observações.
@@ -37,56 +40,83 @@ pagamento/cobrança, acesso externo de clientes, integração com e-mail/WhatsAp
 - Dois modos de controle, definidos no cadastro do produto:
   - **Por unidade**: cada item físico é uma *unidade* com código interno próprio
     (ex.: `P-0001-003`), **patrimônio opcional** (nem todo produto tem), estado
-    (disponível, locada, manutenção, baixada).
+    (disponível, manutenção, baixada).
   - **Por quantidade**: o produto tem uma quantidade total em estoque; disponível = total
-    menos o que está em contratos ativos.
+    menos o que está reservado ou locado.
 - **Preços por período** (diária, semanal, mensal) opcionais: servem de **sugestão** no
   orçamento, sempre editável.
 - Produto inativo não aparece em orçamento novo, mas mantém histórico.
 
-### 3.3 Clientes
+### 3.3 Clientes e a pasta do cliente
 - Tipo **PF** (CPF) ou **PJ** (CNPJ); documento único no sistema.
 - **PJ**: informa o CNPJ e o sistema busca razão social, nome fantasia, situação cadastral,
   CNAE, endereço, telefone, e-mail e quadro societário (quando a API devolver). Tudo fica
   editável e o usuário confirma antes de salvar. Se a API falhar ou estiver sem internet,
-  cadastro manual segue funcionando.
+  o cadastro manual segue funcionando.
 - **PF**: nome, CPF (validação dos dígitos, **sem consulta externa**: não existe API pública
-  gratuita para isso), RG opcional, endereço, telefone, e-mail.
-- Contatos adicionais e observações. Histórico de orçamentos e contratos do cliente.
-- Cliente com contrato ou orçamento vinculado não é excluído, só desativado.
+  gratuita), RG opcional, endereço, telefone, e-mail.
+- Contatos adicionais e observações.
+- **Pasta do cliente** (tela do cliente): linha do tempo com todo o histórico, por exemplo
+  "Orçamento ORC-2026-0007 gerado em 12/10/2026", "Contrato CTR-2026-0003 gerado em 20/10/2026",
+  "PDF assinado anexado em 22/10/2026", com acesso direto aos PDFs de cada item. É daqui que o
+  usuário inicia um novo orçamento para aquele cliente.
+- Cliente com orçamento ou contrato vinculado não é excluído, só desativado.
 
 ### 3.4 Orçamentos
 - Cliente, validade do orçamento, período de locação (início e fim previstos), observações.
 - Itens: produto, quantidade (ou unidades específicas, nos produtos por unidade), período,
   valor unitário (sugerido pela tabela, editável), desconto opcional.
 - **Disponibilidade na hora**: ao adicionar um produto o sistema mostra quantos estão livres
-  no período escolhido, considerando os contratos ativos. Não deixa passar da disponibilidade.
+  no período escolhido e não deixa passar da disponibilidade.
+- **Reserva de estoque opcional**: ao gerar, o usuário marca *"Reservar estoque até a validade
+  do orçamento"* ou não. Com reserva, as quantidades/unidades ficam indisponíveis para outros
+  orçamentos e contratos no período, até a validade. A reserva termina quando o orçamento é
+  recusado, expira, é cancelado ou vira contrato (o contrato assume a retenção). O usuário
+  também pode liberar a reserva manualmente.
 - Totais calculados pelo sistema (centavos, sem erro de arredondamento).
-- Status: `rascunho` → `emitido` → `aprovado` | `recusado` | `expirado`.
-- **PDF do orçamento** com identidade da empresa (logotipo e dados configuráveis).
+- Status: `rascunho` → `gerado` → `aprovado` | `recusado` | `expirado`.
+- **PDF do orçamento** com os dados da empresa (se preenchidos). Gerar de novo cria uma nova
+  versão; a mais recente fica disponível para download e as anteriores ficam no histórico.
 - Orçamento aprovado pode ser **convertido em contrato** com um clique.
 
 ### 3.5 Modelos de contrato
-- Cadastro de **modelos** (texto formatado) com **campos variáveis** entre marcadores,
-  por exemplo `{{cliente.nome}}`, `{{cliente.documento}}`, `{{cliente.endereco}}`,
-  `{{contrato.data_inicio}}`, `{{contrato.data_fim}}`, `{{contrato.valor_total}}`,
-  `{{tabela_itens}}`, `{{empresa.razao_social}}`.
-- Editor com inserção de campos por menu (ninguém precisa decorar a sintaxe) e **pré-visualização**
-  com dados fictícios.
-- Validação ao salvar: avisa de campo desconhecido ou mal fechado.
-- Modelos podem ser duplicados e desativados; o contrato guarda um **retrato** do texto usado,
-  então editar o modelo depois **não altera** contratos já emitidos.
+- **Modelo padrão que já vem instalado**: contrato de **locação de equipamentos de obra**,
+  genérico e básico (partes, objeto e lista de equipamentos, prazo, valor e forma de pagamento,
+  obrigações do locador e do locatário, uso e conservação, devolução, multa por atraso, caução,
+  responsabilidade por danos/perda/roubo, rescisão, foro e assinaturas). O texto é uma base
+  genérica e deve passar por **revisão jurídica** do cliente antes do uso real.
+- O usuário pode **criar quantos modelos quiser** (do zero ou duplicando outro) e desativar
+  os que não usa. O modelo é **escolhido no momento de gerar o contrato**.
+- Modelos têm **campos variáveis** entre marcadores, por exemplo `{{cliente.nome}}`,
+  `{{cliente.documento}}`, `{{cliente.endereco}}`, `{{contrato.data_inicio}}`,
+  `{{contrato.data_fim}}`, `{{contrato.valor_total}}`, `{{contrato.multa_atraso}}`,
+  `{{contrato.caucao}}`, `{{tabela_itens}}`, `{{empresa.razao_social}}`.
+- Editor com inserção de campos por menu (ninguém decora a sintaxe) e **pré-visualização** com
+  dados fictícios. Avisa ao salvar sobre campo desconhecido ou mal fechado.
+- O contrato guarda um **retrato** do texto do modelo usado: editar o modelo depois **não
+  altera** contratos já gerados.
 
 ### 3.6 Contratos
-- Criado a partir de um orçamento aprovado (ou direto, sem orçamento) + um modelo.
+- Criado a partir de um orçamento aprovado (ou direto, sem orçamento), num **passo a passo**
+  antes de gerar o PDF:
+  1. **Modelo**: escolher qual modelo usar.
+  2. **Condições**: preencher **multa por atraso** (percentual ou valor), **juros** de mora,
+     **caução** (valor e forma de devolução) e outras condições/observações. Tudo opcional,
+     com valores padrão sugeridos que a empresa pode configurar.
+  3. **Revisão**: conferir cliente, itens, período, valores e a pré-visualização do texto.
+  4. **Gerar PDF.**
 - Dados do contrato: cliente, itens alocados, período (início e **vencimento**), valor,
-  observações.
-- **PDF do contrato** gerado a partir do modelo, com os campos substituídos.
-- Status: `rascunho` → `emitido` (PDF gerado, aguardando assinatura) → `ativo` → `encerrado`
-  | `cancelado`. Só contratos `ativo` seguram estoque.
-- **Alocação de estoque**: ao ativar, as unidades/quantidades ficam indisponíveis no período.
-  Ao encerrar ou cancelar, voltam a ficar disponíveis.
-- Renovação: cria novo período no mesmo contrato (ou novo contrato derivado) mantendo histórico.
+  condições (multa, juros, caução), observações.
+- Status: `rascunho` → `gerado` (PDF pronto, aguardando assinatura) → `ativo` (assinado, em
+  vigor) → `encerrado` | `cancelado`. Contratos `gerado` e `ativo` seguram estoque; encerrar
+  ou cancelar libera.
+- **PDFs do contrato**:
+  - O PDF **sem assinatura** é gerado pelo sistema; a versão mais recente fica sempre
+    disponível para download (versões anteriores no histórico).
+  - Anexar o **PDF assinado é opcional**. Pode anexar mais de uma vez (por exemplo, se refizer
+    a assinatura): o sistema mantém **os dois lados**, a versão sem assinatura e a assinada, e
+    a assinada mais recente fica em destaque, com as anteriores no histórico.
+- Renovação: cria novo período no mesmo contrato mantendo histórico.
 
 ### 3.7 Avisos de vencimento
 - Todo dia o sistema verifica os contratos `ativo` e gera um aviso em cada **marco** de
@@ -95,67 +125,76 @@ pagamento/cobrança, acesso externo de clientes, integração com e-mail/WhatsAp
 - Os marcos são **configuráveis** pelo administrador.
 - Os avisos aparecem **só dentro do sistema**: sino de notificações no topo, contador de não
   lidas e um painel "Contratos a vencer" ordenado por urgência (cores por faixa).
-- Cada marco gera **um único aviso** por contrato (sem repetir a cada abertura do sistema).
-  Se o vencimento muda (renovação), os marcos são recalculados.
-- Se o sistema ficou desligado em algum marco, na próxima abertura mostra o aviso do marco
+- Cada marco gera **um único aviso** por contrato. Se o vencimento muda (renovação), os marcos
+  são recalculados.
+- Se o sistema ficou desligado em algum marco, na próxima abertura mostra só o aviso do marco
   mais urgente que passou, sem inundar de avisos atrasados.
 
-### 3.8 Configurações da empresa
-- Dados que saem nos PDFs: razão social, CNPJ, endereço, telefone, e-mail, logotipo, rodapé.
-- Marcos de aviso, validade padrão de orçamento, prefixos de numeração.
+### 3.8 Dados da empresa (opcional)
+- A empresa do cliente **não é obrigada** a preencher nada para usar o sistema. A instalação
+  vem **"crua"**: campos vazios com texto de exemplo (placeholder) e sem logotipo.
+- Em **Configurações**, o cliente preenche por conta própria: razão social, CNPJ, endereço,
+  telefone, e-mail, **logotipo** e rodapé dos PDFs. Pode ajudar na implantação, mas a
+  responsabilidade é do cliente.
+- Enquanto não preenchido, o PDF sai sem cabeçalho de empresa (ou com o texto de exemplo
+  claramente marcado) e o sistema mostra um lembrete discreto para completar os dados.
+- Outras configurações: marcos de aviso, validade padrão de orçamento, valores padrão de
+  multa/juros/caução, prefixos de numeração.
 
 ### 3.9 Auditoria simples
-- Registro de quem criou/alterou orçamento, contrato e usuário e quando (para apuração futura).
+- Registro de quem criou/alterou orçamento, contrato e usuário e quando.
 
 ## 4. Regras de negócio importantes
 
-- **Disponibilidade** = estoque total (ou unidades não baixadas/em manutenção) menos o alocado
-  em contratos `ativo` que **se sobrepõem** ao período consultado.
-- Orçamento **não reserva** estoque (ver decisões em aberto).
+- **Estoque indisponível** num período = o que está em contratos `gerado`/`ativo` **mais** o que
+  está em orçamentos `gerado` com **reserva ativa**, desde que o período se sobreponha.
+- Orçamento **sem** reserva não segura nada: só mostra a disponibilidade do momento.
 - Numeração sequencial e legível: `ORC-2026-0001`, `CTR-2026-0001`, reiniciando por ano.
-- PDF emitido é **imutável**: se mudar algo, gera nova versão e mantém a anterior.
-- Valores sempre em **centavos** no banco e formatados em R$ na tela e no PDF.
+- PDF gerado é **imutável**: gerar de novo cria nova versão e mantém a anterior.
+- Valores sempre em **centavos** no banco, formatados em R$ na tela e no PDF.
 - Documentos (CPF/CNPJ) guardados só com dígitos e exibidos com máscara.
+- Multa, juros e caução são definidos **antes** de gerar o contrato e viram campos do texto.
 
-## 5. Decisões já tomadas
+## 5. Decisões tomadas
 
 | Tema | Decisão |
 | --- | --- |
 | Plataforma | Web (React) primeiro; Electron só se for preciso virar desktop |
 | Rede | Uso interno, sem preocupação com domínio ou exposição pública |
 | Banco | SQLite local; estrutura pensada para migrar para Postgres/Supabase depois |
+| Backup / nuvem | Fora do escopo por decisão do cliente; tudo local |
 | Perfis | Administrador e usuário; só o administrador gerencia usuários |
 | Estoque | Por unidade **e** por quantidade; todo produto com código interno |
 | Preço | Tabela por período como sugestão, editável no orçamento |
+| Reserva de estoque | **Opcional**, escolhida ao gerar cada orçamento |
+| Orçamento | Só é **gerado** (PDF); o sistema não envia |
+| Pasta do cliente | Histórico completo de orçamentos, contratos e anexos por cliente |
+| Contrato | Passo a passo: modelo → multa/atraso/caução → revisão → PDF |
+| Modelos | Um padrão de **equipamentos de obra** instalado + quantos outros o usuário criar |
+| PDF assinado | Anexo **opcional**; guarda a versão sem assinatura e a assinada |
+| Dados da empresa | Opcionais; instalação crua com placeholders; cliente preenche |
 | Avisos | Só dentro do sistema |
 | Assinatura | Fora do sistema; sem nota fiscal |
 | Consulta CNPJ | API pública (ver `arquitetura.md`); CPF só validação local |
 
-## 6. Decisões em aberto
+## 6. Pendências
 
-1. **Orçamento reserva estoque?** Proposta atual: não; só o contrato `ativo` segura estoque,
-   e o orçamento mostra a disponibilidade no momento. Se o cliente quiser reserva, vira uma
-   etapa "reservado" com prazo.
-2. **Guardar o PDF assinado?** Proposta: permitir anexar o PDF/foto do contrato assinado ao
-   contrato (fica em pasta local, fora do git).
-3. **Multa/atraso, caução e cobrança** entram em algum momento? Hoje estão fora.
-4. **Logotipo e dados da empresa** do cliente: aguardando o material.
-5. **Texto dos contratos**: o cliente já tem modelos em Word/PDF? Eles viram a base dos
-   modelos iniciais (e o jurídico dele deve revisar).
-6. **Backup**: onde fica a cópia do banco SQLite (pasta de rede, pen drive, nuvem)?
-   Precisa de rotina automática.
+1. **Texto do modelo padrão**: redigir o contrato genérico de equipamentos de obra (etapa 5) e
+   sugerir ao cliente a revisão por advogado.
+2. **Valores padrão** de multa, juros e caução: o cliente informa os que usa hoje.
+3. **Logotipo e dados da empresa**: por conta do cliente, em Configurações.
 
 ## 7. Roadmap
 
 | Etapa | Entrega |
 | --- | --- |
-| 0 | Planejamento e documentos (esta etapa) |
-| 1 | Esqueleto: monorepo, API, front, banco e migrations, login, perfis e usuários |
+| 0 | Planejamento e documentos |
+| 1 | Esqueleto: monorepo, API, front, banco e migrations, login, administrador padrão, usuários |
 | 2 | Cadastro de produtos (unidade/quantidade, preços, códigos internos) |
-| 3 | Cadastro de clientes + consulta de CNPJ + validação de CPF |
-| 4 | Orçamentos: itens, disponibilidade, totais e PDF |
-| 5 | Modelos de contrato e geração do PDF do contrato |
-| 6 | Contratos: status, alocação de estoque, renovação, anexo do assinado |
+| 3 | Clientes: cadastro, consulta de CNPJ, validação de CPF e pasta do cliente |
+| 4 | Orçamentos: itens, disponibilidade, reserva opcional, totais e PDF |
+| 5 | Modelos de contrato (padrão de equipamentos de obra + editor) e geração do PDF |
+| 6 | Contratos: passo a passo, condições, status, estoque, PDF assinado |
 | 7 | Avisos de vencimento: agendador, sino e painel |
-| 8 | Configurações da empresa, auditoria, backup |
-| 9 | Empacotamento (instalador/serviço no Windows ou Electron) e homologação com o cliente |
+| 8 | Dados da empresa, configurações padrão e auditoria |
+| 9 | Empacotamento (serviço no Windows ou Electron) e homologação com o cliente |
