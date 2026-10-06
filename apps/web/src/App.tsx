@@ -5,6 +5,9 @@ import { useSessao } from '@/lib/sessao';
 import { Inicio } from '@/paginas/Inicio';
 import { Login } from '@/paginas/Login';
 import { TrocarSenha } from '@/paginas/TrocarSenha';
+import { DetalheCliente } from '@/paginas/clientes/DetalheCliente';
+import { FormCliente } from '@/paginas/clientes/FormCliente';
+import { ListaClientes } from '@/paginas/clientes/ListaClientes';
 import { DetalheProduto } from '@/paginas/produtos/DetalheProduto';
 import { FormProduto } from '@/paginas/produtos/FormProduto';
 import { ListaProdutos } from '@/paginas/produtos/ListaProdutos';
@@ -37,6 +40,10 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
+        <Route path="clientes" element={<ListaClientes />} />
+        <Route path="clientes/novo" element={<FormCliente />} />
+        <Route path="clientes/:id" element={<DetalheCliente />} />
+        <Route path="clientes/:id/editar" element={<FormCliente />} />
         <Route path="produtos" element={<ListaProdutos />} />
         <Route path="produtos/novo" element={<FormProduto />} />
         <Route path="produtos/:id" element={<DetalheProduto />} />

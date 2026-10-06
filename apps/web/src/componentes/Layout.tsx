@@ -1,4 +1,4 @@
-import { KeyRound, LayoutDashboard, LogOut, Package, Users, Warehouse, type LucideIcon } from 'lucide-react';
+import { Contact, KeyRound, LayoutDashboard, LogOut, Package, Users, Warehouse, type LucideIcon } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useSessao } from '@/lib/sessao';
@@ -14,6 +14,7 @@ interface Item {
 
 const ITENS: Item[] = [
   { para: '/', rotulo: 'Início', icone: LayoutDashboard, fim: true },
+  { para: '/clientes', rotulo: 'Clientes', icone: Contact },
   { para: '/produtos', rotulo: 'Produtos', icone: Package },
   { para: '/usuarios', rotulo: 'Usuários', icone: Users, soAdmin: true },
 ];
