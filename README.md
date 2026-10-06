@@ -9,8 +9,9 @@ contratos estão perto de vencer.
 - Feito para escalar: hoje 1 usuário, mas pronto para mais usuários, mais dados e outro banco
 - Banco SQLite local; estrutura preparada para migrar para Postgres/Supabase no futuro
 - Dois perfis: administrador e usuário
-- Orçamento com reserva de estoque opcional, pasta com o histórico de cada cliente, contrato
-  em passo a passo (modelo, multa/atraso/caução) e PDF assinado como anexo opcional
+- Orçamento com reserva de estoque opcional, período pelo calendário (com cálculo automático),
+  pasta com o histórico de cada cliente, contrato em passo a passo (modelo, multa/atraso/caução)
+  e PDF assinado como anexo opcional (anexar ativa o contrato; há também o botão de ativar)
 
 > Status: **planejamento**. Ainda não há código; os documentos abaixo definem o escopo.
 

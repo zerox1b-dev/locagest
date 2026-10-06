@@ -6,24 +6,29 @@ Cliente com negócio de **locação de equipamentos** (a maioria, equipamentos d
 de controle interno: o que tem para alugar, o que já está alugado, para quem, por quanto tempo e
 quando cada contrato vence. Hoje isso não tem sistema. O programa roda **internamente** na
 empresa, então não há preocupação com domínio, hospedagem pública ou acesso externo. Tudo é
-**local** (SQLite); sem nuvem e sem rotina de backup por decisão do cliente.
+**local** (SQLite); sem nuvem e sem rotina de backup, por decisão do cliente (que pode ser revista no futuro).
 
 ## 2. Fluxo principal
 
 1. **Produtos**: o cliente cadastra tudo o que tem para locação.
 2. **Cliente**: quando alguém quer alugar, busca pelo CPF/CNPJ. Se não existe, cadastra na hora
    (CNPJ preenche sozinho via API pública). Cada cliente tem sua **pasta** com todo o histórico.
-3. **Orçamento**: escolhe os produtos, vê quantos estão **disponíveis** no período, define
-   quantidade e valores e **gera o PDF**. Na hora de gerar, decide se **reserva o estoque** ou não.
-   O orçamento é só *gerado* (baixado/impresso); o sistema não envia nada.
+3. **Orçamento**: escolhe o período num **calendário** e os produtos, vê quantos estão
+   **disponíveis**, define quantidade e valores (com cálculo de período automático, se quiser) e
+   **gera o PDF**. Na hora de gerar, o sistema **pergunta se quer reservar o estoque**: sim
+   reserva, não deixa livre. O orçamento é só *gerado* (baixado/impresso); o sistema não envia nada.
 4. **Contrato**: se o cliente seguir, o orçamento vira contrato num passo a passo: escolhe o
-   **modelo**, define **multa, atraso e caução**, revisa e **gera o PDF**.
-5. **Assinatura**: feita **fora** do sistema. Depois, se quiser, anexa o **PDF assinado** ao contrato.
+   **modelo**, define **multa, atraso e caução**, revisa e **gera o PDF**. O contrato também pode
+   ser criado **direto, sem orçamento**. Ao gerar o PDF, o estoque já fica **reservado**.
+5. **Assinatura e ativação**: a assinatura é feita **fora** do sistema. Depois, o contrato é
+   **ativado**: anexar o **PDF assinado** ativa sozinho; como o anexo é opcional, também há o
+   botão **Ativar contrato**.
 6. **Acompanhamento**: o contrato fica ativo e o sistema **avisa** quando se aproxima do
    vencimento.
 
 Fora de escopo (por enquanto): emissão de nota fiscal, assinatura eletrônica dentro do sistema,
-cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e nuvem.
+cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, nuvem e **backup** (o cliente optou por não ter backup por enquanto; pode ser
+revisto).
 
 ## 3. Módulos
 
@@ -39,12 +44,20 @@ cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e n
 - **Código interno** gerado pelo sistema, sequencial (ex.: `P-0001`), imutável.
 - Dois modos de controle, definidos no cadastro do produto:
   - **Por unidade**: cada item físico é uma *unidade* com código interno próprio
-    (ex.: `P-0001-003`), **patrimônio opcional** (nem todo produto tem), estado
-    (disponível, manutenção, baixada).
-  - **Por quantidade**: o produto tem uma quantidade total em estoque; disponível = total
-    menos o que está reservado ou locado.
-- **Preços por período** (diária, semanal, mensal) opcionais: servem de **sugestão** no
-  orçamento, sempre editável.
+    (ex.: `P-0001-003`), gerado pelo sistema assim que o equipamento entra. O **patrimônio** da
+    empresa é informado pelo cliente no cadastro (opcional) e **não substitui** o código interno,
+    que é o que o sistema usa. Estado: disponível, manutenção ou baixada.
+  - **Por quantidade**: o produto tem uma quantidade total em estoque, com lançamentos de
+    manutenção e baixa por quantidade; disponível = total menos manutenção, baixa, reservado e
+    locado.
+- **Manutenção e baixa**: ao receber o equipamento de volta, o usuário pode mandá-lo para
+  **manutenção** (aparece assim no inventário até voltar) ou dar **baixa** (não existe mais).
+  Baixa **não apaga** nada: o item continua no inventário como "baixada" e no histórico.
+- **Excluir**: existe a opção de excluir equipamento, mas só para o que **nunca** foi usado em
+  orçamento ou contrato. Com histórico, só dá para dar baixa, para não quebrar documentos antigos.
+- **Preços por período** (diária, semanal, mensal) opcionais, definidos no cadastro: são a
+  **tabela base** do equipamento. Ao montar orçamento ou contrato, a tabela é copiada para o
+  item e pode ser **editada ali**, só para aquele documento (não altera o cadastro).
 - Produto inativo não aparece em orçamento novo, mas mantém histórico.
 
 ### 3.3 Clientes e a pasta do cliente
@@ -63,16 +76,26 @@ cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e n
 - Cliente com orçamento ou contrato vinculado não é excluído, só desativado.
 
 ### 3.4 Orçamentos
-- Cliente, validade do orçamento, período de locação (início e fim previstos), observações.
-- Itens: produto, quantidade (ou unidades específicas, nos produtos por unidade), período,
-  valor unitário (sugerido pela tabela, editável), desconto opcional.
+- Cliente, validade do orçamento, período de locação (início e fim previstos) escolhido num
+  **calendário** ("de tal dia até tal dia"), observações.
+- Itens: produto, quantidade (ou unidades específicas, nos produtos por unidade), **composição
+  do período** com seus valores e desconto opcional. O período pode **misturar** mensal,
+  semanal e diária (ex.: 45 dias = 1 mês + 2 semanas + 1 dia). Dois modos:
+  - **Período automático** (botão): o sistema divide o intervalo do calendário em meses de
+    calendário (30 ou 31 dias, conforme o mês), semanas de 7 dias e dias avulsos, e calcula o
+    valor com a tabela de preços do item.
+  - **Manual**: o usuário escolhe quantos meses, semanas e dias cobrar, partindo dos valores
+    da tabela base.
+  Nos dois modos a tabela de preços do item é **editável** antes de gerar.
 - **Disponibilidade na hora**: ao adicionar um produto o sistema mostra quantos estão livres
   no período escolhido e não deixa passar da disponibilidade.
-- **Reserva de estoque opcional**: ao gerar, o usuário marca *"Reservar estoque até a validade
-  do orçamento"* ou não. Com reserva, as quantidades/unidades ficam indisponíveis para outros
+- **Reserva de estoque opcional**: ao gerar, o sistema **pergunta** *"Reservar estoque até a
+  validade do orçamento?"* (pergunta simples ao lado do botão de gerar). **Sim** reserva; **não**
+  não reserva nada. Com reserva, as quantidades/unidades ficam indisponíveis para outros
   orçamentos e contratos no período, até a validade. A reserva termina quando o orçamento é
-  recusado, expira, é cancelado ou vira contrato (o contrato assume a retenção). O usuário
-  também pode liberar a reserva manualmente.
+  recusado, expira, é cancelado ou vira contrato (o contrato assume a retenção); orçamento
+  `aprovado` e ainda não convertido **mantém** a reserva. O usuário também pode liberar a
+  reserva manualmente.
 - Totais calculados pelo sistema (centavos, sem erro de arredondamento).
 - Status: `rascunho` → `gerado` → `aprovado` | `recusado` | `expirado`.
 - **PDF do orçamento** com os dados da empresa (se preenchidos). Gerar de novo cria uma nova
@@ -97,8 +120,9 @@ cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e n
   altera** contratos já gerados.
 
 ### 3.6 Contratos
-- Criado a partir de um orçamento aprovado (ou direto, sem orçamento), num **passo a passo**
-  antes de gerar o PDF:
+- Criado a partir de um orçamento aprovado ou **direto, sem orçamento** (o orçamento não é
+  obrigatório), num **passo a passo** antes de gerar o PDF. O período segue o calendário e a
+  composição de itens e valores funciona como no orçamento (automática ou manual, editável):
   1. **Modelo**: escolher qual modelo usar.
   2. **Condições**: preencher **multa por atraso** (percentual ou valor), **juros** de mora,
      **caução** (valor e forma de devolução) e outras condições/observações. Tudo opcional,
@@ -108,8 +132,13 @@ cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e n
 - Dados do contrato: cliente, itens alocados, período (início e **vencimento**), valor,
   condições (multa, juros, caução), observações.
 - Status: `rascunho` → `gerado` (PDF pronto, aguardando assinatura) → `ativo` (assinado, em
-  vigor) → `encerrado` | `cancelado`. Contratos `gerado` e `ativo` seguram estoque; encerrar
-  ou cancelar libera.
+  vigor) → `encerrado` | `cancelado`. Contratos `gerado` e `ativo` seguram estoque: a reserva
+  acontece **ao gerar o PDF**; encerrar ou cancelar libera.
+- **Ativação**: depois de gerado, aparece a opção de ativar. Anexar o PDF assinado ativa o
+  contrato automaticamente; como o anexo é opcional, também existe o botão **Ativar contrato**.
+  Só contratos `ativo` geram aviso de vencimento.
+- Ao **encerrar** (equipamento devolvido), o usuário pode marcar os itens que precisam de
+  manutenção ou baixa.
 - **PDFs do contrato**:
   - O PDF **sem assinatura** é gerado pelo sistema; a versão mais recente fica sempre
     disponível para download (versões anteriores no histórico).
@@ -147,7 +176,9 @@ cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e n
 ## 4. Regras de negócio importantes
 
 - **Estoque indisponível** num período = o que está em contratos `gerado`/`ativo` **mais** o que
-  está em orçamentos `gerado` com **reserva ativa**, desde que o período se sobreponha.
+  está em orçamentos `gerado` ou `aprovado` com **reserva ativa**, desde que o período se sobreponha.
+- **Período** sempre segue o calendário: escolhido por data inicial e final, e dividido em
+  meses de calendário, semanas de 7 dias e dias avulsos (ver `arquitetura.md`).
 - Orçamento **sem** reserva não segura nada: só mostra a disponibilidade do momento.
 - Numeração sequencial e legível: `ORC-2026-0001`, `CTR-2026-0001`, reiniciando por ano.
 - PDF gerado é **imutável**: gerar de novo cria nova versão e mantém a anterior.
@@ -164,11 +195,16 @@ cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e n
 | PDF | Chromium (Playwright): precisa ficar idêntico à tela |
 | Rede | Uso interno, sem preocupação com domínio ou exposição pública |
 | Banco | SQLite local; estrutura pensada para migrar para Postgres/Supabase depois |
-| Backup / nuvem | Fora do escopo por decisão do cliente; tudo local |
+| Backup / nuvem | Fora do escopo por decisão do cliente (pode ser revisto no futuro); tudo local |
 | Perfis | Administrador e usuário; só o administrador gerencia usuários |
 | Estoque | Por unidade **e** por quantidade; todo produto com código interno |
 | Preço | Tabela por período como sugestão, editável no orçamento |
-| Reserva de estoque | **Opcional**, escolhida ao gerar cada orçamento |
+| Reserva de estoque | **Opcional** no orçamento (o sistema pergunta ao gerar); no contrato, reserva ao gerar o PDF |
+| Ativação do contrato | Botão **Ativar contrato** ou anexar o PDF assinado (ativa sozinho) |
+| Período e preço | Calendário (data inicial e final); mistura de mensal/semanal/diária; modo automático ou manual; tabela de preços editável por item |
+| Patrimônio | Informado pelo cliente (opcional); o código interno do sistema é independente |
+| Manutenção / baixa / exclusão | Manutenção e baixa mantêm o item no inventário; excluir só o que nunca teve uso |
+| Contrato sem orçamento | Permitido; orçamento não é obrigatório |
 | Orçamento | Só é **gerado** (PDF); o sistema não envia |
 | Pasta do cliente | Histórico completo de orçamentos, contratos e anexos por cliente |
 | Contrato | Passo a passo: modelo → multa/atraso/caução → revisão → PDF |
@@ -185,6 +221,11 @@ cobrança/pagamento, acesso externo de clientes, e-mail/WhatsApp, **backup** e n
    sugerir ao cliente a revisão por advogado.
 2. **Valores padrão** de multa, juros e caução: o cliente informa os que usa hoje.
 3. **Logotipo e dados da empresa**: por conta do cliente, em Configurações.
+4. **Contagem de dias do período**: definir se o dia final conta (ex.: 1/4 a 16/4 são 15 ou 16
+   diárias), porque isso muda o cálculo automático e o valor cobrado.
+5. **Stack**: aguardando confirmação do `arquitetura.md` §1 antes da etapa 1.
+6. **Backup**: o cliente optou por não ter; tentar convencê-lo no futuro. Nada a fazer no código
+   agora, a pasta de dados já fica num caminho único.
 
 ## 7. Roadmap
 

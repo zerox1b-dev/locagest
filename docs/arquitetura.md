@@ -97,7 +97,12 @@ documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
 - **unidades**: id, produto_id, codigo (`P-0001-003`, único), patrimonio (opcional, único
   quando preenchido), estado (`disponivel` | `manutencao` | `baixada`), observacoes.
   As condições "reservada" e "locada" **não são gravadas**: são derivadas de orçamentos com
-  reserva ativa e de contratos `gerado`/`ativo`.
+  reserva ativa e de contratos `gerado`/`ativo`. O `patrimonio` é o número da empresa, informado
+  pelo cliente; o `codigo` é o identificador interno do sistema. Unidade já usada em orçamento
+  ou contrato não é excluída fisicamente: só passa para `baixada`.
+- **estoque_ajustes** (só produtos por `quantidade`): id, produto_id, tipo (`manutencao` |
+  `volta_manutencao` | `baixa`), quantidade, observacoes, criado_por, criado_em. Manutenção em
+  aberto e baixas saem da quantidade disponível.
 - **clientes**: id, tipo (`PF` | `PJ`), documento (único), nome_razao_social, nome_fantasia,
   rg, situacao_cadastral, cnae, dados_cnpj_json (resposta original), consultado_em,
   email, telefone, ativo, observacoes.
@@ -109,20 +114,27 @@ documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
   `aprovado` | `recusado` | `expirado`), validade_ate, inicio_previsto, fim_previsto,
   observacoes, subtotal_centavos, desconto_centavos, total_centavos, criado_por,
   **reserva_estoque** (booleano, escolhido ao gerar), **reserva_liberada_em** (liberação manual).
-  A reserva está ativa quando `status = 'gerado'`, `reserva_estoque = 1`, `reserva_liberada_em`
-  é nulo e `hoje <= validade_ate`.
-- **orcamento_itens**: id, orcamento_id, produto_id, quantidade, periodo, valor_unitario_centavos,
-  desconto_centavos. Para produtos por unidade, **orcamento_item_unidades** (item_id, unidade_id)
-  quando o usuário escolhe unidades específicas.
+  A reserva está ativa quando `status IN ('gerado', 'aprovado')`, `reserva_estoque = 1`,
+  `reserva_liberada_em` é nulo e `hoje <= validade_ate`. O período (início e fim) é escolhido
+  no calendário.
+- **orcamento_itens**: id, orcamento_id, produto_id, quantidade, desconto_centavos. O preço fica
+  na **composição do período**, em **orcamento_item_periodos** (item_id, periodo
+  `diaria` | `semanal` | `mensal`, quantidade_periodos, valor_unitario_centavos): por exemplo,
+  1 mensal + 2 semanais + 1 diária, com a tabela de preços já editada para aquele item (copiada
+  de `produto_precos`, sem alterar o cadastro). Total do item = quantidade × soma(quantidade_periodos
+  × valor_unitario) − desconto. Para produtos por unidade, **orcamento_item_unidades**
+  (item_id, unidade_id) quando o usuário escolhe unidades específicas.
 - **modelos_contrato**: id, nome, corpo (HTML com `{{campos}}`), ativo, versao.
 - **contratos**: id, numero (`CTR-2026-0001`), cliente_id, orcamento_id (opcional), modelo_id,
   corpo_retrato (texto do modelo no momento da geração), status (`rascunho` | `gerado` |
   `ativo` | `encerrado` | `cancelado`), inicio_em, vencimento_em, total_centavos, observacoes,
-  criado_por. **Condições**, preenchidas antes de gerar: multa_atraso_tipo (`percentual` |
+  criado_por, **ativado_em**, **ativado_via** (`manual` | `pdf_assinado`). Pode existir sem
+  orçamento (`orcamento_id` nulo). A reserva de estoque vale desde `gerado`. **Condições**, preenchidas antes de gerar: multa_atraso_tipo (`percentual` |
   `valor`), multa_atraso_valor, juros_mora_percentual_mes, caucao_centavos, caucao_condicoes,
   condicoes_extras.
-- **contrato_itens**: id, contrato_id, produto_id, quantidade, valor_unitario_centavos,
-  periodo, + **contrato_item_unidades** (contrato_item_id, unidade_id).
+- **contrato_itens**: id, contrato_id, produto_id, quantidade, desconto_centavos, + a
+  composição do período em **contrato_item_periodos** (mesmos campos de `orcamento_item_periodos`)
+  + **contrato_item_unidades** (contrato_item_id, unidade_id).
 - **documentos_gerados**: id, tipo (`orcamento` | `contrato` | `contrato_assinado`),
   referencia_id, versao, caminho, nome_original (anexos), hash, gerado_em, gerado_por.
   Arquivo gerado ou anexado **nunca é sobrescrito**: cada novo vira uma nova versão do mesmo
@@ -148,6 +160,7 @@ Para produto por **quantidade** no período `[ini, fim]`:
 
 ```
 disponivel = produto.quantidade_total
+           - estoque_ajustes (manutenção em aberto + baixas)
            - soma(contrato_itens.quantidade)
              dos contratos 'gerado' ou 'ativo' cujo [inicio_em, vencimento_em] se sobrepõe a [ini, fim]
            - soma(orcamento_itens.quantidade)
@@ -165,10 +178,24 @@ Expiração de reserva é calculada pela data (`hoje <= validade_ate`), sem depe
 Essa lógica fica em um único serviço, com testes cobrindo os casos de borda (mesmo dia,
 contrato vencido não encerrado, renovação, reserva expirada, edição do próprio registro).
 
+### Composição do período (automática)
+
+Função pura em `packages/shared`, usada pelo front (para mostrar) e pela API (para validar):
+
+1. Entrada: data inicial e data final escolhidas no calendário (convenção de contagem do dia
+   final em aberto, ver `plano.md` §6).
+2. **Meses**: quantos meses de calendário cabem a partir da data inicial (de 5/1 a 5/2 é 1 mês
+   de 31 dias; de 5/2 a 5/3 é 1 mês de 28 dias).
+3. O que sobra vira **semanas** de 7 dias, e o resto vira **diárias**.
+4. Exemplo: 45 dias a partir de 1/4 = 1 mensal (30) + 2 semanais (14) + 1 diária.
+5. O resultado é só uma sugestão: no modo manual o usuário monta a composição à mão e, nos dois
+   modos, edita os preços do item antes de gerar.
+
 ## 4. Avisos de vencimento (como funciona)
 
 1. Ao iniciar a API e **uma vez por dia** (ex.: 06:00), roda `verificarVencimentos()`.
-2. Para cada contrato `ativo`, calcula `dias_restantes = vencimento_em - hoje`.
+2. Para cada contrato `ativo` (ativado pelo botão ou ao anexar o PDF assinado; contrato só
+   `gerado` não avisa), calcula `dias_restantes = vencimento_em - hoje`.
 3. Para cada marco configurado (30, 15, 7, 5, 3, 2, 1, 0) ainda **não gerado**:
    se `dias_restantes <= marco`, insere um registro em `avisos_vencimento`. Se vários marcos
    ficaram para trás (sistema desligado), grava só o mais urgente e marca os anteriores como
@@ -193,7 +220,7 @@ contrato vencido não encerrado, renovação, reserva expirada, edição do pró
   assinado anexado pelo usuário segue o mesmo caminho, como tipo `contrato_assinado`
   (aceita PDF e imagem; limite de tamanho configurável).
 - `storage/` e o `.db` ficam fora do git. **Sem rotina de backup** por decisão do cliente
-  (tudo local); a pasta de dados fica num caminho único e fácil de localizar caso o cliente
+  (tudo local, por enquanto; ele pode aderir depois); a pasta de dados fica num caminho único e fácil de localizar caso o cliente
   decida copiá-la manualmente.
 
 ## 6. Segurança e privacidade
@@ -211,7 +238,8 @@ contrato vencido não encerrado, renovação, reserva expirada, edição do pró
 ## 7. Testes
 
 - Unidade: validação de CPF/CNPJ, dinheiro em centavos, substituição de campos de contrato,
-  cálculo de marcos de aviso.
+  cálculo de marcos de aviso, composição automática do período (fevereiro, ano bissexto, meses
+  de 31 dias, início no dia 31).
 - Integração: disponibilidade (casos de borda), reserva opcional do orçamento, fluxo
   orçamento → contrato → alocação, versões de PDF gerado e assinado.
 - Dados de teste **fictícios** (CPF/CNPJ de geradores públicos de teste).

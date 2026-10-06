@@ -21,18 +21,24 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   resto igual). Nada de permissões granulares por enquanto.
 - Sem emissão de nota fiscal. Contrato é gerado em PDF e assinado **fora** do sistema.
 - Avisos de vencimento só dentro do sistema (sem e-mail/WhatsApp).
-- Orçamento só é **gerado** (PDF), nunca enviado. Reserva de estoque é **opcional**, escolhida
-  ao gerar cada orçamento.
+- Orçamento só é **gerado** (PDF), nunca enviado. Reserva de estoque é **opcional**: o sistema
+  pergunta ao gerar cada orçamento. No contrato, a reserva acontece ao gerar o PDF, e o
+  contrato pode ser criado direto, sem orçamento.
 - Multa, atraso e caução são definidos **antes** de gerar o contrato (passo a passo: modelo →
   condições → revisão → PDF). O modelo é escolhido nesse momento; vem um padrão de
   equipamentos de obra instalado.
 - PDF assinado é anexo opcional; sempre manter a versão sem assinatura e a assinada, sem
-  sobrescrever nada (nova versão a cada geração/anexo).
+  sobrescrever nada (nova versão a cada geração/anexo). Contrato `gerado` vira `ativo` pelo
+  botão **Ativar contrato** ou ao anexar o PDF assinado; só `ativo` gera aviso de vencimento.
 - Cada cliente tem uma pasta com o histórico completo (orçamentos, contratos, anexos).
 - Dados da empresa (logotipo, razão social etc.) são opcionais e preenchidos pelo cliente.
-- Sem backup e sem nuvem: decisão do cliente, tudo local.
+- Sem backup e sem nuvem: decisão do cliente, tudo local (pode ser revista no futuro).
 - Produto controlado **por unidade** (com patrimônio) **ou por quantidade**; todo produto tem
-  código interno gerado pelo sistema.
+  código interno gerado pelo sistema, independente do patrimônio do cliente.
+- Manutenção e baixa mantêm o item no inventário; excluir só o que nunca foi usado em
+  orçamento/contrato.
+- Período sempre pelo calendário (data inicial e final), podendo misturar mensal, semanal e
+  diária; há modo **automático** e **manual**, e a tabela de preços é editável por item.
 - CNPJ: preenchimento automático via API pública; CPF: digitação manual com validação de dígitos.
 
 ## Plataforma e escala
