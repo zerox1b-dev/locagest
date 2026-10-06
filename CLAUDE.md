@@ -34,9 +34,13 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - Dados da empresa (logotipo, razão social etc.) são opcionais e preenchidos pelo cliente.
 - Sem backup e sem nuvem: decisão do cliente, tudo local (pode ser revista no futuro).
 - Produto controlado **por unidade** (com patrimônio) **ou por quantidade**; todo produto tem
-  código interno gerado pelo sistema, independente do patrimônio do cliente.
-- Manutenção e baixa mantêm o item no inventário; excluir só o que nunca foi usado em
-  orçamento/contrato.
+  código interno curto gerado pelo sistema (prefixo + número, ex.: `NOT01`), só para controle e
+  busca, que **não vai no contrato**. Produto "patrimoniado" exige o patrimônio da empresa por
+  unidade (vai no contrato); os demais, opcional. Estados: ativo, manutenção e baixa.
+- Manutenção e baixa mantêm o item no inventário; item vinculado a orçamento/contrato não pode
+  ser excluído, mas pode ser editado normalmente.
+- Aprovar o orçamento reserva o estoque por 7 dias corridos (editável em Configurações); sem
+  contrato nesse prazo, a reserva é liberada.
 - Período sempre pelo calendário (data inicial e final), podendo misturar mensal, semanal e
   diária; há modo **automático** e **manual**, e a tabela de preços é editável por item.
 - CNPJ: preenchimento automático via API pública; CPF: digitação manual com validação de dígitos.

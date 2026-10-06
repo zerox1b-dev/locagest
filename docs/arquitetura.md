@@ -1,8 +1,11 @@
 # LocaGest — arquitetura e modelo de dados
 
-Proposta inicial; ajustar conforme as etapas do roadmap (`plano.md`).
+Ajustar conforme as etapas do roadmap (`plano.md`).
 
-## 1. Stack proposta
+## 1. Stack
+
+Confirmada em 2026-10-06, **exceto a camada de UI** (Tailwind, componentes próprios ou
+shadcn/ui), que fica para a conversa de estética.
 
 Monorepo TypeScript com dois apps e um pacote compartilhado.
 
@@ -19,12 +22,14 @@ locagest/
 | Camada | Escolha | Motivo |
 | --- | --- | --- |
 | Front | React + Vite + TS, React Router, TanStack Query | Padrão, rápido de desenvolver, tudo servido como web |
-| UI | Tailwind + componentes próprios (ou shadcn/ui) | Interface administrativa rápida de fazer |
+| UI | **A definir** (Tailwind + componentes próprios, ou shadcn/ui) | Interface administrativa rápida de fazer; decisão na conversa de estética |
 | API | Fastify + zod | Leve, validação tipada ponta a ponta |
 | Dados | SQLite (`better-sqlite3`) + **Drizzle ORM** + migrations | Arquivo único, sem servidor; Drizzle também fala Postgres, o que facilita migrar |
 | PDF | HTML/CSS renderizado em PDF pelo **Chromium (Playwright)** | **Decidido**: o PDF precisa ficar igual à tela; vale o peso extra do Chromium (~150 MB) |
 | Agendador | `node-cron` dentro da API | Roda os avisos uma vez por dia e ao iniciar |
-| Auth | Sessão em cookie `httpOnly` + senha com `argon2` | Simples e seguro para rede interna |
+| Auth | Sessão em cookie `httpOnly` + senha com `argon2` | Simples e seguro para rede interna; se `argon2` falhar ao compilar no Windows, usar `@node-rs/argon2` |
+| Testes | Vitest | Mesmo ecossistema do Vite, roda no front, na API e no `shared` |
+| Monorepo | pnpm workspaces | Gerencia `apps/*` e `packages/*` |
 
 **Por que o SQLite exige uma API**: o navegador não acessa o arquivo do banco. A API Node é a
 dona do `.db`; o front só fala com ela por HTTP. Em rede interna basta um computador da empresa
@@ -91,18 +96,22 @@ documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
 
 ### Cadastros
 - **categorias**: id, nome.
-- **produtos**: id, codigo (`P-0001`, único), categoria_id, nome, descricao, foto_caminho,
-  controle (`unidade` | `quantidade`), quantidade_total (usado só em `quantidade`), ativo.
+- **produtos**: id, codigo (prefixo curto, ex.: `NOT`, único, sugerido a partir do nome e
+  imutável depois da primeira unidade), categoria_id, nome, descricao, foto_caminho,
+  controle (`unidade` | `quantidade`), **patrimoniado** (booleano, só em `unidade`),
+  quantidade_total (usado só em `quantidade`), ativo.
 - **produto_precos**: id, produto_id, periodo (`diaria` | `semanal` | `mensal`), valor_centavos.
-- **unidades**: id, produto_id, codigo (`P-0001-003`, único), patrimonio (opcional, único
-  quando preenchido), estado (`disponivel` | `manutencao` | `baixada`), observacoes.
+- **unidades**: id, produto_id, codigo (prefixo + sequencial, ex.: `NOT01`, único), patrimonio
+  (obrigatório quando o produto é `patrimoniado`, opcional caso contrário; único quando
+  preenchido), estado (`ativo` | `manutencao` | `baixa`), observacoes.
   As condições "reservada" e "locada" **não são gravadas**: são derivadas de orçamentos com
-  reserva ativa e de contratos `gerado`/`ativo`. O `patrimonio` é o número da empresa, informado
-  pelo cliente; o `codigo` é o identificador interno do sistema. Unidade já usada em orçamento
-  ou contrato não é excluída fisicamente: só passa para `baixada`.
+  reserva ativa e de contratos `gerado`/`ativo`. O `patrimonio` é o número da empresa e **vai
+  para o contrato**; o `codigo` é interno (busca e controle) e **não vai para o contrato**.
+  Unidade ou produto vinculado a orçamento ou contrato não é excluído fisicamente (só `baixa`),
+  mas pode ser editado normalmente.
 - **estoque_ajustes** (só produtos por `quantidade`): id, produto_id, tipo (`manutencao` |
-  `volta_manutencao` | `baixa`), quantidade, observacoes, criado_por, criado_em. Manutenção em
-  aberto e baixas saem da quantidade disponível.
+  `baixa` | `ativo`, este último devolve quantidade da manutenção), quantidade, observacoes,
+  criado_por, criado_em. Manutenção em aberto e baixas saem da quantidade disponível.
 - **clientes**: id, tipo (`PF` | `PJ`), documento (único), nome_razao_social, nome_fantasia,
   rg, situacao_cadastral, cnae, dados_cnpj_json (resposta original), consultado_em,
   email, telefone, ativo, observacoes.
@@ -113,10 +122,14 @@ documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
 - **orcamentos**: id, numero (`ORC-2026-0001`), cliente_id, status (`rascunho` | `gerado` |
   `aprovado` | `recusado` | `expirado`), validade_ate, inicio_previsto, fim_previsto,
   observacoes, subtotal_centavos, desconto_centavos, total_centavos, criado_por,
-  **reserva_estoque** (booleano, escolhido ao gerar), **reserva_liberada_em** (liberação manual).
-  A reserva está ativa quando `status IN ('gerado', 'aprovado')`, `reserva_estoque = 1`,
-  `reserva_liberada_em` é nulo e `hoje <= validade_ate`. O período (início e fim) é escolhido
-  no calendário.
+  **reserva_estoque** (booleano, escolhido ao gerar), **reserva_liberada_em** (liberação manual),
+  **aprovado_em** e **reserva_aprovacao_ate** (aprovado_em + dias configurados, padrão 7
+  corridos). A reserva está ativa quando `reserva_liberada_em` é nulo e uma destas vale:
+  `status = 'gerado'`, `reserva_estoque = 1` e `hoje <= validade_ate`; ou
+  `status = 'aprovado'` e `hoje <= reserva_aprovacao_ate`. Aprovar sempre reserva, mesmo que a
+  reserva não tenha sido escolhida ao gerar, e a aprovação confere a disponibilidade na mesma transação.
+  Passado o prazo, o orçamento segue `aprovado`, mas sem reserva (a conversão em contrato
+  confere a disponibilidade de novo). O período (início e fim) é escolhido no calendário.
 - **orcamento_itens**: id, orcamento_id, produto_id, quantidade, desconto_centavos. O preço fica
   na **composição do período**, em **orcamento_item_periodos** (item_id, periodo
   `diaria` | `semanal` | `mensal`, quantidade_periodos, valor_unitario_centavos): por exemplo,
@@ -124,7 +137,8 @@ documentos só com dígitos, exclusão lógica (`ativo`) em vez de apagar.
   de `produto_precos`, sem alterar o cadastro). Total do item = quantidade × soma(quantidade_periodos
   × valor_unitario) − desconto. Para produtos por unidade, **orcamento_item_unidades**
   (item_id, unidade_id) quando o usuário escolhe unidades específicas.
-- **modelos_contrato**: id, nome, corpo (HTML com `{{campos}}`), ativo, versao.
+- **modelos_contrato**: id, nome, corpo (HTML com `{{campos}}`), ativo, versao. Em `{{tabela_itens}}`
+  o patrimônio da empresa aparece junto de cada unidade (quando houver).
 - **contratos**: id, numero (`CTR-2026-0001`), cliente_id, orcamento_id (opcional), modelo_id,
   corpo_retrato (texto do modelo no momento da geração), status (`rascunho` | `gerado` |
   `ativo` | `encerrado` | `cancelado`), inicio_em, vencimento_em, total_centavos, observacoes,
@@ -167,7 +181,7 @@ disponivel = produto.quantidade_total
              dos orçamentos com reserva ativa cujo [inicio_previsto, fim_previsto] se sobrepõe a [ini, fim]
 ```
 
-Para produto por **unidade**: unidades com estado `disponivel` que **não** estão em nenhum
+Para produto por **unidade**: unidades com estado `ativo` que **não** estão em nenhum
 contrato `gerado`/`ativo` nem em orçamento com reserva ativa com período sobreposto.
 Sobreposição: `inicio_a <= fim_b AND inicio_b <= fim_a`.
 

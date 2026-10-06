@@ -41,20 +41,28 @@ revisto).
 
 ### 3.2 Produtos
 - Categoria, nome, descrição, foto opcional, observações.
-- **Código interno** gerado pelo sistema, sequencial (ex.: `P-0001`), imutável.
+- **Código interno**: curto e legível, só para uso do sistema e para facilitar a busca. O
+  sistema sugere um **prefixo** a partir do nome do produto (ex.: "Notebook" → `NOT`), editável
+  até a primeira unidade ser criada e único por produto. Cada unidade recebe prefixo + número
+  sequencial: `NOT01`, `NOT02`, `NOT03`... O código interno **não aparece no contrato**.
 - Dois modos de controle, definidos no cadastro do produto:
-  - **Por unidade**: cada item físico é uma *unidade* com código interno próprio
-    (ex.: `P-0001-003`), gerado pelo sistema assim que o equipamento entra. O **patrimônio** da
-    empresa é informado pelo cliente no cadastro (opcional) e **não substitui** o código interno,
-    que é o que o sistema usa. Estado: disponível, manutenção ou baixada.
+  - **Por unidade**: cada item físico é uma *unidade* com código interno próprio (`NOT01`),
+    gerado pelo sistema assim que o equipamento entra. Estado: **ativo**, **manutenção** ou
+    **baixa**.
   - **Por quantidade**: o produto tem uma quantidade total em estoque, com lançamentos de
     manutenção e baixa por quantidade; disponível = total menos manutenção, baixa, reservado e
-    locado.
+    locado. O código interno é só o prefixo do produto.
+- **Patrimônio** (só produtos por unidade): no cadastro, a empresa marca se o produto é
+  **patrimoniado** ou não. Se for, o **patrimônio de cada unidade é obrigatório**; se não for,
+  é opcional. É o número da própria empresa, **vai para o contrato** (na lista de equipamentos) e
+  não substitui o código interno.
 - **Manutenção e baixa**: ao receber o equipamento de volta, o usuário pode mandá-lo para
-  **manutenção** (aparece assim no inventário até voltar) ou dar **baixa** (não existe mais).
-  Baixa **não apaga** nada: o item continua no inventário como "baixada" e no histórico.
-- **Excluir**: existe a opção de excluir equipamento, mas só para o que **nunca** foi usado em
-  orçamento ou contrato. Com histórico, só dá para dar baixa, para não quebrar documentos antigos.
+  **manutenção** (aparece assim no inventário até voltar a **ativo**) ou dar **baixa** (não
+  existe mais). Baixa **não apaga** nada: o item continua no inventário como "baixa" e no
+  histórico.
+- **Excluir**: existe a opção de excluir equipamento, mas **não** quando ele está vinculado a
+  orçamento ou contrato; nesse caso só dá para dar baixa, para não quebrar documentos antigos.
+  Equipamento vinculado pode ser **editado normalmente**; o que não pode é ser excluído.
 - **Preços por período** (diária, semanal, mensal) opcionais, definidos no cadastro: são a
   **tabela base** do equipamento. Ao montar orçamento ou contrato, a tabela é copiada para o
   item e pode ser **editada ali**, só para aquele documento (não altera o cadastro).
@@ -93,9 +101,14 @@ revisto).
   validade do orçamento?"* (pergunta simples ao lado do botão de gerar). **Sim** reserva; **não**
   não reserva nada. Com reserva, as quantidades/unidades ficam indisponíveis para outros
   orçamentos e contratos no período, até a validade. A reserva termina quando o orçamento é
-  recusado, expira, é cancelado ou vira contrato (o contrato assume a retenção); orçamento
-  `aprovado` e ainda não convertido **mantém** a reserva. O usuário também pode liberar a
-  reserva manualmente.
+  recusado, expira, é cancelado ou vira contrato (o contrato assume a retenção). O usuário
+  também pode liberar a reserva manualmente.
+- **Aprovar o orçamento já reserva** os equipamentos, mas por tempo limitado: **7 dias
+  corridos** a partir da aprovação (valor padrão, **editável** em Configurações). Se o contrato
+  não for gerado nesse prazo, a reserva é liberada e o equipamento volta a ficar disponível.
+  O orçamento continua `aprovado`; ao converter depois, o sistema confere a disponibilidade de
+  novo. Ao aprovar, o sistema também confere a disponibilidade e avisa se algo já foi
+  reservado por outro documento.
 - Totais calculados pelo sistema (centavos, sem erro de arredondamento).
 - Status: `rascunho` → `gerado` → `aprovado` | `recusado` | `expirado`.
 - **PDF do orçamento** com os dados da empresa (se preenchidos). Gerar de novo cria uma nova
@@ -129,6 +142,9 @@ revisto).
      com valores padrão sugeridos que a empresa pode configurar.
   3. **Revisão**: conferir cliente, itens, período, valores e a pré-visualização do texto.
   4. **Gerar PDF.**
+- A lista de equipamentos do contrato mostra o **patrimônio** da empresa de cada unidade (quando
+  houver). Por isso, nos produtos por unidade, as **unidades específicas precisam estar
+  escolhidas** antes de gerar o contrato; no orçamento basta a quantidade.
 - Dados do contrato: cliente, itens alocados, período (início e **vencimento**), valor,
   condições (multa, juros, caução), observações.
 - Status: `rascunho` → `gerado` (PDF pronto, aguardando assinatura) → `ativo` (assinado, em
@@ -167,8 +183,9 @@ revisto).
   responsabilidade é do cliente.
 - Enquanto não preenchido, o PDF sai sem cabeçalho de empresa (ou com o texto de exemplo
   claramente marcado) e o sistema mostra um lembrete discreto para completar os dados.
-- Outras configurações: marcos de aviso, validade padrão de orçamento, valores padrão de
-  multa/juros/caução, prefixos de numeração.
+- Outras configurações: marcos de aviso, validade padrão de orçamento, **dias de reserva após
+  aprovar o orçamento** (padrão 7 corridos), valores padrão de multa/juros/caução, prefixos de
+  numeração.
 
 ### 3.9 Auditoria simples
 - Registro de quem criou/alterou orçamento, contrato e usuário e quando.
@@ -176,7 +193,8 @@ revisto).
 ## 4. Regras de negócio importantes
 
 - **Estoque indisponível** num período = o que está em contratos `gerado`/`ativo` **mais** o que
-  está em orçamentos `gerado` ou `aprovado` com **reserva ativa**, desde que o período se sobreponha.
+  está em orçamentos com **reserva ativa** (`gerado` com reserva escolhida, dentro da validade; ou
+  `aprovado`, dentro dos dias de reserva da aprovação), desde que o período se sobreponha.
 - **Período** sempre segue o calendário: escolhido por data inicial e final, e dividido em
   meses de calendário, semanas de 7 dias e dias avulsos (ver `arquitetura.md`).
 - Orçamento **sem** reserva não segura nada: só mostra a disponibilidade do momento.
@@ -202,8 +220,12 @@ revisto).
 | Reserva de estoque | **Opcional** no orçamento (o sistema pergunta ao gerar); no contrato, reserva ao gerar o PDF |
 | Ativação do contrato | Botão **Ativar contrato** ou anexar o PDF assinado (ativa sozinho) |
 | Período e preço | Calendário (data inicial e final); mistura de mensal/semanal/diária; modo automático ou manual; tabela de preços editável por item |
-| Patrimônio | Informado pelo cliente (opcional); o código interno do sistema é independente |
-| Manutenção / baixa / exclusão | Manutenção e baixa mantêm o item no inventário; excluir só o que nunca teve uso |
+| Reserva após aprovar | Orçamento aprovado reserva por **7 dias corridos** (editável); sem contrato nesse prazo, libera |
+| Patrimônio | Produto marcado como patrimoniado exige patrimônio por unidade (vai no contrato); senão é opcional |
+| Código interno | Curto, só para o sistema e a busca: prefixo do produto + número (`NOT01`); não vai no contrato |
+| Estado do equipamento | Ativo, manutenção ou baixa |
+| Stack | Confirmada (ver `arquitetura.md` §1), exceto estilo/UI, a definir na conversa de estética |
+| Manutenção / baixa / exclusão | Manutenção e baixa mantêm o item no inventário; item vinculado a orçamento/contrato não é excluído, mas pode ser editado |
 | Contrato sem orçamento | Permitido; orçamento não é obrigatório |
 | Orçamento | Só é **gerado** (PDF); o sistema não envia |
 | Pasta do cliente | Histórico completo de orçamentos, contratos e anexos por cliente |
@@ -223,7 +245,8 @@ revisto).
 3. **Logotipo e dados da empresa**: por conta do cliente, em Configurações.
 4. **Contagem de dias do período**: definir se o dia final conta (ex.: 1/4 a 16/4 são 15 ou 16
    diárias), porque isso muda o cálculo automático e o valor cobrado.
-5. **Stack**: aguardando confirmação do `arquitetura.md` §1 antes da etapa 1.
+5. **Estética e UI** (Tailwind com componentes próprios ou shadcn/ui, identidade visual):
+   conversa a fazer antes da etapa 1. O resto da stack já está confirmado.
 6. **Backup**: o cliente optou por não ter; tentar convencê-lo no futuro. Nada a fazer no código
    agora, a pasta de dados já fica num caminho único.
 
