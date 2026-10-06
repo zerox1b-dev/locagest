@@ -298,7 +298,7 @@ describe('exclusão', () => {
   });
 
   it('produto e unidade vinculados não são excluídos, mas continuam editáveis', async () => {
-    const vinculado = await criarAmbiente({ produtoVinculado: () => true, unidadeVinculada: () => true });
+    const vinculado = await criarAmbiente({ vinculos: { produtoVinculado: () => true, unidadeVinculada: () => true } });
     const p = (await vinculado.enviar('POST', '/api/produtos', produtoUnidade())).corpo;
     const un = (await vinculado.enviar('POST', `/api/produtos/${p.id}/unidades`, { unidades: [{}] })).corpo[0];
     expect(p.vinculado).toBe(true);

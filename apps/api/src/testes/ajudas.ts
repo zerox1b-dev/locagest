@@ -3,6 +3,8 @@ import { ArmazenamentoEmMemoria } from '../armazenamento/armazenamento';
 import { abrirBanco } from '../db/conexao';
 import { aplicarMigrations } from '../db/migrar';
 import { gerarHash } from '../modulos/auth/senha';
+import type { ConsultaCnpj } from '../modulos/clientes/consulta-cnpj';
+import type { VinculosCliente } from '../modulos/clientes/servico';
 import type { Vinculos } from '../modulos/produtos/servico';
 
 export type Cookies = Record<string, string>;
@@ -18,11 +20,17 @@ export interface Ambiente {
 }
 
 /** App com banco em memória e um administrador logado. */
-export async function criarAmbiente(vinculos?: Vinculos): Promise<Ambiente> {
+export interface OpcoesAmbiente {
+  vinculos?: Vinculos;
+  vinculosCliente?: VinculosCliente;
+  consultaCnpj?: ConsultaCnpj;
+}
+
+export async function criarAmbiente(opcoes: OpcoesAmbiente = {}): Promise<Ambiente> {
   const { db } = abrirBanco(':memory:');
   aplicarMigrations(db);
   const armazenamento = new ArmazenamentoEmMemoria();
-  const app = criarApp(db, { sessaoHoras: 1 }, { vinculos, armazenamento });
+  const app = criarApp(db, { sessaoHoras: 1 }, { ...opcoes, armazenamento });
 
   const agora = new Date().toISOString();
   app.usuariosRepo.criar({

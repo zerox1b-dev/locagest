@@ -8,6 +8,9 @@ import { ErroNegocio, naoAutenticado } from './erros';
 import { COOKIE_SESSAO, rotasAuth } from './modulos/auth/rotas';
 import { AuthServico } from './modulos/auth/servico';
 import { SessoesRepositorio } from './modulos/auth/sessoes';
+import { BrasilApiCnpj, ConsultaCnpjComCache, type ConsultaCnpj } from './modulos/clientes/consulta-cnpj';
+import { rotasClientes } from './modulos/clientes/rotas';
+import { ClientesServico, clienteSemVinculos, type VinculosCliente } from './modulos/clientes/servico';
 import { FotosProdutoServico } from './modulos/produtos/foto';
 import { rotasProdutos } from './modulos/produtos/rotas';
 import { ProdutosServico, semVinculos, type Vinculos } from './modulos/produtos/servico';
@@ -37,7 +40,12 @@ export interface App {
 export function criarApp(
   db: Db,
   config: Pick<Config, 'sessaoHoras'>,
-  opcoes: { vinculos?: Vinculos; armazenamento: Armazenamento },
+  opcoes: {
+    vinculos?: Vinculos;
+    vinculosCliente?: VinculosCliente;
+    consultaCnpj?: ConsultaCnpj;
+    armazenamento: Armazenamento;
+  },
 ): App {
   const fastify = Fastify({ logger: false });
   const usuariosRepo = new UsuariosRepositorio(db);
@@ -84,6 +92,15 @@ export function criarApp(
     fastify,
     new ProdutosServico(db, opcoes.vinculos ?? semVinculos, opcoes.armazenamento),
     new FotosProdutoServico(db, opcoes.armazenamento),
+  );
+
+  rotasClientes(
+    fastify,
+    new ClientesServico(
+      db,
+      opcoes.consultaCnpj ?? new ConsultaCnpjComCache(new BrasilApiCnpj()),
+      opcoes.vinculosCliente ?? clienteSemVinculos,
+    ),
   );
 
   return { fastify, usuariosRepo };

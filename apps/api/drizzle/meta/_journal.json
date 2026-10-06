@@ -15,6 +15,13 @@
       "when": 1791328228295,
       "tag": "0001_aberrant_human_cannonball",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1791329683940,
+      "tag": "0002_messy_vanisher",
+      "breakpoints": true
     }
   ]
 }

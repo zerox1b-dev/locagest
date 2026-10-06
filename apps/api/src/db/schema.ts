@@ -118,3 +118,56 @@ export type CategoriaRow = typeof categorias.$inferSelect;
 export type ProdutoRow = typeof produtos.$inferSelect;
 export type UnidadeRow = typeof unidades.$inferSelect;
 export type AjusteRow = typeof estoqueAjustes.$inferSelect;
+
+export const clientes = sqliteTable(
+  'clientes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tipo: text('tipo', { enum: ['PF', 'PJ'] }).notNull(),
+    /** CPF (11 dígitos) ou CNPJ (14 caracteres, alfanumérico desde 2026), sem pontuação. Único. */
+    documento: text('documento').notNull().unique(),
+    nome: text('nome').notNull(),
+    /** Nome em minúsculas e sem acentos, para busca e ordenação. */
+    nomeBusca: text('nome_busca').notNull(),
+    nomeFantasia: text('nome_fantasia'),
+    rg: text('rg'),
+    email: text('email'),
+    /** Só dígitos, com DDD. */
+    telefone: text('telefone'),
+    cep: text('cep'),
+    logradouro: text('logradouro'),
+    numero: text('numero'),
+    complemento: text('complemento'),
+    bairro: text('bairro'),
+    cidade: text('cidade'),
+    uf: text('uf'),
+    observacoes: text('observacoes'),
+    /** Dados da Receita conferidos no cadastro (só os campos usados, não a resposta inteira). */
+    situacaoCadastral: text('situacao_cadastral'),
+    cnae: text('cnae'),
+    dadosCnpjJson: text('dados_cnpj_json'),
+    consultadoEm: text('consultado_em'),
+    ativo: integer('ativo', { mode: 'boolean' }).notNull().default(true),
+    criadoEm: text('criado_em').notNull(),
+    atualizadoEm: text('atualizado_em').notNull(),
+  },
+  (t) => [index('clientes_nome_idx').on(t.nomeBusca), index('clientes_criado_idx').on(t.criadoEm)],
+);
+
+export const clienteContatos = sqliteTable(
+  'cliente_contatos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    clienteId: integer('cliente_id')
+      .notNull()
+      .references(() => clientes.id, { onDelete: 'cascade' }),
+    nome: text('nome').notNull(),
+    cargo: text('cargo'),
+    telefone: text('telefone'),
+    email: text('email'),
+  },
+  (t) => [index('cliente_contatos_cliente_idx').on(t.clienteId)],
+);
+
+export type ClienteRow = typeof clientes.$inferSelect;
+export type ContatoRow = typeof clienteContatos.$inferSelect;
