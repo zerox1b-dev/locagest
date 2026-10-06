@@ -215,7 +215,8 @@ export function ListaProdutos() {
                     <TableCell className="hidden font-mono text-sm sm:table-cell">{p.prefixo}</TableCell>
                     <TableCell className="hidden text-muted-foreground lg:table-cell">{p.categoriaNome ?? '—'}</TableCell>
                     <TableCell className="hidden md:table-cell">
-                      {p.controle === 'unidade' ? (p.patrimoniado ? 'Por unidade, patrimoniado' : 'Por unidade') : 'Por quantidade'}
+                      {p.controle === 'unidade' ? 'Por unidade' : 'Por quantidade'}
+                      {p.patrimoniado && <p className="text-xs text-muted-foreground">Patrimoniado</p>}
                     </TableCell>
                     <TableCell>
                       <EstoqueTexto estoque={p.estoque} />
