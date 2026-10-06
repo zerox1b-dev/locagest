@@ -13,7 +13,23 @@ contratos estão perto de vencer.
   pasta com o histórico de cada cliente, contrato em passo a passo (modelo, multa/atraso/caução)
   e PDF assinado como anexo opcional (anexar ativa o contrato; há também o botão de ativar)
 
-> Status: **planejamento**. Ainda não há código; os documentos abaixo definem o escopo.
+> Status: **etapa 1 concluída** (esqueleto, login, administrador padrão e usuários). Próxima: etapa 2, produtos.
+
+## Como rodar (desenvolvimento)
+
+Precisa de Node 22+ e pnpm.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Isso sobe a API em `localhost:3333` e o front em `http://localhost:5173`. Para mudar porta ou
+pasta de dados, copie `.env.example` para `.env`.
+
+Na primeira execução a API cria o banco em `apps/api/data/` e o **administrador padrão** (login
+`admin`), mostrando a senha provisória **uma única vez** no terminal; a troca é obrigatória no
+primeiro acesso. Outros comandos: `pnpm test`, `pnpm typecheck`, `pnpm build`.
 
 ## Documentos
 

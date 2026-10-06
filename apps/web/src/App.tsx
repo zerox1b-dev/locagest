@@ -1,0 +1,44 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Carregando } from '@/componentes/Carregando';
+import { Layout } from '@/componentes/Layout';
+import { useSessao } from '@/lib/sessao';
+import { Inicio } from '@/paginas/Inicio';
+import { Login } from '@/paginas/Login';
+import { TrocarSenha } from '@/paginas/TrocarSenha';
+import { Usuarios } from '@/paginas/Usuarios';
+
+export function App() {
+  const { usuario, carregando } = useSessao();
+
+  if (carregando) return <Carregando tela />;
+
+  if (!usuario) {
+    return (
+      <Routes>
+        <Route path="/entrar" element={<Login />} />
+        <Route path="*" element={<Navigate to="/entrar" replace />} />
+      </Routes>
+    );
+  }
+
+  // Senha provisória: nada funciona até a troca.
+  if (usuario.trocarSenha) {
+    return (
+      <Routes>
+        <Route path="*" element={<TrocarSenha obrigatoria />} />
+      </Routes>
+    );
+  }
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Inicio />} />
+        <Route path="minha-senha" element={<TrocarSenha />} />
+        {usuario.perfil === 'admin' && <Route path="usuarios" element={<Usuarios />} />}
+        <Route path="entrar" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}

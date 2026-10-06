@@ -1,0 +1,62 @@
+import type { LoginInput, SessaoDto, UsuarioDto } from '@locagest/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createContext, useContext, type ReactNode } from 'react';
+import { api, ApiError } from './api';
+
+interface SessaoContexto {
+  usuario: UsuarioDto | null;
+  carregando: boolean;
+  entrar(dados: LoginInput): Promise<UsuarioDto>;
+  sair(): Promise<void>;
+  atualizar(usuario: UsuarioDto): void;
+}
+
+const Contexto = createContext<SessaoContexto | null>(null);
+const CHAVE = ['sessao'] as const;
+
+export function SessaoProvider({ children }: { children: ReactNode }) {
+  const qc = useQueryClient();
+
+  const consulta = useQuery({
+    queryKey: CHAVE,
+    queryFn: async () => {
+      try {
+        return (await api<SessaoDto>('/auth/me')).usuario;
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return null;
+        throw e;
+      }
+    },
+    staleTime: Infinity,
+    retry: false,
+  });
+
+  const login = useMutation({
+    mutationFn: (dados: LoginInput) => api<SessaoDto>('/auth/login', { corpo: dados }),
+    onSuccess: ({ usuario }) => qc.setQueryData(CHAVE, usuario),
+  });
+
+  const logout = useMutation({
+    mutationFn: () => api('/auth/logout', { metodo: 'POST', corpo: {} }),
+    onSuccess: () => qc.clear(),
+  });
+
+  const valor: SessaoContexto = {
+    usuario: consulta.data ?? null,
+    carregando: consulta.isPending,
+    entrar: async (dados) => (await login.mutateAsync(dados)).usuario,
+    sair: async () => {
+      await logout.mutateAsync();
+      qc.setQueryData(CHAVE, null);
+    },
+    atualizar: (usuario) => qc.setQueryData(CHAVE, usuario),
+  };
+
+  return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
+}
+
+export function useSessao(): SessaoContexto {
+  const ctx = useContext(Contexto);
+  if (!ctx) throw new Error('useSessao fora do SessaoProvider');
+  return ctx;
+}
