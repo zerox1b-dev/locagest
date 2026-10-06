@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { criarApp, type App } from './app';
+import { ArmazenamentoEmMemoria } from './armazenamento/armazenamento';
 import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
 import { BLOQUEIO_MINUTOS, MAX_TENTATIVAS } from './modulos/auth/servico';
@@ -11,7 +12,7 @@ let senhaAdmin: string;
 beforeEach(async () => {
   const { db } = abrirBanco(':memory:');
   aplicarMigrations(db);
-  app = criarApp(db, { sessaoHoras: 1 });
+  app = criarApp(db, { sessaoHoras: 1 }, { armazenamento: new ArmazenamentoEmMemoria() });
   senhaAdmin = (await criarAdminPadrao(app.usuariosRepo))!;
 });
 

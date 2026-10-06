@@ -312,3 +312,50 @@ describe('exclusão', () => {
     expect(baixa.corpo.estado).toBe('baixa');
   });
 });
+
+describe('foto', () => {
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(40, 1)]);
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(40, 2)]);
+
+  it('envia, mostra e troca a foto, apagando o arquivo antigo', async () => {
+    const p = await criarProduto(produtoQuantidade());
+    expect(p.temFoto).toBe(false);
+    expect((await amb.get(`/api/produtos/${p.id}/foto`)).status).toBe(404);
+
+    expect((await amb.enviarImagem(`/api/produtos/${p.id}/foto`, 'image/png', png)).status).toBe(204);
+    expect((await amb.get(`/api/produtos/${p.id}`)).corpo.temFoto).toBe(true);
+    const res = await amb.app.fastify.inject({ method: 'GET', url: `/api/produtos/${p.id}/foto`, cookies: amb.cookies });
+    expect(res.headers['content-type']).toBe('image/png');
+    expect(res.rawPayload.equals(png)).toBe(true);
+    expect(amb.armazenamento.arquivos.size).toBe(1);
+
+    await new Promise((r) => setTimeout(r, 5));
+    await amb.enviarImagem(`/api/produtos/${p.id}/foto`, 'image/jpeg', jpg);
+    expect(amb.armazenamento.arquivos.size).toBe(1);
+
+    expect((await amb.enviar('DELETE', `/api/produtos/${p.id}/foto`)).status).toBe(204);
+    expect(amb.armazenamento.arquivos.size).toBe(0);
+    expect((await amb.get(`/api/produtos/${p.id}`)).corpo.temFoto).toBe(false);
+  });
+
+  it('confere o conteúdo, não só o tipo declarado', async () => {
+    const p = await criarProduto(produtoQuantidade());
+    const falso = await amb.enviarImagem(`/api/produtos/${p.id}/foto`, 'image/png', Buffer.from('<script>alert(1)</script>'));
+    expect(falso.status).toBe(415);
+    expect(amb.armazenamento.arquivos.size).toBe(0);
+  });
+
+  it('recusa arquivo grande demais', async () => {
+    const p = await criarProduto(produtoQuantidade());
+    const grande = Buffer.concat([png, Buffer.alloc(5 * 1024 * 1024, 3)]);
+    const r = await amb.enviarImagem(`/api/produtos/${p.id}/foto`, 'image/png', grande);
+    expect(r.status).toBe(413);
+  });
+
+  it('excluir o produto apaga a foto', async () => {
+    const p = await criarProduto(produtoQuantidade());
+    await amb.enviarImagem(`/api/produtos/${p.id}/foto`, 'image/png', png);
+    await amb.enviar('DELETE', `/api/produtos/${p.id}`);
+    expect(amb.armazenamento.arquivos.size).toBe(0);
+  });
+});

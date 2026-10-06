@@ -1,4 +1,5 @@
 import { criarApp, type App } from '../app';
+import { ArmazenamentoEmMemoria } from '../armazenamento/armazenamento';
 import { abrirBanco } from '../db/conexao';
 import { aplicarMigrations } from '../db/migrar';
 import { gerarHash } from '../modulos/auth/senha';
@@ -8,9 +9,11 @@ export type Cookies = Record<string, string>;
 
 export interface Ambiente {
   app: App;
+  armazenamento: ArmazenamentoEmMemoria;
   /** Sessão de um administrador já pronto para uso (sem troca de senha pendente). */
   cookies: Cookies;
   get<T = any>(url: string): Promise<{ status: number; corpo: T }>;
+  enviarImagem(url: string, tipo: string, conteudo: Buffer): Promise<{ status: number; corpo: any }>;
   enviar<T = any>(metodo: 'POST' | 'PUT' | 'DELETE', url: string, corpo?: unknown): Promise<{ status: number; corpo: T }>;
 }
 
@@ -18,7 +21,8 @@ export interface Ambiente {
 export async function criarAmbiente(vinculos?: Vinculos): Promise<Ambiente> {
   const { db } = abrirBanco(':memory:');
   aplicarMigrations(db);
-  const app = criarApp(db, { sessaoHoras: 1 }, { vinculos });
+  const armazenamento = new ArmazenamentoEmMemoria();
+  const app = criarApp(db, { sessaoHoras: 1 }, { vinculos, armazenamento });
 
   const agora = new Date().toISOString();
   app.usuariosRepo.criar({
@@ -44,8 +48,11 @@ export async function criarAmbiente(vinculos?: Vinculos): Promise<Ambiente> {
 
   return {
     app,
+    armazenamento,
     cookies,
     get: async (url) => resposta(await app.fastify.inject({ method: 'GET', url, cookies })),
+    enviarImagem: async (url, tipo, conteudo) =>
+      resposta(await app.fastify.inject({ method: 'PUT', url, cookies, headers: { 'content-type': tipo }, payload: conteudo })),
     enviar: async (metodo, url, corpo) =>
       resposta(await app.fastify.inject({ method: metodo, url, cookies, payload: corpo as object | undefined })),
   };

@@ -17,6 +17,7 @@ import {
   type ProdutoDto,
   type UnidadeDto,
 } from '@locagest/shared';
+import type { Armazenamento } from '../../armazenamento/armazenamento';
 import type { Db } from '../../db/conexao';
 import type { ProdutoRow, UnidadeRow } from '../../db/schema';
 import { ErroNegocio, naoEncontrado } from '../../erros';
@@ -49,6 +50,7 @@ export class ProdutosServico {
   constructor(
     private readonly db: Db,
     private readonly vinculos: Vinculos = semVinculos,
+    private readonly armazenamento?: Armazenamento,
   ) {}
 
   private get repo() {
@@ -197,8 +199,9 @@ export class ProdutosServico {
     return this.obter(id);
   }
 
-  excluir(id: number): void {
-    if (!this.repo.produtoPorId(id)) throw naoEncontrado('Produto');
+  async excluir(id: number): Promise<void> {
+    const produto = this.repo.produtoPorId(id)?.produto;
+    if (!produto) throw naoEncontrado('Produto');
     if (this.vinculos.produtoVinculado(id)) {
       throw new ErroNegocio(
         'Este produto está em orçamento ou contrato e não pode ser excluído. Dê baixa nas unidades ou desative o produto.',
@@ -206,6 +209,7 @@ export class ProdutosServico {
       );
     }
     this.repo.excluirProduto(id);
+    if (produto.fotoCaminho) await this.armazenamento?.remover(produto.fotoCaminho);
   }
 
   // ---------- Unidades (produtos controlados por unidade) ----------

@@ -12,6 +12,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { validar } from '../../validacao';
+import { FOTO_TAMANHO_MAXIMO, TIPOS_FOTO, type FotosProdutoServico } from './foto';
 import type { ProdutosServico } from './servico';
 
 const idSchema = z.object({ id: z.coerce.number().int().positive() });
@@ -20,7 +21,12 @@ const sugestaoSchema = z.object({
   produtoId: z.coerce.number().int().positive().optional(),
 });
 
-export function rotasProdutos(app: FastifyInstance, servico: ProdutosServico): void {
+export function rotasProdutos(app: FastifyInstance, servico: ProdutosServico, fotos: FotosProdutoServico): void {
+  // A foto chega como o próprio arquivo no corpo da requisição (sem multipart).
+  app.addContentTypeParser([...TIPOS_FOTO], { parseAs: 'buffer', bodyLimit: FOTO_TAMANHO_MAXIMO }, (_req, corpo, feito) =>
+    feito(null, corpo),
+  );
+
   // Categorias
   app.get('/api/categorias', async () => servico.listarCategorias());
   app.post('/api/categorias', async (req, reply) =>
@@ -55,7 +61,22 @@ export function rotasProdutos(app: FastifyInstance, servico: ProdutosServico): v
   });
 
   app.delete('/api/produtos/:id', async (req, reply) => {
-    servico.excluir(validar(idSchema, req.params).id);
+    await servico.excluir(validar(idSchema, req.params).id);
+    return reply.code(204).send();
+  });
+
+  // Foto
+  app.put('/api/produtos/:id/foto', async (req, reply) => {
+    const { id } = validar(idSchema, req.params);
+    await fotos.definir(id, Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0));
+    return reply.code(204).send();
+  });
+  app.get('/api/produtos/:id/foto', async (req, reply) => {
+    const { conteudo, tipo } = await fotos.obter(validar(idSchema, req.params).id);
+    return reply.header('content-type', tipo).header('cache-control', 'private, max-age=31536000, immutable').send(conteudo);
+  });
+  app.delete('/api/produtos/:id/foto', async (req, reply) => {
+    await fotos.remover(validar(idSchema, req.params).id);
     return reply.code(204).send();
   });
 

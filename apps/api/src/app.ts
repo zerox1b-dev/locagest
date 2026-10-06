@@ -1,5 +1,6 @@
 import cookie from '@fastify/cookie';
 import Fastify, { type FastifyInstance } from 'fastify';
+import type { Armazenamento } from './armazenamento/armazenamento';
 import type { Config } from './config';
 import type { Db } from './db/conexao';
 import type { UsuarioRow } from './db/schema';
@@ -7,6 +8,7 @@ import { ErroNegocio, naoAutenticado } from './erros';
 import { COOKIE_SESSAO, rotasAuth } from './modulos/auth/rotas';
 import { AuthServico } from './modulos/auth/servico';
 import { SessoesRepositorio } from './modulos/auth/sessoes';
+import { FotosProdutoServico } from './modulos/produtos/foto';
 import { rotasProdutos } from './modulos/produtos/rotas';
 import { ProdutosServico, semVinculos, type Vinculos } from './modulos/produtos/servico';
 import { UsuariosRepositorio } from './modulos/usuarios/repositorio';
@@ -35,7 +37,7 @@ export interface App {
 export function criarApp(
   db: Db,
   config: Pick<Config, 'sessaoHoras'>,
-  opcoes: { vinculos?: Vinculos } = {},
+  opcoes: { vinculos?: Vinculos; armazenamento: Armazenamento },
 ): App {
   const fastify = Fastify({ logger: false });
   const usuariosRepo = new UsuariosRepositorio(db);
@@ -64,6 +66,9 @@ export function criarApp(
       return reply.code(erro.status).send({ erro: erro.message, campos: erro.campos });
     }
     const e = erro as { statusCode?: number };
+    if (e.statusCode === 413) {
+      return reply.code(413).send({ erro: 'O arquivo é grande demais (máximo de 5 MB).' });
+    }
     if (e.statusCode && e.statusCode < 500) {
       return reply.code(e.statusCode).send({ erro: 'Requisição inválida.' });
     }
@@ -75,7 +80,11 @@ export function criarApp(
 
   rotasAuth(fastify, { auth, sessoes });
   rotasUsuarios(fastify, usuarios);
-  rotasProdutos(fastify, new ProdutosServico(db, opcoes.vinculos ?? semVinculos));
+  rotasProdutos(
+    fastify,
+    new ProdutosServico(db, opcoes.vinculos ?? semVinculos, opcoes.armazenamento),
+    new FotosProdutoServico(db, opcoes.armazenamento),
+  );
 
   return { fastify, usuariosRepo };
 }

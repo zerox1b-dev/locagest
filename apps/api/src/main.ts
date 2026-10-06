@@ -1,4 +1,5 @@
 import { criarApp } from './app';
+import { ArmazenamentoEmDisco } from './armazenamento/armazenamento';
 import { carregarArquivoEnv, carregarConfig } from './config';
 import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
@@ -10,7 +11,7 @@ const config = carregarConfig();
 const { db } = abrirBanco(`${config.dataDir}/locagest.db`);
 aplicarMigrations(db);
 
-const { fastify, usuariosRepo } = criarApp(db, config);
+const { fastify, usuariosRepo } = criarApp(db, config, { armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`) });
 
 const senhaInicial = await criarAdminPadrao(usuariosRepo);
 if (senhaInicial) {
