@@ -22,6 +22,7 @@ import {
   type PreviaModeloDto,
   type RenovarContratoInput,
   type SalvarCondicoesInput,
+  type SalvarTestemunhasInput,
   type SalvarContratoInput,
   type UnidadeLivreDto,
   type UnidadesLivresParams,
@@ -192,6 +193,17 @@ export class ContratosServico {
         condicoesDefinidasEm: this.agoraIso(),
         ...this.reabrir(),
       });
+    });
+    return this.obter(id);
+  }
+
+  /** Passo "Cliente e testemunhas": o cliente foi conferido e as testemunhas (opcionais, até duas) ficam gravadas. */
+  salvarTestemunhas(id: number, entrada: SalvarTestemunhasInput): Promise<ContratoDto> {
+    this.db.transaction((tx) => {
+      const repo = new ContratosRepositorio(tx);
+      this.paraEdicao(repo, id);
+      repo.substituirTestemunhas(id, entrada.testemunhas);
+      repo.atualizar(id, { testemunhasDefinidasEm: this.agoraIso(), ...this.reabrir() });
     });
     return this.obter(id);
   }
@@ -712,6 +724,7 @@ export class ContratosServico {
         email: cliente.email,
       },
       empresa,
+      testemunhas: repo.testemunhasDoContrato(c.id),
       itens: itens.map((i) => ({
         descricao: i.produtoNome,
         patrimonios: i.unidades.map((u) => u.patrimonio).filter((p): p is string => !!p),
@@ -788,6 +801,8 @@ export class ContratosServico {
       descontoCentavos: c.descontoCentavos,
       condicoes,
       condicoesDefinidas: c.condicoesDefinidasEm !== null,
+      testemunhas: repo.testemunhasDoContrato(c.id),
+      testemunhasDefinidas: c.testemunhasDefinidasEm !== null,
       pendencias: c.status === 'rascunho' ? this.pendencias(c, gravados) : [],
       avisos: c.status === 'rascunho' ? await this.avisos() : [],
       pdfs: documento('contrato'),

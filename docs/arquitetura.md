@@ -242,9 +242,13 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 
 **Contratos: como ficou implementado (etapa 6)**
 - **Passo a passo (tela)**: 1 Dados e equipamentos (cliente, período, itens, **escolha das unidades**), 2 Modelo,
-  3 Condições, 4 Revisão e PDF. O passo 1 existe porque o contrato pode ser **direto**; vindo de um orçamento
+  3 Condições, 4 Cliente e testemunhas, 5 Revisão e PDF. O passo 1 existe porque o contrato pode ser **direto**; vindo de um orçamento
   aprovado (`/contratos/novo?orcamentoId=`), ele já vem preenchido e editável. O rascunho é gravado ao concluir o
   passo 1; cada passo seguinte grava o seu. O assistente retoma no primeiro passo que falta (`proximoPasso`).
+  O passo 4 mostra os dados do cadastro do cliente (só leitura, com atalho para editá-lo) e recebe até **duas testemunhas**
+  (nome e CPF validado, ambos opcionais). Ficam na tabela `contrato_testemunhas` (`PUT /api/contratos/:id/testemunhas`,
+  migration 0008) e `testemunhas_definidas_em` marca o passo como feito; no bloco `{{assinaturas}}` quem falta sai com
+  linhas em branco para preencher à mão. Como as condições, alterar as testemunhas reabre um contrato já gerado.
 - **Estoque** (`modulos/contratos/repositorio.ts`, `seguraEstoque`): só `gerado` e `ativo` seguram, com
   sobreposição inclusiva nas pontas. Um `ativo` **vencido e não encerrado segue segurando** (o equipamento ainda
   não voltou) até ser encerrado ou cancelado. Produto por quantidade: soma das quantidades. Produto por unidade:

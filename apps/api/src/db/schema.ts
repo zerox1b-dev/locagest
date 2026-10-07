@@ -349,6 +349,8 @@ export const contratos = sqliteTable(
     observacoes: text('observacoes'),
     /** Quando as condições foram revisadas e salvas no passo a passo (vazio: ainda valem os padrões sugeridos). */
     condicoesDefinidasEm: text('condicoes_definidas_em'),
+    /** Quando o passo "Cliente e testemunhas" foi confirmado (vazio: ainda não passou por ele). */
+    testemunhasDefinidasEm: text('testemunhas_definidas_em'),
     criadoPor: integer('criado_por')
       .notNull()
       .references(() => usuarios.id),
@@ -437,7 +439,25 @@ export const contratoRenovacoes = sqliteTable(
   (t) => [index('contrato_renovacoes_contrato_idx').on(t.contratoId)],
 );
 
+/** Testemunhas do contrato (até duas): nome e CPF saem no bloco de assinaturas do PDF. */
+export const contratoTestemunhas = sqliteTable(
+  'contrato_testemunhas',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    contratoId: integer('contrato_id')
+      .notNull()
+      .references(() => contratos.id, { onDelete: 'cascade' }),
+    /** 1 ou 2: a ordem em que aparecem no contrato. */
+    posicao: integer('posicao').notNull(),
+    nome: text('nome').notNull(),
+    /** Só dígitos; opcional. */
+    cpf: text('cpf'),
+  },
+  (t) => [uniqueIndex('contrato_testemunhas_unico').on(t.contratoId, t.posicao)],
+);
+
 export type ContratoRow = typeof contratos.$inferSelect;
+export type ContratoTestemunhaRow = typeof contratoTestemunhas.$inferSelect;
 export type ContratoRenovacaoRow = typeof contratoRenovacoes.$inferSelect;
 
 /** Avisos de vencimento de contratos ativos: um por marco (30, 15, 7... dias antes, e no dia), por vencimento. */

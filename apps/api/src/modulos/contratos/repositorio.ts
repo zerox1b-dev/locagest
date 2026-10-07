@@ -16,6 +16,7 @@ import {
   contratoItemUnidades,
   contratoItens,
   contratoRenovacoes,
+  contratoTestemunhas,
   contratos,
   documentosGerados,
   orcamentos,
@@ -111,6 +112,26 @@ export class ContratosRepositorio {
     const filtros = [eq(contratos.orcamentoId, orcamentoId), ne(contratos.status, 'cancelado')];
     if (ignorarContratoId !== undefined) filtros.push(ne(contratos.id, ignorarContratoId));
     return this.db.select().from(contratos).where(and(...filtros)).limit(1).get();
+  }
+
+  // ---------- Testemunhas ----------
+
+  testemunhasDoContrato(contratoId: number): { nome: string; cpf: string | null }[] {
+    return this.db
+      .select({ nome: contratoTestemunhas.nome, cpf: contratoTestemunhas.cpf })
+      .from(contratoTestemunhas)
+      .where(eq(contratoTestemunhas.contratoId, contratoId))
+      .orderBy(asc(contratoTestemunhas.posicao))
+      .all();
+  }
+
+  substituirTestemunhas(contratoId: number, testemunhas: { nome: string; cpf: string | null }[]): void {
+    this.db.delete(contratoTestemunhas).where(eq(contratoTestemunhas.contratoId, contratoId)).run();
+    if (testemunhas.length === 0) return;
+    this.db
+      .insert(contratoTestemunhas)
+      .values(testemunhas.map((t, i) => ({ contratoId, posicao: i + 1, nome: t.nome, cpf: t.cpf })))
+      .run();
   }
 
   // ---------- Itens ----------

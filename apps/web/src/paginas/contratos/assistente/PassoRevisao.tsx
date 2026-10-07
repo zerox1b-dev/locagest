@@ -33,7 +33,7 @@ function passoDaPendencia(texto: string): number {
   return 1;
 }
 
-/** Passo 4: confere tudo, vê o contrato como vai sair e gera o PDF (é aqui que o estoque fica seguro). */
+/** Passo 5: confere tudo, vê o contrato como vai sair e gera o PDF (é aqui que o estoque fica seguro). */
 export function PassoRevisao({ contrato: c, irParaPasso }: Props) {
   const navegar = useNavigate();
   const qc = useQueryClient();
@@ -189,7 +189,7 @@ export function PassoRevisao({ contrato: c, irParaPasso }: Props) {
       </div>
 
       <BarraSalvar className="mt-5" resumo={<span className="text-muted-foreground">Ao gerar, o estoque fica reservado de {formatarDataIso(c.inicioEm)} a {formatarDataIso(c.vencimentoEm)}.</span>}>
-        <Button type="button" variant="outline" onClick={() => irParaPasso(3)}>
+        <Button type="button" variant="outline" onClick={() => irParaPasso(4)}>
           Voltar
         </Button>
         <Button type="button" disabled={!pronto || gerar.isPending || (previa.data?.problemas.length ?? 0) > 0} onClick={() => gerar.mutate()}>

@@ -3,6 +3,7 @@ import {
   listarContratosSchema,
   renovarContratoSchema,
   salvarCondicoesSchema,
+  salvarTestemunhasSchema,
   salvarContratoSchema,
   unidadesLivresSchema,
 } from '@locagest/shared';
@@ -49,6 +50,11 @@ export function rotasContratos(app: FastifyInstance, servico: ContratosServico, 
   app.put('/api/contratos/:id/condicoes', async (req) => {
     const { id } = validar(idSchema, req.params);
     return servico.salvarCondicoes(id, validar(salvarCondicoesSchema, req.body));
+  });
+
+  app.put('/api/contratos/:id/testemunhas', async (req) => {
+    const { id } = validar(idSchema, req.params);
+    return servico.salvarTestemunhas(id, validar(salvarTestemunhasSchema, req.body));
   });
 
   app.delete('/api/contratos/:id', async (req, reply) => {

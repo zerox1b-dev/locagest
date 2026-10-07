@@ -306,6 +306,63 @@ describe('pendências e geração do PDF', () => {
   });
 });
 
+describe('testemunhas', () => {
+  const salvar = (id: number, testemunhas: unknown) => amb.enviar('PUT', `/api/contratos/${id}/testemunhas`, { testemunhas });
+
+  it('começa sem testemunhas e o passo ainda não confirmado', async () => {
+    const c = await criar();
+    expect(c.testemunhas).toEqual([]);
+    expect(c.testemunhasDefinidas).toBe(false);
+  });
+
+  it('grava nome e CPF (só dígitos), na ordem, e marca o passo como confirmado', async () => {
+    const c = await criar();
+    const r = await salvar(c.id, [{ nome: 'João Pereira', cpf: '111.444.777-35' }, { nome: 'Ana Souza' }]);
+    expect(r.status, JSON.stringify(r.corpo)).toBe(200);
+    expect(r.corpo.testemunhas).toEqual([
+      { nome: 'João Pereira', cpf: '11144477735' },
+      { nome: 'Ana Souza', cpf: null },
+    ]);
+    expect(r.corpo.testemunhasDefinidas).toBe(true);
+  });
+
+  it('pode confirmar sem testemunhas (as linhas saem em branco) e regravar substitui a lista', async () => {
+    const c = await criar();
+    await salvar(c.id, [{ nome: 'João Pereira' }]);
+    const r = await salvar(c.id, []);
+    expect(r.corpo.testemunhas).toEqual([]);
+    expect(r.corpo.testemunhasDefinidas).toBe(true);
+  });
+
+  it('valida: até duas, nome obrigatório e CPF com dígitos válidos', async () => {
+    const c = await criar();
+    expect((await salvar(c.id, [{ nome: 'A B C' }, { nome: 'D E F' }, { nome: 'G H I' }])).status).toBe(400);
+    expect((await salvar(c.id, [{ nome: ' ' }])).status).toBe(400);
+    const ruim = await salvar(c.id, [{ nome: 'João Pereira', cpf: '111.111.111-11' }]);
+    expect(ruim.status).toBe(400);
+    expect(ruim.corpo.campos['testemunhas.0.cpf']).toBe('CPF inválido.');
+  });
+
+  it('entram no bloco de assinaturas do contrato; a que falta fica em branco', async () => {
+    const c = await criar();
+    await preparar(c.id);
+    await salvar(c.id, [{ nome: 'João Pereira', cpf: '11144477735' }]);
+    const html = (await amb.get(`/api/contratos/${c.id}/previa`)).corpo.html as string;
+    expect(html).toContain('João Pereira');
+    expect(html).toContain('CPF 111.444.777-35');
+    expect(html).toContain('Testemunha 2');
+    expect(html).toContain('>Nome:<');
+  });
+
+  it('mudar as testemunhas reabre o contrato gerado; contrato ativo não se altera', async () => {
+    const g = await gerado();
+    const r = await salvar(g.id, [{ nome: 'João Pereira' }]);
+    expect(r.corpo.status).toBe('rascunho');
+    const a = await ativo();
+    expect((await salvar(a.id, [{ nome: 'João Pereira' }])).status).toBe(409);
+  });
+});
+
 describe('unidades', () => {
   it('lista só as unidades livres no período', async () => {
     const [a, b] = unidadesNotebook;

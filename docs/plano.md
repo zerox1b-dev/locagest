@@ -138,7 +138,7 @@ revisto).
 - Criado a partir de um orçamento aprovado ou **direto, sem orçamento** (o orçamento não é
   obrigatório), num **passo a passo** antes de gerar o PDF. O período segue o calendário e a
   composição de itens e valores funciona como no orçamento (automática ou manual, editável).
-  Na tela são 4 passos (o primeiro existe porque o contrato pode ser direto; vindo de um
+  Na tela são 5 passos (o primeiro existe porque o contrato pode ser direto; vindo de um
   orçamento aprovado ele já vem preenchido):
   1. **Dados e equipamentos**: cliente, período, itens e valores, e a **escolha das unidades**
      dos produtos por unidade.
@@ -146,7 +146,9 @@ revisto).
   3. **Condições**: preencher **multa por atraso** (percentual ou valor), **juros** de mora,
      **caução** (valor e forma de devolução) e outras condições/observações. Tudo opcional,
      com valores padrão sugeridos que a empresa pode configurar.
-  4. **Revisão e PDF**: conferir cliente, itens, período, valores e a pré-visualização do
+  4. **Cliente e testemunhas**: conferir os dados do cliente que entram no contrato e informar
+     até duas **testemunhas** (nome e CPF, opcionais; o que faltar sai em branco para preencher à mão).
+  5. **Revisão e PDF**: conferir cliente, itens, período, valores e a pré-visualização do
      texto, e **gerar o PDF** (é aqui que o estoque fica reservado).
 - A lista de equipamentos do contrato mostra o **patrimônio** da empresa de cada unidade (quando
   houver). Por isso, nos produtos por unidade, as **unidades específicas precisam estar
@@ -251,7 +253,7 @@ revisto).
 | Contrato sem orçamento | Permitido; orçamento não é obrigatório |
 | Orçamento | Só é **gerado** (PDF); o sistema não envia |
 | Pasta do cliente | Histórico completo de orçamentos, contratos e anexos por cliente |
-| Contrato | Passo a passo: dados e equipamentos → modelo → multa/atraso/caução → revisão e PDF |
+| Contrato | Passo a passo: dados e equipamentos → modelo → multa/atraso/caução → cliente e testemunhas → revisão e PDF |
 | Contrato vencido | Contrato **ativo vencido e não encerrado continua segurando o estoque** até ser encerrado ou cancelado (o equipamento ainda não voltou) |
 | Encerrar contrato | O usuário marca o que voltou com problema (manutenção ou baixa); o resto volta ao estoque |
 | Renovação | Novo vencimento no mesmo contrato, com valor adicional opcional e histórico guardado |

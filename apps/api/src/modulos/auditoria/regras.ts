@@ -51,6 +51,7 @@ export const REGRAS: Regra[] = [
   contrato('POST', '/api/contratos', 'criou', (n) => `Contrato ${n} criado`),
   contrato('PUT', '/api/contratos/:id', 'editou', (n) => `Contrato ${n} editado (dados e equipamentos)`),
   contrato('PUT', '/api/contratos/:id/condicoes', 'definiu modelo e condições', (n) => `Contrato ${n}: modelo e condições salvos`),
+  contrato('PUT', '/api/contratos/:id/testemunhas', 'definiu as testemunhas', (n) => `Contrato ${n}: cliente conferido e testemunhas salvas`),
   { metodo: 'DELETE', rota: '/api/contratos/:id', entidade: 'contrato', acao: 'excluiu', id: idDaRota, resumo: (c) => `Rascunho de contrato #${c.params.id} excluído` },
   {
     metodo: 'POST',

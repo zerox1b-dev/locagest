@@ -49,6 +49,8 @@ export interface DadosContrato {
     email: string | null;
   };
   empresa: DadosEmpresaPdf | null;
+  /** Testemunhas informadas (até duas); as que faltam saem em branco para preencher à mão. */
+  testemunhas?: { nome: string; cpf: string | null }[];
   itens: ItemContrato[];
 }
 
@@ -163,12 +165,16 @@ function assinaturasHtml(d: DadosContrato, documentoCliente: string): string {
       <div>${escapar(nome)}</div>
       ${documento ? `<div class="suave">${escapar(documento)}</div>` : ''}
     </div>`;
-  const testemunha = (n: number) => `<div class="assina">
+  const testemunha = (n: number) => {
+    const t = d.testemunhas?.[n - 1];
+    const cpf = t?.cpf ? formatarCpf(t.cpf) : '';
+    return `<div class="assina">
       <div class="traco"></div>
       <div class="papel">Testemunha ${n}</div>
-      <div class="suave">Nome:</div>
-      <div class="suave">CPF:</div>
+      <div${t ? '' : ' class="suave"'}>${t ? escapar(t.nome) : 'Nome:'}</div>
+      <div class="suave">${cpf ? `CPF ${cpf}` : 'CPF:'}</div>
     </div>`;
+  };
   return `<div class="assinaturas">
     <div class="par">
       ${parte('LOCADORA', ou(e?.razaoSocial), ou(e?.cnpj) ? `CNPJ ${ou(e?.cnpj)}` : '')}

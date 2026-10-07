@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ClienteResumoDto } from './clientes';
+import { somenteDigitos, validarCpf } from './documentos';
 import { valorPorExtenso } from './extenso';
 import { formatarReais } from './dinheiro';
 import type { DocumentoGeradoDto, PeriodoDoItem } from './orcamentos';
@@ -145,6 +146,32 @@ export const salvarCondicoesSchema = z.object({
   condicoes: condicoesContratoSchema,
 });
 export type SalvarCondicoesInput = z.output<typeof salvarCondicoesSchema>;
+
+// ---------- Testemunhas ----------
+
+export const MAX_TESTEMUNHAS = 2;
+
+export const testemunhaSchema = z.object({
+  nome: z.string('Informe o nome da testemunha.').trim().min(3, 'Informe o nome completo da testemunha.').max(120, 'O nome é longo demais.'),
+  /** Opcional; quando informado, precisa ser um CPF válido. Chega com ou sem pontuação e é guardado só com dígitos. */
+  cpf: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((v) => (v ? somenteDigitos(v) : null))
+    .refine((v) => v === null || validarCpf(v), 'CPF inválido.'),
+});
+
+export const salvarTestemunhasSchema = z.object({
+  testemunhas: z.array(testemunhaSchema).max(MAX_TESTEMUNHAS, `Use no máximo ${MAX_TESTEMUNHAS} testemunhas.`),
+});
+export type SalvarTestemunhasInput = z.output<typeof salvarTestemunhasSchema>;
+
+export interface TestemunhaDto {
+  nome: string;
+  /** Só dígitos; nulo quando não foi informado. */
+  cpf: string | null;
+}
 
 // ---------- Dados do contrato (cliente, período, equipamentos) ----------
 
@@ -323,6 +350,9 @@ export interface ContratoDto extends ContratoResumoDto {
   condicoes: CondicoesContrato;
   /** As condições já foram revisadas e salvas no passo a passo. */
   condicoesDefinidas: boolean;
+  testemunhas: TestemunhaDto[];
+  /** O passo "Cliente e testemunhas" já foi confirmado no passo a passo. */
+  testemunhasDefinidas: boolean;
   /** O que falta para gerar o PDF (vazio = pronto). */
   pendencias: string[];
   /** Avisos que não impedem gerar o PDF (por exemplo, dados da empresa em branco). */

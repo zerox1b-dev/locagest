@@ -57,6 +57,13 @@
       "when": 1791367244265,
       "tag": "0007_auditoria",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1791369665872,
+      "tag": "0008_testemunhas_contrato",
+      "breakpoints": true
     }
   ]
 }
