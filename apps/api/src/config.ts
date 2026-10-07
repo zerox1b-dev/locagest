@@ -1,6 +1,10 @@
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { isAbsolute, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+
+/** Pasta do app da API (`apps/api`). Caminhos relativos da configuração partem daqui, não de onde o comando foi executado. */
+export const PASTA_DA_API = fileURLToPath(new URL('..', import.meta.url));
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3333),
@@ -12,6 +16,7 @@ const envSchema = z.object({
 export interface Config {
   port: number;
   host: string;
+  /** Pasta única dos dados (banco SQLite e arquivos gerados). */
   dataDir: string;
   sessaoHoras: number;
 }
@@ -21,17 +26,18 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port: e.PORT,
     host: e.HOST,
-    dataDir: resolve(e.DATA_DIR),
+    // Mesmo banco não importa de qual pasta o servidor seja iniciado: um caminho que
+    // mudasse com a pasta atual criaria um banco novo e vazio, parecendo que "apagou tudo".
+    dataDir: isAbsolute(e.DATA_DIR) ? resolve(e.DATA_DIR) : resolve(PASTA_DA_API, e.DATA_DIR),
     sessaoHoras: e.SESSION_HOURS,
   };
 }
 
-/** Carrega o .env da raiz do repositório, se existir (Node 20.12+). */
+/** Carrega o .env da raiz do repositório (ou de `apps/api`), se existir. */
 export function carregarArquivoEnv(): void {
-  for (const caminho of ['.env', '../../.env']) {
-    const completo = resolve(caminho);
-    if (existsSync(completo)) {
-      process.loadEnvFile(completo);
+  for (const caminho of [resolve(PASTA_DA_API, '../../.env'), resolve(PASTA_DA_API, '.env')]) {
+    if (existsSync(caminho)) {
+      process.loadEnvFile(caminho);
       return;
     }
   }

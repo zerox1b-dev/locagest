@@ -29,7 +29,12 @@ pasta de dados, copie `.env.example` para `.env`.
 
 Na primeira execução a API cria o banco em `apps/api/data/` e o **administrador padrão** (login
 `admin`), mostrando a senha provisória **uma única vez** no terminal; a troca é obrigatória no
-primeiro acesso. Outros comandos: `pnpm test`, `pnpm typecheck`, `pnpm build`.
+primeiro acesso.
+
+**Os dados persistem.** Desligar e ligar o servidor não apaga nada: o banco existente é reaproveitado e
+o administrador padrão não é recriado. A pasta de dados é sempre a mesma, de onde quer que o
+comando seja executado (caminhos relativos de `DATA_DIR` partem de `apps/api`), e o terminal mostra
+qual é ao iniciar. Para recomeçar do zero de propósito, pare o servidor e apague a pasta `apps/api/data`. Outros comandos: `pnpm test`, `pnpm typecheck`, `pnpm build`.
 
 ## Documentos
 

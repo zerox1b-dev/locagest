@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { criarApp } from './app';
 import { ArmazenamentoEmDisco } from './armazenamento/armazenamento';
 import { carregarArquivoEnv, carregarConfig } from './config';
@@ -8,7 +9,9 @@ import { criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './seed';
 carregarArquivoEnv();
 const config = carregarConfig();
 
-const { db } = abrirBanco(`${config.dataDir}/locagest.db`);
+const caminhoBanco = `${config.dataDir}/locagest.db`;
+const bancoJaExistia = existsSync(caminhoBanco);
+const { db } = abrirBanco(caminhoBanco);
 aplicarMigrations(db);
 
 const { fastify, usuariosRepo } = criarApp(db, config, { armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`) });
@@ -25,5 +28,6 @@ if (senhaInicial) {
   console.log('');
 }
 
+console.log(`Dados em: ${config.dataDir} (${bancoJaExistia ? 'banco existente, nada foi apagado' : 'banco novo criado'})`);
 await fastify.listen({ port: config.port, host: config.host });
 console.log(`API do LocaGest em http://localhost:${config.port}`);
