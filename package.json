@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Sistema interno de gestão de locação",
-  "packageManager": "pnpm@11.13.0",
+  "packageManager": "pnpm@12.8.1",
   "engines": {
     "node": ">=22"
   },
