@@ -14,6 +14,7 @@ import {
   type DocumentoGeradoRow,
   type OrcamentoRow,
 } from '../../db/schema';
+import { ConfiguracoesRepositorio } from '../sistema/configuracoes';
 import { proximoNumero } from '../sistema/numeracao';
 
 const contem = (coluna: SQLWrapper, termo: string): SQL =>
@@ -42,7 +43,7 @@ export class OrcamentosRepositorio {
 
   /** Próximo número do ano (ORC-2026-0001). Chamar dentro de uma transação. */
   proximoNumero(ano: number): string {
-    return proximoNumero(this.db, 'ORC', ano);
+    return proximoNumero(this.db, new ConfiguracoesRepositorio(this.db).prefixoDeOrcamento(), ano);
   }
 
   /** Contrato gerado a partir deste orçamento (o mais recente que não foi cancelado). */

@@ -12,3 +12,8 @@ export * from './extenso';
 export * from './modelos-contrato';
 export * from './contratos';
 export * from './avisos';
+export * from './campos';
+export * from './aparencia';
+export * from './configuracoes';
+export * from './empresa';
+export * from './auditoria';

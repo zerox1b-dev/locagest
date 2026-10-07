@@ -50,6 +50,13 @@
       "when": 1791366420826,
       "tag": "0006_avisos_vencimento",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1791367244265,
+      "tag": "0007_auditoria",
+      "breakpoints": true
     }
   ]
 }

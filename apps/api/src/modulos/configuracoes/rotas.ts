@@ -1,0 +1,19 @@
+import { aparenciaSchema, salvarPadroesSchema } from '@locagest/shared';
+import type { FastifyInstance } from 'fastify';
+import { semPermissao } from '../../erros';
+import { validar } from '../../validacao';
+import type { ConfiguracoesServico } from './servico';
+
+export function rotasConfiguracoes(app: FastifyInstance, servico: ConfiguracoesServico): void {
+  // Só o administrador vê e muda as configurações.
+  app.addHook('onRequest', async (req) => {
+    if (req.url.startsWith('/api/configuracoes') && req.usuario?.perfil !== 'admin') throw semPermissao();
+  });
+
+  app.get('/api/configuracoes', async () => servico.obter());
+  app.put('/api/configuracoes/padroes', async (req) => servico.salvarPadroes(validar(salvarPadroesSchema, req.body)));
+  app.put('/api/configuracoes/aparencia', async (req) => servico.salvarAparencia(validar(aparenciaSchema, req.body)));
+
+  // Pública: cor, fonte e arredondamento valem também na tela de login (não há nada sigiloso aqui).
+  app.get('/api/aparencia', async (_req, reply) => reply.header('cache-control', 'no-cache').send(servico.aparencia()));
+}

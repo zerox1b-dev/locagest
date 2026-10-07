@@ -27,6 +27,7 @@ import {
   type ContratoRow,
   type DocumentoGeradoRow,
 } from '../../db/schema';
+import { ConfiguracoesRepositorio } from '../sistema/configuracoes';
 import { proximoNumero } from '../sistema/numeracao';
 
 const contem = (coluna: SQLWrapper, termo: string): SQL =>
@@ -81,7 +82,7 @@ export class ContratosRepositorio {
 
   /** Próximo número do ano (CTR-2026-0001). Chamar dentro de uma transação. */
   proximoNumero(ano: number): string {
-    return proximoNumero(this.db, 'CTR', ano);
+    return proximoNumero(this.db, new ConfiguracoesRepositorio(this.db).prefixoDeContrato(), ano);
   }
 
   inserir(dados: typeof contratos.$inferInsert): ContratoRow {

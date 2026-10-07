@@ -30,7 +30,7 @@ import type { Armazenamento } from '../../armazenamento/armazenamento';
 import type { Db } from '../../db/conexao';
 import type { ContratoRow } from '../../db/schema';
 import { ErroNegocio, naoEncontrado } from '../../erros';
-import { carregarEmpresaPdf } from '../../pdf/comum';
+import { aparenciaDoPdf, carregarEmpresaPdf } from '../../pdf/comum';
 import { montarHtmlContrato } from '../../pdf/contrato-html';
 import type { GeradorPdf } from '../../pdf/gerador';
 import { enderecoEmLinha } from '../clientes/endereco';
@@ -681,6 +681,7 @@ export class ContratosServico {
       corpoHtml: renderizarCorpo(corpo, valoresDoContrato(dados)),
       empresa: dados.empresa,
       marca,
+      ...aparenciaDoPdf(this.db),
     });
   }
 

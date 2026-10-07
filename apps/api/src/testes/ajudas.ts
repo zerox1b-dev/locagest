@@ -150,3 +150,19 @@ export async function criarContratoParaTeste(
   }
   return ultimo.corpo as { id: number; numero: string; status: string; vencimentoEm: string };
 }
+
+/** Cria um usuário comum (não administrador) já liberado para uso e devolve a sessão dele. */
+export async function cookiesDeUsuarioComum(amb: Ambiente, login = 'comum'): Promise<Cookies> {
+  const agora = new Date().toISOString();
+  amb.app.usuariosRepo.criar({
+    nome: 'Usuário Comum',
+    login,
+    senhaHash: await gerarHash('senha-de-teste-2'),
+    perfil: 'usuario',
+    trocarSenha: false,
+    criadoEm: agora,
+    atualizadoEm: agora,
+  });
+  const r = await amb.app.fastify.inject({ method: 'POST', url: '/api/auth/login', payload: { login, senha: 'senha-de-teste-2' } });
+  return { locagest_sessao: r.cookies[0]!.value };
+}

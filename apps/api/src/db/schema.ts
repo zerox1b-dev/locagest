@@ -465,3 +465,22 @@ export const avisosVencimento = sqliteTable(
 );
 
 export type AvisoVencimentoRow = typeof avisosVencimento.$inferSelect;
+
+/** Auditoria simples: quem criou ou alterou orçamento, contrato, usuário, modelo, empresa ou configurações, e quando. */
+export const auditoria = sqliteTable(
+  'auditoria',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    usuarioId: integer('usuario_id').references(() => usuarios.id),
+    entidade: text('entidade', { enum: ['orcamento', 'contrato', 'usuario', 'modelo', 'empresa', 'configuracao'] }).notNull(),
+    entidadeId: integer('entidade_id'),
+    /** Verbo no passado: "criou", "editou", "gerou o PDF"... */
+    acao: text('acao').notNull(),
+    /** Frase pronta, sem dados pessoais (nunca CPF, CNPJ de cliente nem senha). */
+    resumo: text('resumo').notNull(),
+    em: text('em').notNull(),
+  },
+  (t) => [index('auditoria_em_idx').on(t.em), index('auditoria_entidade_idx').on(t.entidade, t.entidadeId)],
+);
+
+export type AuditoriaRow = typeof auditoria.$inferSelect;

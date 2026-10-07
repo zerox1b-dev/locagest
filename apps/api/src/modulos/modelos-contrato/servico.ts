@@ -12,7 +12,7 @@ import type { Armazenamento } from '../../armazenamento/armazenamento';
 import type { Db } from '../../db/conexao';
 import type { ModeloContratoRow } from '../../db/schema';
 import { ErroNegocio, naoEncontrado } from '../../erros';
-import { carregarEmpresaPdf } from '../../pdf/comum';
+import { aparenciaDoPdf, carregarEmpresaPdf } from '../../pdf/comum';
 import { montarHtmlContrato } from '../../pdf/contrato-html';
 import type { GeradorPdf } from '../../pdf/gerador';
 import { hojeIso, relogioDoSistema, type Relogio } from '../sistema/relogio';
@@ -156,6 +156,7 @@ export class ModelosContratoServico {
       corpoHtml: renderizarCorpo(corpo, valoresDoContrato(dados)),
       empresa: dados.empresa,
       marca: { titulo: 'PRÉ-VISUALIZAÇÃO', subtitulo: 'DADOS FICTÍCIOS' },
+      ...aparenciaDoPdf(this.db),
     });
   }
 

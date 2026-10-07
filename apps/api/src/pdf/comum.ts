@@ -1,25 +1,39 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { formatarCnpj, formatarTelefone, type Aparencia, type ChaveFonte } from '@locagest/shared';
 import { eq } from 'drizzle-orm';
 import type { Armazenamento } from '../armazenamento/armazenamento';
 import type { Db } from '../db/conexao';
 import { empresa } from '../db/schema';
+import { ConfiguracoesRepositorio } from '../modulos/sistema/configuracoes';
 
 /** Escapa HTML: nenhum texto digitado entra no PDF sem passar por aqui. */
 export function escapar(texto: string | null | undefined): string {
   return (texto ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-let fonteEmBase64: string | null = null;
-/** Inter embutida no próprio HTML: o PDF não depende de internet nem de fonte instalada. */
-export function fonteInter(): string {
-  if (fonteEmBase64 === null) {
+const fontesEmBase64 = new Map<string, string>();
+
+/**
+ * A fonte escolhida em Configurações, embutida no próprio HTML: o PDF não depende de internet nem de fonte
+ * instalada. Todas as fontes do sistema são pacotes `@fontsource-variable/<chave>` com o arquivo latino.
+ */
+export function fonteEmbutida(chave: ChaveFonte = 'inter'): string {
+  let base64 = fontesEmBase64.get(chave);
+  if (base64 === undefined) {
     const require = createRequire(import.meta.url);
-    const pasta = dirname(require.resolve('@fontsource-variable/inter/package.json'));
-    fonteEmBase64 = readFileSync(join(pasta, 'files', 'inter-latin-wght-normal.woff2')).toString('base64');
+    const pasta = dirname(require.resolve(`@fontsource-variable/${chave}/package.json`));
+    base64 = readFileSync(join(pasta, 'files', `${chave}-latin-wght-normal.woff2`)).toString('base64');
+    fontesEmBase64.set(chave, base64);
   }
-  return fonteEmBase64;
+  return base64;
+}
+
+/** Cor de destaque e fonte dos PDFs (vêm de Configurações > Aparência). */
+export function aparenciaDoPdf(db: Db): Pick<Aparencia, 'corDestaque' | 'fonte'> {
+  const { corDestaque, fonte } = new ConfiguracoesRepositorio(db).aparencia();
+  return { corDestaque, fonte };
 }
 
 export const COR_DESTAQUE_PADRAO = '#1D4ED8';
@@ -50,9 +64,9 @@ export async function carregarEmpresaPdf(db: Db, armazenamento: Armazenamento): 
   }
   return {
     razaoSocial: e.razaoSocial,
-    cnpj: e.cnpj,
+    cnpj: e.cnpj ? formatarCnpj(e.cnpj) : null,
     endereco: e.endereco,
-    telefone: e.telefone,
+    telefone: e.telefone ? formatarTelefone(e.telefone) : null,
     email: e.email,
     logotipo,
     rodape: e.rodape,

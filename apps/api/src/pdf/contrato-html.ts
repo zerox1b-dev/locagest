@@ -1,4 +1,5 @@
-import { corValida, escapar, fonteInter, type DadosEmpresaPdf } from './comum';
+import { corValida, escapar, fonteEmbutida, type DadosEmpresaPdf } from './comum';
+import type { ChaveFonte } from '@locagest/shared';
 
 export interface DadosLayoutContrato {
   /** Título da aba/arquivo (não aparece no papel). */
@@ -7,6 +8,8 @@ export interface DadosLayoutContrato {
   corpoHtml: string;
   empresa: DadosEmpresaPdf | null;
   corDestaque?: string;
+  /** Fonte escolhida em Configurações (padrão: Inter). */
+  fonte?: ChaveFonte;
   /** Marca d'água em todas as páginas (pré-visualização, rascunho). */
   marca?: { titulo: string; subtitulo?: string };
 }
@@ -23,10 +26,10 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
 <meta charset="utf-8">
 <title>${escapar(d.titulo)}</title>
 <style>
-  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url(data:font/woff2;base64,${fonteInter()}) format('woff2'); }
+  @font-face { font-family: 'FonteDoSistema'; font-weight: 100 900; src: url(data:font/woff2;base64,${fonteEmbutida(d.fonte)}) format('woff2'); }
   :root { --destaque: ${destaque}; --texto: #1f2937; --suave: #6b7280; --linha: #d1d5db; }
   * { box-sizing: border-box; }
-  body { font-family: 'Inter', sans-serif; font-size: 10pt; color: var(--texto); margin: 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  body { font-family: 'FonteDoSistema', sans-serif; font-size: 10pt; color: var(--texto); margin: 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
   @media screen {
     body { max-width: 794px; margin: 0 auto; padding: 48px 53px; background: #fff; }
     html { background: #e5e7eb; }

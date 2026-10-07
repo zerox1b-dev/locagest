@@ -15,7 +15,14 @@ import { rotasClientes } from './modulos/clientes/rotas';
 import { ClientesServico, type VinculosCliente } from './modulos/clientes/servico';
 import { rotasModelosContrato } from './modulos/modelos-contrato/rotas';
 import { ModelosContratoServico, type VinculosModelo } from './modulos/modelos-contrato/servico';
+import { registrarGanchoDeAuditoria } from './modulos/auditoria/gancho';
+import { rotasAuditoria } from './modulos/auditoria/rotas';
+import { AuditoriaServico } from './modulos/auditoria/servico';
 import { rotasAvisos } from './modulos/avisos/rotas';
+import { rotasConfiguracoes } from './modulos/configuracoes/rotas';
+import { ConfiguracoesServico } from './modulos/configuracoes/servico';
+import { rotasEmpresa } from './modulos/empresa/rotas';
+import { EmpresaServico } from './modulos/empresa/servico';
 import { AvisosServico } from './modulos/avisos/servico';
 import { rotasContratos } from './modulos/contratos/rotas';
 import { ContratosServico } from './modulos/contratos/servico';
@@ -41,7 +48,8 @@ declare module 'fastify' {
   }
 }
 
-const ROTAS_PUBLICAS = new Set(['POST /api/auth/login']);
+// A aparência é pública: a tela de login também usa a cor e a fonte escolhidas.
+const ROTAS_PUBLICAS = new Set(['POST /api/auth/login', 'GET /api/aparencia']);
 // Com troca de senha pendente, só estas rotas funcionam.
 const ROTAS_COM_TROCA_PENDENTE = new Set([
   'GET /api/auth/me',
@@ -151,6 +159,12 @@ export function criarApp(
   rotasDocumentos(fastify, new DocumentosServico(db, opcoes.armazenamento));
   const avisos = new AvisosServico(db, relogio);
   rotasAvisos(fastify, avisos);
+
+  rotasConfiguracoes(fastify, new ConfiguracoesServico(db, relogio));
+  rotasEmpresa(fastify, new EmpresaServico(db, opcoes.armazenamento, relogio));
+  const auditoria = new AuditoriaServico(db, relogio);
+  rotasAuditoria(fastify, auditoria);
+  registrarGanchoDeAuditoria(fastify, auditoria);
 
   rotasModelosContrato(
     fastify,

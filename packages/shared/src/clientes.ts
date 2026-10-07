@@ -3,11 +3,11 @@ import {
   cepValido,
   normalizarDocumento,
   somenteDigitos,
-  telefoneValido,
   UFS,
   validarDocumento,
   type TipoCliente,
 } from './documentos';
+import { emailOpcional as email, telefoneOpcional as telefone, textoOpcional as texto } from './campos';
 import { paginacaoSchema } from './paginacao';
 
 export const TIPOS_CLIENTE = ['PF', 'PJ'] as const;
@@ -16,30 +16,6 @@ export const ROTULO_TIPO_CLIENTE: Record<TipoCliente, string> = {
   PJ: 'Pessoa jurídica',
 };
 export const ROTULO_DOCUMENTO: Record<TipoCliente, string> = { PF: 'CPF', PJ: 'CNPJ' };
-
-const texto = (max: number, mensagem: string) =>
-  z
-    .string()
-    .trim()
-    .max(max, mensagem)
-    .nullish()
-    .transform((v) => (v ? v : null));
-
-const email = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .max(120, 'O e-mail é longo demais.')
-  .nullish()
-  .transform((v) => (v ? v : null))
-  .refine((v) => v === null || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Informe um e-mail válido.');
-
-const telefone = z
-  .string()
-  .nullish()
-  .transform((v) => (v ? somenteDigitos(v) : null))
-  .transform((v) => (v ? v : null))
-  .refine((v) => v === null || telefoneValido(v), 'Informe o telefone com DDD (10 ou 11 dígitos).');
 
 const cep = z
   .string()

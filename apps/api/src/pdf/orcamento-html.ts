@@ -8,10 +8,11 @@ import {
   ROTULO_PERIODO,
   subtotalDoItem,
   totalDoItem,
+  type ChaveFonte,
   type ItemOrcamentoDto,
   type TipoCliente,
 } from '@locagest/shared';
-import { corValida, escapar, fonteInter, type DadosEmpresaPdf } from './comum';
+import { corValida, escapar, fonteEmbutida, type DadosEmpresaPdf } from './comum';
 
 export { escapar, type DadosEmpresaPdf };
 
@@ -39,6 +40,8 @@ export interface DadosOrcamentoPdf {
   empresa: DadosEmpresaPdf | null;
   /** Cor de destaque (vem das configurações de aparência; padrão azul). */
   corDestaque?: string;
+  /** Fonte escolhida em Configurações (padrão: Inter). */
+  fonte?: ChaveFonte;
 }
 
 const NOME_PERIODO_PLURAL = { mensal: ['mês', 'meses'], semanal: ['semana', 'semanas'], diaria: ['dia', 'dias'] } as const;
@@ -84,10 +87,10 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
 <meta charset="utf-8">
 <title>Orçamento ${escapar(d.numero)}</title>
 <style>
-  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url(data:font/woff2;base64,${fonteInter()}) format('woff2'); }
+  @font-face { font-family: 'FonteDoSistema'; font-weight: 100 900; src: url(data:font/woff2;base64,${fonteEmbutida(d.fonte)}) format('woff2'); }
   :root { --destaque: ${destaque}; --texto: #1f2937; --suave: #6b7280; --linha: #e5e7eb; --fundo-suave: #f3f4f6; }
   * { box-sizing: border-box; }
-  body { font-family: 'Inter', sans-serif; font-size: 10.5pt; color: var(--texto); margin: 0; line-height: 1.45; font-variant-numeric: tabular-nums; }
+  body { font-family: 'FonteDoSistema', sans-serif; font-size: 10.5pt; color: var(--texto); margin: 0; line-height: 1.45; font-variant-numeric: tabular-nums; }
   h1, h2, p { margin: 0; }
   .topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 14px; border-bottom: 2px solid var(--destaque); }
   .empresa { display: flex; gap: 12px; align-items: center; }

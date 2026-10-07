@@ -23,7 +23,7 @@ import type { Armazenamento } from '../../armazenamento/armazenamento';
 import type { Db } from '../../db/conexao';
 import { type OrcamentoRow } from '../../db/schema';
 import { ErroNegocio, naoEncontrado } from '../../erros';
-import { carregarEmpresaPdf } from '../../pdf/comum';
+import { aparenciaDoPdf, carregarEmpresaPdf } from '../../pdf/comum';
 import { montarHtmlOrcamento } from '../../pdf/orcamento-html';
 import type { GeradorPdf } from '../../pdf/gerador';
 import { DisponibilidadeServico, semContratos, type EstoqueEmContratos } from '../estoque/disponibilidade';
@@ -253,6 +253,7 @@ export class OrcamentosServico {
         endereco: enderecoEmLinha(this.repo.cliente(o.clienteId)!),
       },
       empresa: await carregarEmpresaPdf(this.db, this.armazenamento),
+      ...aparenciaDoPdf(this.db),
     });
     const pdf = await this.gerador.gerar(html);
 
