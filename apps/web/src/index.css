@@ -2,6 +2,10 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/open-sans';
+@import '@fontsource-variable/source-sans-3';
+@import '@fontsource-variable/nunito-sans';
+@import '@fontsource-variable/ibm-plex-sans';
 @import './styles/tokens.css';
 
 @layer base {

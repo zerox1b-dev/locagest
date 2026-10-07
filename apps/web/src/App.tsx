@@ -2,6 +2,12 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Carregando } from '@/componentes/Carregando';
 import { Layout } from '@/componentes/Layout';
 import { useSessao } from '@/lib/sessao';
+import { useTemaDoSistema } from '@/lib/tema';
+import { Aparencia } from '@/paginas/configuracoes/Aparencia';
+import { Auditoria } from '@/paginas/configuracoes/Auditoria';
+import { Empresa } from '@/paginas/configuracoes/Empresa';
+import { LayoutConfiguracoes } from '@/paginas/configuracoes/LayoutConfiguracoes';
+import { Padroes } from '@/paginas/configuracoes/Padroes';
 import { Inicio } from '@/paginas/Inicio';
 import { Login } from '@/paginas/Login';
 import { TrocarSenha } from '@/paginas/TrocarSenha';
@@ -23,6 +29,7 @@ import { Usuarios } from '@/paginas/Usuarios';
 
 export function App() {
   const { usuario, carregando } = useSessao();
+  useTemaDoSistema();
 
   if (carregando) return <Carregando tela />;
 
@@ -69,6 +76,15 @@ export function App() {
         <Route path="produtos/:id/editar" element={<FormProduto />} />
         <Route path="minha-senha" element={<TrocarSenha />} />
         {usuario.perfil === 'admin' && <Route path="usuarios" element={<Usuarios />} />}
+        {usuario.perfil === 'admin' && (
+          <Route path="configuracoes" element={<LayoutConfiguracoes />}>
+            <Route index element={<Navigate to="empresa" replace />} />
+            <Route path="empresa" element={<Empresa />} />
+            <Route path="aparencia" element={<Aparencia />} />
+            <Route path="padroes" element={<Padroes />} />
+            <Route path="auditoria" element={<Auditoria />} />
+          </Route>
+        )}
         <Route path="entrar" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

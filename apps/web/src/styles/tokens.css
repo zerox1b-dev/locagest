@@ -68,15 +68,16 @@
   --secondary-foreground: oklch(0.28 0.02 260);
   --muted: oklch(0.96 0.006 255);
   --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.95 0.02 262);
-  --accent-foreground: oklch(0.35 0.12 264);
+  /* Os tons suaves de destaque derivam da cor de destaque, então trocar a cor em Configurações > Aparência troca todos. */
+  --accent: color-mix(in oklab, var(--primary) 9%, white);
+  --accent-foreground: color-mix(in oklab, var(--primary) 70%, black);
   --border: oklch(0.91 0.008 255);
   --input: oklch(0.88 0.01 255);
 
   /* Cor de destaque: azul #1D4ED8 */
   --primary: oklch(0.488 0.243 264.376);
   --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.6 0.19 264);
+  --ring: color-mix(in oklab, var(--primary) 75%, white);
 
   --destructive: oklch(0.55 0.22 27);
   --success: oklch(0.52 0.14 150);
@@ -90,8 +91,8 @@
   --sidebar-foreground: oklch(0.28 0.02 260);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.95 0.02 262);
-  --sidebar-accent-foreground: oklch(0.35 0.12 264);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: oklch(0.91 0.008 255);
   --sidebar-ring: var(--ring);
 }

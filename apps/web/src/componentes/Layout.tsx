@@ -9,6 +9,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ScrollText,
+  Settings,
   Users,
   Warehouse,
   type LucideIcon,
@@ -36,6 +37,7 @@ const ITENS: Item[] = [
   { para: '/clientes', rotulo: 'Clientes', icone: Contact },
   { para: '/produtos', rotulo: 'Produtos', icone: Package },
   { para: '/usuarios', rotulo: 'Usuários', icone: Users, soAdmin: true },
+  { para: '/configuracoes', rotulo: 'Configurações', icone: Settings, soAdmin: true },
 ];
 
 const CHAVE_MENU = 'locagest.menu-recolhido';

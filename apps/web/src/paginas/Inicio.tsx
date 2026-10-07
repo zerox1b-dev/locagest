@@ -1,6 +1,6 @@
-import { faixaDeVencimento, formatarDataIso, formatarReais, type ContratoResumoDto, type Pagina } from '@locagest/shared';
+import { faixaDeVencimento, formatarDataIso, formatarReais, type ContratoResumoDto, type EmpresaDto, type Pagina } from '@locagest/shared';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarCheck } from 'lucide-react';
+import { Building2, CalendarCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +10,24 @@ import { ESTILO_DA_FAIXA } from '@/lib/avisos';
 import { prazoDoContrato } from '@/lib/contrato';
 import { useSessao } from '@/lib/sessao';
 import { cn } from '@/lib/utils';
+
+/** Enquanto os dados da empresa estão em branco, os PDFs saem sem cabeçalho: um lembrete discreto para o administrador. */
+function LembreteDaEmpresa() {
+  const { usuario } = useSessao();
+  const { data } = useQuery({ queryKey: ['empresa'], queryFn: () => api<EmpresaDto>('/empresa'), enabled: usuario?.perfil === 'admin' });
+  if (usuario?.perfil !== 'admin' || !data || data.preenchida) return null;
+  return (
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/50 px-3 py-2.5 text-sm">
+      <p className="flex items-start gap-2">
+        <Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span>Os dados da empresa e o logotipo ainda não foram preenchidos: orçamentos e contratos saem sem o cabeçalho da empresa.</span>
+      </p>
+      <Button variant="outline" size="sm" render={<Link to="/configuracoes/empresa" />} nativeButton={false}>
+        Preencher agora
+      </Button>
+    </div>
+  );
+}
 
 const JANELA_EM_DIAS = 30;
 const QUANTOS = 8;
@@ -22,6 +40,7 @@ export function Inicio() {
     <div className="max-w-4xl">
       <h1 className="text-2xl font-semibold tracking-tight">Olá, {primeiroNome}</h1>
       <p className="mt-1 text-sm text-muted-foreground">Veja o que precisa de atenção hoje.</p>
+      <LembreteDaEmpresa />
       <div className="mt-6">
         <ContratosAVencer />
       </div>
