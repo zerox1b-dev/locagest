@@ -8,6 +8,8 @@ import { ErroNegocio, naoAutenticado } from './erros';
 import { COOKIE_SESSAO, rotasAuth } from './modulos/auth/rotas';
 import { AuthServico } from './modulos/auth/servico';
 import { SessoesRepositorio } from './modulos/auth/sessoes';
+import { criarConsultaCepPadrao, type ConsultaCep } from './modulos/cep/consulta-cep';
+import { rotasCep } from './modulos/cep/rotas';
 import { BrasilApiCnpj, ConsultaCnpjComCache, type ConsultaCnpj } from './modulos/clientes/consulta-cnpj';
 import { rotasClientes } from './modulos/clientes/rotas';
 import { ClientesServico, type VinculosCliente } from './modulos/clientes/servico';
@@ -51,6 +53,7 @@ export function criarApp(
     vinculos?: Vinculos;
     vinculosCliente?: VinculosCliente;
     consultaCnpj?: ConsultaCnpj;
+    consultaCep?: ConsultaCep;
     armazenamento: Armazenamento;
     gerador: GeradorPdf;
     contratos?: EstoqueEmContratos;
@@ -114,6 +117,8 @@ export function criarApp(
       new HistoricoOrcamentos(db),
     ),
   );
+
+  rotasCep(fastify, opcoes.consultaCep ?? criarConsultaCepPadrao());
 
   rotasOrcamentos(
     fastify,

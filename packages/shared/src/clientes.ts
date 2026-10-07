@@ -226,3 +226,12 @@ export interface HistoricoItemDto {
   /** Link para o PDF, quando houver. */
   arquivoUrl: string | null;
 }
+
+/** Endereço devolvido pela busca de CEP (cidades com CEP único podem vir sem logradouro e bairro). */
+export interface EnderecoPorCepDto {
+  cep: string;
+  logradouro: string | null;
+  bairro: string | null;
+  cidade: string | null;
+  uf: string | null;
+}

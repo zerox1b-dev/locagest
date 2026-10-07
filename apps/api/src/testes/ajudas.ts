@@ -7,6 +7,7 @@ import { gerarHash } from '../modulos/auth/senha';
 import { GeradorPdfFalso } from '../pdf/gerador';
 import type { EstoqueEmContratos } from '../modulos/estoque/disponibilidade';
 import type { Relogio } from '../modulos/sistema/relogio';
+import type { ConsultaCep } from '../modulos/cep/consulta-cep';
 import type { ConsultaCnpj } from '../modulos/clientes/consulta-cnpj';
 import type { VinculosCliente } from '../modulos/clientes/servico';
 import type { Vinculos } from '../modulos/produtos/servico';
@@ -33,6 +34,7 @@ export interface OpcoesAmbiente {
   vinculos?: Vinculos;
   vinculosCliente?: VinculosCliente;
   consultaCnpj?: ConsultaCnpj;
+  consultaCep?: ConsultaCep;
   contratos?: EstoqueEmContratos;
 }
 
