@@ -24,7 +24,7 @@ export function PassoModelo({ modeloId, aoEscolher, aoVoltar, aoContinuar }: Pro
   });
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <h2 className="text-lg font-semibold tracking-tight">Qual modelo de contrato usar?</h2>
 
       <div className="mt-4">

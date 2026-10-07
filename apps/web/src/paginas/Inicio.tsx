@@ -37,7 +37,7 @@ export function Inicio() {
   const primeiroNome = usuario?.nome.split(' ')[0];
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <h1 className="text-2xl font-semibold tracking-tight">Olá, {primeiroNome}</h1>
       <LembreteDaEmpresa />
       <div className="mt-6">

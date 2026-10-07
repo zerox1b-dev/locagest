@@ -127,7 +127,7 @@ function Formulario({ salvos }: { salvos: PadroesDto }) {
 
   return (
     <form onSubmit={enviar} onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending && alterado)} noValidate className="space-y-5">
-      <div className="grid max-w-5xl items-start gap-5 lg:grid-cols-2">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Orçamentos e reserva</CardTitle>
