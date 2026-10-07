@@ -13,6 +13,8 @@ import { rotasCep } from './modulos/cep/rotas';
 import { BrasilApiCnpj, ConsultaCnpjComCache, type ConsultaCnpj } from './modulos/clientes/consulta-cnpj';
 import { rotasClientes } from './modulos/clientes/rotas';
 import { ClientesServico, type VinculosCliente } from './modulos/clientes/servico';
+import { rotasModelosContrato } from './modulos/modelos-contrato/rotas';
+import { ModelosContratoServico, type VinculosModelo } from './modulos/modelos-contrato/servico';
 import { HistoricoOrcamentos, VinculosOrcamentos } from './modulos/orcamentos/integracoes';
 import { rotasOrcamentos } from './modulos/orcamentos/rotas';
 import { OrcamentosServico } from './modulos/orcamentos/servico';
@@ -57,6 +59,7 @@ export function criarApp(
     armazenamento: Armazenamento;
     gerador: GeradorPdf;
     contratos?: EstoqueEmContratos;
+    vinculosModelo?: VinculosModelo;
     relogio?: Relogio;
   },
 ): App {
@@ -126,6 +129,16 @@ export function criarApp(
       gerador: opcoes.gerador,
       armazenamento: opcoes.armazenamento,
       contratos: opcoes.contratos,
+      relogio: opcoes.relogio,
+    }),
+  );
+
+  rotasModelosContrato(
+    fastify,
+    new ModelosContratoServico(db, {
+      gerador: opcoes.gerador,
+      armazenamento: opcoes.armazenamento,
+      vinculos: opcoes.vinculosModelo,
       relogio: opcoes.relogio,
     }),
   );

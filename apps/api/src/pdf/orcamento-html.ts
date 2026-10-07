@@ -1,6 +1,3 @@
-import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
 import {
   diferencaEmDias,
   formatarCnpj,
@@ -14,33 +11,9 @@ import {
   type ItemOrcamentoDto,
   type TipoCliente,
 } from '@locagest/shared';
+import { corValida, escapar, fonteInter, type DadosEmpresaPdf } from './comum';
 
-/** Escapa HTML: nenhum texto digitado entra no PDF sem passar por aqui. */
-export function escapar(texto: string | null | undefined): string {
-  return (texto ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-}
-
-let fonteEmBase64: string | null = null;
-/** Inter embutida no próprio HTML: o PDF não depende de internet nem de fonte instalada. */
-function fonteInter(): string {
-  if (fonteEmBase64 === null) {
-    const require = createRequire(import.meta.url);
-    const pasta = dirname(require.resolve('@fontsource-variable/inter/package.json'));
-    fonteEmBase64 = readFileSync(join(pasta, 'files', 'inter-latin-wght-normal.woff2')).toString('base64');
-  }
-  return fonteEmBase64;
-}
-
-export interface DadosEmpresaPdf {
-  razaoSocial: string | null;
-  cnpj: string | null;
-  endereco: string | null;
-  telefone: string | null;
-  email: string | null;
-  /** Logotipo já como data URI (data:image/png;base64,...). */
-  logotipo: string | null;
-  rodape: string | null;
-}
+export { escapar, type DadosEmpresaPdf };
 
 export interface DadosOrcamentoPdf {
   numero: string;
@@ -84,7 +57,7 @@ const dataHora = (d: Date) =>
   `${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 
 export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
-  const destaque = /^#[0-9a-fA-F]{6}$/.test(d.corDestaque ?? '') ? d.corDestaque! : '#1D4ED8';
+  const destaque = corValida(d.corDestaque);
   const dias = diferencaEmDias(d.inicioPrevisto, d.fimPrevisto);
   const e = d.empresa;
   const empresaPreenchida = e && (e.razaoSocial || e.cnpj || e.endereco || e.telefone || e.email || e.logotipo);

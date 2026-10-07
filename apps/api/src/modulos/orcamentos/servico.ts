@@ -21,9 +21,10 @@ import {
 import { eq } from 'drizzle-orm';
 import type { Armazenamento } from '../../armazenamento/armazenamento';
 import type { Db } from '../../db/conexao';
-import { empresa, type OrcamentoRow } from '../../db/schema';
+import { type OrcamentoRow } from '../../db/schema';
 import { ErroNegocio, naoEncontrado } from '../../erros';
-import { montarHtmlOrcamento, type DadosEmpresaPdf } from '../../pdf/orcamento-html';
+import { carregarEmpresaPdf } from '../../pdf/comum';
+import { montarHtmlOrcamento } from '../../pdf/orcamento-html';
 import type { GeradorPdf } from '../../pdf/gerador';
 import { DisponibilidadeServico, semContratos, type EstoqueEmContratos } from '../estoque/disponibilidade';
 import { ProdutosRepositorio } from '../produtos/repositorio';
@@ -244,7 +245,7 @@ export class OrcamentosServico {
         email: dto.cliente.email,
         endereco: await this.enderecoDoCliente(o.clienteId),
       },
-      empresa: await this.dadosDaEmpresa(),
+      empresa: await carregarEmpresaPdf(this.db, this.armazenamento),
     });
     const pdf = await this.gerador.gerar(html);
 
@@ -528,25 +529,5 @@ export class OrcamentosServico {
     const rua = [c.logradouro, c.numero].filter(Boolean).join(', ');
     const cidade = [c.cidade, c.uf].filter(Boolean).join('/');
     return [rua, c.complemento, c.bairro, cidade, c.cep].filter(Boolean).join(' - ');
-  }
-
-  private async dadosDaEmpresa(): Promise<DadosEmpresaPdf | null> {
-    const e = this.db.select().from(empresa).where(eq(empresa.id, 1)).get();
-    if (!e) return null;
-    let logotipo: string | null = null;
-    if (e.logotipoCaminho) {
-      const bytes = await this.armazenamento.ler(e.logotipoCaminho);
-      const tipo = e.logotipoCaminho.endsWith('.png') ? 'image/png' : e.logotipoCaminho.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
-      if (bytes) logotipo = `data:${tipo};base64,${bytes.toString('base64')}`;
-    }
-    return {
-      razaoSocial: e.razaoSocial,
-      cnpj: e.cnpj,
-      endereco: e.endereco,
-      telefone: e.telefone,
-      email: e.email,
-      logotipo,
-      rodape: e.rodape,
-    };
   }
 }

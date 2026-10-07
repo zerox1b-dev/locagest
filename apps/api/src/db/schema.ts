@@ -291,3 +291,26 @@ export type OrcamentoItemRow = typeof orcamentoItens.$inferSelect;
 export type OrcamentoItemPeriodoRow = typeof orcamentoItemPeriodos.$inferSelect;
 export type DocumentoGeradoRow = typeof documentosGerados.$inferSelect;
 export type EmpresaRow = typeof empresa.$inferSelect;
+
+/** Modelos de contrato: texto com campos `{{...}}` (ver `@locagest/shared`, modelos-contrato). */
+export const modelosContrato = sqliteTable(
+  'modelos_contrato',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    nome: text('nome').notNull(),
+    /** Nome em minúsculas e sem acentos: garante nome único sem diferenciar maiúsculas. */
+    nomeBusca: text('nome_busca').notNull(),
+    corpo: text('corpo').notNull(),
+    ativo: integer('ativo', { mode: 'boolean' }).notNull().default(true),
+    /** Modelo que vem instalado no sistema; não pode ser excluído. */
+    padrao: integer('padrao', { mode: 'boolean' }).notNull().default(false),
+    /** Sobe quando o texto muda. O contrato guarda um retrato do texto, então editar não altera contratos antigos. */
+    versao: integer('versao').notNull().default(1),
+    criadoPor: integer('criado_por').references(() => usuarios.id),
+    criadoEm: text('criado_em').notNull(),
+    atualizadoEm: text('atualizado_em').notNull(),
+  },
+  (t) => [uniqueIndex('modelos_contrato_nome_unico').on(t.nomeBusca), index('modelos_contrato_ativo_idx').on(t.ativo)],
+);
+
+export type ModeloContratoRow = typeof modelosContrato.$inferSelect;

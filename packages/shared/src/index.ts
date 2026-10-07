@@ -8,3 +8,5 @@ export * from './documentos';
 export * from './clientes';
 export * from './periodo';
 export * from './orcamentos';
+export * from './extenso';
+export * from './modelos-contrato';

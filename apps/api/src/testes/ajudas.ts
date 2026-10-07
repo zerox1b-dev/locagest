@@ -10,6 +10,7 @@ import type { Relogio } from '../modulos/sistema/relogio';
 import type { ConsultaCep } from '../modulos/cep/consulta-cep';
 import type { ConsultaCnpj } from '../modulos/clientes/consulta-cnpj';
 import type { VinculosCliente } from '../modulos/clientes/servico';
+import type { VinculosModelo } from '../modulos/modelos-contrato/servico';
 import type { Vinculos } from '../modulos/produtos/servico';
 
 export type Cookies = Record<string, string>;
@@ -36,6 +37,7 @@ export interface OpcoesAmbiente {
   consultaCnpj?: ConsultaCnpj;
   consultaCep?: ConsultaCep;
   contratos?: EstoqueEmContratos;
+  vinculosModelo?: VinculosModelo;
 }
 
 export async function criarAmbiente(opcoes: OpcoesAmbiente = {}): Promise<Ambiente> {

@@ -5,6 +5,7 @@ import { GeradorPdfChromium } from './pdf/gerador';
 import { carregarArquivoEnv, carregarConfig } from './config';
 import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
+import { garantirModeloPadrao } from './modulos/modelos-contrato/modelo-padrao';
 import { criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './seed';
 
 carregarArquivoEnv();
@@ -14,6 +15,8 @@ const caminhoBanco = `${config.dataDir}/locagest.db`;
 const bancoJaExistia = existsSync(caminhoBanco);
 const { db } = abrirBanco(caminhoBanco);
 aplicarMigrations(db);
+
+if (garantirModeloPadrao(db)) console.log('Modelo de contrato padrão instalado.');
 
 const { fastify, usuariosRepo } = criarApp(db, config, {
   armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`),

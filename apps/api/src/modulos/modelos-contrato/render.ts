@@ -1,0 +1,257 @@
+import {
+  campoDoModelo,
+  dataPorExtenso,
+  diferencaEmDias,
+  formatarCnpj,
+  formatarCpf,
+  formatarDataIso,
+  formatarReais,
+  formatarTelefone,
+  valorPorExtenso,
+  type TipoCliente,
+} from '@locagest/shared';
+import { escapar, type DadosEmpresaPdf } from '../../pdf/comum';
+
+export interface ItemContrato {
+  /** Nome do equipamento. */
+  descricao: string;
+  /** Patrimônio da empresa de cada unidade (só as que têm). Vai no contrato; o código interno não. */
+  patrimonios: string[];
+  quantidade: number;
+  /** Valor do item no período, já com desconto. */
+  valorCentavos: number;
+}
+
+/** Tudo o que o texto de um contrato pode usar. A etapa de contratos monta isto a partir do banco. */
+export interface DadosContrato {
+  numero: string;
+  /** Datas em "AAAA-MM-DD". */
+  emitidoEm: string;
+  inicio: string;
+  fim: string;
+  totalCentavos: number;
+  /** Condições já em forma de texto (ex.: "50% do valor do contrato"); vazio some do texto. */
+  multaAtraso: string | null;
+  jurosMora: string | null;
+  caucao: string | null;
+  caucaoCondicoes: string | null;
+  condicoesExtras: string | null;
+  observacoes: string | null;
+  cliente: {
+    tipo: TipoCliente;
+    documento: string;
+    nome: string;
+    nomeFantasia: string | null;
+    endereco: string;
+    telefone: string | null;
+    email: string | null;
+  };
+  empresa: DadosEmpresaPdf | null;
+  itens: ItemContrato[];
+}
+
+export interface ValoresRender {
+  campos: Record<string, string>;
+  blocos: { tabela_itens: string; assinaturas: string };
+}
+
+const ou = (v: string | null | undefined) => (v ?? '').trim();
+
+function qualificacaoCliente(c: DadosContrato['cliente'], documento: string): string {
+  if (c.tipo === 'PJ') {
+    return [
+      `${c.nome}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${documento}`,
+      c.endereco ? `com sede em ${c.endereco}` : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
+  }
+  return [
+    `${c.nome}, pessoa física, inscrita no CPF sob o nº ${documento}`,
+    c.endereco ? `residente e domiciliada em ${c.endereco}` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+function qualificacaoEmpresa(e: DadosEmpresaPdf | null): string {
+  if (!e || !ou(e.razaoSocial)) return '';
+  return [
+    ou(e.razaoSocial),
+    ou(e.cnpj) ? `inscrita no CNPJ sob o nº ${ou(e.cnpj)}` : '',
+    ou(e.endereco) ? `com sede em ${ou(e.endereco)}` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** Valor de cada campo do modelo e os blocos prontos (tabela de equipamentos e assinaturas). */
+export function valoresDoContrato(d: DadosContrato): ValoresRender {
+  const c = d.cliente;
+  const e = d.empresa;
+  const documento = c.tipo === 'PF' ? formatarCpf(c.documento) : formatarCnpj(c.documento);
+  const dias = diferencaEmDias(d.inicio, d.fim);
+
+  const campos: Record<string, string> = {
+    'cliente.nome': c.nome,
+    'cliente.nome_fantasia': ou(c.nomeFantasia),
+    'cliente.tipo_documento': c.tipo === 'PF' ? 'CPF' : 'CNPJ',
+    'cliente.documento': documento,
+    'cliente.endereco': c.endereco,
+    'cliente.telefone': c.telefone ? formatarTelefone(c.telefone) : '',
+    'cliente.email': ou(c.email),
+    'cliente.qualificacao': qualificacaoCliente(c, documento),
+
+    'empresa.razao_social': ou(e?.razaoSocial),
+    'empresa.cnpj': ou(e?.cnpj),
+    'empresa.endereco': ou(e?.endereco),
+    'empresa.telefone': ou(e?.telefone),
+    'empresa.email': ou(e?.email),
+    'empresa.qualificacao': qualificacaoEmpresa(e),
+
+    'contrato.numero': d.numero,
+    'contrato.data_emissao': formatarDataIso(d.emitidoEm),
+    'contrato.data_emissao_extenso': dataPorExtenso(d.emitidoEm),
+    'contrato.data_inicio': formatarDataIso(d.inicio),
+    'contrato.data_fim': formatarDataIso(d.fim),
+    'contrato.prazo': `${dias} ${dias === 1 ? 'dia' : 'dias'}`,
+    'contrato.valor_total': formatarReais(d.totalCentavos),
+    'contrato.valor_total_extenso': valorPorExtenso(d.totalCentavos),
+    'contrato.multa_atraso': ou(d.multaAtraso),
+    'contrato.juros_mora': ou(d.jurosMora),
+    'contrato.caucao': ou(d.caucao),
+    'contrato.caucao_condicoes': ou(d.caucaoCondicoes),
+    'contrato.condicoes_extras': ou(d.condicoesExtras),
+    'contrato.observacoes': ou(d.observacoes),
+  };
+
+  return { campos, blocos: { tabela_itens: tabelaItensHtml(d), assinaturas: assinaturasHtml(d, documento) } };
+}
+
+function tabelaItensHtml(d: DadosContrato): string {
+  const linhas = d.itens
+    .map(
+      (i) => `<tr>
+        <td class="forte">${escapar(i.descricao)}</td>
+        <td>${i.patrimonios.length > 0 ? escapar(i.patrimonios.join(', ')) : '—'}</td>
+        <td class="num">${i.quantidade}</td>
+        <td class="num">${formatarReais(i.valorCentavos)}</td>
+      </tr>`,
+    )
+    .join('');
+  return `<table class="itens">
+    <thead><tr><th>Equipamento</th><th>Patrimônio</th><th class="num">Qtd.</th><th class="num">Valor</th></tr></thead>
+    <tbody>${linhas}</tbody>
+    <tfoot><tr><td colspan="3">Valor total</td><td class="num">${formatarReais(d.totalCentavos)}</td></tr></tfoot>
+  </table>`;
+}
+
+function assinaturasHtml(d: DadosContrato, documentoCliente: string): string {
+  const e = d.empresa;
+  const parte = (papel: string, nome: string, documento: string) => `<div class="assina">
+      <div class="traco"></div>
+      <div class="papel">${papel}</div>
+      <div>${escapar(nome)}</div>
+      ${documento ? `<div class="suave">${escapar(documento)}</div>` : ''}
+    </div>`;
+  const testemunha = (n: number) => `<div class="assina">
+      <div class="traco"></div>
+      <div class="papel">Testemunha ${n}</div>
+      <div class="suave">Nome:</div>
+      <div class="suave">CPF:</div>
+    </div>`;
+  return `<div class="assinaturas">
+    <div class="par">
+      ${parte('LOCADORA', ou(e?.razaoSocial), ou(e?.cnpj) ? `CNPJ ${ou(e?.cnpj)}` : '')}
+      ${parte('LOCATÁRIO(A)', d.cliente.nome, `${d.cliente.tipo === 'PF' ? 'CPF' : 'CNPJ'} ${documentoCliente}`)}
+    </div>
+    <div class="par">${testemunha(1)}${testemunha(2)}</div>
+  </div>`;
+}
+
+// Caracteres de uso privado: marcam onde entra o valor de um campo, para que o valor nunca seja
+// lido como marcação (`**`, `#`...) nem como HTML.
+const ABRE = '';
+const FECHA = '';
+const MARCA = /[]/g;
+const BLOCO = /^\s*\{\{\s*(tabela_itens|assinaturas)\s*\}\}\s*$/;
+
+/**
+ * Converte o texto do modelo em HTML (só o corpo do documento). Tolerante: campo desconhecido
+ * aparece como texto, para a pré-visualização mostrar o problema; quem gera o contrato de
+ * verdade confere `analisarModelo` antes.
+ */
+export function renderizarCorpo(corpo: string, valores: ValoresRender): string {
+  let texto = corpo.replace(/\r\n?/g, '\n').replace(MARCA, '');
+  const preenchido = (chave: string) => ou(valores.campos[chave]) !== '';
+
+  // {{#se campo}} ... {{/se}}: some se o campo está vazio. As quebras de linha ao redor das marcas
+  // não deixam linha em branco sobrando.
+  texto = texto.replace(
+    /(\n?)\{\{\s*#se\s+([\w.]+)\s*\}\}\n?([\s\S]*?)\n?\{\{\s*\/se\s*\}\}(\n?)/g,
+    (_m, antes: string, chave: string, interior: string, depois: string) =>
+      preenchido(chave) ? antes + interior + depois : antes && depois ? '\n' : antes + depois,
+  );
+  texto = texto.replace(/\n{3,}/g, '\n\n');
+
+  const textos: string[] = [];
+  texto = texto.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, chave: string) => {
+    const campo = campoDoModelo(chave);
+    if (!campo || campo.bloco) return m;
+    textos.push(valores.campos[chave] ?? '');
+    return `${ABRE}${textos.length - 1}${FECHA}`;
+  });
+
+  const inline = (linha: string) =>
+    escapar(linha)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(new RegExp(`${ABRE}(\\d+)${FECHA}`, 'g'), (_m, i: string) =>
+        escapar(textos[Number(i)] ?? '').replace(/\n/g, '<br>'),
+      );
+
+  const saida: string[] = [];
+  let paragrafo: string[] = [];
+  let lista: string[] = [];
+  const fecharParagrafo = () => {
+    if (paragrafo.length > 0) saida.push(`<p>${paragrafo.map(inline).join('<br>')}</p>`);
+    paragrafo = [];
+  };
+  const fecharLista = () => {
+    if (lista.length > 0) saida.push(`<ul>${lista.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>`);
+    lista = [];
+  };
+
+  for (const bruta of texto.split('\n')) {
+    const linha = bruta.trimEnd();
+    if (linha.trim() === '') {
+      fecharParagrafo();
+      fecharLista();
+      continue;
+    }
+    const bloco = BLOCO.exec(linha);
+    if (bloco) {
+      fecharParagrafo();
+      fecharLista();
+      saida.push(valores.blocos[bloco[1] as keyof ValoresRender['blocos']]);
+      continue;
+    }
+    const titulo = /^(#{1,2})\s+(.+)$/.exec(linha);
+    if (titulo) {
+      fecharParagrafo();
+      fecharLista();
+      saida.push(`<h${titulo[1]!.length}>${inline(titulo[2]!)}</h${titulo[1]!.length}>`);
+      continue;
+    }
+    const item = /^\s*-\s+(.+)$/.exec(linha);
+    if (item) {
+      fecharParagrafo();
+      lista.push(item[1]!);
+      continue;
+    }
+    fecharLista();
+    paragrafo.push(linha.trim());
+  }
+  fecharParagrafo();
+  fecharLista();
+  return saida.join('\n');
+}
