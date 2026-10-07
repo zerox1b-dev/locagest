@@ -74,8 +74,9 @@
   --border: oklch(0.91 0.008 255);
   --input: oklch(0.88 0.01 255);
 
-  /* Cor de destaque: azul #1D4ED8 */
-  --primary: oklch(0.488 0.243 264.376);
+  /* Cor de destaque escolhida em Configurações > Aparência (padrão: azul #1D4ED8). `--primary` sai dela. */
+  --cor-destaque: #1d4ed8;
+  --primary: var(--cor-destaque);
   --primary-foreground: oklch(0.985 0 0);
   --ring: color-mix(in oklab, var(--primary) 75%, white);
 
@@ -95,4 +96,43 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: oklch(0.91 0.008 255);
   --sidebar-ring: var(--ring);
+}
+
+/*
+ * Modo escuro: a classe `dark` na raiz do documento (ver lib/modo.ts). Os neutros escurecem e a cor de destaque é
+ * clareada (com texto escuro por cima) para continuar legível como texto e como fundo de botão.
+ */
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.17 0.01 260);
+  --foreground: oklch(0.96 0.005 255);
+  --card: oklch(0.21 0.012 260);
+  --card-foreground: oklch(0.96 0.005 255);
+  --popover: oklch(0.23 0.012 260);
+  --popover-foreground: oklch(0.96 0.005 255);
+  --secondary: oklch(0.27 0.012 260);
+  --secondary-foreground: oklch(0.94 0.005 255);
+  --muted: oklch(0.26 0.012 260);
+  --muted-foreground: oklch(0.72 0.015 255);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+
+  --primary: color-mix(in oklab, var(--cor-destaque) 55%, white);
+  --primary-foreground: oklch(0.2 0.02 260);
+  --accent: color-mix(in oklab, var(--primary) 20%, var(--card));
+  --accent-foreground: color-mix(in oklab, var(--primary) 80%, white);
+  --ring: color-mix(in oklab, var(--primary) 70%, black);
+
+  --destructive: oklch(0.68 0.2 25);
+  --success: oklch(0.74 0.15 150);
+  --success-soft: oklch(0.29 0.05 150);
+  --warning: oklch(0.8 0.14 78);
+  --warning-soft: oklch(0.31 0.05 80);
+  --danger: oklch(0.72 0.19 25);
+  --danger-soft: oklch(0.3 0.06 25);
+
+  --sidebar: oklch(0.2 0.012 260);
+  --sidebar-foreground: oklch(0.92 0.01 255);
+  --sidebar-border: oklch(1 0 0 / 12%);
 }

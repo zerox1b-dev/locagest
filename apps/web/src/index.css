@@ -8,6 +8,9 @@
 @import '@fontsource-variable/ibm-plex-sans';
 @import './styles/tokens.css';
 
+/* Modo escuro por classe (não pela preferência do sistema): o usuário escolhe e a escolha fica salva. */
+@custom-variant dark (&:is(.dark, .dark *));
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

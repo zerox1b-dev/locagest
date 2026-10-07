@@ -42,12 +42,12 @@ describe('aparenciaSchema', () => {
 describe('variaveisCss', () => {
   it('traduz a aparência em tokens', () => {
     expect(variaveisCss(APARENCIA_PADRAO)).toEqual({
-      '--primary': '#1D4ED8',
+      '--cor-destaque': '#1D4ED8',
       '--fonte': "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
       '--radius': '0.5rem',
     });
     expect(variaveisCss({ corDestaque: '#0F766E', fonte: 'ibm-plex-sans', arredondamento: 'reto' })).toMatchObject({
-      '--primary': '#0F766E',
+      '--cor-destaque': '#0F766E',
       '--fonte': expect.stringContaining('IBM Plex Sans Variable'),
       '--radius': '0rem',
     });

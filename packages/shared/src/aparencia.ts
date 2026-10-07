@@ -89,12 +89,15 @@ export const aparenciaSchema = z.object({
   arredondamento: z.enum(CHAVES_RAIO, 'Escolha uma das opções de arredondamento.'),
 });
 
-/** Variáveis CSS (tokens) que a aparência define. A tela aplica na raiz do documento; o resto deriva delas. */
-export function variaveisCss(a: Aparencia): Record<'--primary' | '--fonte' | '--radius', string> {
+/**
+ * Variáveis CSS (tokens) que a aparência define. A tela aplica na raiz do documento; o resto deriva delas.
+ * A cor escolhida é `--cor-destaque`; `--primary` sai dela (igual no modo claro, clareada no escuro).
+ */
+export function variaveisCss(a: Aparencia): Record<'--cor-destaque' | '--fonte' | '--radius', string> {
   const fonte = FONTES.find((f) => f.chave === a.fonte) ?? FONTES[0];
   const raio = RAIOS.find((r) => r.chave === a.arredondamento) ?? RAIOS[2];
   return {
-    '--primary': a.corDestaque,
+    '--cor-destaque': a.corDestaque,
     '--fonte': `'${fonte.familia}', ui-sans-serif, system-ui, sans-serif`,
     '--radius': raio.valor,
   };

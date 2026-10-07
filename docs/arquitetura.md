@@ -300,11 +300,15 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 - **Aparência** (`PUT /api/configuracoes/aparencia`): cor de destaque `#RRGGBB`, fonte (Inter, Open Sans, Source Sans 3,
   Nunito Sans ou IBM Plex Sans, todas hospedadas no projeto, nada de CDN) e arredondamento (reto, pequeno, médio, grande).
   A cor é recusada se o texto branco sobre ela tiver contraste menor que **4,5:1** (WCAG AA); "restaurar o padrão" grava o
-  padrão. A tela aplica três variáveis na raiz (`--primary`, `--fonte`, `--radius`) e os tons suaves (`--accent`, `--ring`,
-  sidebar) **derivam** de `--primary` por `color-mix`, então trocar a cor troca tudo. A última aparência fica em
+  padrão. A tela aplica três variáveis na raiz (`--cor-destaque`, `--fonte`, `--radius`); `--primary` e os tons suaves (`--accent`, `--ring`,
+  sidebar) **derivam** dela por `color-mix`, então trocar a cor troca tudo. A última aparência fica em
   `localStorage` para a próxima abertura já nascer certa; a prévia na página de Aparência é ao vivo e some se sair sem salvar.
   **Nos PDFs** (orçamento, contrato e prévia do modelo) valem a cor e a fonte: a fonte escolhida vai **embutida** em base64
   (`pdf/comum.ts`, `fonteEmbutida`).
+- **Modo escuro** (por navegador, não é configuração do sistema): botão sol/lua no topo (`lib/modo.ts`); a escolha fica em
+  `localStorage` (`locagest.modo`) e, sem escolha, segue o tema do sistema operacional. Aplica a classe `dark` na raiz, e o
+  bloco `.dark` de `styles/tokens.css` redefine os tokens. No escuro a cor de destaque é **clareada** (55% misturada com branco,
+  texto escuro sobre ela), então qualquer cor aceita no modo claro continua legível. PDFs e prévias de modelo continuam claros.
 - **Empresa** (`/api/empresa`): registro único e opcional (razão social, CNPJ validado e guardado só com os caracteres,
   telefone só com dígitos, e-mail, endereço em uma linha, rodapé do orçamento) e **logotipo** (JPG, PNG ou WebP até 5 MB,
   conferido pelo conteúdo; chave nova a cada envio, a anterior é apagada). Os PDFs formatam CNPJ e telefone. Enquanto

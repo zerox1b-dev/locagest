@@ -4,10 +4,12 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import { SessaoProvider } from '@/lib/sessao';
+import { iniciarModo } from '@/lib/modo';
 import { iniciarTema } from '@/lib/tema';
 import { App } from './App';
 import './index.css';
 
+iniciarModo();
 iniciarTema();
 
 const queryClient = new QueryClient({
