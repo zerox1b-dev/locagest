@@ -259,7 +259,7 @@ revisto).
 | PDF assinado | Anexo **opcional**; guarda a versão sem assinatura e a assinada |
 | Dados da empresa | Opcionais; instalação crua com placeholders; cliente preenche |
 | Condições padrão | Provisórias: multa 50% do contrato, juros 2% ao mês, caução 30% do contrato; editáveis em Configurações, o cliente define os finais |
-| Avisos | Só dentro do sistema |
+| Avisos | Só dentro do sistema: sino com contador no topo e painel "Contratos a vencer" na página inicial; um aviso por marco, só o mais urgente se o sistema ficou desligado |
 | Assinatura | Fora do sistema; sem nota fiscal |
 | Consulta CNPJ | API pública (ver `arquitetura.md`); CPF só validação local |
 

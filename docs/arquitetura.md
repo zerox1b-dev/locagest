@@ -27,7 +27,7 @@ locagest/
 | API | Fastify + zod | Leve, validação tipada ponta a ponta |
 | Dados | SQLite (`better-sqlite3`) + **Drizzle ORM** + migrations | Arquivo único, sem servidor; Drizzle também fala Postgres, o que facilita migrar |
 | PDF | HTML/CSS renderizado em PDF pelo **Chromium (Playwright)** | **Decidido**: o PDF precisa ficar igual à tela; vale o peso extra do Chromium (~150 MB) |
-| Agendador | `node-cron` dentro da API | Roda os avisos uma vez por dia e ao iniciar |
+| Agendador | Temporizador próprio dentro da API (sem biblioteca de cron) | Roda os avisos ao iniciar e uma vez por dia; como a verificação é idempotente, basta conferir a data de poucos em poucos minutos |
 | Auth | Sessão em cookie `httpOnly` + senha com `argon2` | Simples e seguro para rede interna; se `argon2` falhar ao compilar no Windows, usar `@node-rs/argon2` |
 | Testes | Vitest | Mesmo ecossistema do Vite, roda no front, na API e no `shared` |
 | Monorepo | pnpm workspaces | Gerencia `apps/*` e `packages/*` |
@@ -288,9 +288,10 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   reiniciando por ano.
 
 ### Avisos e sistema
-- **avisos_vencimento**: id, contrato_id, marco_dias, vencimento_considerado, criado_em,
-  lido_em, lido_por. Chave única (`contrato_id`, `marco_dias`, `vencimento_considerado`)
-  garante um aviso por marco.
+- **avisos_vencimento**: id, contrato_id, marco_dias, vencimento_considerado, **ignorado**,
+  criado_em, lido_em, lido_por. Chave única (`contrato_id`, `marco_dias`, `vencimento_considerado`)
+  garante um aviso por marco. `ignorado` marca o marco que já tinha passado quando o sistema o viu
+  (só registrado, nunca mostrado). Ler um aviso vale para todos os usuários (fica registrado quem leu).
 - **configuracoes**: chave, valor (marcos de aviso, validade padrão do orçamento, dias de reserva
   após aprovar, valores padrão de multa/juros/caução, prefixos, **aparência**: cor de destaque,
   fonte e arredondamento). Padrões provisórios de instalação: multa 50% do valor do contrato
@@ -345,16 +346,29 @@ Função pura em `packages/shared`, usada pelo front (para mostrar) e pela API (
 
 ## 4. Avisos de vencimento (como funciona)
 
-1. Ao iniciar a API e **uma vez por dia** (ex.: 06:00), roda `verificarVencimentos()`.
-2. Para cada contrato `ativo` (ativado pelo botão ou ao anexar o PDF assinado; contrato só
-   `gerado` não avisa), calcula `dias_restantes = vencimento_em - hoje`.
-3. Para cada marco configurado (30, 15, 7, 5, 3, 2, 1, 0) ainda **não gerado**:
-   se `dias_restantes <= marco`, insere um registro em `avisos_vencimento`. Se vários marcos
-   ficaram para trás (sistema desligado), grava só o mais urgente e marca os anteriores como
-   atendidos, para não inundar.
-4. O front consulta a contagem de avisos não lidos para o sino e lista o painel.
-5. Renovou o contrato (novo `vencimento_em`)? Os marcos valem para o novo vencimento
-   (a chave única inclui `vencimento_considerado`).
+Implementado na etapa 7 (`modulos/avisos`).
+
+1. Ao iniciar a API e **uma vez por dia**, roda `verificarVencimentos()`. O agendador (`agendador.ts`) confere a
+   data a cada 10 minutos e roda quando o dia mudou; assim pega a virada da meia-noite e o computador que ficou
+   dormindo, e se a verificação falhar tenta de novo na conferência seguinte.
+2. Para cada contrato `ativo` (ativado pelo botão ou ao anexar o PDF assinado; contrato só `gerado` não avisa),
+   calcula `dias = vencimento_em - hoje`.
+3. Marcos configurados (padrão 30, 15, 7, 5, 3, 2, 1 e 0 = no dia; chave `avisos.marcos_dias`, valor ilegível volta ao
+   padrão): os alcançados são os com `dias <= marco`. Entre os alcançados que ainda **não têm registro**, só o
+   **mais urgente** (o menor) vira aviso visível; os outros são gravados com `ignorado = true`, para não inundar quando
+   o sistema ficou desligado ou o contrato foi ativado perto do vencimento.
+4. **Idempotente**: a chave única (`contrato_id`, `marco_dias`, `vencimento_considerado`) com `ON CONFLICT DO NOTHING`
+   faz rodar duas vezes (ou em duas instâncias) não duplicar nada.
+5. **Quando o aviso vale**: só enquanto o contrato está `ativo` e `vencimento_considerado` é o vencimento atual dele.
+   Renovar muda o vencimento (os avisos antigos saem e os marcos contam de novo); encerrar ou cancelar esconde tudo.
+6. O **texto é calculado na hora** ("vence em 2 dias", "vencido há 3 dias") a partir da data de hoje, não do dia em
+   que o aviso nasceu. Contrato vencido e não encerrado fica sinalizado como vencido (aviso do marco 0, painel e lista).
+7. O front: o **sino** (contador leve em `GET /api/avisos/contagem`, conferido a cada minuto e ao voltar o foco;
+   lista em `GET /api/avisos`, não lidos primeiro e, no mesmo instante, vencimento mais próximo primeiro), ler um aviso
+   ao abri-lo (`POST /api/avisos/:id/lido`) ou todos (`POST /api/avisos/lidos`), e o painel **Contratos a vencer** na
+   página inicial (`GET /api/contratos?venceEmDias=30`, ativos que vencem na janela ou já venceram, mais urgente
+   primeiro), com faixas de cor: vencido e no dia em vermelho, até 7 dias em âmbar, o resto neutro.
+8. A tela para o administrador editar os marcos entra na etapa 8 (Configurações); a regra e a chave já existem.
 
 ## 5. Geração de PDF
 
