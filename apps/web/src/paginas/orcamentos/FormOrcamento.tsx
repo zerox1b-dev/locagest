@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { BarraSalvar } from '@/componentes/BarraSalvar';
 import { Campo } from '@/componentes/Campo';
 import { CampoDinheiro } from '@/componentes/CampoDinheiro';
 import { Carregando } from '@/componentes/Carregando';
@@ -394,9 +395,13 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
                 <Textarea id="observacoes" rows={3} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Entrega, pagamento, condições..." />
               </Campo>
 
-              {erro && <FieldError role="alert">{erro}</FieldError>}
+              {erro && (
+                <div className="hidden xl:block">
+                  <FieldError role="alert">{erro}</FieldError>
+                </div>
+              )}
 
-              <div className="space-y-2">
+              <div className="hidden space-y-2 xl:block">
                 <Button type="button" className="w-full" disabled={salvar.isPending} onClick={() => enviar(true)}>
                   {salvar.isPending && salvar.variables?.gerar ? <Loader2 className="animate-spin" /> : <FileText />}
                   Salvar e gerar PDF
@@ -413,6 +418,26 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
           </Card>
         </aside>
       </div>
+
+      {/* Abaixo de xl o resumo não fica fixo ao lado: a barra do rodapé mantém o total e os botões sempre à mão. */}
+      <BarraSalvar
+        className="mt-5 xl:hidden"
+        erro={erro}
+        resumo={
+          <span>
+            Total <strong className="tabular-nums">{formatarReais(totais.totalCentavos)}</strong>
+          </span>
+        }
+      >
+        <Button type="button" variant="outline" disabled={salvar.isPending} onClick={() => enviar(false)}>
+          {salvar.isPending && !salvar.variables?.gerar ? <Loader2 className="animate-spin" /> : <Save />}
+          Salvar rascunho
+        </Button>
+        <Button type="button" disabled={salvar.isPending} onClick={() => enviar(true)}>
+          {salvar.isPending && salvar.variables?.gerar ? <Loader2 className="animate-spin" /> : <FileText />}
+          Salvar e gerar PDF
+        </Button>
+      </BarraSalvar>
 
       <EscolherCliente
         aberto={escolhendoCliente}

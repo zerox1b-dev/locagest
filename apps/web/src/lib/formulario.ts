@@ -28,3 +28,19 @@ export function enterNaoEnviaFormulario(e: KeyboardEvent<HTMLFormElement>): void
   if (proximo) proximo.focus();
   else alvo.blur();
 }
+
+/**
+ * Teclas de um formulário com botão de salvar fixo: Ctrl+S (ou Cmd+S) salva sem rolar até o botão
+ * e sem abrir o "Salvar página" do navegador; o Enter segue a regra de `enterNaoEnviaFormulario`.
+ * `podeSalvar` é falso enquanto já está salvando ou quando não há o que salvar.
+ *
+ * Uso: `<form onKeyDown={(e) => teclasDoFormulario(e, podeSalvar)}>`.
+ */
+export function teclasDoFormulario(e: KeyboardEvent<HTMLFormElement>, podeSalvar: boolean): void {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    if (podeSalvar) e.currentTarget.requestSubmit();
+    return;
+  }
+  enterNaoEnviaFormulario(e);
+}

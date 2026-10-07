@@ -30,6 +30,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { BarraSalvar } from '@/componentes/BarraSalvar';
 import { Campo } from '@/componentes/Campo';
 import { CampoMascarado } from '@/componentes/CampoMascarado';
 import { Carregando } from '@/componentes/Carregando';
@@ -37,7 +38,7 @@ import { Seletor } from '@/componentes/Seletor';
 import { api, ApiError } from '@/lib/api';
 import { useBuscaCep } from '@/lib/cep';
 import { formatarDataHora } from '@/lib/formatar';
-import { enterNaoEnviaFormulario } from '@/lib/formulario';
+import { teclasDoFormulario } from '@/lib/formulario';
 
 const SEM_UF = 'sem';
 
@@ -284,7 +285,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
       </Link>
       <h1 className="mb-6 text-2xl font-semibold tracking-tight">{editando ? 'Editar cliente' : 'Novo cliente'}</h1>
 
-      <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate className="space-y-5">
+      <form onSubmit={enviar} onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending)} noValidate className="space-y-5">
         <div className="grid items-start gap-5 xl:grid-cols-2">
           <div className="space-y-5">
             <Card>
@@ -559,8 +560,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
           </div>
         </div>
 
-        {erro && <FieldError role="alert">{erro}</FieldError>}
-        <div className="flex justify-end gap-2">
+        <BarraSalvar erro={erro}>
           <Button type="button" variant="outline" render={<Link to={editando ? `/clientes/${cliente.id}` : '/clientes'} />} nativeButton={false}>
             Cancelar
           </Button>
@@ -568,7 +568,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
             {salvar.isPending && <Loader2 className="animate-spin" />}
             {editando ? 'Salvar alterações' : 'Cadastrar cliente'}
           </Button>
-        </div>
+        </BarraSalvar>
       </form>
     </div>
   );

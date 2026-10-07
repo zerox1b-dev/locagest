@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { BarraSalvar } from '@/componentes/BarraSalvar';
 import { Campo } from '@/componentes/Campo';
 import { Carregando } from '@/componentes/Carregando';
 import { Confirmar } from '@/componentes/Confirmar';
@@ -31,7 +32,7 @@ import {
   limitesDaLinha,
   type Edicao,
 } from '@/lib/editor-modelo';
-import { enterNaoEnviaFormulario } from '@/lib/formulario';
+import { teclasDoFormulario } from '@/lib/formulario';
 import { plural } from '@/lib/formatar';
 import { useAtraso } from '@/lib/hooks';
 
@@ -258,15 +259,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
 
       <form
         onSubmit={enviar}
-        onKeyDown={(e) => {
-          // Ctrl+S (ou Cmd+S) salva sem rolar até o botão e sem abrir o "Salvar página" do navegador.
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-            e.preventDefault();
-            if (!salvar.isPending && (!editando || alterado)) e.currentTarget.requestSubmit();
-            return;
-          }
-          enterNaoEnviaFormulario(e);
-        }}
+        onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending && (!editando || alterado))}
         noValidate
         className="space-y-5"
       >
@@ -396,29 +389,15 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
           </Card>
         </div>
 
-        {/* Barra fixa no rodapé da janela: o texto do modelo é longo e o botão não pode ficar lá no fim da página. */}
-        <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
-          <div className="min-w-0 text-sm" aria-live="polite">
-            {erro ? (
-              <FieldError role="alert">{erro}</FieldError>
-            ) : alterado ? (
-              <p className="flex items-center gap-2 text-muted-foreground">
-                <span className="size-2 rounded-full bg-warning" aria-hidden />
-                Alterações não salvas
-                <span className="hidden text-xs sm:inline">(Ctrl+S salva)</span>
-              </p>
-            ) : null}
-          </div>
-          <div className="ml-auto flex gap-2">
-            <Button type="button" variant="outline" render={<Link to="/modelos-contrato" />} nativeButton={false}>
-              {alterado ? 'Descartar e sair' : 'Voltar'}
-            </Button>
-            <Button type="submit" disabled={salvar.isPending || (editando && !alterado)}>
-              {salvar.isPending && <Loader2 className="animate-spin" />}
-              {editando ? 'Salvar alterações' : 'Criar modelo'}
-            </Button>
-          </div>
-        </div>
+        <BarraSalvar erro={erro} alterado={alterado}>
+          <Button type="button" variant="outline" render={<Link to="/modelos-contrato" />} nativeButton={false}>
+            {alterado ? 'Descartar e sair' : 'Voltar'}
+          </Button>
+          <Button type="submit" disabled={salvar.isPending || (editando && !alterado)}>
+            {salvar.isPending && <Loader2 className="animate-spin" />}
+            {editando ? 'Salvar alterações' : 'Criar modelo'}
+          </Button>
+        </BarraSalvar>
       </form>
 
       <Confirmar
