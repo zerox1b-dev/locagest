@@ -1,4 +1,18 @@
-import { Contact, FileSignature, FileText, KeyRound, LayoutDashboard, LogOut, Package, Users, Warehouse, type LucideIcon } from 'lucide-react';
+import {
+  Contact,
+  FileSignature,
+  FileText,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Users,
+  Warehouse,
+  type LucideIcon,
+} from 'lucide-react';
+import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useSessao } from '@/lib/sessao';
@@ -21,32 +35,61 @@ const ITENS: Item[] = [
   { para: '/usuarios', rotulo: 'Usuários', icone: Users, soAdmin: true },
 ];
 
+const CHAVE_MENU = 'locagest.menu-recolhido';
+
+/** A escolha da pessoa (menu recolhido ou não) fica neste navegador; sem armazenamento, o menu abre expandido. */
+function lerMenuRecolhido(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_MENU) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function Layout() {
   const { usuario, sair } = useSessao();
   const itens = ITENS.filter((i) => !i.soAdmin || usuario?.perfil === 'admin');
+  const [recolhido, setRecolhido] = useState(lerMenuRecolhido);
+
+  function alternarMenu() {
+    const novo = !recolhido;
+    setRecolhido(novo);
+    try {
+      localStorage.setItem(CHAVE_MENU, novo ? '1' : '0');
+    } catch {
+      // Sem armazenamento (janela anônima, por exemplo): vale só até recarregar a página.
+    }
+  }
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[15rem_1fr]">
-      <aside className="border-b border-sidebar-border bg-sidebar md:flex md:min-h-screen md:flex-col md:border-r md:border-b-0">
-        <div className="flex h-14 items-center gap-2 px-4 md:h-16 md:px-5">
-          <Warehouse className="size-5 text-primary" aria-hidden />
-          <span className="text-base font-semibold tracking-tight">LocaGest</span>
+    <div
+      className={cn(
+        'min-h-screen md:grid md:transition-[grid-template-columns] md:duration-200',
+        recolhido ? 'md:grid-cols-[4rem_1fr]' : 'md:grid-cols-[15rem_1fr]',
+      )}
+    >
+      <aside className="border-b border-sidebar-border bg-sidebar md:flex md:min-h-screen md:flex-col md:overflow-hidden md:border-r md:border-b-0">
+        <div className={cn('flex h-14 items-center gap-2 px-4 md:h-16', recolhido ? 'md:justify-center md:px-0' : 'md:px-5')}>
+          <Warehouse className="size-5 shrink-0 text-primary" aria-hidden />
+          <span className={cn('text-base font-semibold tracking-tight', recolhido && 'md:sr-only')}>LocaGest</span>
         </div>
-        <nav aria-label="Principal" className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:pb-0">
+        <nav id="menu-principal" aria-label="Principal" className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:pb-0">
           {itens.map(({ para, rotulo, icone: Icone, fim }) => (
             <NavLink
               key={para}
               to={para}
               end={fim}
+              title={recolhido ? rotulo : undefined}
               className={({ isActive }) =>
                 cn(
                   'flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent',
+                  recolhido && 'md:justify-center md:px-0',
                   isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
                 )
               }
             >
-              <Icone className="size-4" aria-hidden />
-              {rotulo}
+              <Icone className="size-4 shrink-0" aria-hidden />
+              <span className={cn(recolhido && 'md:sr-only')}>{rotulo}</span>
             </NavLink>
           ))}
         </nav>
@@ -54,6 +97,18 @@ export function Layout() {
 
       <div className="flex min-w-0 flex-col">
         <header className="flex h-14 items-center justify-end gap-2 border-b bg-card px-4 md:h-16 md:px-8">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="mr-auto hidden md:inline-flex"
+            onClick={alternarMenu}
+            aria-label={recolhido ? 'Expandir o menu' : 'Recolher o menu'}
+            aria-expanded={!recolhido}
+            aria-controls="menu-principal"
+            title={recolhido ? 'Expandir o menu' : 'Recolher o menu'}
+          >
+            {recolhido ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </Button>
           <div className="mr-2 text-right leading-tight">
             <p className="text-sm font-medium">{usuario?.nome}</p>
             <p className="text-xs text-muted-foreground">

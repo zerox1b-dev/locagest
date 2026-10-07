@@ -240,6 +240,8 @@ revisto).
 | Stack | Confirmada (ver `arquitetura.md` §1), incluindo UI: Tailwind + shadcn/ui |
 | Visual | Painel administrativo convencional, com acabamento no nível do Conta Azul e do Bling |
 | Cores e fonte | Padrão: destaque azul e fonte Inter, em tokens centralizados. **O cliente edita no painel** (Configurações > Aparência): cor de destaque, fonte, arredondamento e afins, com botão de restaurar o padrão |
+| Menu lateral | Retrátil no computador (largo ou só ícones, com dica no ícone); a escolha fica salva no navegador. No celular vira a barra de cima |
+| Ícone da aba | Favicon em SVG (armazém branco sobre azul), o mesmo ícone do logotipo do menu |
 | Ícones e emoji | Ícones da biblioteca Lucide; **nunca emoji** na interface, nos PDFs ou nas mensagens |
 | Manutenção / baixa / exclusão | Manutenção e baixa mantêm o item no inventário; item vinculado a orçamento/contrato não é excluído, mas pode ser editado |
 | Contrato sem orçamento | Permitido; orçamento não é obrigatório |
