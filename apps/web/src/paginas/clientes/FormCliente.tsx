@@ -322,12 +322,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
                     })}
                   </RadioGroup>
 
-                  <Campo
-                    id="documento"
-                    rotulo={rotuloDoc}
-                    erro={erroDoc}
-                    dica={editando ? 'Dá para corrigir o número, se foi digitado errado.' : undefined}
-                  >
+                  <Campo id="documento" rotulo={rotuloDoc} erro={erroDoc}>
                     <div className="flex gap-2">
                       <CampoMascarado
                         id="documento"
@@ -430,9 +425,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
                           </span>
                         ) : buscaCep.estado.situacao === 'ok' ? (
                           'Endereço preenchido pelo CEP. Informe o número.'
-                        ) : (
-                          'Digite o CEP e o endereço vem sozinho.'
-                        )
+                        ) : undefined
                       }
                     >
                       <CampoMascarado
