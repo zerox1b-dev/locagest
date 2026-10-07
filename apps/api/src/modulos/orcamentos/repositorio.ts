@@ -1,4 +1,4 @@
-import { normalizarBusca, normalizarDocumento, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
+import { normalizarBusca, normalizarDocumento, type Controle, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
 import { and, asc, count, desc, eq, gte, inArray, lt, ne, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
 import {
@@ -24,6 +24,7 @@ export interface ItemGravado {
   produtoId: number;
   produtoNome: string;
   produtoPrefixo: string;
+  controle: Controle;
   quantidade: number;
   descontoCentavos: number;
   periodos: PeriodoDoItem[];
@@ -121,6 +122,7 @@ export class OrcamentosRepositorio {
         produtoId: orcamentoItens.produtoId,
         produtoNome: produtos.nome,
         produtoPrefixo: produtos.prefixo,
+        controle: produtos.controle,
         quantidade: orcamentoItens.quantidade,
         descontoCentavos: orcamentoItens.descontoCentavos,
       })

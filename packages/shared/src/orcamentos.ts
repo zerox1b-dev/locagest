@@ -3,7 +3,7 @@ import type { ClienteResumoDto } from './clientes';
 import type { StatusContrato } from './contratos';
 import { paginacaoSchema } from './paginacao';
 import { dataValida, diferencaEmDias } from './periodo';
-import { PERIODOS, type Periodo } from './produtos';
+import { PERIODOS, type Controle, type Periodo } from './produtos';
 
 export const STATUS_ORCAMENTO = ['rascunho', 'gerado', 'aprovado', 'recusado', 'expirado'] as const;
 export type StatusOrcamento = (typeof STATUS_ORCAMENTO)[number];
@@ -135,6 +135,8 @@ export interface ItemOrcamentoDto {
   produtoId: number;
   produtoNome: string;
   produtoPrefixo: string;
+  /** Produto por unidade ou por quantidade (no contrato, o por unidade escolhe unidades específicas). */
+  controle: Controle;
   quantidade: number;
   descontoCentavos: number;
   periodos: PeriodoDoItem[];

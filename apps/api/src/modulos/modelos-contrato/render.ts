@@ -57,6 +57,8 @@ export interface ValoresRender {
   blocos: { tabela_itens: string; assinaturas: string };
 }
 
+export const MARCADOR_SEM_EMPRESA = '[dados da LOCADORA não preenchidos]';
+
 const ou = (v: string | null | undefined) => (v ?? '').trim();
 
 function qualificacaoCliente(c: DadosContrato['cliente'], documento: string): string {
@@ -109,7 +111,8 @@ export function valoresDoContrato(d: DadosContrato): ValoresRender {
     'empresa.endereco': ou(e?.endereco),
     'empresa.telefone': ou(e?.telefone),
     'empresa.email': ou(e?.email),
-    'empresa.qualificacao': qualificacaoEmpresa(e),
+    // Sem os dados da empresa, um marcador visível no lugar (e não um buraco no texto): o aviso da tela explica.
+    'empresa.qualificacao': qualificacaoEmpresa(e) || MARCADOR_SEM_EMPRESA,
 
     'contrato.numero': d.numero,
     'contrato.data_emissao': formatarDataIso(d.emitidoEm),

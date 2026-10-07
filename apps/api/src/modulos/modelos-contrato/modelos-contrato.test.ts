@@ -79,10 +79,13 @@ describe('renderizarCorpo', () => {
     expect(r).toContain('Maria da Silva, pessoa física, inscrita no CPF sob o nº 529.982.247-25, residente e domiciliada em Rua A, 1');
   });
 
-  it('campos sem dado da empresa saem vazios', () => {
+  it('sem dados da empresa, a qualificação vira um marcador visível e os demais campos saem vazios', () => {
     const dados = contratoDeExemplo(null, '2026-10-06');
     dados.empresa = null;
-    expect(valoresDoContrato(dados).campos['empresa.qualificacao']).toBe('');
+    const campos = valoresDoContrato(dados).campos;
+    expect(campos['empresa.qualificacao']).toBe('[dados da LOCADORA não preenchidos]');
+    expect(campos['empresa.razao_social']).toBe('');
+    expect(renderizarCorpo('de um lado {{empresa.qualificacao}}, doravante', valoresDoContrato(dados))).toContain('[dados da LOCADORA não preenchidos]');
   });
 });
 
