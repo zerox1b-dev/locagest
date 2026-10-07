@@ -7,6 +7,9 @@ import { Login } from '@/paginas/Login';
 import { TrocarSenha } from '@/paginas/TrocarSenha';
 import { EditorModelo } from '@/paginas/modelos-contrato/EditorModelo';
 import { ListaModelos } from '@/paginas/modelos-contrato/ListaModelos';
+import { AssistenteContrato } from '@/paginas/contratos/assistente/AssistenteContrato';
+import { DetalheContrato } from '@/paginas/contratos/DetalheContrato';
+import { ListaContratos } from '@/paginas/contratos/ListaContratos';
 import { DetalheOrcamento } from '@/paginas/orcamentos/DetalheOrcamento';
 import { FormOrcamento } from '@/paginas/orcamentos/FormOrcamento';
 import { ListaOrcamentos } from '@/paginas/orcamentos/ListaOrcamentos';
@@ -49,6 +52,10 @@ export function App() {
         <Route path="orcamentos/novo" element={<FormOrcamento />} />
         <Route path="orcamentos/:id" element={<DetalheOrcamento />} />
         <Route path="orcamentos/:id/editar" element={<FormOrcamento />} />
+        <Route path="contratos" element={<ListaContratos />} />
+        <Route path="contratos/novo" element={<AssistenteContrato />} />
+        <Route path="contratos/:id" element={<DetalheContrato />} />
+        <Route path="contratos/:id/editar" element={<AssistenteContrato />} />
         <Route path="modelos-contrato" element={<ListaModelos />} />
         <Route path="modelos-contrato/novo" element={<EditorModelo />} />
         <Route path="modelos-contrato/:id" element={<EditorModelo />} />

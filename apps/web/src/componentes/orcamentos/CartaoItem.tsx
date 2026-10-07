@@ -1,5 +1,6 @@
 import { formatarReais, PERIODOS, ROTULO_PERIODO, totalDoItem, valorPorUnidade, type Periodo } from '@locagest/shared';
 import { Trash2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,12 +17,14 @@ interface Props {
   erros: Record<string, string>;
   aoMudar(mudancas: Partial<ItemForm>): void;
   aoRemover(): void;
+  /** Conteúdo extra logo abaixo da quantidade (no contrato, a escolha das unidades). */
+  extra?: ReactNode;
 }
 
 const UNIDADE: Record<Periodo, [string, string]> = { mensal: ['mês', 'meses'], semanal: ['semana', 'semanas'], diaria: ['dia', 'dias'] };
 
 /** Um produto no orçamento: quantidade, composição do período (automática ou manual), preços e desconto. */
-export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover }: Props) {
+export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover, extra }: Props) {
   const periodos = periodosParaEnvio(item.composicao);
   const desconto = item.descontoCentavos ?? 0;
   const total = totalDoItem({ quantidade: item.quantidade, descontoCentavos: Number.isFinite(desconto) ? desconto : 0, periodos });
@@ -80,6 +83,8 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover }: Pro
             </p>
           )}
         </div>
+
+        {extra}
 
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -142,7 +147,7 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover }: Pro
               </tbody>
             </table>
           </div>
-          {item.automatico && <p className="mt-1.5 text-xs text-muted-foreground">Os valores de cada período seguem a tabela do produto, mas podem ser ajustados aqui só para este orçamento.</p>}
+          {item.automatico && <p className="mt-1.5 text-xs text-muted-foreground">Os valores de cada período seguem a tabela do produto, mas podem ser ajustados aqui só para este documento.</p>}
           {semPreco.length > 0 && (
             <p role="alert" className="mt-1.5 text-xs text-warning">
               Falta o valor {semPreco.length === 1 ? 'do período' : 'dos períodos'}: {semPreco.map((p) => ROTULO_PERIODO[p].toLowerCase()).join(', ')}.

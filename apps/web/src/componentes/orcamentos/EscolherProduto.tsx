@@ -19,17 +19,20 @@ interface Props {
   fim: string;
   /** Ao editar, o próprio orçamento não bloqueia a si mesmo. */
   ignorarOrcamentoId?: number;
+  /** Ao editar um contrato, ele também não bloqueia a si mesmo. */
+  ignorarContratoId?: number;
   jaAdicionados: Set<number>;
   aoAdicionar(produto: ProdutoDisponivelDto): void;
 }
 
 /** Lista os produtos com quantos estão livres no período escolhido. */
-export function EscolherProduto({ aberto, aoFechar, inicio, fim, ignorarOrcamentoId, jaAdicionados, aoAdicionar }: Props) {
+export function EscolherProduto({ aberto, aoFechar, inicio, fim, ignorarOrcamentoId, ignorarContratoId, jaAdicionados, aoAdicionar }: Props) {
   const [texto, setTexto] = useState('');
   const busca = useAtraso(texto);
   const consulta = new URLSearchParams({ inicio, fim, porPagina: '10' });
   if (busca) consulta.set('busca', busca);
   if (ignorarOrcamentoId) consulta.set('ignorarOrcamentoId', String(ignorarOrcamentoId));
+  if (ignorarContratoId) consulta.set('ignorarContratoId', String(ignorarContratoId));
 
   const { data, isPending, error } = useQuery({
     queryKey: ['produtos-disponiveis', consulta.toString()],

@@ -1,7 +1,6 @@
 import {
   comporPeriodo,
   formatarDataIso,
-  formatarDocumento,
   formatarReais,
   salvarOrcamentoSchema,
   totaisDoOrcamento,
@@ -10,7 +9,7 @@ import {
   type ProdutoDisponivelDto,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, ArrowLeft, FileText, Loader2, Plus, Save, User } from 'lucide-react';
+import { AlertCircle, ArrowLeft, FileText, Loader2, Plus, Save } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -23,9 +22,11 @@ import { BarraSalvar } from '@/componentes/BarraSalvar';
 import { Campo } from '@/componentes/Campo';
 import { CampoDinheiro } from '@/componentes/CampoDinheiro';
 import { Carregando } from '@/componentes/Carregando';
-import { SeletorData, SeletorPeriodo } from '@/componentes/SeletorData';
+import { SeletorData } from '@/componentes/SeletorData';
 import { BadgeStatus } from '@/componentes/orcamentos/BadgeStatus';
+import { CartaoCliente } from '@/componentes/orcamentos/CartaoCliente';
 import { CartaoItem } from '@/componentes/orcamentos/CartaoItem';
+import { CartaoPeriodo } from '@/componentes/orcamentos/CartaoPeriodo';
 import { EscolherCliente } from '@/componentes/orcamentos/EscolherCliente';
 import { EscolherProduto } from '@/componentes/orcamentos/EscolherProduto';
 import { api, ApiError } from '@/lib/api';
@@ -111,7 +112,6 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
   const [erro, setErro] = useState('');
 
   const periodoValido = inicio !== '' && fim !== '' && comporPeriodo(inicio, fim) !== null;
-  const composicaoDias = periodoValido ? comporPeriodo(inicio, fim)! : null;
 
   // Quantos estão livres em cada produto, no período (muda quando as datas mudam).
   const idsProdutos = itens.map((i) => i.produtoId);
@@ -263,57 +263,8 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">
           <div className="grid gap-5 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Cliente</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {cliente ? (
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-2.5">
-                      <User className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{cliente.nome}</p>
-                        <p className="font-mono text-xs text-muted-foreground tabular-nums">{formatarDocumento(cliente.documento)}</p>
-                      </div>
-                    </div>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setEscolhendoCliente(true)}>
-                      Trocar
-                    </Button>
-                  </div>
-                ) : (
-                  <Button type="button" variant="outline" className="w-full" onClick={() => setEscolhendoCliente(true)}>
-                    <User />
-                    Escolher o cliente
-                  </Button>
-                )}
-                {erros.clienteId && <FieldError className="mt-2">{erros.clienteId}</FieldError>}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Período de locação</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Campo id="periodo" rotulo="De tal dia até tal dia" erro={erros.fimPrevisto ?? erros.inicioPrevisto}>
-                  <SeletorPeriodo id="periodo" inicio={inicio} fim={fim} aoMudar={mudarPeriodo} minimo={padroes.hoje} invalido={!!erros.fimPrevisto} />
-                </Campo>
-                {composicaoDias && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {composicaoDias.totalDias} {composicaoDias.totalDias === 1 ? 'dia' : 'dias'}
-                    {' = '}
-                    {[
-                      composicaoDias.meses > 0 && `${composicaoDias.meses} ${composicaoDias.meses === 1 ? 'mês' : 'meses'}`,
-                      composicaoDias.semanas > 0 && `${composicaoDias.semanas} ${composicaoDias.semanas === 1 ? 'semana' : 'semanas'}`,
-                      composicaoDias.dias > 0 && `${composicaoDias.dias} ${composicaoDias.dias === 1 ? 'dia' : 'dias'}`,
-                    ]
-                      .filter(Boolean)
-                      .join(' + ')}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
+            <CartaoCliente cliente={cliente} erro={erros.clienteId} aoEscolher={() => setEscolhendoCliente(true)} />
+            <CartaoPeriodo inicio={inicio} fim={fim} aoMudar={mudarPeriodo} minimo={padroes.hoje} erro={erros.fimPrevisto ?? erros.inicioPrevisto} />
           </div>
 
           <section aria-labelledby="titulo-itens">

@@ -8,6 +8,7 @@ import {
   Package,
   PanelLeftClose,
   PanelLeftOpen,
+  ScrollText,
   Users,
   Warehouse,
   type LucideIcon,
@@ -29,6 +30,7 @@ interface Item {
 const ITENS: Item[] = [
   { para: '/', rotulo: 'Início', icone: LayoutDashboard, fim: true },
   { para: '/orcamentos', rotulo: 'Orçamentos', icone: FileText },
+  { para: '/contratos', rotulo: 'Contratos', icone: ScrollText },
   { para: '/modelos-contrato', rotulo: 'Modelos de contrato', icone: FileSignature },
   { para: '/clientes', rotulo: 'Clientes', icone: Contact },
   { para: '/produtos', rotulo: 'Produtos', icone: Package },

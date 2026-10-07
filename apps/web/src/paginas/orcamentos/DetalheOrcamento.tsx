@@ -7,27 +7,19 @@ import {
   type OrcamentoDto,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Download, FileText, Info, LockKeyholeOpen, Loader2, Pencil, RefreshCw, Trash2, XCircle } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { ArrowLeft, CheckCircle2, Download, FileText, Info, LockKeyholeOpen, Loader2, Pencil, RefreshCw, ScrollText, Trash2, XCircle, FileSignature } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Carregando } from '@/componentes/Carregando';
+import { Linha } from '@/componentes/Linha';
 import { Confirmar } from '@/componentes/Confirmar';
 import { BadgeStatus } from '@/componentes/orcamentos/BadgeStatus';
 import { api, ApiError } from '@/lib/api';
 import { formatarData, formatarDataHora } from '@/lib/formatar';
-
-function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 py-2 text-sm first:pt-0 last:pb-0">
-      <dt className="shrink-0 text-muted-foreground">{rotulo}</dt>
-      <dd className="min-w-0 text-right font-medium break-words">{children}</dd>
-    </div>
-  );
-}
 
 type Acao = 'aprovar' | 'recusar' | 'liberar' | 'excluir';
 
@@ -167,6 +159,18 @@ export function DetalheOrcamento() {
               {o.status === 'rascunho' ? 'Gerar PDF' : 'Gerar PDF de novo'}
             </Button>
           )}
+          {o.status === 'aprovado' &&
+            (o.contrato ? (
+              <Button variant="outline" render={<Link to={`/contratos/${o.contrato.id}`} />} nativeButton={false}>
+                <ScrollText />
+                Contrato {o.contrato.numero}
+              </Button>
+            ) : (
+              <Button render={<Link to={`/contratos/novo?orcamentoId=${o.id}`} />} nativeButton={false}>
+                <FileSignature />
+                Gerar contrato
+              </Button>
+            ))}
           {o.status === 'gerado' && (
             <Button disabled={ocupado} onClick={() => setConfirmando('aprovar')}>
               <CheckCircle2 />
@@ -375,10 +379,20 @@ function FaixaDeSituacao({ o, aoLiberar, ocupado }: { o: OrcamentoDto; aoLiberar
     ) : (
       <div className="mt-5 flex items-start gap-2 rounded-md border bg-muted/50 px-3 py-2.5 text-sm">
         <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <p>
-          {o.reserva.liberadaEm ? 'A reserva foi liberada.' : `A reserva terminou em ${formatarDataIso(o.reserva.ate!)}.`} O orçamento continua aprovado, mas
-          o estoque está livre para outros; ao gerar o contrato a disponibilidade é conferida de novo.
-        </p>
+        {o.contrato && o.reserva.liberadaEm ? (
+          <p>
+            O contrato{' '}
+            <Link to={`/contratos/${o.contrato.id}`} className="font-medium underline underline-offset-2">
+              {o.contrato.numero}
+            </Link>{' '}
+            assumiu a reserva: o estoque agora é segurado por ele.
+          </p>
+        ) : (
+          <p>
+            {o.reserva.liberadaEm ? 'A reserva foi liberada.' : `A reserva terminou em ${formatarDataIso(o.reserva.ate!)}.`} O orçamento continua aprovado, mas
+            o estoque está livre para outros; ao gerar o contrato a disponibilidade é conferida de novo.
+          </p>
+        )}
       </div>
     );
   }

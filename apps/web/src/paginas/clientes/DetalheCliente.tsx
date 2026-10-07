@@ -99,6 +99,10 @@ export function DetalheCliente() {
             <FilePlus2 />
             Novo orçamento
           </Button>
+          <Button variant="outline" render={<Link to={`/contratos/novo?clienteId=${c.id}`} />} nativeButton={false} disabled={!c.ativo} title={c.ativo ? undefined : 'Cliente inativo'}>
+            <FileSignature />
+            Novo contrato
+          </Button>
           <Button variant="danger" onClick={() => setExcluindo(true)}>
             <Trash2 />
             Excluir

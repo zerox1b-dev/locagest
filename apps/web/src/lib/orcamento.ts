@@ -1,4 +1,4 @@
-import { comporPeriodo, PERIODOS, type Periodo, type PeriodoDoItem, type Precos } from '@locagest/shared';
+import { comporPeriodo, PERIODOS, type Controle, type Periodo, type PeriodoDoItem, type Precos, type UnidadeLivreDto } from '@locagest/shared';
 
 /** Quantidade de cada período e o valor unitário (em centavos; null = ainda sem preço). */
 export type ComposicaoForm = Record<Periodo, { quantidade: number; valor: number | null }>;
@@ -14,6 +14,9 @@ export interface ItemForm {
   automatico: boolean;
   composicao: ComposicaoForm;
   disponivel: number;
+  /** Só no contrato: produto por unidade escolhe unidades específicas (o patrimônio vai no texto). */
+  controle?: Controle;
+  unidades?: UnidadeLivreDto[];
 }
 
 /** Composição sugerida pelo calendário: meses de calendário, semanas de 7 dias e dias avulsos. */
