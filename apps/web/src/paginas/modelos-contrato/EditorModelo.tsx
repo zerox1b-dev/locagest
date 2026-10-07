@@ -6,7 +6,7 @@ import {
   type PreviaModeloDto,
 } from '@locagest/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bold, CircleCheck, Copy, FileDown, Heading1, Heading2, List, Loader2, Trash2, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Bold, CircleCheck, Copy, Eye, EyeOff, FileDown, Heading1, Heading2, List, Loader2, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -35,6 +35,18 @@ import {
 import { teclasDoFormulario } from '@/lib/formulario';
 import { plural } from '@/lib/formatar';
 import { useAtraso } from '@/lib/hooks';
+import { cn } from '@/lib/utils';
+
+const CHAVE_PREVIA = 'locagest.modelo-previa-oculta';
+
+/** A escolha (ocultar a pré-visualização) fica neste navegador; sem armazenamento, ela aparece. */
+function lerPreviaVisivel(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_PREVIA) !== '1';
+  } catch {
+    return true;
+  }
+}
 
 export function EditorModelo() {
   const { id } = useParams();
@@ -64,6 +76,17 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
   const [erro, setErro] = useState('');
   const [confirmarExclusao, setConfirmarExclusao] = useState(false);
   const [gerandoPdf, setGerandoPdf] = useState(false);
+  const [mostrarPrevia, setMostrarPrevia] = useState(lerPreviaVisivel);
+
+  function alternarPrevia() {
+    const novo = !mostrarPrevia;
+    setMostrarPrevia(novo);
+    try {
+      localStorage.setItem(CHAVE_PREVIA, novo ? '0' : '1');
+    } catch {
+      // Sem armazenamento: vale só até recarregar a página.
+    }
+  }
 
   const area = useRef<HTMLTextAreaElement>(null);
   const selecaoPendente = useRef<[number, number] | null>(null);
@@ -98,7 +121,8 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
   const previa = useQuery({
     queryKey: ['previa-modelo', corpoAtrasado],
     queryFn: () => api<PreviaModeloDto>('/modelos-contrato/previa', { corpo: { corpo: corpoAtrasado } }),
-    enabled: corpoAtrasado.trim() !== '',
+    // Oculta, a prévia nem é pedida ao servidor.
+    enabled: mostrarPrevia && corpoAtrasado.trim() !== '',
     placeholderData: keepPreviousData,
     staleTime: Infinity,
   });
@@ -263,7 +287,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
         noValidate
         className="space-y-5"
       >
-        <div className="grid items-start gap-5 xl:grid-cols-2">
+        <div className={cn('grid items-start gap-5', mostrarPrevia && 'xl:grid-cols-2')}>
           <Card>
             <CardHeader>
               <CardTitle>Texto do modelo</CardTitle>
@@ -298,6 +322,12 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
                     <Button type="button" variant="ghost" size="icon" aria-label="Negrito" title="Negrito" onClick={() => formatar(() => envolverSelecao(corpo, ...selecao(), '**', 'texto'))}>
                       <Bold />
                     </Button>
+                    {!mostrarPrevia && (
+                      <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={alternarPrevia}>
+                        <Eye />
+                        Mostrar pré-visualização
+                      </Button>
+                    )}
                   </div>
                   <Textarea
                     ref={area}
@@ -363,30 +393,38 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
             </CardContent>
           </Card>
 
-          <Card className="xl:sticky xl:top-4">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between gap-2">
-                Pré-visualização
-                <span className="text-xs font-normal text-muted-foreground">Dados fictícios</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {corpo.trim() === '' ? (
-                <p className="py-16 text-center text-sm text-muted-foreground">Escreva o texto do modelo para ver como o contrato fica.</p>
-              ) : previa.isPending ? (
-                <Carregando />
-              ) : previa.error ? (
-                <p role="alert" className="text-sm text-destructive">{previa.error.message}</p>
-              ) : (
-                <iframe
-                  title="Pré-visualização do contrato"
-                  sandbox=""
-                  srcDoc={previa.data.html}
-                  className="h-[70vh] w-full rounded-md border bg-muted"
-                />
-              )}
-            </CardContent>
-          </Card>
+          {mostrarPrevia && (
+            <Card className="xl:sticky xl:top-4">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between gap-2">
+                  <span className="flex items-baseline gap-2">
+                    Pré-visualização
+                    <span className="text-xs font-normal text-muted-foreground">Dados fictícios</span>
+                  </span>
+                  <Button type="button" variant="ghost" size="sm" onClick={alternarPrevia}>
+                    <EyeOff />
+                    Ocultar
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {corpo.trim() === '' ? (
+                  <p className="py-16 text-center text-sm text-muted-foreground">Escreva o texto do modelo para ver como o contrato fica.</p>
+                ) : previa.isPending ? (
+                  <Carregando />
+                ) : previa.error ? (
+                  <p role="alert" className="text-sm text-destructive">{previa.error.message}</p>
+                ) : (
+                  <iframe
+                    title="Pré-visualização do contrato"
+                    sandbox=""
+                    srcDoc={previa.data.html}
+                    className="h-[70vh] w-full rounded-md border bg-muted"
+                  />
+                )}
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         <BarraSalvar erro={erro} alterado={alterado}>
