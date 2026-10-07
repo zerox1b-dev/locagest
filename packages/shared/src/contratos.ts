@@ -230,6 +230,8 @@ export const listarContratosSchema = paginacaoSchema.extend({
     .optional(),
   /** Ativos que vencem em até N dias a partir de hoje (inclui os que já venceram e seguem sem encerrar). */
   venceEmDias: z.coerce.number().int().min(0).max(365).optional(),
+  /** Ativos que vencem **depois** de N dias a partir de hoje (não inclui os vencidos). Com `venceEmDias`, forma uma faixa: de N+1 a M dias. */
+  venceDepoisDeDias: z.coerce.number().int().min(0).max(365).optional(),
   clienteId: z.coerce.number().int().positive().optional(),
   ordem: z.enum(['recentes', 'numero', 'vencimento']).default('recentes'),
   direcao: z.enum(['asc', 'desc']).default('desc'),

@@ -412,7 +412,9 @@ Implementado na etapa 7 (`modulos/avisos`).
    lista em `GET /api/avisos`, não lidos primeiro e, no mesmo instante, vencimento mais próximo primeiro), ler um aviso
    ao abri-lo (`POST /api/avisos/:id/lido`) ou todos (`POST /api/avisos/lidos`), e o painel **Contratos a vencer** na
    página inicial (`GET /api/contratos?venceEmDias=30`, ativos que vencem na janela ou já venceram, mais urgente
-   primeiro), com faixas de cor: vencido e no dia em vermelho, até 7 dias em âmbar, o resto neutro.
+   primeiro), com faixas de cor: vencido e no dia em vermelho, até 7 dias em âmbar, o resto neutro. A tela inicial tem três
+   colunas sem repetição: **ativos**, **perto de vencer** (`venceEmDias=7`, inclui os vencidos sem encerrar) e **a vencer**
+   (`venceEmDias=30&venceDepoisDeDias=7`, de 8 a 30 dias); o contrato que entra na faixa de 7 dias sai da de 30.
 8. A tela para o administrador editar os marcos entra na etapa 8 (Configurações); a regra e a chave já existem.
 
 ## 5. Geração de PDF

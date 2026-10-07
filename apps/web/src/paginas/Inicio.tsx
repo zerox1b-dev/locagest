@@ -53,8 +53,8 @@ export function Inicio() {
         <PainelDeContratos
           chave="a-vencer"
           titulo={`Contratos a vencer (${JANELA_A_VENCER} dias)`}
-          consulta={`venceEmDias=${JANELA_A_VENCER}`}
-          vazio={`Nenhum contrato vence nos próximos ${JANELA_A_VENCER} dias`}
+          consulta={`venceEmDias=${JANELA_A_VENCER}&venceDepoisDeDias=${JANELA_PERTO_DE_VENCER}`}
+          vazio={`Nenhum contrato vence entre ${JANELA_PERTO_DE_VENCER + 1} e ${JANELA_A_VENCER} dias`}
           iconeVazio={CalendarCheck}
           verTodos="/contratos?situacao=a_vencer"
         />

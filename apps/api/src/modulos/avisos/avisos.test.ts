@@ -255,6 +255,27 @@ describe('painel "contratos a vencer"', () => {
     expect((await amb.get('/api/contratos?venceEmDias=90')).corpo.total).toBe(3);
     expect((await amb.get('/api/contratos?venceEmDias=400')).status).toBe(400);
   });
+
+  it('"a vencer" (8 a 30 dias) não repete o que já está em "perto de vencer" (7 dias ou menos)', async () => {
+    // Hoje é 2026-10-06: 7 dias = 10-13, 30 dias = 11-05.
+    const vencido = await em('2026-10-02');
+    const seteDias = await em('2026-10-13');
+    const oitoDias = await em('2026-10-14');
+    const trintaDias = await em('2026-11-05');
+    const trintaEUm = await em('2026-11-06');
+    await em('2026-10-20', { ativar: false }); // só gerado: não entra em nenhuma faixa
+    const ids = async (consulta: string) =>
+      (await amb.get(`/api/contratos?${consulta}&ordem=vencimento&direcao=asc`)).corpo.itens.map((c: { id: number }) => c.id);
+
+    const perto = await ids('venceEmDias=7');
+    const aVencer = await ids('venceEmDias=30&venceDepoisDeDias=7');
+
+    expect(perto).toEqual([vencido.id, seteDias.id]);
+    expect(aVencer).toEqual([oitoDias.id, trintaDias.id]);
+    expect(aVencer).not.toContain(trintaEUm.id);
+    expect(perto.filter((id: number) => aVencer.includes(id))).toEqual([]);
+    expect((await amb.get('/api/contratos?venceDepoisDeDias=400')).status).toBe(400);
+  });
 });
 
 describe('agendador diário', () => {

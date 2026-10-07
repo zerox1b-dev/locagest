@@ -33,7 +33,7 @@ const JANELA_PERTO_DE_VENCER = 7;
 const OPCOES_SITUACAO: OpcaoSeletor<string>[] = [
   { value: TODOS, label: 'Todas as situações' },
   ...STATUS_CONTRATO.map((s) => ({ value: s, label: ROTULO_STATUS_CONTRATO[s] })),
-  { value: A_VENCER, label: `Ativos a vencer em ${JANELA_A_VENCER} dias` },
+  { value: A_VENCER, label: `Ativos a vencer (${JANELA_PERTO_DE_VENCER + 1} a ${JANELA_A_VENCER} dias)` },
   { value: PERTO_DE_VENCER, label: `Ativos perto de vencer (${JANELA_PERTO_DE_VENCER} dias ou menos)` },
   { value: VENCIDOS, label: 'Ativos vencidos' },
 ];
@@ -87,8 +87,10 @@ export function ListaContratos() {
   if (busca) consulta.set('busca', busca);
   if (situacao === VENCIDOS) consulta.set('vencidos', 'true');
   else if (situacao === A_VENCER || situacao === PERTO_DE_VENCER) {
-    // Ativos que vencem na janela (e os já vencidos), do mais urgente ao menos.
+    // Ativos que vencem na janela, do mais urgente ao menos. "Perto de vencer" inclui os já vencidos;
+    // "a vencer" começa onde ele termina, para o mesmo contrato não aparecer nos dois.
     consulta.set('venceEmDias', String(situacao === A_VENCER ? JANELA_A_VENCER : JANELA_PERTO_DE_VENCER));
+    if (situacao === A_VENCER) consulta.set('venceDepoisDeDias', String(JANELA_PERTO_DE_VENCER));
     consulta.set('ordem', 'vencimento');
     consulta.set('direcao', 'asc');
   } else if (situacao !== TODOS) consulta.set('status', situacao);
