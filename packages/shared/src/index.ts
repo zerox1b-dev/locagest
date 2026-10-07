@@ -6,3 +6,5 @@ export * from './texto';
 export * from './produtos';
 export * from './documentos';
 export * from './clientes';
+export * from './periodo';
+export * from './orcamentos';
