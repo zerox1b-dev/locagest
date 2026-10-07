@@ -69,9 +69,27 @@ export function Layout() {
       )}
     >
       <aside className="border-b border-sidebar-border bg-sidebar md:flex md:min-h-screen md:flex-col md:overflow-hidden md:border-r md:border-b-0">
-        <div className={cn('flex h-14 items-center gap-2 px-4 md:h-16', recolhido ? 'md:justify-center md:px-0' : 'md:px-5')}>
+        <div
+          className={cn(
+            'flex h-14 items-center gap-2 px-4 md:h-16',
+            // Recolhido: logotipo e botão empilhados e centralizados na coluna estreita.
+            recolhido ? 'md:h-auto md:flex-col md:justify-center md:gap-1 md:px-0 md:py-3' : 'md:px-5',
+          )}
+        >
           <Warehouse className="size-5 shrink-0 text-primary" aria-hidden />
           <span className={cn('text-base font-semibold tracking-tight', recolhido && 'md:sr-only')}>LocaGest</span>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className={cn('hidden text-muted-foreground md:inline-flex', recolhido ? 'md:ml-0' : 'md:ml-auto')}
+            onClick={alternarMenu}
+            aria-label={recolhido ? 'Expandir o menu' : 'Recolher o menu'}
+            aria-expanded={!recolhido}
+            aria-controls="menu-principal"
+            title={recolhido ? 'Expandir o menu' : 'Recolher o menu'}
+          >
+            {recolhido ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </Button>
         </div>
         <nav id="menu-principal" aria-label="Principal" className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:pb-0">
           {itens.map(({ para, rotulo, icone: Icone, fim }) => (
@@ -97,18 +115,6 @@ export function Layout() {
 
       <div className="flex min-w-0 flex-col">
         <header className="flex h-14 items-center justify-end gap-2 border-b bg-card px-4 md:h-16 md:px-8">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="mr-auto hidden md:inline-flex"
-            onClick={alternarMenu}
-            aria-label={recolhido ? 'Expandir o menu' : 'Recolher o menu'}
-            aria-expanded={!recolhido}
-            aria-controls="menu-principal"
-            title={recolhido ? 'Expandir o menu' : 'Recolher o menu'}
-          >
-            {recolhido ? <PanelLeftOpen /> : <PanelLeftClose />}
-          </Button>
           <div className="mr-2 text-right leading-tight">
             <p className="text-sm font-medium">{usuario?.nome}</p>
             <p className="text-xs text-muted-foreground">
