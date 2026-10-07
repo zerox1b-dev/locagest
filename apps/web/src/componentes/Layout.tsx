@@ -120,6 +120,20 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <div
+          className={cn(
+            'flex items-center gap-2 border-t border-sidebar-border px-4 py-3 md:mt-auto',
+            recolhido && 'md:flex-col md:px-0',
+          )}
+        >
+          <div className={cn('min-w-0 flex-1 leading-tight', recolhido && 'md:sr-only')}>
+            <p className="truncate text-sm font-medium">{usuario?.nome}</p>
+            <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário'}</p>
+          </div>
+          <Button variant="ghost" size="icon" onClick={() => void sair()} aria-label="Sair" title="Sair">
+            <LogOut />
+          </Button>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -134,17 +148,8 @@ export function Layout() {
           >
             {modo === 'escuro' ? <Sun /> : <Moon />}
           </Button>
-          <div className="mr-2 text-right leading-tight">
-            <p className="text-sm font-medium">{usuario?.nome}</p>
-            <p className="text-xs text-muted-foreground">
-              {usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário'}
-            </p>
-          </div>
           <Button variant="ghost" size="icon" nativeButton={false} render={<NavLink to="/minha-senha" />} aria-label="Trocar minha senha" title="Trocar minha senha">
             <KeyRound />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => void sair()} aria-label="Sair" title="Sair">
-            <LogOut />
           </Button>
         </header>
         <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
