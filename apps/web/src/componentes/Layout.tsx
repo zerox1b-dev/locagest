@@ -16,6 +16,7 @@ import {
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
 import { useSessao } from '@/lib/sessao';
 import { cn } from '@/lib/utils';
 
@@ -117,6 +118,7 @@ export function Layout() {
 
       <div className="flex min-w-0 flex-col">
         <header className="flex h-14 items-center justify-end gap-2 border-b bg-card px-4 md:h-16 md:px-8">
+          <SinoDeAvisos />
           <div className="mr-2 text-right leading-tight">
             <p className="text-sm font-medium">{usuario?.nome}</p>
             <p className="text-xs text-muted-foreground">

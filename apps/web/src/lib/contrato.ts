@@ -1,6 +1,8 @@
 import {
   bpParaCampo,
+  faixaDeVencimento,
   percentualParaBp,
+  textoDoPrazo,
   type CondicoesContrato,
   type ContratoDto,
   type ContratoResumoDto,
@@ -67,14 +69,10 @@ export function formParaCondicoes(f: CondicoesForm): { condicoes: CondicoesContr
 export type TomDoPrazo = 'normal' | 'aviso' | 'perigo';
 
 /** Texto e cor do prazo de um contrato ativo ("vence em 3 dias", "vencido há 2 dias"); nulo nos demais. */
-export function prazoDoContrato(c: Pick<ContratoResumoDto, 'status' | 'vencido' | 'diasParaVencer'>): { texto: string; tom: TomDoPrazo } | null {
+export function prazoDoContrato(c: Pick<ContratoResumoDto, 'status' | 'diasParaVencer'>): { texto: string; tom: TomDoPrazo } | null {
   if (c.status !== 'ativo' || c.diasParaVencer === null) return null;
-  const d = c.diasParaVencer;
-  const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
-  if (c.vencido) return { texto: `Vencido há ${dias(Math.abs(d))}`, tom: 'perigo' };
-  if (d === 0) return { texto: 'Vence hoje', tom: 'perigo' };
-  if (d <= 7) return { texto: `Vence em ${dias(d)}`, tom: 'aviso' };
-  return { texto: `Vence em ${dias(d)}`, tom: 'normal' };
+  const faixa = faixaDeVencimento(c.diasParaVencer);
+  return { texto: textoDoPrazo(c.diasParaVencer), tom: faixa === 'vencido' || faixa === 'hoje' ? 'perigo' : faixa === 'urgente' ? 'aviso' : 'normal' };
 }
 
 export const PASSOS_DO_CONTRATO = [

@@ -25,10 +25,13 @@ import { cn } from '@/lib/utils';
 const POR_PAGINA = 20;
 const TODOS = 'todos';
 const VENCIDOS = 'vencidos';
+const A_VENCER = 'a_vencer';
+const JANELA_A_VENCER = 30;
 
 const OPCOES_SITUACAO: OpcaoSeletor<string>[] = [
   { value: TODOS, label: 'Todas as situações' },
   ...STATUS_CONTRATO.map((s) => ({ value: s, label: ROTULO_STATUS_CONTRATO[s] })),
+  { value: A_VENCER, label: `Ativos a vencer em ${JANELA_A_VENCER} dias` },
   { value: VENCIDOS, label: 'Ativos vencidos' },
 ];
 
@@ -80,7 +83,12 @@ export function ListaContratos() {
   const consulta = new URLSearchParams({ pagina: String(pagina), porPagina: String(POR_PAGINA) });
   if (busca) consulta.set('busca', busca);
   if (situacao === VENCIDOS) consulta.set('vencidos', 'true');
-  else if (situacao !== TODOS) consulta.set('status', situacao);
+  else if (situacao === A_VENCER) {
+    // Ativos que vencem na janela (e os já vencidos), do mais urgente ao menos.
+    consulta.set('venceEmDias', String(JANELA_A_VENCER));
+    consulta.set('ordem', 'vencimento');
+    consulta.set('direcao', 'asc');
+  } else if (situacao !== TODOS) consulta.set('status', situacao);
 
   const { data, isPending, isPlaceholderData, error } = useQuery({
     queryKey: ['contratos', consulta.toString()],

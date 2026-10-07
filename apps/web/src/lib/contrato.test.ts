@@ -40,10 +40,10 @@ describe('condições do contrato na tela', () => {
 });
 
 describe('prazoDoContrato', () => {
-  const base = { status: 'ativo' as const, vencido: false };
+  const base = { status: 'ativo' as const };
   it('só existe para contrato ativo', () => {
-    expect(prazoDoContrato({ status: 'gerado', vencido: false, diasParaVencer: null })).toBeNull();
-    expect(prazoDoContrato({ status: 'encerrado', vencido: false, diasParaVencer: null })).toBeNull();
+    expect(prazoDoContrato({ status: 'gerado', diasParaVencer: null })).toBeNull();
+    expect(prazoDoContrato({ status: 'encerrado', diasParaVencer: null })).toBeNull();
   });
 
   it('muda o tom conforme chega o vencimento', () => {
@@ -51,6 +51,6 @@ describe('prazoDoContrato', () => {
     expect(prazoDoContrato({ ...base, diasParaVencer: 7 })).toEqual({ texto: 'Vence em 7 dias', tom: 'aviso' });
     expect(prazoDoContrato({ ...base, diasParaVencer: 1 })).toEqual({ texto: 'Vence em 1 dia', tom: 'aviso' });
     expect(prazoDoContrato({ ...base, diasParaVencer: 0 })).toEqual({ texto: 'Vence hoje', tom: 'perigo' });
-    expect(prazoDoContrato({ status: 'ativo', vencido: true, diasParaVencer: -3 })).toEqual({ texto: 'Vencido há 3 dias', tom: 'perigo' });
+    expect(prazoDoContrato({ status: 'ativo', diasParaVencer: -3 })).toEqual({ texto: 'Vencido há 3 dias', tom: 'perigo' });
   });
 });
