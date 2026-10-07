@@ -21,6 +21,7 @@ import { Paginacao } from '@/componentes/Paginacao';
 import { Seletor, type OpcaoSeletor } from '@/componentes/Seletor';
 import { api, ApiError } from '@/lib/api';
 import { formatarDataHora } from '@/lib/formatar';
+import { enterNaoEnviaFormulario } from '@/lib/formulario';
 
 const POR_PAGINA = 10;
 
@@ -174,7 +175,7 @@ function Lancamento({ produto, aberto, aoFechar }: { produto: ProdutoDto; aberto
           <DialogTitle>Registrar movimentação</DialogTitle>
           <DialogDescription>{produto.nome}. Baixa não apaga nada: fica no histórico.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={enviar} noValidate>
+        <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate>
           <FieldGroup>
             <Campo id="mov-tipo" rotulo="O que aconteceu">
               <Seletor id="mov-tipo" valor={tipo} opcoes={OPCOES} aoMudar={(v) => setTipo(v)} />

@@ -29,6 +29,7 @@ import { Campo } from '@/componentes/Campo';
 import { Carregando } from '@/componentes/Carregando';
 import { api, ApiError } from '@/lib/api';
 import { useSessao } from '@/lib/sessao';
+import { enterNaoEnviaFormulario } from '@/lib/formulario';
 
 const PERFIS: { value: Perfil; label: string }[] = [
   { value: 'usuario', label: 'Usuário' },
@@ -233,7 +234,7 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
             Informe uma senha provisória e passe para a pessoa. No primeiro acesso ela escolhe a senha dela.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={enviar} noValidate>
+        <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate>
           <FieldGroup>
             <Campo id="novo-nome" rotulo="Nome" erro={envio.campos.nome}>
               <Input id="novo-nome" autoFocus value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={!!envio.campos.nome} />

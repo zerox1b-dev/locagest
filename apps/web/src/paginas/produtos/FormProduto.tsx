@@ -28,6 +28,7 @@ import { GerenciarCategorias } from '@/componentes/produtos/Categorias';
 import { api, ApiError } from '@/lib/api';
 import { useCategorias } from '@/lib/categorias';
 import { useAtraso } from '@/lib/hooks';
+import { enterNaoEnviaFormulario } from '@/lib/formulario';
 
 const SEM_CATEGORIA = 'nenhuma';
 const FOTO_MAXIMO = 5 * 1024 * 1024;
@@ -193,7 +194,7 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
       </Link>
       <h1 className="mb-6 text-2xl font-semibold tracking-tight">{editando ? 'Editar produto' : 'Novo produto'}</h1>
 
-      <form onSubmit={enviar} noValidate className="space-y-5">
+      <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate className="space-y-5">
         <div className="grid items-start gap-5 xl:grid-cols-2">
           <div className="space-y-5">
             <Card>

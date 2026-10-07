@@ -37,6 +37,7 @@ import { Seletor } from '@/componentes/Seletor';
 import { api, ApiError } from '@/lib/api';
 import { useBuscaCep } from '@/lib/cep';
 import { formatarDataHora } from '@/lib/formatar';
+import { enterNaoEnviaFormulario } from '@/lib/formulario';
 
 const SEM_UF = 'sem';
 
@@ -283,7 +284,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
       </Link>
       <h1 className="mb-6 text-2xl font-semibold tracking-tight">{editando ? 'Editar cliente' : 'Novo cliente'}</h1>
 
-      <form onSubmit={enviar} noValidate className="space-y-5">
+      <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate className="space-y-5">
         <div className="grid items-start gap-5 xl:grid-cols-2">
           <div className="space-y-5">
             <Card>

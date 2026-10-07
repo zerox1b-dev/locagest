@@ -26,6 +26,7 @@ import { Seletor, type OpcaoSeletor } from '@/componentes/Seletor';
 import { BadgeEstado } from '@/componentes/produtos/BadgeEstado';
 import { api, ApiError } from '@/lib/api';
 import { useAtraso } from '@/lib/hooks';
+import { enterNaoEnviaFormulario } from '@/lib/formulario';
 
 const POR_PAGINA = 15;
 const TODOS = 'todos';
@@ -352,7 +353,7 @@ function ConteudoEditar({ produto, unidade, aoFechar }: { produto: ProdutoDto; u
         </DialogTitle>
         <DialogDescription>{produto.nome}</DialogDescription>
       </DialogHeader>
-      <form onSubmit={enviar} noValidate>
+      <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate>
         <FieldGroup>
           <Campo
             id="un-patrimonio"
