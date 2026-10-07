@@ -1,6 +1,7 @@
 import {
   normalizarBusca,
   normalizarDocumento,
+  somarDias,
   type Controle,
   type EstadoUnidade,
   type HistoricoItemDto,
@@ -208,6 +209,9 @@ export class ContratosRepositorio {
 
   private filtros(p: ListarContratosParams, hoje: string): SQL | undefined {
     const filtros: SQL[] = [];
+    if (p.venceEmDias !== undefined) {
+      filtros.push(and(eq(contratos.status, 'ativo'), lte(contratos.vencimentoEm, somarDias(hoje, p.venceEmDias)))!);
+    }
     if (p.clienteId !== undefined) filtros.push(eq(contratos.clienteId, p.clienteId));
     if (p.status) filtros.push(eq(contratos.status, p.status));
     if (p.vencidos) filtros.push(and(eq(contratos.status, 'ativo'), lt(contratos.vencimentoEm, hoje))!);

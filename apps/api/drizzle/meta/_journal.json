@@ -43,6 +43,13 @@
       "when": 1791344287206,
       "tag": "0005_contratos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1791366420826,
+      "tag": "0006_avisos_vencimento",
+      "breakpoints": true
     }
   ]
 }

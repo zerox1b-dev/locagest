@@ -15,6 +15,8 @@ import { rotasClientes } from './modulos/clientes/rotas';
 import { ClientesServico, type VinculosCliente } from './modulos/clientes/servico';
 import { rotasModelosContrato } from './modulos/modelos-contrato/rotas';
 import { ModelosContratoServico, type VinculosModelo } from './modulos/modelos-contrato/servico';
+import { rotasAvisos } from './modulos/avisos/rotas';
+import { AvisosServico } from './modulos/avisos/servico';
 import { rotasContratos } from './modulos/contratos/rotas';
 import { ContratosServico } from './modulos/contratos/servico';
 import { ContratosEstoque } from './modulos/contratos/estoque';
@@ -51,6 +53,7 @@ export interface App {
   fastify: FastifyInstance;
   db: Db;
   usuariosRepo: UsuariosRepositorio;
+  avisos: AvisosServico;
 }
 
 export function criarApp(
@@ -146,6 +149,8 @@ export function criarApp(
     { anexoMaxBytes: config.anexoMaxBytes ?? 15 * 1024 * 1024 },
   );
   rotasDocumentos(fastify, new DocumentosServico(db, opcoes.armazenamento));
+  const avisos = new AvisosServico(db, relogio);
+  rotasAvisos(fastify, avisos);
 
   rotasModelosContrato(
     fastify,
@@ -161,5 +166,5 @@ export function criarApp(
     await opcoes.gerador.fechar();
   });
 
-  return { fastify, db, usuariosRepo };
+  return { fastify, db, usuariosRepo, avisos };
 }

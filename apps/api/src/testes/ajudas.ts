@@ -19,6 +19,8 @@ export interface Ambiente {
   app: App;
   armazenamento: ArmazenamentoEmMemoria;
   gerador: GeradorPdfFalso;
+  /** O relógio do servidor nos testes (o mesmo que `definirHoje` controla). */
+  relogio: Relogio;
   /** Define o "hoje" do servidor nos testes. */
   definirHoje(iso: string): void;
   /** Grava um valor em Configurações (como o administrador faria). */
@@ -78,6 +80,7 @@ export async function criarAmbiente(opcoes: OpcoesAmbiente = {}): Promise<Ambien
     app,
     armazenamento,
     gerador,
+    relogio,
     configurar: (chave, valor) => {
       db.insert(configuracoes)
         .values({ chave, valor, atualizadoEm: new Date().toISOString() })
@@ -95,4 +98,55 @@ export async function criarAmbiente(opcoes: OpcoesAmbiente = {}): Promise<Ambien
     enviar: async (metodo, url, corpo) =>
       resposta(await app.fastify.inject({ method: metodo, url, cookies, payload: corpo as object | undefined })),
   };
+}
+
+export interface BaseDeContratos {
+  clienteId: number;
+  produtoId: number;
+  modeloId: number;
+}
+
+/** Cliente, produto por quantidade (10 em estoque) e o modelo de contrato padrão instalado, para testes de contrato. */
+export async function prepararBaseDeContratos(amb: Ambiente): Promise<BaseDeContratos> {
+  const { garantirModeloPadrao } = await import('../modulos/modelos-contrato/modelo-padrao');
+  garantirModeloPadrao(amb.app.db);
+  const clienteId = (await amb.enviar('POST', '/api/clientes', { tipo: 'PF', documento: '529.982.247-25', nome: 'Maria da Silva' })).corpo.id;
+  const produtoId = (
+    await amb.enviar('POST', '/api/produtos', {
+      nome: 'Andaime tubular',
+      prefixo: 'AND',
+      controle: 'quantidade',
+      quantidadeTotal: 10,
+      precos: { diaria: 1500, semanal: 7000, mensal: 22000 },
+    })
+  ).corpo.id;
+  const modeloId = (await amb.get('/api/modelos-contrato')).corpo.itens[0].id;
+  return { clienteId, produtoId, modeloId };
+}
+
+/** Contrato com 1 item, gerado e (por padrão) ativado, com o período pedido. Devolve o contrato já no estado final. */
+export async function criarContratoParaTeste(
+  amb: Ambiente,
+  base: BaseDeContratos,
+  periodo: { inicioEm: string; vencimentoEm: string; ativar?: boolean; quantidade?: number },
+) {
+  const criado = await amb.enviar('POST', '/api/contratos', {
+    clienteId: base.clienteId,
+    inicioEm: periodo.inicioEm,
+    vencimentoEm: periodo.vencimentoEm,
+    itens: [{ produtoId: base.produtoId, quantidade: periodo.quantidade ?? 1, periodos: [{ periodo: 'diaria', quantidade: 5, valorUnitarioCentavos: 1500 }] }],
+  });
+  if (criado.status !== 201) throw new Error(`criar contrato: ${JSON.stringify(criado.corpo)}`);
+  const id = criado.corpo.id as number;
+  const passos: [string, string, unknown?][] = [
+    ['PUT', `/api/contratos/${id}/condicoes`, { modeloId: base.modeloId, condicoes: {} }],
+    ['POST', `/api/contratos/${id}/gerar-pdf`],
+    ...(periodo.ativar === false ? [] : [['POST', `/api/contratos/${id}/ativar`] as [string, string]]),
+  ];
+  let ultimo = criado;
+  for (const [metodo, url, corpo] of passos) {
+    ultimo = await amb.enviar(metodo as 'POST' | 'PUT', url, corpo);
+    if (ultimo.status !== 200) throw new Error(`${metodo} ${url}: ${JSON.stringify(ultimo.corpo)}`);
+  }
+  return ultimo.corpo as { id: number; numero: string; status: string; vencimentoEm: string };
 }

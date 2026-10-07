@@ -6,6 +6,7 @@ import { carregarArquivoEnv, carregarConfig } from './config';
 import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
 import { garantirModeloPadrao } from './modulos/modelos-contrato/modelo-padrao';
+import { iniciarAgendadorDeAvisos } from './modulos/avisos/agendador';
 import { criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './seed';
 
 carregarArquivoEnv();
@@ -18,7 +19,7 @@ aplicarMigrations(db);
 
 if (garantirModeloPadrao(db)) console.log('Modelo de contrato padrão instalado.');
 
-const { fastify, usuariosRepo } = criarApp(db, config, {
+const { fastify, usuariosRepo, avisos } = criarApp(db, config, {
   armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`),
   gerador: new GeradorPdfChromium(),
 });
@@ -36,5 +37,9 @@ if (senhaInicial) {
 }
 
 console.log(`Dados em: ${config.dataDir} (${bancoJaExistia ? 'banco existente, nada foi apagado' : 'banco novo criado'})`);
+iniciarAgendadorDeAvisos(avisos, {
+  aoRodar: (novos) => novos > 0 && console.log(`Avisos de vencimento: ${novos} contrato${novos === 1 ? '' : 's'} com aviso novo.`),
+  aoFalhar: (erro) => console.error('Falha ao verificar os vencimentos (tenta de novo em alguns minutos):', erro),
+});
 await fastify.listen({ port: config.port, host: config.host });
 console.log(`API do LocaGest em http://localhost:${config.port}`);

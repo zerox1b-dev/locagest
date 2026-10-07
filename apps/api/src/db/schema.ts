@@ -439,3 +439,29 @@ export const contratoRenovacoes = sqliteTable(
 
 export type ContratoRow = typeof contratos.$inferSelect;
 export type ContratoRenovacaoRow = typeof contratoRenovacoes.$inferSelect;
+
+/** Avisos de vencimento de contratos ativos: um por marco (30, 15, 7... dias antes, e no dia), por vencimento. */
+export const avisosVencimento = sqliteTable(
+  'avisos_vencimento',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    contratoId: integer('contrato_id')
+      .notNull()
+      .references(() => contratos.id, { onDelete: 'cascade' }),
+    /** Marco que gerou o aviso: quantos dias antes do vencimento (0 = no dia). */
+    marcoDias: integer('marco_dias').notNull(),
+    /** Vencimento do contrato quando o aviso nasceu: renovar muda o vencimento e os marcos valem de novo. */
+    vencimentoConsiderado: text('vencimento_considerado').notNull(),
+    /** Marco que já tinha passado quando o sistema o viu (sistema desligado): só registrado, nunca mostrado. */
+    ignorado: integer('ignorado', { mode: 'boolean' }).notNull().default(false),
+    criadoEm: text('criado_em').notNull(),
+    lidoEm: text('lido_em'),
+    lidoPor: integer('lido_por').references(() => usuarios.id),
+  },
+  (t) => [
+    uniqueIndex('avisos_vencimento_unico').on(t.contratoId, t.marcoDias, t.vencimentoConsiderado),
+    index('avisos_vencimento_lido_idx').on(t.lidoEm),
+  ],
+);
+
+export type AvisoVencimentoRow = typeof avisosVencimento.$inferSelect;
