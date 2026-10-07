@@ -9,6 +9,6 @@ export default defineConfig({
   server: {
     port: 5173,
     // Em desenvolvimento o front chama /api no mesmo endereço; o Vite repassa para a API.
-    proxy: { '/api': { target: 'http://localhost:3333', changeOrigin: false } },
+    proxy: { '/api': { target: process.env.API_URL ?? 'http://localhost:3333', changeOrigin: false } },
   },
 });

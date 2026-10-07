@@ -179,6 +179,29 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 - **historico_cliente** (não é tabela): a pasta do cliente é uma **consulta** que une
   orcamentos, contratos e documentos_gerados do cliente, ordenados por data.
 
+**Orçamentos: como ficou implementado (etapa 4)**
+- **Situação "expirado" é derivada**: o banco guarda `gerado`; se `validade_ate < hoje`, a API
+  mostra `expirado` (e os filtros tratam assim). Nada depende de rotina agendada, e a reserva
+  também expira só pela data.
+- **Edição**: só `rascunho`, `gerado` e `expirado` editam; salvar um `gerado` o devolve a
+  `rascunho` (o PDF antigo não vale mais como versão final; as versões ficam no histórico).
+  `aprovado` e `recusado` não editam. Só rascunho que nunca gerou PDF é excluído.
+- **Gerar o PDF** valida itens, períodos, preços (>0), validade e disponibilidade, renderiza,
+  grava o arquivo (`orcamentos/{id}/orcamento-v{n}.pdf`, nunca sobrescrito) e só então marca
+  `gerado`; se o PDF falhar nada muda. Há conferência de alteração concorrente.
+- **Aprovar** confere a disponibilidade de novo na mesma transação, grava
+  `reserva_aprovacao_ate = hoje + dias` (configuração `reserva.dias_apos_aprovar`, padrão 7) e
+  segue `aprovado` depois do prazo, só sem reserva. Recusar (inclusive um aprovado) termina a reserva.
+- **Disponibilidade** vive em um único serviço (`modulos/estoque/disponibilidade.ts`), com a
+  parte de contratos atrás da interface `EstoqueEmContratos` (a etapa 6 implementa).
+- **Numeração** `ORC-AAAA-NNNN` pela tabela `sequencias`, dentro da transação.
+- **Configurações** (`configuracoes`): `orcamento.validade_dias` (padrão 15) e
+  `reserva.dias_apos_aprovar` (padrão 7); a tela de edição chega na etapa 8. A tabela `empresa`
+  já existe (vazia); o PDF só mostra o cabeçalho da empresa se houver dados.
+- **PDF**: HTML com a fonte Inter embutida, renderizado pelo Chromium (`playwright-core`) numa
+  instância reaproveitada, com no máximo 2 gerações simultâneas. O Chromium é baixado por
+  computador: `pnpm pdf:instalar`. `PDF_BROWSER_PATH` aponta para um Chrome/Edge já instalado.
+
 ### Avisos e sistema
 - **avisos_vencimento**: id, contrato_id, marco_dias, vencimento_considerado, criado_em,
   lido_em, lido_por. Chave única (`contrato_id`, `marco_dias`, `vencimento_considerado`)

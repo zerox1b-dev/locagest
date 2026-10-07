@@ -58,8 +58,8 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover }: Pro
         </Button>
       </header>
 
-      <div className="grid gap-4 px-4 py-4 sm:grid-cols-[8rem_1fr]">
-        <div>
+      <div className="grid gap-4 px-4 py-4">
+        <div className="w-32">
           <Label htmlFor={`qtd-${item.chave}`} className="mb-1.5 text-sm">
             Quantidade
           </Label>
@@ -107,8 +107,8 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover }: Pro
                   const subtotal = c.quantidade * (c.valor && Number.isFinite(c.valor) ? c.valor : 0);
                   return (
                     <tr key={p} className={cn(c.quantidade === 0 && 'text-muted-foreground')}>
-                      <td className="px-3 py-2">{ROTULO_PERIODO[p]}</td>
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2 whitespace-nowrap">{ROTULO_PERIODO[p]}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">
                         {item.automatico ? (
                           <span className="tabular-nums">
                             {c.quantidade} {UNIDADE[p][c.quantidade === 1 ? 0 : 1]}
@@ -135,7 +135,7 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover }: Pro
                           />
                         </div>
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">{subtotal > 0 ? formatarReais(subtotal) : '—'}</td>
+                      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{subtotal > 0 ? formatarReais(subtotal) : '—'}</td>
                     </tr>
                   );
                 })}

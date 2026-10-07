@@ -13,7 +13,7 @@ contratos estão perto de vencer.
   pasta com o histórico de cada cliente, contrato em passo a passo (modelo, multa/atraso/caução)
   e PDF assinado como anexo opcional (anexar ativa o contrato; há também o botão de ativar)
 
-> Status: **etapa 3 concluída** (login e usuários; produtos; clientes com consulta de CNPJ e pasta do cliente). Próxima: etapa 4, orçamentos.
+> Status: **etapa 4 concluída** (login e usuários; produtos; clientes; orçamentos com disponibilidade, aprovação com reserva e PDF). Próxima: etapa 5, modelos de contrato.
 
 ## Como rodar (desenvolvimento)
 
@@ -21,6 +21,7 @@ Precisa de Node 22+ e pnpm.
 
 ```bash
 pnpm install
+pnpm pdf:instalar   # baixa o Chromium usado nos PDFs (uma vez por computador, ~150 MB)
 pnpm dev
 ```
 
