@@ -259,6 +259,10 @@ revisto).
 | PDF assinado | Anexo **opcional**; guarda a versão sem assinatura e a assinada |
 | Dados da empresa | Opcionais; instalação crua com placeholders; cliente preenche |
 | Condições padrão | Provisórias: multa 50% do contrato, juros 2% ao mês, caução 30% do contrato; editáveis em Configurações, o cliente define os finais |
+| Configurações | Só o **administrador** vê e altera: empresa e logotipo, aparência, padrões do sistema (validade, reserva, multa/juros/caução sugeridos, marcos de aviso, prefixos de numeração) e auditoria. Os demais usuários só leem a empresa e a aparência |
+| Aparência | Cor de destaque (recusada se o texto branco ficar com contraste menor que 4,5:1), uma de 5 fontes hospedadas (Inter, Open Sans, Source Sans 3, Nunito Sans, IBM Plex Sans) e arredondamento; vale na tela e nos PDFs, com prévia ao vivo e botão de restaurar o padrão |
+| Numeração | Prefixos de orçamento e contrato configuráveis (padrão ORC e CTR); cada prefixo tem a sua sequência por ano |
+| Auditoria | Registro de quem criou ou alterou orçamento, contrato, usuário, modelo de contrato, dados da empresa e configurações, e quando; sem senhas nem dados pessoais de clientes |
 | Avisos | Só dentro do sistema: sino com contador no topo e painel "Contratos a vencer" na página inicial; um aviso por marco, só o mais urgente se o sistema ficou desligado |
 | Assinatura | Fora do sistema; sem nota fiscal |
 | Consulta CNPJ | API pública (ver `arquitetura.md`); CPF só validação local |

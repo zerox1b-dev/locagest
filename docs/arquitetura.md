@@ -287,6 +287,36 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 - **Numeração**: `CTR-AAAA-NNNN` pela mesma tabela `sequencias` dos orçamentos (`modulos/sistema/numeracao.ts`),
   reiniciando por ano.
 
+**Configurações, empresa, aparência e auditoria: como ficou implementado (etapa 8)**
+- **Quem acessa**: só o **administrador** vê e altera Configurações (aparência, padrões, empresa e auditoria). Os demais
+  usuários leem os dados da empresa e a aparência (precisam para os PDFs e para a tela). Na API, `GET /api/aparencia`
+  é **pública**, para a tela de login já nascer com a cor, a fonte e o arredondamento escolhidos.
+- **Padrões do sistema** (`GET /api/configuracoes`, `PUT /api/configuracoes/padroes`): validade do orçamento, dias de
+  reserva depois de aprovar, multa, juros e caução sugeridos no contrato (em pontos-base), marcos dos avisos de
+  vencimento e prefixos de numeração. Tudo mora em `configuracoes` (chave/valor em texto); sem valor gravado valem os
+  padrões de instalação (`PADROES_DE_INSTALACAO`, no `shared`). O prefixo da numeração vale para os documentos
+  **novos**; cada prefixo tem a própria sequência por ano (`sequencias`), então trocar recomeça em 0001 e voltar ao
+  antigo continua de onde parou, sem repetir número.
+- **Aparência** (`PUT /api/configuracoes/aparencia`): cor de destaque `#RRGGBB`, fonte (Inter, Open Sans, Source Sans 3,
+  Nunito Sans ou IBM Plex Sans, todas hospedadas no projeto, nada de CDN) e arredondamento (reto, pequeno, médio, grande).
+  A cor é recusada se o texto branco sobre ela tiver contraste menor que **4,5:1** (WCAG AA); "restaurar o padrão" grava o
+  padrão. A tela aplica três variáveis na raiz (`--primary`, `--fonte`, `--radius`) e os tons suaves (`--accent`, `--ring`,
+  sidebar) **derivam** de `--primary` por `color-mix`, então trocar a cor troca tudo. A última aparência fica em
+  `localStorage` para a próxima abertura já nascer certa; a prévia na página de Aparência é ao vivo e some se sair sem salvar.
+  **Nos PDFs** (orçamento, contrato e prévia do modelo) valem a cor e a fonte: a fonte escolhida vai **embutida** em base64
+  (`pdf/comum.ts`, `fonteEmbutida`).
+- **Empresa** (`/api/empresa`): registro único e opcional (razão social, CNPJ validado e guardado só com os caracteres,
+  telefone só com dígitos, e-mail, endereço em uma linha, rodapé do orçamento) e **logotipo** (JPG, PNG ou WebP até 5 MB,
+  conferido pelo conteúdo; chave nova a cada envio, a anterior é apagada). Os PDFs formatam CNPJ e telefone. Enquanto
+  a razão social está vazia, a página inicial mostra um lembrete discreto ao administrador.
+- **Auditoria** (`modulos/auditoria`): tabela `auditoria` e **um único gancho** (`preSerialization` guarda o corpo da
+  resposta; `onResponse` grava), guiado por uma **tabela de regras** (`regras.ts`: método + rota do Fastify -> entidade,
+  ação e frase). Só entram ações que mexem nos dados e deram certo (status abaixo de 400); consulta, prévia e tentativa
+  que falhou não entram. Registra orçamento, contrato, usuário, modelo de contrato, empresa e configurações. A frase
+  nunca leva senha nem dado pessoal de cliente (só número do documento, login e nome do modelo). Falhar ao gravar a
+  auditoria **nunca** derruba a ação do usuário (o erro vai para o log). Consulta: `GET /api/auditoria` (administrador),
+  paginada, com filtro por tipo. Um teste garante que toda regra aponta para uma rota que existe.
+
 ### Avisos e sistema
 - **avisos_vencimento**: id, contrato_id, marco_dias, vencimento_considerado, **ignorado**,
   criado_em, lido_em, lido_por. Chave única (`contrato_id`, `marco_dias`, `vencimento_considerado`)

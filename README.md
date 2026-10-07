@@ -13,7 +13,7 @@ contratos estão perto de vencer.
   pasta com o histórico de cada cliente, contrato em passo a passo (modelo, multa/atraso/caução)
   e PDF assinado como anexo opcional (anexar ativa o contrato; há também o botão de ativar)
 
-> Status: **etapa 7 concluída** (login e usuários; produtos; clientes; orçamentos com disponibilidade, aprovação com reserva e PDF; modelos de contrato; contratos com passo a passo, estoque por unidade, PDF assinado, encerramento e renovação; avisos de vencimento com sino e painel na página inicial). Próxima: etapa 8, configurações e dados da empresa.
+> Status: **etapa 8 concluída** (login e usuários; produtos; clientes; orçamentos com disponibilidade, aprovação com reserva e PDF; modelos de contrato; contratos com passo a passo, estoque por unidade, PDF assinado, encerramento e renovação; avisos de vencimento; configurações com dados da empresa, aparência, padrões e auditoria). Próxima: etapa 9, homologação com o cliente.
 
 ## Como rodar (desenvolvimento)
 
