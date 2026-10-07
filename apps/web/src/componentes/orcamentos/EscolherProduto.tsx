@@ -4,7 +4,7 @@ import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Carregando } from '@/componentes/Carregando';
 import { FotoProduto } from '@/componentes/produtos/FotoProduto';
@@ -45,7 +45,6 @@ export function EscolherProduto({ aberto, aoFechar, inicio, fim, ignorarOrcament
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Adicionar produto</DialogTitle>
-          <DialogDescription>A coluna "Livres" já desconta reservas e contratos no período escolhido.</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

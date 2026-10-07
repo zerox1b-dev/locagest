@@ -57,8 +57,7 @@ export function Auditoria() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm text-muted-foreground">Registro de quem criou ou alterou orçamentos, contratos, usuários, modelos, dados da empresa e configurações. Não guarda senhas nem dados pessoais de clientes.</p>
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
         <div className="w-56">
           <Seletor valor={entidade} opcoes={OPCOES} aoMudar={(v) => atualizar({ tipo: v === TODAS ? null : v, pagina: null })} />
         </div>
@@ -74,7 +73,6 @@ export function Auditoria() {
         <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-14 text-center">
           <History className="mb-3 size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">Nenhum registro ainda</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">Conforme o sistema for usado, cada criação e alteração aparece aqui.</p>
         </div>
       ) : (
         <div className={isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>

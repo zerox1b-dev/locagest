@@ -4,7 +4,7 @@ import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Carregando } from '@/componentes/Carregando';
 import { api } from '@/lib/api';
@@ -34,7 +34,6 @@ export function EscolherCliente({ aberto, aoFechar, aoEscolher }: Props) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Escolher o cliente</DialogTitle>
-          <DialogDescription>Busque pelo nome, CPF ou CNPJ.</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

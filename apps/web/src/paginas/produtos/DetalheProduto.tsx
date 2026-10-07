@@ -112,9 +112,6 @@ export function DetalheProduto() {
           </div>
         ))}
       </dl>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Disponíveis é o que está no estoque; as reservas de orçamentos aprovados e os contratos entram nessa conta nas próximas etapas.
-      </p>
 
       <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">{p.controle === 'unidade' ? <UnidadesProduto produto={p} /> : <MovimentosEstoque produto={p} />}</div>
@@ -144,7 +141,7 @@ export function DetalheProduto() {
             </CardHeader>
             <CardContent>
               {precosDefinidos.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nenhum preço definido. Dá para informar na hora do orçamento.</p>
+                <p className="text-sm text-muted-foreground">Nenhum preço definido.</p>
               ) : (
                 <dl className="divide-y">
                   {precosDefinidos.map((x) => (

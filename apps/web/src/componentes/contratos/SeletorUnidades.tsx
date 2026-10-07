@@ -149,7 +149,7 @@ function DialogoUnidades({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Unidades de {nome}</DialogTitle>
-          <DialogDescription>Só aparecem as unidades ativas e livres no período. Escolha {limite}: o patrimônio delas vai no contrato.</DialogDescription>
+          <DialogDescription>Escolha {limite}.</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

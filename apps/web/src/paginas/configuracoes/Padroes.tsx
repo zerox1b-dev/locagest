@@ -134,10 +134,10 @@ function Formulario({ salvos }: { salvos: PadroesDto }) {
           </CardHeader>
           <CardContent>
             <FieldGroup>
-              <Campo id="validade" rotulo="Validade do orçamento" erro={campos.validadeOrcamentoDias} dica="Dias, contados da criação do orçamento.">
+              <Campo id="validade" rotulo="Validade do orçamento" erro={campos.validadeOrcamentoDias}>
                 <Input id="validade" type="number" min={1} max={365} inputMode="numeric" className="max-w-32 tabular-nums" value={f.validadeOrcamentoDias} onChange={(e) => mudar({ validadeOrcamentoDias: e.target.value })} aria-invalid={!!campos.validadeOrcamentoDias} />
               </Campo>
-              <Campo id="reserva" rotulo="Reserva depois de aprovar" erro={campos.reservaDiasAposAprovar} dica="Dias corridos em que o orçamento aprovado segura o estoque. Sem contrato nesse prazo, o estoque é liberado.">
+              <Campo id="reserva" rotulo="Reserva depois de aprovar" erro={campos.reservaDiasAposAprovar}>
                 <Input id="reserva" type="number" min={1} max={90} inputMode="numeric" className="max-w-32 tabular-nums" value={f.reservaDiasAposAprovar} onChange={(e) => mudar({ reservaDiasAposAprovar: e.target.value })} aria-invalid={!!campos.reservaDiasAposAprovar} />
               </Campo>
             </FieldGroup>
@@ -150,7 +150,6 @@ function Formulario({ salvos }: { salvos: PadroesDto }) {
           </CardHeader>
           <CardContent>
             <FieldGroup>
-              <p className="text-sm text-muted-foreground">Aparecem já preenchidos no passo "Condições" do contrato e podem ser ajustados em cada um. Use 0 para não sugerir.</p>
               <div className="grid gap-4 sm:grid-cols-3">
                 <PercentualCampo id="multa" rotulo="Multa por atraso" dica="do contrato" valor={f.multa} erro={campos.multaPercentualBp} aoMudar={(multa) => mudar({ multa })} />
                 <PercentualCampo id="juros" rotulo="Juros de mora" dica="ao mês" valor={f.juros} erro={campos.jurosMoraBp} aoMudar={(juros) => mudar({ juros })} />
@@ -165,7 +164,7 @@ function Formulario({ salvos }: { salvos: PadroesDto }) {
             <CardTitle>Avisos de vencimento</CardTitle>
           </CardHeader>
           <CardContent>
-            <Campo id="marcos" rotulo="Avisar quando faltar (dias)" erro={campos.marcosAviso} dica="Dias antes do vencimento, separados por vírgula. Use 0 para avisar no dia. Cada marco gera um aviso por contrato.">
+            <Campo id="marcos" rotulo="Avisar quando faltar (dias)" erro={campos.marcosAviso} dica="Separados por vírgula. Use 0 para avisar no dia.">
               <Input id="marcos" inputMode="numeric" autoComplete="off" className="font-mono tabular-nums" value={f.marcos} onChange={(e) => mudar({ marcos: e.target.value })} aria-invalid={!!campos.marcosAviso} />
             </Campo>
           </CardContent>
@@ -185,7 +184,6 @@ function Formulario({ salvos }: { salvos: PadroesDto }) {
                   <Input id="prefixo-contrato" maxLength={6} className="font-mono uppercase" value={f.prefixoContrato} onChange={(e) => mudar({ prefixoContrato: e.target.value.toUpperCase() })} aria-invalid={!!campos.prefixoContrato} />
                 </Campo>
               </div>
-              <p className="text-xs text-muted-foreground">Os números já emitidos não mudam. Cada prefixo tem a sua contagem: trocar o prefixo recomeça em 0001.</p>
             </FieldGroup>
           </CardContent>
         </Card>

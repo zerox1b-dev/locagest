@@ -84,7 +84,6 @@ export function ListaOrcamentos() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Orçamentos</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Gerar o orçamento não reserva estoque; a reserva começa quando ele é aprovado.</p>
         </div>
         <Button render={<Link to="/orcamentos/novo" />} nativeButton={false}>
           <Plus />
@@ -117,9 +116,6 @@ export function ListaOrcamentos() {
         <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-14 text-center">
           <FileText className="mb-3 size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">{filtrando ? 'Nenhum orçamento encontrado' : 'Nenhum orçamento ainda'}</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            {filtrando ? 'Tente outra busca ou limpe o filtro.' : 'Escolha o cliente e o período no calendário, adicione os produtos e gere o PDF.'}
-          </p>
           <Button className="mt-5" render={<Link to="/orcamentos/novo" />} nativeButton={false}>
             <Plus />
             Novo orçamento

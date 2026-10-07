@@ -188,7 +188,7 @@ export function DetalheOrcamento() {
             Produtos
           </h2>
           {o.itens.length === 0 ? (
-            <p className="rounded-lg border border-dashed bg-card px-4 py-8 text-center text-sm text-muted-foreground">Este rascunho ainda não tem produtos. Use "Editar" para adicionar.</p>
+            <p className="rounded-lg border border-dashed bg-card px-4 py-8 text-center text-sm text-muted-foreground">Este rascunho ainda não tem produtos.</p>
           ) : (
             <div className="overflow-x-auto rounded-lg border bg-card">
               <Table>
@@ -233,7 +233,7 @@ export function DetalheOrcamento() {
           )}
           {o.observacoes && (
             <div className="mt-4 rounded-lg border bg-card px-4 py-3 text-sm">
-              <p className="mb-1 text-xs text-muted-foreground">Observações (aparecem no PDF)</p>
+              <p className="mb-1 text-xs text-muted-foreground">Observações</p>
               <p className="whitespace-pre-line">{o.observacoes}</p>
             </div>
           )}
@@ -288,7 +288,7 @@ export function DetalheOrcamento() {
             </CardHeader>
             <CardContent>
               {o.documentos.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nenhum PDF ainda. Cada geração cria uma versão nova e as anteriores ficam aqui.</p>
+                <p className="text-sm text-muted-foreground">Nenhum PDF ainda.</p>
               ) : (
                 <ul className="divide-y">
                   {o.documentos.map((d) => (
@@ -368,7 +368,7 @@ function FaixaDeSituacao({ o, aoLiberar, ocupado }: { o: OrcamentoDto; aoLiberar
         <p className="flex items-start gap-2">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
           <span>
-            Estoque <strong>reservado até {formatarDataIso(o.reserva.ate!)}</strong>. Sem contrato até lá, a reserva é liberada sozinha.
+            Estoque <strong>reservado até {formatarDataIso(o.reserva.ate!)}</strong>.
           </span>
         </p>
         <Button variant="outline" size="sm" disabled={ocupado} onClick={aoLiberar}>
@@ -389,8 +389,7 @@ function FaixaDeSituacao({ o, aoLiberar, ocupado }: { o: OrcamentoDto; aoLiberar
           </p>
         ) : (
           <p>
-            {o.reserva.liberadaEm ? 'A reserva foi liberada.' : `A reserva terminou em ${formatarDataIso(o.reserva.ate!)}.`} O orçamento continua aprovado, mas
-            o estoque está livre para outros; ao gerar o contrato a disponibilidade é conferida de novo.
+            {o.reserva.liberadaEm ? 'A reserva foi liberada.' : `A reserva terminou em ${formatarDataIso(o.reserva.ate!)}.`}
           </p>
         )}
       </div>
@@ -400,19 +399,7 @@ function FaixaDeSituacao({ o, aoLiberar, ocupado }: { o: OrcamentoDto; aoLiberar
     return (
       <div className="mt-5 flex items-start gap-2 rounded-md border border-warning/40 bg-warning-soft px-3 py-2.5 text-sm">
         <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-        <p>A validade ({formatarDataIso(o.validadeAte)}) passou. Para reaproveitar, use "Editar" e ajuste a validade; depois gere o PDF de novo.</p>
-      </div>
-    );
-  }
-  if (o.status === 'gerado' || o.status === 'rascunho') {
-    return (
-      <div className="mt-5 flex items-start gap-2 rounded-md border bg-muted/50 px-3 py-2.5 text-sm">
-        <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <p>
-          {o.status === 'rascunho'
-            ? 'Rascunho: não reserva estoque. Gere o PDF para entregar ao cliente.'
-            : 'Gerado: ainda não reserva estoque. A reserva só começa quando o orçamento é aprovado.'}
-        </p>
+        <p>A validade ({formatarDataIso(o.validadeAte)}) passou.</p>
       </div>
     );
   }

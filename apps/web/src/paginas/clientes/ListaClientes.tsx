@@ -83,7 +83,6 @@ export function ListaClientes() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Busque pelo nome, CPF ou CNPJ. Cada cliente tem sua pasta com o histórico.</p>
         </div>
         <Button render={<Link to="/clientes/novo" />} nativeButton={false}>
           <Plus />
@@ -117,11 +116,6 @@ export function ListaClientes() {
         <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-14 text-center">
           <Users className="mb-3 size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">{filtrando ? 'Nenhum cliente encontrado' : 'Nenhum cliente cadastrado ainda'}</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            {filtrando
-              ? 'Tente outra busca ou limpe os filtros.'
-              : 'Quando alguém quiser alugar, cadastre pelo CPF ou CNPJ. No CNPJ, os dados da empresa vêm sozinhos.'}
-          </p>
           <Button className="mt-5" render={<Link to="/clientes/novo" />} nativeButton={false}>
             <Plus />
             {filtrando ? 'Cadastrar novo cliente' : 'Cadastrar o primeiro cliente'}

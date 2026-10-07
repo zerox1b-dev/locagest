@@ -62,7 +62,7 @@ export function PassoCondicoes({ contrato, padroes, valor, aoMudar, erros, salva
                   <Seletor id="multa-tipo" valor={valor.multaTipo} opcoes={TIPOS_MULTA} aoMudar={(multaTipo) => mudar({ multaTipo })} />
                 </Campo>
                 {valor.multaTipo === 'percentual' && (
-                  <Campo id="multa-percentual" rotulo="Percentual da multa" erro={erros.multaValor} dica="Sobre o valor total do contrato.">
+                  <Campo id="multa-percentual" rotulo="Percentual da multa" erro={erros.multaValor}>
                     <div className="relative">
                       <Input
                         id="multa-percentual"
@@ -83,7 +83,7 @@ export function PassoCondicoes({ contrato, padroes, valor, aoMudar, erros, salva
                 )}
               </div>
 
-              <Campo id="juros" rotulo="Juros de mora ao mês" erro={erros.jurosMoraBp} dica="Deixe em branco para não cobrar juros.">
+              <Campo id="juros" rotulo="Juros de mora ao mês" erro={erros.jurosMoraBp}>
                 <div className="relative max-w-48">
                   <Input id="juros" inputMode="decimal" className="pr-8 tabular-nums" value={valor.juros} onChange={(e) => mudar({ juros: e.target.value })} aria-invalid={!!erros.jurosMoraBp} />
                   <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-sm text-muted-foreground">% ao mês</span>
@@ -91,7 +91,7 @@ export function PassoCondicoes({ contrato, padroes, valor, aoMudar, erros, salva
               </Campo>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Campo id="caucao" rotulo="Caução" erro={erros.caucaoCentavos} dica="Deixe em branco para não exigir caução.">
+                <Campo id="caucao" rotulo="Caução" erro={erros.caucaoCentavos}>
                   <div className="flex gap-2">
                     <CampoDinheiro id="caucao" valor={valor.caucao} aoMudar={(caucao) => mudar({ caucao })} invalido={!!erros.caucaoCentavos} />
                     {padroes.caucaoPercentualBp > 0 && (
@@ -110,15 +110,15 @@ export function PassoCondicoes({ contrato, padroes, valor, aoMudar, erros, salva
                 </Campo>
               </div>
 
-              <Campo id="caucao-condicoes" rotulo="Como a caução é devolvida" erro={erros.caucaoCondicoes} dica="Por exemplo: devolvida em até 5 dias úteis após a vistoria dos equipamentos.">
+              <Campo id="caucao-condicoes" rotulo="Como a caução é devolvida" erro={erros.caucaoCondicoes}>
                 <Textarea id="caucao-condicoes" rows={2} value={valor.caucaoCondicoes} onChange={(e) => mudar({ caucaoCondicoes: e.target.value })} />
               </Campo>
 
-              <Campo id="extras" rotulo="Outras condições" erro={erros.condicoesExtras} dica="Entram no final das disposições gerais do contrato.">
+              <Campo id="extras" rotulo="Outras condições" erro={erros.condicoesExtras}>
                 <Textarea id="extras" rows={3} value={valor.condicoesExtras} onChange={(e) => mudar({ condicoesExtras: e.target.value })} />
               </Campo>
 
-              <Campo id="observacoes" rotulo="Observações" erro={erros.observacoes} dica="Aparecem no contrato.">
+              <Campo id="observacoes" rotulo="Observações" erro={erros.observacoes}>
                 <Textarea id="observacoes" rows={3} value={valor.observacoes} onChange={(e) => mudar({ observacoes: e.target.value })} />
               </Campo>
             </FieldGroup>

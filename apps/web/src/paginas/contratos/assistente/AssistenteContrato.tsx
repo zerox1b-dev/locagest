@@ -135,7 +135,6 @@ function Assistente({ contrato, orcamento, clienteInicial, dados }: { contrato?:
       {!editavel ? (
         <div className="rounded-lg border bg-card px-5 py-6 text-sm">
           <p className="font-medium">Este contrato não pode mais ser editado.</p>
-          <p className="mt-1 text-muted-foreground">Contrato ativo, encerrado ou cancelado fica como está. Para mudar o vencimento, use "Renovar" na tela do contrato.</p>
           <Link to={`/contratos/${contrato!.id}`} className="mt-3 inline-block font-medium underline underline-offset-2">
             Voltar para o contrato
           </Link>

@@ -77,7 +77,6 @@ export function ListaModelos() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Modelos de contrato</h1>
-          <p className="mt-1 text-sm text-muted-foreground">O modelo é escolhido na hora de gerar o contrato. Editar um modelo não altera contratos já gerados.</p>
         </div>
         <Button render={<Link to="/modelos-contrato/novo" />} nativeButton={false}>
           <Plus />

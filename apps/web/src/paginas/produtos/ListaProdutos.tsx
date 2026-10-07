@@ -116,7 +116,6 @@ export function ListaProdutos() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Produtos</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Tudo o que a empresa tem para locação.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setCategoriasAbertas(true)}>
@@ -157,11 +156,6 @@ export function ListaProdutos() {
         <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-14 text-center">
           <Package className="mb-3 size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">{filtrando ? 'Nenhum produto encontrado' : 'Nenhum produto cadastrado ainda'}</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            {filtrando
-              ? 'Tente outra busca ou limpe os filtros.'
-              : 'Cadastre o que a empresa tem para locação. Cada equipamento recebe um código, como NOT01.'}
-          </p>
           {!filtrando && (
             <Button className="mt-5" render={<Link to="/produtos/novo" />} nativeButton={false}>
               <Plus />

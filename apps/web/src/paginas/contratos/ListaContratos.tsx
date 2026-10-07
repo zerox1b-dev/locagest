@@ -103,7 +103,6 @@ export function ListaContratos() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Contratos</h1>
-          <p className="mt-1 text-sm text-muted-foreground">O contrato segura o estoque a partir do momento em que o PDF é gerado.</p>
         </div>
         <Button render={<Link to="/contratos/novo" />} nativeButton={false}>
           <Plus />
@@ -136,9 +135,6 @@ export function ListaContratos() {
         <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-14 text-center">
           <ScrollText className="mb-3 size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">{filtrando ? 'Nenhum contrato encontrado' : 'Nenhum contrato ainda'}</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            {filtrando ? 'Tente outra busca ou limpe o filtro.' : 'Crie um contrato direto ou a partir de um orçamento aprovado, escolha o modelo e gere o PDF.'}
-          </p>
           <Button className="mt-5" render={<Link to="/contratos/novo" />} nativeButton={false}>
             <Plus />
             Novo contrato

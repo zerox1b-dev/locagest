@@ -182,7 +182,6 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
     previa ??
     (editando && produto.temFoto && !removerFoto ? `/api/produtos/${produto.id}/foto?v=${encodeURIComponent(produto.atualizadoEm)}` : null);
   const prefixoTravado = editando && produto.prefixoTravado;
-  const exemplo = `${prefixo || 'NOT'}01`;
 
   return (
     <div>
@@ -228,13 +227,7 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
                       id="prefixo"
                       rotulo="Prefixo do código"
                       erro={campos.prefixo}
-                      dica={
-                        prefixoTravado
-                          ? 'Não muda depois que existem unidades.'
-                          : controle === 'unidade'
-                            ? `Cada unidade vira ${exemplo}, ${prefixo || 'NOT'}02...`
-                            : 'Código interno do produto, só para busca.'
-                      }
+                      dica={prefixoTravado ? 'Não muda depois que existem unidades.' : undefined}
                     >
                       <Input
                         id="prefixo"
@@ -260,9 +253,7 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
             <Card>
               <CardHeader>
                 <CardTitle>Controle do estoque</CardTitle>
-                <CardDescription>
-                  {editando ? 'O tipo de controle não muda depois do cadastro.' : 'Como o sistema acompanha este produto. Não muda depois do cadastro.'}
-                </CardDescription>
+                <CardDescription>Não muda depois do cadastro.</CardDescription>
               </CardHeader>
               <CardContent>
                 <FieldGroup>
@@ -299,15 +290,12 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
                         <Label htmlFor="patrimoniado" className="text-sm font-medium">
                           Produto patrimoniado
                         </Label>
-                        <p className="text-xs text-muted-foreground">
-                          O número de patrimônio da empresa passa a ser obrigatório em cada unidade e vai para o contrato.
-                        </p>
                         {campos.patrimoniado && <FieldError>{campos.patrimoniado}</FieldError>}
                       </div>
                       <Switch id="patrimoniado" checked={patrimoniado} onCheckedChange={setPatrimoniado} />
                     </div>
                   ) : (
-                    <Campo id="quantidade" rotulo="Quantidade total em estoque" erro={campos.quantidadeTotal} dica="Quanto a empresa tem no total. Manutenção e baixa são lançadas depois.">
+                    <Campo id="quantidade" rotulo="Quantidade total em estoque" erro={campos.quantidadeTotal}>
                       <Input
                         id="quantidade"
                         type="number"
@@ -329,9 +317,6 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
             <Card>
               <CardHeader>
                 <CardTitle>Preços</CardTitle>
-                <CardDescription>
-                  Opcionais. É a tabela base do produto: no orçamento e no contrato ela é copiada e pode ser ajustada só para aquele documento.
-                </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -391,11 +376,10 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
                           </Button>
                         )}
                       </div>
-                      <p className="mt-2 text-xs text-muted-foreground">JPG, PNG ou WebP, até 5 MB. Opcional.</p>
                       {erroFoto && <FieldError>{erroFoto}</FieldError>}
                     </div>
                   </div>
-                  <Campo id="observacoes" rotulo="Observações" erro={campos.observacoes} dica="Anotações internas; não aparecem no orçamento nem no contrato.">
+                  <Campo id="observacoes" rotulo="Observações" erro={campos.observacoes}>
                     <Textarea id="observacoes" rows={3} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} aria-invalid={!!campos.observacoes} />
                   </Campo>
                   <div className="flex items-center justify-between gap-4 rounded-md border px-3 py-2.5">
@@ -403,7 +387,6 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
                       <Label htmlFor="ativo" className="text-sm font-medium">
                         Produto ativo
                       </Label>
-                      <p className="text-xs text-muted-foreground">Inativo não aparece em orçamento novo, mas mantém o histórico.</p>
                     </div>
                     <Switch id="ativo" checked={ativo} onCheckedChange={setAtivo} />
                   </div>

@@ -1,6 +1,6 @@
 import { mascararDocumentoDigitado, mascararTelefoneDigitado, salvarEmpresaSchema, type EmpresaDto } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ImagePlus, Info, Loader2, Trash2 } from 'lucide-react';
+import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -107,13 +107,6 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
 
   return (
     <form onSubmit={enviar} onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending && alterado)} noValidate className="space-y-5">
-      <div className="flex max-w-3xl items-start gap-2 rounded-md border bg-muted/50 px-3 py-2.5 text-sm">
-        <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <p>
-          Estes dados aparecem no cabeçalho dos orçamentos e dos contratos em PDF. Tudo é opcional: o que ficar em branco simplesmente não aparece (no contrato, o texto da locadora usa a razão social, o
-          CNPJ e o endereço).
-        </p>
-      </div>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
@@ -155,10 +148,10 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
               <Campo id="email" rotulo="E-mail" erro={campos.email}>
                 <Input id="email" type="email" autoComplete="off" placeholder="contato@suaempresa.com.br" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!campos.email} />
               </Campo>
-              <Campo id="endereco" rotulo="Endereço" erro={campos.endereco} dica="Em uma linha só, como deve aparecer: rua, número, bairro, cidade e UF.">
+              <Campo id="endereco" rotulo="Endereço" erro={campos.endereco}>
                 <Textarea id="endereco" rows={2} placeholder="Ex.: Av. Principal, 500 - Industrial - Curitiba/PR" value={endereco} onChange={(e) => setEndereco(e.target.value)} aria-invalid={!!campos.endereco} />
               </Campo>
-              <Campo id="rodape" rotulo="Rodapé dos orçamentos" erro={campos.rodape} dica="Uma frase no pé do PDF do orçamento (opcional).">
+              <Campo id="rodape" rotulo="Rodapé dos orçamentos" erro={campos.rodape}>
                 <Input id="rodape" placeholder="Ex.: Obrigado pela preferência" value={rodape} onChange={(e) => setRodape(e.target.value)} aria-invalid={!!campos.rodape} />
               </Campo>
             </FieldGroup>
@@ -174,7 +167,7 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
               {base.temLogotipo ? (
                 <img src={`/api/empresa/logotipo?v=${encodeURIComponent(versaoDoLogotipo)}`} alt="Logotipo da empresa" className="max-h-full max-w-full object-contain" />
               ) : (
-                <p className="text-center text-sm text-muted-foreground">Sem logotipo: os PDFs saem sem imagem no cabeçalho.</p>
+                <p className="text-center text-sm text-muted-foreground">Sem logotipo.</p>
               )}
             </div>
             <input
@@ -201,7 +194,6 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
                 </Button>
               )}
             </div>
-            <p className="text-xs text-muted-foreground">JPG, PNG ou WebP, até 5 MB. O envio é imediato, sem precisar salvar o formulário.</p>
           </CardContent>
         </Card>
       </div>

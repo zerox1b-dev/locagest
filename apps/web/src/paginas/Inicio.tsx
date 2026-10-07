@@ -20,7 +20,7 @@ function LembreteDaEmpresa() {
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/50 px-3 py-2.5 text-sm">
       <p className="flex items-start gap-2">
         <Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <span>Os dados da empresa e o logotipo ainda não foram preenchidos: orçamentos e contratos saem sem o cabeçalho da empresa.</span>
+        <span>Os dados da empresa ainda não foram preenchidos.</span>
       </p>
       <Button variant="outline" size="sm" render={<Link to="/configuracoes/empresa" />} nativeButton={false}>
         Preencher agora
@@ -39,7 +39,6 @@ export function Inicio() {
   return (
     <div className="max-w-4xl">
       <h1 className="text-2xl font-semibold tracking-tight">Olá, {primeiroNome}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Veja o que precisa de atenção hoje.</p>
       <LembreteDaEmpresa />
       <div className="mt-6">
         <ContratosAVencer />
@@ -75,7 +74,6 @@ function ContratosAVencer() {
           <div className="flex flex-col items-center py-8 text-center">
             <CalendarCheck className="mb-2 size-7 text-success" aria-hidden />
             <p className="text-sm font-medium">Nenhum contrato vence nos próximos {JANELA_EM_DIAS} dias</p>
-            <p className="mt-1 text-xs text-muted-foreground">Quando algum ficar perto do vencimento, ele aparece aqui e no sino do topo.</p>
           </div>
         ) : (
           <>

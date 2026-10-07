@@ -1,5 +1,5 @@
 import { Keyboard } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 function Tecla({ children }: { children: string }) {
   return <kbd className="inline-flex min-w-7 items-center justify-center rounded-md border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium">{children}</kbd>;
@@ -20,7 +20,6 @@ export function AjudaDeAtalhos({ aberta, aoMudar, atalhos }: { aberta: boolean; 
             <Keyboard className="size-4" aria-hidden />
             Atalhos de teclado
           </DialogTitle>
-          <DialogDescription>Os atalhos de uma tecla só funcionam quando você não está digitando em um campo.</DialogDescription>
         </DialogHeader>
         <ul className="grid gap-2">
           {atalhos.map((a) => (

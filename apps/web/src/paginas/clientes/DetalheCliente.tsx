@@ -250,9 +250,6 @@ function HistoricoDoCliente({ clienteId }: { clienteId: number }) {
         <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-12 text-center">
           <FolderOpen className="mb-3 size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">A pasta está vazia</p>
-          <p className="mt-1 max-w-md text-sm text-muted-foreground">
-            Orçamentos, contratos e PDFs assinados deste cliente aparecem aqui, em ordem de data, com acesso ao arquivo de cada um. Use "Novo orçamento" para começar.
-          </p>
         </div>
       ) : (
         <div className={isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>

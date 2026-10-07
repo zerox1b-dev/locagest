@@ -403,7 +403,6 @@ export function DetalheContrato() {
                 {c.modelo && (
                   <Linha rotulo="Modelo">
                     {c.modelo.nome}
-                    {c.modeloAlterado && <span className="block text-xs font-normal text-muted-foreground">O modelo mudou depois; este contrato mantém o texto de quando foi gerado.</span>}
                   </Linha>
                 )}
                 <Linha rotulo="Criado por">{c.criadoPor}</Linha>
@@ -505,7 +504,7 @@ function FaixaDeSituacao({ c }: { c: ContratoDto }) {
       <div className="mt-5 rounded-md border border-warning/40 bg-warning-soft px-3 py-2.5 text-sm">
         <p className="mb-1 flex items-center gap-2 font-medium text-warning">
           <TriangleAlert className="size-4" aria-hidden />
-          Rascunho: não segura estoque. Falta para gerar o PDF:
+          Falta para gerar o PDF:
         </p>
         <ul className="ml-6 list-disc space-y-0.5">
           {c.pendencias.map((p) => (
@@ -515,14 +514,14 @@ function FaixaDeSituacao({ c }: { c: ContratoDto }) {
       </div>
     ) : (
       <Faixa icone={<FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />}>
-        Rascunho pronto: falta gerar o PDF, no último passo. Só então o estoque fica reservado.
+        Rascunho pronto: falta gerar o PDF.
       </Faixa>
     );
   }
   if (c.status === 'gerado') {
     return (
       <Faixa tom="sucesso" icone={<CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />}>
-        Estoque <strong>reservado de {periodo}</strong>. Imprima, colha a assinatura e ative o contrato (ou anexe o PDF assinado, que ativa sozinho).
+        Estoque <strong>reservado de {periodo}</strong>.
       </Faixa>
     );
   }
@@ -530,17 +529,11 @@ function FaixaDeSituacao({ c }: { c: ContratoDto }) {
     const atraso = Math.abs(c.diasParaVencer ?? 0);
     return (
       <Faixa tom="perigo" icone={<TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />}>
-        Vencido há {atraso} {atraso === 1 ? 'dia' : 'dias'}. Os equipamentos continuam reservados até o contrato ser encerrado: encerre quando forem devolvidos ou renove.
+        Vencido há {atraso} {atraso === 1 ? 'dia' : 'dias'}.
       </Faixa>
     );
   }
-  if (c.status === 'ativo') {
-    return (
-      <Faixa icone={<Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />}>
-        Em vigor. Ao receber os equipamentos de volta, use "Encerrar (devolvido)" para liberar o estoque.
-      </Faixa>
-    );
-  }
+  if (c.status === 'ativo') return null;
   return (
     <Faixa icone={<Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />}>
       {c.status === 'encerrado' ? 'Contrato encerrado: o estoque foi liberado.' : 'Contrato cancelado: o estoque foi liberado.'}

@@ -2,7 +2,7 @@ import { loginSchema } from '@locagest/shared';
 import { Loader2, Warehouse } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Campo } from '@/componentes/Campo';
@@ -46,7 +46,6 @@ export function Login() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Entrar</CardTitle>
-            <CardDescription>Use o login e a senha fornecidos pelo administrador.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={enviar} noValidate>

@@ -63,9 +63,6 @@ export function MovimentosEstoque({ produto }: { produto: ProdutoDto }) {
       ) : data.total === 0 ? (
         <div className="rounded-lg border border-dashed bg-card px-6 py-10 text-center">
           <p className="font-medium">Nenhuma movimentação ainda</p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            Ao receber equipamentos de volta, lance aqui o que foi para manutenção ou recebeu baixa.
-          </p>
         </div>
       ) : (
         <div className={isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
@@ -173,7 +170,7 @@ function Lancamento({ produto, aberto, aoFechar }: { produto: ProdutoDto; aberto
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Registrar movimentação</DialogTitle>
-          <DialogDescription>{produto.nome}. Baixa não apaga nada: fica no histórico.</DialogDescription>
+          <DialogDescription>{produto.nome}</DialogDescription>
         </DialogHeader>
         <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate>
           <FieldGroup>

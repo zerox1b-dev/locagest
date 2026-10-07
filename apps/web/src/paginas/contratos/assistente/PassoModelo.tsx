@@ -26,9 +26,6 @@ export function PassoModelo({ modeloId, aoEscolher, aoVoltar, aoContinuar }: Pro
   return (
     <div className="max-w-3xl">
       <h2 className="text-lg font-semibold tracking-tight">Qual modelo de contrato usar?</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        O texto do modelo fica gravado neste contrato quando o PDF é gerado: editar o modelo depois não muda contratos já gerados.
-      </p>
 
       <div className="mt-4">
         {isPending ? (
@@ -41,7 +38,6 @@ export function PassoModelo({ modeloId, aoEscolher, aoVoltar, aoContinuar }: Pro
           <div className="rounded-lg border border-dashed bg-card px-6 py-10 text-center">
             <FileSignature className="mx-auto mb-3 size-8 text-muted-foreground" aria-hidden />
             <p className="font-medium">Nenhum modelo ativo</p>
-            <p className="mt-1 text-sm text-muted-foreground">Ative ou crie um modelo em "Modelos de contrato".</p>
             <Button className="mt-4" variant="outline" render={<Link to="/modelos-contrato" />} nativeButton={false}>
               Abrir modelos de contrato
             </Button>

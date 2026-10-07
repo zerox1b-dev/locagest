@@ -23,7 +23,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -291,13 +291,6 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
             <Card>
               <CardHeader>
                 <CardTitle>Identificação</CardTitle>
-                {!editando && (
-                  <CardDescription>
-                    {tipo === 'PJ'
-                      ? 'Digite o CNPJ: nome, endereço e demais dados da empresa vêm da Receita Federal.'
-                      : 'Digite o CPF. Não há consulta pública para pessoa física, então o resto é preenchido aqui.'}
-                  </CardDescription>
-                )}
               </CardHeader>
               <CardContent>
                 <FieldGroup>
@@ -425,8 +418,6 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
                             <Loader2 className="size-3 animate-spin" aria-hidden />
                             Buscando endereço...
                           </span>
-                        ) : buscaCep.estado.situacao === 'ok' ? (
-                          'Endereço preenchido pelo CEP. Informe o número.'
                         ) : undefined
                       }
                     >
@@ -481,7 +472,6 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
             <Card>
               <CardHeader>
                 <CardTitle>Contatos adicionais</CardTitle>
-                <CardDescription>Outras pessoas para falar sobre as locações (comprador, financeiro, responsável da obra).</CardDescription>
               </CardHeader>
               <CardContent>
                 {contatos.length === 0 && <p className="mb-3 text-sm text-muted-foreground">Nenhum contato adicional.</p>}
@@ -542,7 +532,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
               </CardHeader>
               <CardContent>
                 <FieldGroup>
-                  <Campo id="observacoes" rotulo="Anotações internas" erro={campos.observacoes} dica="Não aparecem no orçamento nem no contrato.">
+                  <Campo id="observacoes" rotulo="Anotações internas" erro={campos.observacoes}>
                     <Textarea id="observacoes" rows={4} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} />
                   </Campo>
                   <div className="flex items-center justify-between gap-4 rounded-md border px-3 py-2.5">
@@ -550,7 +540,6 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
                       <Label htmlFor="ativo" className="text-sm font-medium">
                         Cliente ativo
                       </Label>
-                      <p className="text-xs text-muted-foreground">Inativo sai das listas, mas o histórico fica guardado.</p>
                     </div>
                     <Switch id="ativo" checked={ativo} onCheckedChange={setAtivo} />
                   </div>

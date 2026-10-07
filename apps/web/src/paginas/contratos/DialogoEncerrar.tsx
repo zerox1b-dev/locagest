@@ -65,7 +65,7 @@ export function DialogoEncerrar({ contrato: c, aberto, aoFechar }: Props) {
         <DialogHeader>
           <DialogTitle>Encerrar o contrato {c.numero}</DialogTitle>
           <DialogDescription>
-            Marque o que voltou com problema: vai para manutenção ou baixa e sai do estoque disponível. O resto volta ao estoque como estava.
+            Marque o que voltou com problema.
           </DialogDescription>
         </DialogHeader>
 

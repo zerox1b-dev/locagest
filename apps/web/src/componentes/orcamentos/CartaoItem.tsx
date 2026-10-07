@@ -147,7 +147,6 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover, extra
               </tbody>
             </table>
           </div>
-          {item.automatico && <p className="mt-1.5 text-xs text-muted-foreground">Os valores de cada período seguem a tabela do produto, mas podem ser ajustados aqui só para este documento.</p>}
           {semPreco.length > 0 && (
             <p role="alert" className="mt-1.5 text-xs text-warning">
               Falta o valor {semPreco.length === 1 ? 'do período' : 'dos períodos'}: {semPreco.map((p) => ROTULO_PERIODO[p].toLowerCase()).join(', ')}.

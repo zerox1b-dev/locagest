@@ -54,14 +54,14 @@ export function DialogoRenovar({ contrato: c, aberto, aoFechar }: Props) {
         <DialogHeader>
           <DialogTitle>Renovar o contrato {c.numero}</DialogTitle>
           <DialogDescription>
-            Hoje ele vence em {formatarDataIso(c.vencimentoEm)}. Os mesmos equipamentos precisam estar livres no período novo, e o histórico da renovação fica guardado.
+            Hoje vence em {formatarDataIso(c.vencimentoEm)}.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <Campo id="novo-vencimento" rotulo="Novo vencimento (dia da devolução)" erro={erros.vencimentoEm}>
             <SeletorData id="novo-vencimento" valor={vencimento} aoMudar={setVencimento} minimo={somarDias(c.vencimentoEm, 1)} invalido={!!erros.vencimentoEm} />
           </Campo>
-          <Campo id="valor-renovacao" rotulo="Valor adicional (opcional)" erro={erros.valorCentavos} dica="Soma ao total do contrato. Deixe em branco se não houver cobrança extra.">
+          <Campo id="valor-renovacao" rotulo="Valor adicional (opcional)" erro={erros.valorCentavos}>
             <CampoDinheiro id="valor-renovacao" valor={valor} aoMudar={setValor} invalido={!!erros.valorCentavos} />
           </Campo>
           <Campo id="obs-renovacao" rotulo="Observação (opcional)" erro={erros.observacoes}>

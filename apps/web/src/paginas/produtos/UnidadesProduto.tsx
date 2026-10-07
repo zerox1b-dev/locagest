@@ -234,9 +234,6 @@ function AdicionarUnidades({ produto, aberto, aoFechar }: { produto: ProdutoDto;
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Adicionar unidades</DialogTitle>
-          <DialogDescription>
-            O sistema gera o código de cada unidade ({produto.prefixo}01, {produto.prefixo}02...).
-          </DialogDescription>
         </DialogHeader>
         <form onSubmit={enviar} noValidate>
           <FieldGroup>
@@ -245,12 +242,12 @@ function AdicionarUnidades({ produto, aberto, aoFechar }: { produto: ProdutoDto;
                 id="patrimonios"
                 rotulo="Patrimônios"
                 erro={campos.patrimonio}
-                dica={`Um por linha. ${listaPatrimonios.length === 0 ? 'Cada patrimônio vira uma unidade.' : `${listaPatrimonios.length} unidade${listaPatrimonios.length === 1 ? '' : 's'} será${listaPatrimonios.length === 1 ? '' : 'o'} criada${listaPatrimonios.length === 1 ? '' : 's'}.`}`}
+                dica={listaPatrimonios.length === 0 ? 'Um por linha.' : `${listaPatrimonios.length} unidade${listaPatrimonios.length === 1 ? '' : 's'}`}
               >
                 <Textarea id="patrimonios" rows={5} autoFocus value={patrimonios} onChange={(e) => setPatrimonios(e.target.value)} aria-invalid={!!campos.patrimonio} />
               </Campo>
             ) : (
-              <Campo id="qtd-unidades" rotulo="Quantidade de unidades" dica="O patrimônio, se houver, pode ser preenchido depois em cada unidade.">
+              <Campo id="qtd-unidades" rotulo="Quantidade de unidades">
                 <Input
                   id="qtd-unidades"
                   type="number"
@@ -359,14 +356,12 @@ function ConteudoEditar({ produto, unidade, aoFechar }: { produto: ProdutoDto; u
             id="un-patrimonio"
             rotulo={produto.patrimoniado ? 'Patrimônio' : 'Patrimônio (opcional)'}
             erro={campos.patrimonio}
-            dica="Número da própria empresa; vai para o contrato."
           >
             <Input id="un-patrimonio" autoFocus value={patrimonio} onChange={(e) => setPatrimonio(e.target.value)} aria-invalid={!!campos.patrimonio} />
           </Campo>
           <Campo
             id="un-estado"
             rotulo="Estado"
-            dica="Manutenção e baixa mantêm a unidade no inventário e no histórico."
           >
             <Seletor id="un-estado" valor={estado} opcoes={OPCOES_ESTADO} aoMudar={(v) => setEstado(v)} />
           </Campo>

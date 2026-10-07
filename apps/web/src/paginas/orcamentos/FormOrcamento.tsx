@@ -256,7 +256,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
       {editando && orcamento.status !== 'rascunho' && (
         <div className="mb-5 flex items-start gap-2 rounded-md border border-warning/40 bg-warning-soft px-3 py-2.5 text-sm">
           <AlertCircle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-          <p>Ao salvar, o orçamento volta a rascunho. Gere o PDF de novo para uma versão atualizada; as anteriores continuam no histórico.</p>
+          <p>Ao salvar, o orçamento volta a rascunho: gere o PDF de novo.</p>
         </div>
       )}
 
@@ -282,8 +282,8 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
                 <p className="font-medium">Nenhum produto ainda</p>
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
                   {periodoValido
-                    ? 'Adicione os produtos: a lista mostra quantos estão livres no período escolhido.'
-                    : 'Escolha o período de locação primeiro; assim o sistema mostra quantos produtos estão livres.'}
+                    ? 'Adicione os produtos.'
+                    : 'Escolha o período de locação primeiro.'}
                 </p>
                 {erros.itens && <FieldError className="mt-2">{erros.itens}</FieldError>}
               </div>
@@ -337,12 +337,11 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
                 id="validade"
                 rotulo="Válido até"
                 erro={erros.validadeAte}
-                dica={`Depois dessa data o orçamento aparece como expirado.`}
               >
                 <SeletorData id="validade" valor={validadeAte} aoMudar={setValidadeAte} minimo={padroes.hoje} invalido={!!erros.validadeAte} />
               </Campo>
 
-              <Campo id="observacoes" rotulo="Observações (aparecem no PDF)" erro={erros.observacoes}>
+              <Campo id="observacoes" rotulo="Observações" erro={erros.observacoes}>
                 <Textarea id="observacoes" rows={3} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Entrega, pagamento, condições..." />
               </Campo>
 
@@ -362,9 +361,6 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
                   Salvar rascunho
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Gerar o orçamento <strong>não reserva</strong> estoque. A reserva de {padroes.reservaDias} dias começa quando ele é aprovado.
-              </p>
             </CardContent>
           </Card>
         </aside>

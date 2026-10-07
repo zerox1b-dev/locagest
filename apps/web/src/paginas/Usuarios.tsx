@@ -55,9 +55,6 @@ export function Usuarios() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Usuários</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Só o administrador cria e edita usuários. Os dois perfis usam o resto do sistema do mesmo jeito.
-          </p>
         </div>
         <Button onClick={() => setAlvo({ tipo: 'novo' })}>
           <Plus />
@@ -230,16 +227,13 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Novo usuário</DialogTitle>
-          <DialogDescription>
-            Informe uma senha provisória e passe para a pessoa. No primeiro acesso ela escolhe a senha dela.
-          </DialogDescription>
         </DialogHeader>
         <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate>
           <FieldGroup>
             <Campo id="novo-nome" rotulo="Nome" erro={envio.campos.nome}>
               <Input id="novo-nome" autoFocus value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={!!envio.campos.nome} />
             </Campo>
-            <Campo id="novo-login" rotulo="Login" erro={envio.campos.login} dica="Letras minúsculas, números, ponto, hífen ou sublinhado.">
+            <Campo id="novo-login" rotulo="Login" erro={envio.campos.login}>
               <Input id="novo-login" autoCapitalize="none" value={login} onChange={(e) => setLogin(e.target.value)} aria-invalid={!!envio.campos.login} />
             </Campo>
             <Campo id="novo-perfil" rotulo="Perfil">

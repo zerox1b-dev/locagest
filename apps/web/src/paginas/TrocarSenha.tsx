@@ -54,11 +54,7 @@ export function TrocarSenha({ obrigatoria = false }: { obrigatoria?: boolean }) 
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle className="text-lg">{obrigatoria ? 'Defina sua senha' : 'Trocar minha senha'}</CardTitle>
-        <CardDescription>
-          {obrigatoria
-            ? 'Você entrou com uma senha provisória. Escolha uma senha só sua para continuar.'
-            : `Use pelo menos ${SENHA_MINIMO} caracteres.`}
-        </CardDescription>
+        {obrigatoria && <CardDescription>Você entrou com uma senha provisória. Escolha uma senha só sua para continuar.</CardDescription>}
       </CardHeader>
       <CardContent>
         <form onSubmit={enviar} noValidate>

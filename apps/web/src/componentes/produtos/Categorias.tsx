@@ -4,7 +4,7 @@ import { Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Carregando } from '@/componentes/Carregando';
 import { api, ApiError } from '@/lib/api';
@@ -77,7 +77,6 @@ export function GerenciarCategorias({ aberto, aoFechar }: { aberto: boolean; aoF
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Categorias</DialogTitle>
-          <DialogDescription>Agrupam os produtos nas listas e filtros. Só dá para excluir categorias vazias.</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={enviarNova} noValidate className="flex items-start gap-2">

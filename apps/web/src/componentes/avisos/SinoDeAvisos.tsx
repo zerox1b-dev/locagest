@@ -82,7 +82,6 @@ export function SinoDeAvisos() {
             <div className="flex flex-col items-center px-4 py-8 text-center">
               <BellOff className="mb-2 size-6 text-muted-foreground" aria-hidden />
               <p className="text-sm font-medium">Nenhum aviso</p>
-              <p className="mt-1 text-xs text-muted-foreground">Os contratos ativos avisam aqui quando o vencimento se aproxima.</p>
             </div>
           ) : (
             <ul className="divide-y">

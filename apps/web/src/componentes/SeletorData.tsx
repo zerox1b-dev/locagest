@@ -101,9 +101,6 @@ export function SeletorPeriodo({ id, inicio, fim, aoMudar, minimo, invalido }: P
             }
           }}
         />
-        <p className="border-t px-3 py-2 text-xs text-muted-foreground">
-          A data final é o dia da devolução e não é cobrada como diária.
-        </p>
       </PopoverContent>
     </Popover>
   );

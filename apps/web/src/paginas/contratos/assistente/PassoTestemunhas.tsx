@@ -135,7 +135,6 @@ function DadosDoCliente({ c }: { c: ClienteDto }) {
           </span>
         </p>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">Estes dados são lidos do cadastro do cliente e entram no contrato.</p>
     </div>
   );
 }

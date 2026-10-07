@@ -233,7 +233,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
       {contrato && contrato.status !== 'rascunho' && (
         <div className="mb-5 flex items-start gap-2 rounded-md border border-warning/40 bg-warning-soft px-3 py-2.5 text-sm">
           <AlertCircle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-          <p>Ao salvar, o contrato volta a rascunho e o estoque é liberado até você gerar o PDF de novo. Os PDFs anteriores continuam no histórico.</p>
+          <p>Ao salvar, o contrato volta a rascunho e o estoque é liberado até gerar o PDF de novo.</p>
         </div>
       )}
 
@@ -259,8 +259,8 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
                 <p className="font-medium">Nenhum equipamento ainda</p>
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
                   {periodoValido
-                    ? 'Adicione os produtos: a lista mostra quantos estão livres no período escolhido.'
-                    : 'Escolha o período de locação primeiro; assim o sistema mostra quantos produtos estão livres.'}
+                    ? 'Adicione os produtos.'
+                    : 'Escolha o período de locação primeiro.'}
                 </p>
                 {erros.itens && <FieldError className="mt-2">{erros.itens}</FieldError>}
               </div>
@@ -324,7 +324,6 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
                   <dd className="text-2xl font-semibold tabular-nums">{formatarReais(totais.totalCentavos)}</dd>
                 </div>
               </dl>
-              <p className="mt-4 text-xs text-muted-foreground">O contrato só segura estoque quando o PDF é gerado, no último passo.</p>
             </CardContent>
           </Card>
         </aside>

@@ -12,7 +12,7 @@ import {
   type ChaveRaio,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Info, Loader2, RotateCcw } from 'lucide-react';
+import { Check, Loader2, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -88,13 +88,6 @@ function Formulario({ salva }: { salva: AparenciaDto }) {
 
   return (
     <form onSubmit={enviar} noValidate className="space-y-5">
-      <div className="flex max-w-3xl items-start gap-2 rounded-md border bg-muted/50 px-3 py-2.5 text-sm">
-        <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <p>
-          A cor e a fonte valem para todos os usuários, na tela e nos PDFs de orçamento e contrato. Enquanto você escolhe, o sistema já mostra o resultado: nada é salvo até clicar em{' '}
-          <strong>Salvar</strong>.
-        </p>
-      </div>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
@@ -103,7 +96,7 @@ function Formulario({ salva }: { salva: AparenciaDto }) {
           </CardHeader>
           <CardContent>
             <FieldGroup>
-              <Campo id="cor-hex" rotulo="Cor de destaque" erro={problemaDaCorEscolhida ?? undefined} dica="Usada em botões, links, itens marcados e cabeçalhos dos PDFs.">
+              <Campo id="cor-hex" rotulo="Cor de destaque" erro={problemaDaCorEscolhida ?? undefined}>
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="color"
@@ -147,7 +140,7 @@ function Formulario({ salva }: { salva: AparenciaDto }) {
                 </ul>
               </Campo>
 
-              <Campo id="fonte" rotulo="Fonte" dica="Todas já vêm instaladas no sistema; não precisa de internet.">
+              <Campo id="fonte" rotulo="Fonte">
                 <Seletor<ChaveFonte> id="fonte" valor={fonte} opcoes={FONTES.map((f) => ({ value: f.chave, label: f.rotulo }))} aoMudar={setFonte} className="max-w-xs" />
               </Campo>
 
