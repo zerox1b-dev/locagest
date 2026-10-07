@@ -18,7 +18,7 @@ import {
   type TipoCliente,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, ArrowLeft, Building2, CheckCircle2, Loader2, Plus, RefreshCw, Trash2, User } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Building2, Loader2, Plus, RefreshCw, Trash2, User } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -32,12 +32,12 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { BarraSalvar } from '@/componentes/BarraSalvar';
 import { Campo } from '@/componentes/Campo';
+import { EstadoDaConsulta, type EstadoConsulta } from '@/componentes/clientes/EstadoDaConsulta';
 import { CampoMascarado } from '@/componentes/CampoMascarado';
 import { Carregando } from '@/componentes/Carregando';
 import { Seletor } from '@/componentes/Seletor';
 import { api, ApiError } from '@/lib/api';
 import { useBuscaCep } from '@/lib/cep';
-import { formatarDataHora } from '@/lib/formatar';
 import { teclasDoFormulario } from '@/lib/formulario';
 
 const SEM_UF = 'sem';
@@ -62,11 +62,6 @@ interface EnderecoForm {
 
 const ENDERECO_EM_BRANCO: EnderecoForm = { cep: '', logradouro: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' };
 
-type EstadoConsulta =
-  | { situacao: 'parado' }
-  | { situacao: 'consultando' }
-  | { situacao: 'ok'; em: string }
-  | { situacao: 'erro'; mensagem: string };
 
 export function FormCliente() {
   const { id } = useParams();
@@ -571,30 +566,3 @@ function mensagemGeral(problemas: Record<string, string>): string {
   return oculto ? oculto[1] : 'Confira os campos destacados.';
 }
 
-function EstadoDaConsulta({ estado }: { estado: EstadoConsulta }) {
-  if (estado.situacao === 'parado') return null;
-  if (estado.situacao === 'consultando') {
-    return (
-      <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        Consultando a Receita Federal...
-      </p>
-    );
-  }
-  if (estado.situacao === 'ok') {
-    return (
-      <p role="status" className="flex items-start gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm">
-        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-        <span>
-          Dados da Receita Federal carregados às {formatarDataHora(estado.em).slice(-5)}. Confira e ajuste o que precisar antes de salvar.
-        </span>
-      </p>
-    );
-  }
-  return (
-    <p role="alert" className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning-soft px-3 py-2.5 text-sm">
-      <AlertCircle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-      <span>{estado.mensagem}</span>
-    </p>
-  );
-}

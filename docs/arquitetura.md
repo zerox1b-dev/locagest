@@ -100,6 +100,9 @@ usuários ao mesmo tempo, mais dados e, no futuro, outro banco ou outro servidor
 - Plano B se a BrasilAPI cair ou limitar: ReceitaWS ou publica.cnpj.ws (mesma interface interna
   `ConsultaCnpj`, trocável por configuração).
 - **Precisa de internet** só nessa consulta; o resto do sistema funciona offline na rede interna.
+- **Onde a consulta aparece**: no cadastro de cliente PJ (preenche ao completar um CNPJ válido)
+  e em Configurações > Empresa (mesmo endpoint, preenche razão social, telefone, e-mail e o
+  endereço em uma linha; nada é salvo até clicar em Salvar). Há também o botão "Consultar".
 - **CPF**: não existe consulta pública; só validação dos dígitos verificadores.
 - **CEP**: ao digitar os 8 dígitos no cadastro de cliente, o servidor busca o endereço
   (`GET /api/cep/:cep`) na BrasilAPI e, se ela não achar ou estiver fora do ar, no ViaCEP (a
