@@ -7,7 +7,7 @@ import {
   type Pagina,
 } from '@locagest/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, FileSignature, FileText, FolderOpen, Paperclip, Pencil, Trash2, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, FilePlus2, FileSignature, FileText, FolderOpen, Paperclip, Pencil, Trash2, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -95,6 +95,10 @@ export function DetalheCliente() {
           </div>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" render={<Link to={`/orcamentos/novo?clienteId=${c.id}`} />} nativeButton={false} disabled={!c.ativo} title={c.ativo ? undefined : 'Cliente inativo'}>
+            <FilePlus2 />
+            Novo orçamento
+          </Button>
           <Button variant="danger" onClick={() => setExcluindo(true)}>
             <Trash2 />
             Excluir
@@ -243,7 +247,7 @@ function HistoricoDoCliente({ clienteId }: { clienteId: number }) {
           <FolderOpen className="mb-3 size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">A pasta está vazia</p>
           <p className="mt-1 max-w-md text-sm text-muted-foreground">
-            Orçamentos, contratos e PDFs assinados deste cliente aparecem aqui, em ordem de data, com acesso ao arquivo de cada um.
+            Orçamentos, contratos e PDFs assinados deste cliente aparecem aqui, em ordem de data, com acesso ao arquivo de cada um. Use "Novo orçamento" para começar.
           </p>
         </div>
       ) : (

@@ -154,6 +154,17 @@ describe('disponibilidade', () => {
     expect(await disponivel(andaime, '2026-12-01', '2026-12-10')).toBe(10);
   });
 
+  it('consulta em lote para atualizar os itens quando as datas mudam', async () => {
+    const a = await criar({ itens: [{ produtoId: andaime, quantidade: 6, periodos: [diaria(15)] }] });
+    await gerar(a.id);
+    await aprovar(a.id);
+    const q = (inicio: string, fim: string, extra = '') => `/api/orcamentos/disponibilidade?inicio=${inicio}&fim=${fim}&produtoIds=${andaime},${notebook}${extra}`;
+    expect((await amb.get(q('2026-11-01', '2026-11-16'))).corpo).toEqual({ [andaime]: 4, [notebook]: 3 });
+    expect((await amb.get(q('2026-11-01', '2026-11-16', `&ignorarOrcamentoId=${a.id}`))).corpo[andaime]).toBe(10);
+    expect((await amb.get(q('2026-12-01', '2026-12-05'))).corpo[andaime]).toBe(10);
+    expect((await amb.get(q('2026-11-16', '2026-11-01'))).status).toBe(400);
+  });
+
   it('o dia da devolução continua bloqueado (sobreposição inclusiva)', async () => {
     const a = await criar({ itens: [{ produtoId: andaime, quantidade: 10, periodos: [diaria(15)] }] });
     await gerar(a.id);

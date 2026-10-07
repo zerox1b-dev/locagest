@@ -5,6 +5,9 @@ import { useSessao } from '@/lib/sessao';
 import { Inicio } from '@/paginas/Inicio';
 import { Login } from '@/paginas/Login';
 import { TrocarSenha } from '@/paginas/TrocarSenha';
+import { DetalheOrcamento } from '@/paginas/orcamentos/DetalheOrcamento';
+import { FormOrcamento } from '@/paginas/orcamentos/FormOrcamento';
+import { ListaOrcamentos } from '@/paginas/orcamentos/ListaOrcamentos';
 import { DetalheCliente } from '@/paginas/clientes/DetalheCliente';
 import { FormCliente } from '@/paginas/clientes/FormCliente';
 import { ListaClientes } from '@/paginas/clientes/ListaClientes';
@@ -40,6 +43,10 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
+        <Route path="orcamentos" element={<ListaOrcamentos />} />
+        <Route path="orcamentos/novo" element={<FormOrcamento />} />
+        <Route path="orcamentos/:id" element={<DetalheOrcamento />} />
+        <Route path="orcamentos/:id/editar" element={<FormOrcamento />} />
         <Route path="clientes" element={<ListaClientes />} />
         <Route path="clientes/novo" element={<FormCliente />} />
         <Route path="clientes/:id" element={<DetalheCliente />} />

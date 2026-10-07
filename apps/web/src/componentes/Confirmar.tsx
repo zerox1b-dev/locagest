@@ -15,13 +15,15 @@ interface Props {
   titulo: string;
   descricao: string;
   rotuloConfirmar: string;
+  /** Ação destrutiva (vermelho) ou normal (azul). */
+  tom?: 'perigo' | 'normal';
   enviando?: boolean;
   aoConfirmar(): void;
   aoFechar(): void;
 }
 
-/** Confirmação antes de uma ação que não dá para desfazer. */
-export function Confirmar({ aberto, titulo, descricao, rotuloConfirmar, enviando, aoConfirmar, aoFechar }: Props) {
+/** Confirmação antes de uma ação importante (por padrão, uma que não dá para desfazer). */
+export function Confirmar({ aberto, titulo, descricao, rotuloConfirmar, tom = 'perigo', enviando, aoConfirmar, aoFechar }: Props) {
   return (
     <AlertDialog open={aberto} onOpenChange={(o) => !o && aoFechar()}>
       <AlertDialogContent>
@@ -31,7 +33,7 @@ export function Confirmar({ aberto, titulo, descricao, rotuloConfirmar, enviando
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <Button variant="danger" disabled={enviando} onClick={aoConfirmar}>
+          <Button variant={tom === 'perigo' ? 'danger' : 'default'} disabled={enviando} onClick={aoConfirmar}>
             {enviando && <Loader2 className="animate-spin" />}
             {rotuloConfirmar}
           </Button>

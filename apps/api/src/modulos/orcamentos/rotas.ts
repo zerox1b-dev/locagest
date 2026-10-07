@@ -5,6 +5,15 @@ import { validar } from '../../validacao';
 import type { OrcamentosServico } from './servico';
 
 const idSchema = z.object({ id: z.coerce.number().int().positive() });
+const disponibilidadeEmLoteSchema = z.object({
+  inicio: z.string(),
+  fim: z.string(),
+  produtoIds: z
+    .string()
+    .transform((v) => v.split(',').filter(Boolean).map(Number))
+    .pipe(z.array(z.number().int().positive()).max(200)),
+  ignorarOrcamentoId: z.coerce.number().int().positive().optional(),
+});
 
 function enviarPdf(reply: FastifyReply, arquivo: { conteudo: Buffer; nome: string }) {
   return reply
@@ -20,6 +29,11 @@ export function rotasOrcamentos(app: FastifyInstance, servico: OrcamentosServico
   app.get('/api/orcamentos/produtos-disponiveis', async (req) =>
     servico.produtosDisponiveis(validar(consultaDisponibilidadeSchema, req.query)),
   );
+
+  app.get('/api/orcamentos/disponibilidade', async (req) => {
+    const q = validar(disponibilidadeEmLoteSchema, req.query);
+    return servico.disponibilidadeDeProdutos(q.produtoIds, q.inicio, q.fim, q.ignorarOrcamentoId);
+  });
 
   app.get('/api/orcamentos/:id', async (req) => servico.obter(validar(idSchema, req.params).id));
 
