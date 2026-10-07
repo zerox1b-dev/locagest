@@ -198,6 +198,13 @@ describe('ler os avisos', () => {
     expect(amb.app.db.select().from(avisosVencimento).all().find((a) => a.id === recente!.id)?.lidoPor).toBeTypeOf('number');
   });
 
+  it('avisos criados no mesmo instante saem do vencimento mais próximo para o mais distante', async () => {
+    const longe = await em('2026-11-05'); // 30 dias
+    const perto = await em('2026-10-20'); // 14 dias
+    verificar();
+    expect((await avisos()).itens.map((i: { contratoId: number }) => i.contratoId)).toEqual([perto.id, longe.id]);
+  });
+
   it('marcar todos como lidos', async () => {
     await doisAvisos();
     expect((await amb.enviar('POST', '/api/avisos/lidos')).corpo).toEqual({ marcados: 2 });

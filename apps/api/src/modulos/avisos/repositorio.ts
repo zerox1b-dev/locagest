@@ -1,4 +1,4 @@
-import { and, count, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
 import { avisosVencimento, clientes, contratos } from '../../db/schema';
 
@@ -38,7 +38,7 @@ export class AvisosRepositorio {
     return r.changes > 0;
   }
 
-  /** Não lidos primeiro, depois os mais recentes. */
+  /** Não lidos primeiro, depois os mais recentes; no mesmo instante, o vencimento mais próximo primeiro. */
   listar(limite: number) {
     return this.db
       .select({
@@ -52,7 +52,7 @@ export class AvisosRepositorio {
       .innerJoin(contratos, eq(contratos.id, avisosVencimento.contratoId))
       .innerJoin(clientes, eq(clientes.id, contratos.clienteId))
       .where(visivel)
-      .orderBy(desc(sql`(${avisosVencimento.lidoEm} is null)`), desc(avisosVencimento.criadoEm), desc(avisosVencimento.id))
+      .orderBy(desc(sql`(${avisosVencimento.lidoEm} is null)`), desc(avisosVencimento.criadoEm), asc(contratos.vencimentoEm), desc(avisosVencimento.id))
       .limit(limite)
       .all();
   }
