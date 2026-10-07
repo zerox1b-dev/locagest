@@ -14,6 +14,13 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - Push: HTTPS com o `gh` como credential helper (SSH não funciona no shell do Claude), conta
   `jbug0x`:
   `git -c credential.helper= -c credential.helper='!gh auth git-credential' push https://github.com/jbug0x/locagest.git master`
+- O usuário trabalha em **dois computadores** (serviço e casa). **Antes de qualquer alteração**,
+  em toda sessão: ver `git status`, buscar o remoto
+  (`git -c credential.helper= -c credential.helper='!gh auth git-credential' fetch https://github.com/jbug0x/locagest.git master`),
+  comparar com o `HEAD` local e trazer o que veio de lá (`git merge --ff-only FETCH_HEAD`, ou
+  avisar o usuário se houver divergência ou alterações locais não commitadas). Só então começar.
+  Ao terminar a sessão, commitar e dar push.
+- Nunca apagar `apps/api/data` (banco do usuário); testes manuais usam `DATA_DIR` e porta próprios.
 
 ## Produto
 
