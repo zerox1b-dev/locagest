@@ -256,7 +256,20 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
         </div>
       </div>
 
-      <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate className="space-y-5">
+      <form
+        onSubmit={enviar}
+        onKeyDown={(e) => {
+          // Ctrl+S (ou Cmd+S) salva sem rolar até o botão e sem abrir o "Salvar página" do navegador.
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            if (!salvar.isPending && (!editando || alterado)) e.currentTarget.requestSubmit();
+            return;
+          }
+          enterNaoEnviaFormulario(e);
+        }}
+        noValidate
+        className="space-y-5"
+      >
         <div className="grid items-start gap-5 xl:grid-cols-2">
           <Card>
             <CardHeader>
@@ -383,15 +396,28 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
           </Card>
         </div>
 
-        {erro && <FieldError role="alert">{erro}</FieldError>}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" render={<Link to="/modelos-contrato" />} nativeButton={false}>
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={salvar.isPending}>
-            {salvar.isPending && <Loader2 className="animate-spin" />}
-            {editando ? 'Salvar alterações' : 'Criar modelo'}
-          </Button>
+        {/* Barra fixa no rodapé da janela: o texto do modelo é longo e o botão não pode ficar lá no fim da página. */}
+        <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+          <div className="min-w-0 text-sm" aria-live="polite">
+            {erro ? (
+              <FieldError role="alert">{erro}</FieldError>
+            ) : alterado ? (
+              <p className="flex items-center gap-2 text-muted-foreground">
+                <span className="size-2 rounded-full bg-warning" aria-hidden />
+                Alterações não salvas
+                <span className="hidden text-xs sm:inline">(Ctrl+S salva)</span>
+              </p>
+            ) : null}
+          </div>
+          <div className="ml-auto flex gap-2">
+            <Button type="button" variant="outline" render={<Link to="/modelos-contrato" />} nativeButton={false}>
+              {alterado ? 'Descartar e sair' : 'Voltar'}
+            </Button>
+            <Button type="submit" disabled={salvar.isPending || (editando && !alterado)}>
+              {salvar.isPending && <Loader2 className="animate-spin" />}
+              {editando ? 'Salvar alterações' : 'Criar modelo'}
+            </Button>
+          </div>
         </div>
       </form>
 
