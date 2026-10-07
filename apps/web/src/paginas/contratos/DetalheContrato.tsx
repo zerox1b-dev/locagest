@@ -276,7 +276,7 @@ export function DetalheContrato() {
                   <TableBody>
                     {c.itens.map((i) => (
                       <TableRow key={i.id}>
-                        <TableCell>
+                        <TableCell className="whitespace-normal">
                           <p className="font-medium">{i.produtoNome}</p>
                           <p className="font-mono text-xs text-muted-foreground">{i.produtoPrefixo}</p>
                           {i.controle === 'unidade' && (
@@ -292,7 +292,7 @@ export function DetalheContrato() {
                           )}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">{i.quantidade}</TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
+                        <TableCell className="text-sm whitespace-normal text-muted-foreground">
                           {i.periodos.length === 0 ? (
                             <span className="text-warning">Sem período definido</span>
                           ) : (
