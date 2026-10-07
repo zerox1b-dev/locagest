@@ -164,8 +164,10 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   de `produto_precos`, sem alterar o cadastro). Total do item = quantidade × soma(quantidade_periodos
   × valor_unitario) − desconto. O orçamento guarda só produto e quantidade: **não há unidade
   nem patrimônio** no orçamento, mesmo nos produtos por unidade.
-- **modelos_contrato**: id, nome, corpo (HTML com `{{campos}}`), ativo, versao. Em `{{tabela_itens}}`
-  o patrimônio da empresa aparece junto de cada unidade (quando houver).
+- **modelos_contrato**: id, nome (único, sem diferenciar maiúsculas e acentos, via `nome_busca`), corpo (texto com
+  marcação mínima e `{{campos}}`, ver abaixo), ativo, **padrao** (o que vem instalado; não é excluído), versao (sobe
+  quando o texto muda), criado_por. Em `{{tabela_itens}}` o patrimônio da empresa aparece junto de cada unidade
+  (quando houver).
 - **contratos**: id, numero (`CTR-2026-0001`), cliente_id, orcamento_id (opcional), modelo_id,
   corpo_retrato (texto do modelo no momento da geração), status (`rascunho` | `gerado` |
   `ativo` | `encerrado` | `cancelado`), inicio_em, vencimento_em, total_centavos, observacoes,
@@ -207,6 +209,31 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 - **PDF**: HTML com a fonte Inter embutida, renderizado pelo Chromium (`playwright-core`) numa
   instância reaproveitada, com no máximo 2 gerações simultâneas. O Chromium é baixado por
   computador: `pnpm pdf:instalar`. `PDF_BROWSER_PATH` aponta para um Chrome/Edge já instalado.
+
+**Modelos de contrato: como ficou implementado (etapa 5)**
+- **Formato do texto**: texto simples com marcação mínima, **não HTML** (ninguém digita tag e nada vai cru para o
+  PDF): `# título`, `## cláusula`, `- lista`, `**negrito**`; linha em branco separa parágrafos e a quebra simples
+  é mantida. Campos entre chaves duplas (`{{cliente.nome}}`); `{{#se campo}} ... {{/se}}` mostra o trecho só se o
+  campo estiver preenchido (não aninha); `{{tabela_itens}}` e `{{assinaturas}}` são blocos prontos, sozinhos numa
+  linha. O catálogo de campos (chave, rótulo, grupo, exemplo) fica em `packages/shared/src/modelos-contrato.ts` e
+  alimenta o menu "Inserir campo" e a validação.
+- **Validação** (`analisarModelo`, no `shared`, igual no front e no servidor): campo desconhecido, chave mal
+  fechada, `{{#se}}` sem fechar ou aninhado, bloco pronto fora de linha própria. Ao salvar, **só avisa** (o modelo é
+  salvo e a lista mostra a contagem de avisos); a etapa 6 deve **recusar** gerar contrato com modelo que tenha aviso.
+- **Renderização** (`modulos/modelos-contrato/render.ts`): valores entram **escapados** e nunca são lidos como
+  marcação (marcadores internos de uso privado); campo desconhecido sai como texto, para a prévia mostrar o problema.
+  `valoresDoContrato(DadosContrato)` calcula cada campo (valor e data por extenso, qualificação de cliente PF/PJ e da
+  empresa, prazo em dias); a etapa 6 só monta o `DadosContrato` a partir do banco. O **código interno** nunca entra no
+  texto; a tabela mostra o **patrimônio**. O layout do documento (`pdf/contrato-html.ts`) é um HTML único: serve de
+  prévia na tela (iframe sem scripts) e vira PDF no Chromium, com rodapé "Página X de Y" (`OpcoesPdf.rodape`).
+- **Modelo padrão** (`modelo-padrao.ts`): "Locação de equipamentos de obra (padrão)", instalado na inicialização se
+  ainda não existir (`garantirModeloPadrao`, idempotente; não sobrescreve edição do cliente). Texto **provisório**,
+  sujeito a revisão jurídica. Cláusulas e itens opcionais (caução, multa, juros, condições extras, observações) ficam
+  dentro de `{{#se}}`, no fim da cláusula, para a numeração não ter buracos.
+- **Prévia**: `POST /api/modelos-contrato/previa` (HTML) e `/previa-pdf` (PDF) usam um contrato **fictício** e a
+  empresa real, se o cliente já a preencheu; marca d'água de pré-visualização em todas as páginas.
+- **Regras**: nome único; duplicar cria cópia ativa ("... (cópia)"); o padrão não é excluído; modelo usado por
+  contrato não é excluído (só desativado), via interface `VinculosModelo` que a etapa 6 implementa.
 
 ### Avisos e sistema
 - **avisos_vencimento**: id, contrato_id, marco_dias, vencimento_considerado, criado_em,

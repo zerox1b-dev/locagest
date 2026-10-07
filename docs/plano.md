@@ -128,7 +128,9 @@ revisto).
   `{{contrato.data_fim}}`, `{{contrato.valor_total}}`, `{{contrato.multa_atraso}}`,
   `{{contrato.caucao}}`, `{{tabela_itens}}`, `{{empresa.razao_social}}`.
 - Editor com inserção de campos por menu (ninguém decora a sintaxe) e **pré-visualização** com
-  dados fictícios. Avisa ao salvar sobre campo desconhecido ou mal fechado.
+  dados fictícios (na tela e em PDF de teste). Avisa ao salvar sobre campo desconhecido ou mal
+  fechado. O texto usa marcação mínima (título, cláusula, lista, negrito) e trechos que só
+  aparecem quando o campo está preenchido, como a caução.
 - O contrato guarda um **retrato** do texto do modelo usado: editar o modelo depois **não
   altera** contratos já gerados.
 
@@ -254,7 +256,7 @@ revisto).
 
 ## 6. Pendências
 
-1. **Texto do modelo padrão**: redigir um contrato genérico de equipamentos de obra (etapa 5)
+1. **Texto do modelo padrão**: a etapa 5 entregou um contrato genérico de equipamentos de obra
    como **base provisória**; o cliente decide o texto final, de preferência com revisão
    por advogado.
 2. **Valores padrão** de multa, juros e caução: já definidos como provisórios (ver §3.8); o

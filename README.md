@@ -13,7 +13,7 @@ contratos estão perto de vencer.
   pasta com o histórico de cada cliente, contrato em passo a passo (modelo, multa/atraso/caução)
   e PDF assinado como anexo opcional (anexar ativa o contrato; há também o botão de ativar)
 
-> Status: **etapa 4 concluída** (login e usuários; produtos; clientes; orçamentos com disponibilidade, aprovação com reserva e PDF). Próxima: etapa 5, modelos de contrato.
+> Status: **etapa 5 concluída** (login e usuários; produtos; clientes; orçamentos com disponibilidade, aprovação com reserva e PDF; modelos de contrato com editor, modelo padrão e PDF de teste). Próxima: etapa 6, contratos.
 
 ## Como rodar (desenvolvimento)
 
