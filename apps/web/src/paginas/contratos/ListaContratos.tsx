@@ -27,11 +27,14 @@ const TODOS = 'todos';
 const VENCIDOS = 'vencidos';
 const A_VENCER = 'a_vencer';
 const JANELA_A_VENCER = 30;
+const PERTO_DE_VENCER = 'perto_de_vencer';
+const JANELA_PERTO_DE_VENCER = 7;
 
 const OPCOES_SITUACAO: OpcaoSeletor<string>[] = [
   { value: TODOS, label: 'Todas as situações' },
   ...STATUS_CONTRATO.map((s) => ({ value: s, label: ROTULO_STATUS_CONTRATO[s] })),
   { value: A_VENCER, label: `Ativos a vencer em ${JANELA_A_VENCER} dias` },
+  { value: PERTO_DE_VENCER, label: `Ativos perto de vencer (${JANELA_PERTO_DE_VENCER} dias ou menos)` },
   { value: VENCIDOS, label: 'Ativos vencidos' },
 ];
 
@@ -83,9 +86,9 @@ export function ListaContratos() {
   const consulta = new URLSearchParams({ pagina: String(pagina), porPagina: String(POR_PAGINA) });
   if (busca) consulta.set('busca', busca);
   if (situacao === VENCIDOS) consulta.set('vencidos', 'true');
-  else if (situacao === A_VENCER) {
+  else if (situacao === A_VENCER || situacao === PERTO_DE_VENCER) {
     // Ativos que vencem na janela (e os já vencidos), do mais urgente ao menos.
-    consulta.set('venceEmDias', String(JANELA_A_VENCER));
+    consulta.set('venceEmDias', String(situacao === A_VENCER ? JANELA_A_VENCER : JANELA_PERTO_DE_VENCER));
     consulta.set('ordem', 'vencimento');
     consulta.set('direcao', 'asc');
   } else if (situacao !== TODOS) consulta.set('status', situacao);
