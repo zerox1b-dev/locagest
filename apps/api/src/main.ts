@@ -19,9 +19,10 @@ aplicarMigrations(db);
 
 if (garantirModeloPadrao(db)) console.log('Modelo de contrato padrão instalado.');
 
+const gerador = new GeradorPdfChromium();
 const { fastify, usuariosRepo, avisos } = criarApp(db, config, {
   armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`),
-  gerador: new GeradorPdfChromium(),
+  gerador,
 });
 
 const senhaInicial = await criarAdminPadrao(usuariosRepo);
@@ -43,3 +44,6 @@ iniciarAgendadorDeAvisos(avisos, {
 });
 await fastify.listen({ port: config.port, host: config.host });
 console.log(`API do LocaGest em http://localhost:${config.port}`);
+
+// Em segundo plano: confere o Chromium dos PDFs e baixa se faltar, sem atrasar o sistema nem exigir nada do cliente.
+void gerador.preparar();

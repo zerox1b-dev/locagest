@@ -215,8 +215,12 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   `reserva.dias_apos_aprovar` (padrão 7); a tela de edição chega na etapa 8. A tabela `empresa`
   já existe (vazia); o PDF só mostra o cabeçalho da empresa se houver dados.
 - **PDF**: HTML com a fonte Inter embutida, renderizado pelo Chromium (`playwright-core`) numa
-  instância reaproveitada, com no máximo 2 gerações simultâneas. O Chromium é baixado por
-  computador: `pnpm pdf:instalar`. `PDF_BROWSER_PATH` aponta para um Chrome/Edge já instalado.
+  instância reaproveitada, com no máximo 2 gerações simultâneas. O Chromium é **instalado
+  sozinho**: ao iniciar a API ele é conferido e, se faltar, baixado em segundo plano (~150 MB, só na primeira
+  vez, precisa de internet). Se um PDF for pedido antes de acabar, usa o Edge ou o Chrome do computador
+  (no Windows o Edge já vem instalado) ou espera o download; sem internet, a mensagem pede para conferir
+  a conexão e o sistema tenta de novo a cada PDF pedido. `pnpm pdf:instalar` continua existindo para
+  instalar à mão; `PDF_BROWSER_PATH` aponta para um Chrome/Edge específico.
 
 **Modelos de contrato: como ficou implementado (etapa 5)**
 - **Formato do texto**: texto simples com marcação mínima, **não HTML** (ninguém digita tag e nada vai cru para o

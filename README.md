@@ -21,9 +21,11 @@ Precisa de Node 22+ e pnpm.
 
 ```bash
 pnpm install
-pnpm pdf:instalar   # baixa o Chromium usado nos PDFs (uma vez por computador, ~150 MB)
 pnpm dev
 ```
+
+O Chromium usado nos PDFs é conferido ao iniciar e baixado sozinho se faltar (uma vez por computador, cerca de
+150 MB e internet; enquanto baixa, o PDF usa o Edge ou o Chrome do computador, se houver). Ninguém precisa instalar nada.
 
 Isso sobe a API em `localhost:3333` e o front em `http://localhost:5173`. Para mudar porta ou
 pasta de dados, copie `.env.example` para `.env`.
