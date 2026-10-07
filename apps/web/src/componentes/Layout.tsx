@@ -16,9 +16,10 @@ import {
   Warehouse,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
 import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
 import { escolherModo, useModo } from '@/lib/modo';
 import { useSessao } from '@/lib/sessao';
@@ -59,6 +60,8 @@ export function Layout() {
   const itens = ITENS.filter((i) => !i.soAdmin || usuario?.perfil === 'admin');
   const modo = useModo();
   const [recolhido, setRecolhido] = useState(lerMenuRecolhido);
+  const [ajuda, setAjuda] = useState(false);
+  const navegar = useNavigate();
 
   function alternarMenu() {
     const novo = !recolhido;
@@ -69,6 +72,42 @@ export function Layout() {
       // Sem armazenamento (janela anônima, por exemplo): vale só até recarregar a página.
     }
   }
+
+  // Atalhos: F1 ou ? (ajuda), B (menu) e Alt+número (ir para a página do menu). As teclas soltas ficam quietas
+  // dentro de campos e com janela aberta; F1 e Alt+número valem sempre.
+  useEffect(() => {
+    function aoTeclar(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      const alvo = e.target as HTMLElement | null;
+      const digitando = !!alvo && (alvo.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName));
+      const janelaAberta = !!document.querySelector('[role="dialog"], [role="alertdialog"]');
+      if (e.key === 'F1') {
+        e.preventDefault();
+        setAjuda((a) => !a);
+        return;
+      }
+      const numero = /^Digit([1-9])$/.exec(e.code)?.[1];
+      if (e.altKey && numero && !janelaAberta) {
+        const item = itens[Number(numero) - 1];
+        if (item) {
+          e.preventDefault();
+          navegar(item.para);
+        }
+        return;
+      }
+      if (e.altKey || digitando || janelaAberta) return;
+      if (e.key === '?') setAjuda(true);
+      else if (e.key.toLowerCase() === 'b') alternarMenu();
+    }
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  });
+
+  const atalhos = [
+    { descricao: 'Recolher ou expandir o menu lateral', teclas: ['B'] },
+    { descricao: 'Ir para a página do menu (1 = Início, 2 = Orçamentos…)', teclas: ['Alt', '1 a ' + itens.length] },
+    { descricao: 'Mostrar esta ajuda', teclas: ['F1'] },
+  ];
 
   return (
     <div
@@ -101,12 +140,12 @@ export function Layout() {
           </Button>
         </div>
         <nav id="menu-principal" aria-label="Principal" className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:pb-0">
-          {itens.map(({ para, rotulo, icone: Icone, fim }) => (
+          {itens.map(({ para, rotulo, icone: Icone, fim }, i) => (
             <NavLink
               key={para}
               to={para}
               end={fim}
-              title={recolhido ? rotulo : undefined}
+              title={`${rotulo} (Alt+${i + 1})`}
               className={({ isActive }) =>
                 cn(
                   'flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent',
@@ -156,6 +195,7 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+      <AjudaDeAtalhos aberta={ajuda} aoMudar={setAjuda} atalhos={atalhos} />
     </div>
   );
 }
