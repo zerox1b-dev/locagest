@@ -139,7 +139,7 @@ export function Layout() {
             {recolhido ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
         </div>
-        <nav id="menu-principal" aria-label="Principal" className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:pb-0">
+        <nav id="menu-principal" aria-label="Principal" className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:pt-3 md:pb-0">
           {itens.map(({ para, rotulo, icone: Icone, fim }, i) => (
             <NavLink
               key={para}
