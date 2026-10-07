@@ -35,6 +35,7 @@ import { CampoMascarado } from '@/componentes/CampoMascarado';
 import { Carregando } from '@/componentes/Carregando';
 import { Seletor } from '@/componentes/Seletor';
 import { api, ApiError } from '@/lib/api';
+import { useBuscaCep } from '@/lib/cep';
 import { formatarDataHora } from '@/lib/formatar';
 
 const SEM_UF = 'sem';
@@ -253,6 +254,19 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
   }
 
   const mudarEndereco = (campo: keyof EnderecoForm, valor: string) => setEndereco((e) => ({ ...e, [campo]: valor }));
+
+  // Digitou o CEP: o endereço vem sozinho e o cursor vai para o número (ou para a rua, se o CEP não traz).
+  const buscaCep = useBuscaCep((e) => {
+    setEndereco((atual) => ({
+      ...atual,
+      logradouro: e.logradouro ?? '',
+      bairro: e.bairro ?? '',
+      cidade: e.cidade ?? '',
+      uf: e.uf ?? '',
+    }));
+    setCampos((c) => Object.fromEntries(Object.entries(c).filter(([k]) => !k.startsWith('endereco.'))));
+    requestAnimationFrame(() => document.getElementById(e.logradouro ? 'numero' : 'logradouro')?.focus());
+  });
   const mudarContato = (chave: number, campo: keyof Omit<ContatoForm, 'chave'>, valor: string) =>
     setContatos((lista) => lista.map((c) => (c.chave === chave ? { ...c, [campo]: valor } : c)));
   const rotuloDoc = ROTULO_DOCUMENTO[tipo];
@@ -404,14 +418,33 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
               <CardContent>
                 <FieldGroup>
                   <div className="grid gap-4 sm:grid-cols-[10rem_1fr_7rem]">
-                    <Campo id="cep" rotulo="CEP" erro={campos['endereco.cep']}>
+                    <Campo
+                      id="cep"
+                      rotulo="CEP"
+                      erro={campos['endereco.cep'] ?? (buscaCep.estado.situacao === 'erro' ? buscaCep.estado.mensagem : undefined)}
+                      dica={
+                        buscaCep.estado.situacao === 'buscando' ? (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Loader2 className="size-3 animate-spin" aria-hidden />
+                            Buscando endereço...
+                          </span>
+                        ) : buscaCep.estado.situacao === 'ok' ? (
+                          'Endereço preenchido pelo CEP. Informe o número.'
+                        ) : (
+                          'Digite o CEP e o endereço vem sozinho.'
+                        )
+                      }
+                    >
                       <CampoMascarado
                         id="cep"
                         inputMode="numeric"
                         className="tabular-nums"
                         valor={endereco.cep}
                         mascara={mascararCepDigitado}
-                        aoMudar={(v) => mudarEndereco('cep', v)}
+                        aoMudar={(v) => {
+                          mudarEndereco('cep', v);
+                          buscaCep.aoDigitar(v);
+                        }}
                         placeholder="00000-000"
                         aria-invalid={!!campos['endereco.cep']}
                       />

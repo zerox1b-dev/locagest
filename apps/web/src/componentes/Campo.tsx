@@ -5,7 +5,7 @@ interface Props {
   id: string;
   rotulo: string;
   erro?: string;
-  dica?: string;
+  dica?: ReactNode;
   children: ReactNode;
 }
 

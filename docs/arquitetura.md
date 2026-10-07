@@ -101,6 +101,12 @@ usuários ao mesmo tempo, mais dados e, no futuro, outro banco ou outro servidor
   `ConsultaCnpj`, trocável por configuração).
 - **Precisa de internet** só nessa consulta; o resto do sistema funciona offline na rede interna.
 - **CPF**: não existe consulta pública; só validação dos dígitos verificadores.
+- **CEP**: ao digitar os 8 dígitos no cadastro de cliente, o servidor busca o endereço
+  (`GET /api/cep/:cep`) na BrasilAPI e, se ela não achar ou estiver fora do ar, no ViaCEP (a
+  BrasilAPI às vezes devolve 404 por falha interna, não por CEP inexistente). A tela preenche
+  rua, bairro, cidade e UF e leva o cursor ao número. Mesmo cuidado do CNPJ: timeout de 5 s,
+  cache de 7 dias em memória, limite de 60 consultas por minuto, `User-Agent` próprio e formato
+  conferido antes de chamar a fonte externa. Se nenhuma fonte responder, o preenchimento manual segue.
 - Validar os dígitos do CNPJ **antes** de chamar a API.
 
 ## 3. Modelo de dados (SQLite)
