@@ -113,6 +113,7 @@ export class OrcamentosServico {
     const precos = repoProdutos.precosDosProdutos(ids);
     const disp = this.disponibilidade().consultar(ids, params.inicio, params.fim, this.hoje(), {
       ignorarOrcamentoId: params.ignorarOrcamentoId,
+      ignorarContratoId: params.ignorarContratoId,
     });
     return {
       itens: linhas.map(({ produto: p, categoriaNome }) => {
@@ -138,9 +139,14 @@ export class OrcamentosServico {
   }
 
   /** Disponível de cada produto informado no período (para a tela atualizar os itens quando as datas mudam). */
-  disponibilidadeDeProdutos(produtoIds: number[], inicio: string, fim: string, ignorarOrcamentoId?: number): Record<number, number> {
+  disponibilidadeDeProdutos(
+    produtoIds: number[],
+    inicio: string,
+    fim: string,
+    ignorar: { ignorarOrcamentoId?: number; ignorarContratoId?: number } = {},
+  ): Record<number, number> {
     this.validarPeriodo(inicio, fim);
-    const disp = this.disponibilidade().consultar(produtoIds, inicio, fim, this.hoje(), { ignorarOrcamentoId });
+    const disp = this.disponibilidade().consultar(produtoIds, inicio, fim, this.hoje(), ignorar);
     return Object.fromEntries(produtoIds.map((id) => [id, disp.get(id)?.disponivel ?? 0]));
   }
 

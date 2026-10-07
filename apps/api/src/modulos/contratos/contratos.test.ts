@@ -174,6 +174,18 @@ describe('o rascunho não segura estoque', () => {
     expect(await disponivel(andaime, '2026-12-01', '2026-12-10')).toBe(10);
   });
 
+  it('as consultas de disponibilidade das telas podem ignorar o próprio contrato', async () => {
+    const c = await gerado();
+    const lote = async (extra = '') =>
+      (await amb.get(`/api/orcamentos/disponibilidade?inicio=2026-11-01&fim=2026-11-16&produtoIds=${andaime}${extra}`)).corpo[andaime];
+    const lista = async (extra = '') =>
+      (await amb.get(`/api/orcamentos/produtos-disponiveis?inicio=2026-11-01&fim=2026-11-16${extra}`)).corpo.itens.find((p: { id: number }) => p.id === andaime).disponivel;
+    expect(await lote()).toBe(8);
+    expect(await lote(`&ignorarContratoId=${c.id}`)).toBe(10);
+    expect(await lista()).toBe(8);
+    expect(await lista(`&ignorarContratoId=${c.id}`)).toBe(10);
+  });
+
   it('o próprio contrato não bloqueia a si mesmo ao ser editado', async () => {
     const c = await gerado();
     const r = await amb.enviar('PUT', `/api/contratos/${c.id}`, dados({ itens: [{ produtoId: andaime, quantidade: 10, periodos: [diaria(15)] }] }));

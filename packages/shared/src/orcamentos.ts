@@ -123,6 +123,8 @@ export const consultaDisponibilidadeSchema = paginacaoSchema.extend({
   busca: z.string().trim().max(80).optional(),
   /** Ao editar um orçamento, ele não "bloqueia" a si mesmo. */
   ignorarOrcamentoId: z.coerce.number().int().positive().optional(),
+  /** Ao editar um contrato, ele também não bloqueia a si mesmo. */
+  ignorarContratoId: z.coerce.number().int().positive().optional(),
 });
 export type ConsultaDisponibilidadeParams = z.infer<typeof consultaDisponibilidadeSchema>;
 

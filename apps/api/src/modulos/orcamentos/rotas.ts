@@ -13,6 +13,7 @@ const disponibilidadeEmLoteSchema = z.object({
     .transform((v) => v.split(',').filter(Boolean).map(Number))
     .pipe(z.array(z.number().int().positive()).max(200)),
   ignorarOrcamentoId: z.coerce.number().int().positive().optional(),
+  ignorarContratoId: z.coerce.number().int().positive().optional(),
 });
 
 function enviarPdf(reply: FastifyReply, arquivo: { conteudo: Buffer; nome: string }) {
@@ -32,7 +33,7 @@ export function rotasOrcamentos(app: FastifyInstance, servico: OrcamentosServico
 
   app.get('/api/orcamentos/disponibilidade', async (req) => {
     const q = validar(disponibilidadeEmLoteSchema, req.query);
-    return servico.disponibilidadeDeProdutos(q.produtoIds, q.inicio, q.fim, q.ignorarOrcamentoId);
+    return servico.disponibilidadeDeProdutos(q.produtoIds, q.inicio, q.fim, { ignorarOrcamentoId: q.ignorarOrcamentoId, ignorarContratoId: q.ignorarContratoId });
   });
 
   app.get('/api/orcamentos/:id', async (req) => servico.obter(validar(idSchema, req.params).id));
