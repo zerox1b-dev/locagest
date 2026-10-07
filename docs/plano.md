@@ -137,13 +137,17 @@ revisto).
 ### 3.6 Contratos
 - Criado a partir de um orçamento aprovado ou **direto, sem orçamento** (o orçamento não é
   obrigatório), num **passo a passo** antes de gerar o PDF. O período segue o calendário e a
-  composição de itens e valores funciona como no orçamento (automática ou manual, editável):
-  1. **Modelo**: escolher qual modelo usar.
-  2. **Condições**: preencher **multa por atraso** (percentual ou valor), **juros** de mora,
+  composição de itens e valores funciona como no orçamento (automática ou manual, editável).
+  Na tela são 4 passos (o primeiro existe porque o contrato pode ser direto; vindo de um
+  orçamento aprovado ele já vem preenchido):
+  1. **Dados e equipamentos**: cliente, período, itens e valores, e a **escolha das unidades**
+     dos produtos por unidade.
+  2. **Modelo**: escolher qual modelo usar.
+  3. **Condições**: preencher **multa por atraso** (percentual ou valor), **juros** de mora,
      **caução** (valor e forma de devolução) e outras condições/observações. Tudo opcional,
      com valores padrão sugeridos que a empresa pode configurar.
-  3. **Revisão**: conferir cliente, itens, período, valores e a pré-visualização do texto.
-  4. **Gerar PDF.**
+  4. **Revisão e PDF**: conferir cliente, itens, período, valores e a pré-visualização do
+     texto, e **gerar o PDF** (é aqui que o estoque fica reservado).
 - A lista de equipamentos do contrato mostra o **patrimônio** da empresa de cada unidade (quando
   houver). Por isso, nos produtos por unidade, as **unidades específicas precisam estar
   escolhidas** antes de gerar o contrato; no orçamento basta a quantidade.
@@ -247,7 +251,10 @@ revisto).
 | Contrato sem orçamento | Permitido; orçamento não é obrigatório |
 | Orçamento | Só é **gerado** (PDF); o sistema não envia |
 | Pasta do cliente | Histórico completo de orçamentos, contratos e anexos por cliente |
-| Contrato | Passo a passo: modelo → multa/atraso/caução → revisão → PDF |
+| Contrato | Passo a passo: dados e equipamentos → modelo → multa/atraso/caução → revisão e PDF |
+| Contrato vencido | Contrato **ativo vencido e não encerrado continua segurando o estoque** até ser encerrado ou cancelado (o equipamento ainda não voltou) |
+| Encerrar contrato | O usuário marca o que voltou com problema (manutenção ou baixa); o resto volta ao estoque |
+| Renovação | Novo vencimento no mesmo contrato, com valor adicional opcional e histórico guardado |
 | Modelos | Um padrão de **equipamentos de obra** instalado + quantos outros o usuário criar |
 | PDF assinado | Anexo **opcional**; guarda a versão sem assinatura e a assinada |
 | Dados da empresa | Opcionais; instalação crua com placeholders; cliente preenche |

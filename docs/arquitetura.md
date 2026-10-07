@@ -169,15 +169,20 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   quando o texto muda), criado_por. Em `{{tabela_itens}}` o patrimônio da empresa aparece junto de cada unidade
   (quando houver).
 - **contratos**: id, numero (`CTR-2026-0001`), cliente_id, orcamento_id (opcional), modelo_id,
-  corpo_retrato (texto do modelo no momento da geração), status (`rascunho` | `gerado` |
-  `ativo` | `encerrado` | `cancelado`), inicio_em, vencimento_em, total_centavos, observacoes,
-  criado_por, **ativado_em**, **ativado_via** (`manual` | `pdf_assinado`). Pode existir sem
-  orçamento (`orcamento_id` nulo). A reserva de estoque vale desde `gerado`. **Condições**, preenchidas antes de gerar: multa_atraso_tipo (`percentual` |
-  `valor`), multa_atraso_valor, juros_mora_percentual_mes, caucao_centavos, caucao_condicoes,
-  condicoes_extras.
-- **contrato_itens**: id, contrato_id, produto_id, quantidade, desconto_centavos, + a
+  modelo_versao, corpo_retrato (texto do modelo gravado ao gerar o PDF), status (`rascunho` |
+  `gerado` | `ativo` | `encerrado` | `cancelado`), inicio_em, vencimento_em, subtotal/desconto/total
+  (centavos), observacoes, criado_por, gerado_em, **ativado_em**, **ativado_via** (`manual` |
+  `pdf_assinado`), encerrado_em, cancelado_em. Pode existir sem orçamento (`orcamento_id` nulo). A
+  reserva de estoque vale desde `gerado`. **Condições**, preenchidas antes de gerar:
+  multa_atraso_tipo (`percentual` | `valor`) e multa_atraso_valor (pontos-base se percentual,
+  centavos se valor), juros_mora_bp (pontos-base ao mês), caucao_centavos, caucao_condicoes,
+  condicoes_extras e condicoes_definidas_em (quando foram revisadas no passo a passo).
+  **Pontos-base**: 50% = 5000, 1,5% = 150 (sem ponto flutuante no banco).
+- **contrato_itens**: id, contrato_id, produto_id, quantidade, desconto_centavos, posicao, + a
   composição do período em **contrato_item_periodos** (mesmos campos de `orcamento_item_periodos`)
-  + **contrato_item_unidades** (contrato_item_id, unidade_id).
+  + **contrato_item_unidades** (item_id, unidade_id; só produtos por unidade).
+- **contrato_renovacoes**: id, contrato_id, vencimento_anterior, vencimento_novo, valor_centavos,
+  observacoes, criado_por, criado_em.
 - **documentos_gerados**: id, tipo (`orcamento` | `contrato` | `contrato_assinado`),
   referencia_id, versao, caminho, nome_original (anexos), hash, gerado_em, gerado_por.
   Arquivo gerado ou anexado **nunca é sobrescrito**: cada novo vira uma nova versão do mesmo
@@ -234,6 +239,53 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   empresa real, se o cliente já a preencheu; marca d'água de pré-visualização em todas as páginas.
 - **Regras**: nome único; duplicar cria cópia ativa ("... (cópia)"); o padrão não é excluído; modelo usado por
   contrato não é excluído (só desativado), via interface `VinculosModelo` que a etapa 6 implementa.
+
+**Contratos: como ficou implementado (etapa 6)**
+- **Passo a passo (tela)**: 1 Dados e equipamentos (cliente, período, itens, **escolha das unidades**), 2 Modelo,
+  3 Condições, 4 Revisão e PDF. O passo 1 existe porque o contrato pode ser **direto**; vindo de um orçamento
+  aprovado (`/contratos/novo?orcamentoId=`), ele já vem preenchido e editável. O rascunho é gravado ao concluir o
+  passo 1; cada passo seguinte grava o seu. O assistente retoma no primeiro passo que falta (`proximoPasso`).
+- **Estoque** (`modulos/contratos/repositorio.ts`, `seguraEstoque`): só `gerado` e `ativo` seguram, com
+  sobreposição inclusiva nas pontas. Um `ativo` **vencido e não encerrado segue segurando** (o equipamento ainda
+  não voltou) até ser encerrado ou cancelado. Produto por quantidade: soma das quantidades. Produto por unidade:
+  unidades **ativas** escolhidas (uma unidade que foi para manutenção deixa de contar como estoque). Uma unidade
+  não entra em dois contratos que se sobrepõem. A implementação de `EstoqueEmContratos` é `ContratosEstoque`.
+- **Gerar o PDF** (`gerarPdf`): confere pendências (itens, períodos e preços, unidades completas, modelo escolhido,
+  condições salvas), recusa modelo com avisos (`analisarModelo`), confere a disponibilidade, renderiza
+  (`renderizarCorpo` + `montarHtmlContrato`), grava `contratos/{id}/contrato-v{n}.pdf`, e **na mesma transação**
+  reconfere o estoque, registra o documento, passa a `gerado`, grava o **retrato** do texto e a versão do modelo e
+  encerra a reserva do orçamento de origem. Se algo falha depois do arquivo salvo, o arquivo é removido. Gerar de
+  novo (a partir de `gerado`) refaz o PDF com o mesmo retrato.
+- **Orçamento de origem**: precisa estar `aprovado`, ser do mesmo cliente e não ter outro contrato vigente (um
+  cancelado libera). Enquanto o contrato é rascunho a reserva do orçamento continua; ao gerar, o contrato assume a
+  retenção (a reserva do orçamento é marcada como liberada). A consulta de disponibilidade do contrato ignora a
+  reserva do próprio orçamento de origem e o próprio contrato.
+- **Editar**: só `rascunho` e `gerado`; salvar um `gerado` o devolve a rascunho (libera o estoque, descarta o
+  retrato; os PDFs antigos ficam no histórico). `ativo`, `encerrado` e `cancelado` não se editam: para mudar o
+  vencimento de um ativo, **renovar**.
+- **Ativar e assinado**: `POST /contratos/:id/ativar` (manual) ou `PUT /contratos/:id/assinado` com o arquivo no
+  corpo (PDF, JPG, PNG ou WebP, **conferido pelo conteúdo**; nome original no cabeçalho `x-nome-arquivo`; limite
+  `ANEXO_MAX_MB`, padrão 15). Anexar a um `gerado` ativa (`ativado_via = pdf_assinado`); cada anexo é uma versão
+  nova de `contrato_assinado`, sem sobrescrever. Download de qualquer versão: `GET /api/documentos/:id/arquivo`
+  (orçamento, contrato e assinado), e `/api/contratos/:id/pdf` e `/assinado` para o mais recente.
+- **Encerrar** (só `ativo`): o que voltou com problema vai para `manutencao` ou `baixa` (unidades: muda o estado da
+  unidade; quantidade: lança `estoque_ajustes`, conferido contra o estoque livre), tudo na mesma transação; o resto
+  volta ao estoque. **Cancelar**: de rascunho (com PDF), `gerado` ou `ativo`; libera o estoque. Rascunho que nunca
+  gerou PDF se **exclui**.
+- **Renovar** (só `ativo`): novo vencimento depois do atual; os mesmos equipamentos (e as mesmas unidades) precisam
+  estar livres de vencimento atual até o novo; soma o valor adicional (opcional) ao total e grava em
+  `contrato_renovacoes`.
+- **Padrões das condições** (`configuracoes`, em pontos-base; o cliente edita na etapa 8): `contrato.multa_percentual_bp`
+  = 5000, `contrato.juros_mora_bp` = 200, `contrato.caucao_percentual_bp` = 3000 (aceitam 0 = "sem"). A caução
+  sugerida é o percentual sobre o total do contrato no momento em que as condições são abertas.
+- **Texto**: os campos de condições viram frases prontas (`descreverMulta`, `descreverJuros`, `descreverCaucao`, com
+  valor por extenso). Sem os dados da empresa, `{{empresa.qualificacao}}` sai como o marcador visível
+  "[dados da LOCADORA não preenchidos]" e a tela avisa; não bloqueia.
+- **Vínculos e pasta do cliente** (`modulos/integracoes.ts`): cliente, produto, unidade e modelo usados em contrato
+  não são excluídos. A pasta mistura orçamentos e contratos (PDF gerado, PDF assinado anexado, ativação, encerramento
+  e cancelamento), do mais recente ao mais antigo, paginada.
+- **Numeração**: `CTR-AAAA-NNNN` pela mesma tabela `sequencias` dos orçamentos (`modulos/sistema/numeracao.ts`),
+  reiniciando por ano.
 
 ### Avisos e sistema
 - **avisos_vencimento**: id, contrato_id, marco_dias, vencimento_considerado, criado_em,
