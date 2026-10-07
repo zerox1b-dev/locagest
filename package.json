@@ -4,11 +4,14 @@
   "version": "0.1.0",
   "description": "Sistema interno de gestão de locação",
   "packageManager": "pnpm@11.13.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "pnpm --parallel --filter @locagest/api --filter @locagest/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "pdf:instalar": "pnpm --filter @locagest/api pdf:instalar"
   }
 }

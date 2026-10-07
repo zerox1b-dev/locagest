@@ -10,10 +10,16 @@ import { AuthServico } from './modulos/auth/servico';
 import { SessoesRepositorio } from './modulos/auth/sessoes';
 import { BrasilApiCnpj, ConsultaCnpjComCache, type ConsultaCnpj } from './modulos/clientes/consulta-cnpj';
 import { rotasClientes } from './modulos/clientes/rotas';
-import { ClientesServico, clienteSemVinculos, type VinculosCliente } from './modulos/clientes/servico';
+import { ClientesServico, type VinculosCliente } from './modulos/clientes/servico';
+import { HistoricoOrcamentos, VinculosOrcamentos } from './modulos/orcamentos/integracoes';
+import { rotasOrcamentos } from './modulos/orcamentos/rotas';
+import { OrcamentosServico } from './modulos/orcamentos/servico';
+import type { EstoqueEmContratos } from './modulos/estoque/disponibilidade';
+import type { GeradorPdf } from './pdf/gerador';
+import type { Relogio } from './modulos/sistema/relogio';
 import { FotosProdutoServico } from './modulos/produtos/foto';
 import { rotasProdutos } from './modulos/produtos/rotas';
-import { ProdutosServico, semVinculos, type Vinculos } from './modulos/produtos/servico';
+import { ProdutosServico, type Vinculos } from './modulos/produtos/servico';
 import { UsuariosRepositorio } from './modulos/usuarios/repositorio';
 import { rotasUsuarios } from './modulos/usuarios/rotas';
 import { UsuariosServico } from './modulos/usuarios/servico';
@@ -34,6 +40,7 @@ const ROTAS_COM_TROCA_PENDENTE = new Set([
 
 export interface App {
   fastify: FastifyInstance;
+  db: Db;
   usuariosRepo: UsuariosRepositorio;
 }
 
@@ -45,9 +52,13 @@ export function criarApp(
     vinculosCliente?: VinculosCliente;
     consultaCnpj?: ConsultaCnpj;
     armazenamento: Armazenamento;
+    gerador: GeradorPdf;
+    contratos?: EstoqueEmContratos;
+    relogio?: Relogio;
   },
 ): App {
   const fastify = Fastify({ logger: false });
+  const vinculosOrcamentos = new VinculosOrcamentos(db);
   const usuariosRepo = new UsuariosRepositorio(db);
   const sessoes = new SessoesRepositorio(db, config.sessaoHoras * 3_600_000);
   const auth = new AuthServico(usuariosRepo, sessoes);
@@ -90,7 +101,7 @@ export function criarApp(
   rotasUsuarios(fastify, usuarios);
   rotasProdutos(
     fastify,
-    new ProdutosServico(db, opcoes.vinculos ?? semVinculos, opcoes.armazenamento),
+    new ProdutosServico(db, opcoes.vinculos ?? vinculosOrcamentos, opcoes.armazenamento),
     new FotosProdutoServico(db, opcoes.armazenamento),
   );
 
@@ -99,9 +110,24 @@ export function criarApp(
     new ClientesServico(
       db,
       opcoes.consultaCnpj ?? new ConsultaCnpjComCache(new BrasilApiCnpj()),
-      opcoes.vinculosCliente ?? clienteSemVinculos,
+      opcoes.vinculosCliente ?? vinculosOrcamentos,
+      new HistoricoOrcamentos(db),
     ),
   );
 
-  return { fastify, usuariosRepo };
+  rotasOrcamentos(
+    fastify,
+    new OrcamentosServico(db, {
+      gerador: opcoes.gerador,
+      armazenamento: opcoes.armazenamento,
+      contratos: opcoes.contratos,
+      relogio: opcoes.relogio,
+    }),
+  );
+
+  fastify.addHook('onClose', async () => {
+    await opcoes.gerador.fechar();
+  });
+
+  return { fastify, db, usuariosRepo };
 }

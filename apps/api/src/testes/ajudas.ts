@@ -1,8 +1,12 @@
 import { criarApp, type App } from '../app';
 import { ArmazenamentoEmMemoria } from '../armazenamento/armazenamento';
 import { abrirBanco } from '../db/conexao';
+import { configuracoes } from '../db/schema';
 import { aplicarMigrations } from '../db/migrar';
 import { gerarHash } from '../modulos/auth/senha';
+import { GeradorPdfFalso } from '../pdf/gerador';
+import type { EstoqueEmContratos } from '../modulos/estoque/disponibilidade';
+import type { Relogio } from '../modulos/sistema/relogio';
 import type { ConsultaCnpj } from '../modulos/clientes/consulta-cnpj';
 import type { VinculosCliente } from '../modulos/clientes/servico';
 import type { Vinculos } from '../modulos/produtos/servico';
@@ -12,6 +16,11 @@ export type Cookies = Record<string, string>;
 export interface Ambiente {
   app: App;
   armazenamento: ArmazenamentoEmMemoria;
+  gerador: GeradorPdfFalso;
+  /** Define o "hoje" do servidor nos testes. */
+  definirHoje(iso: string): void;
+  /** Grava um valor em Configurações (como o administrador faria). */
+  configurar(chave: string, valor: string): void;
   /** Sessão de um administrador já pronto para uso (sem troca de senha pendente). */
   cookies: Cookies;
   get<T = any>(url: string): Promise<{ status: number; corpo: T }>;
@@ -24,13 +33,17 @@ export interface OpcoesAmbiente {
   vinculos?: Vinculos;
   vinculosCliente?: VinculosCliente;
   consultaCnpj?: ConsultaCnpj;
+  contratos?: EstoqueEmContratos;
 }
 
 export async function criarAmbiente(opcoes: OpcoesAmbiente = {}): Promise<Ambiente> {
   const { db } = abrirBanco(':memory:');
   aplicarMigrations(db);
   const armazenamento = new ArmazenamentoEmMemoria();
-  const app = criarApp(db, { sessaoHoras: 1 }, { ...opcoes, armazenamento });
+  const gerador = new GeradorPdfFalso();
+  let hoje = new Date(2026, 9, 6, 10, 0, 0); // 06/10/2026, para os testes não dependerem do dia em que rodam
+  const relogio: Relogio = () => new Date(hoje);
+  const app = criarApp(db, { sessaoHoras: 1 }, { ...opcoes, armazenamento, gerador, relogio });
 
   const agora = new Date().toISOString();
   app.usuariosRepo.criar({
@@ -57,6 +70,17 @@ export async function criarAmbiente(opcoes: OpcoesAmbiente = {}): Promise<Ambien
   return {
     app,
     armazenamento,
+    gerador,
+    configurar: (chave, valor) => {
+      db.insert(configuracoes)
+        .values({ chave, valor, atualizadoEm: new Date().toISOString() })
+        .onConflictDoUpdate({ target: configuracoes.chave, set: { valor } })
+        .run();
+    },
+    definirHoje: (iso) => {
+      const [ano, mes, dia] = iso.split('-').map(Number) as [number, number, number];
+      hoje = new Date(ano, mes - 1, dia, 10, 0, 0);
+    },
     cookies,
     get: async (url) => resposta(await app.fastify.inject({ method: 'GET', url, cookies })),
     enviarImagem: async (url, tipo, conteudo) =>

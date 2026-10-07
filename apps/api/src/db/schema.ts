@@ -171,3 +171,123 @@ export const clienteContatos = sqliteTable(
 
 export type ClienteRow = typeof clientes.$inferSelect;
 export type ContatoRow = typeof clienteContatos.$inferSelect;
+
+/** Valores de configuração do sistema (chave/valor em texto). Os padrões ficam no código. */
+export const configuracoes = sqliteTable('configuracoes', {
+  chave: text('chave').primaryKey(),
+  valor: text('valor').notNull(),
+  atualizadoEm: text('atualizado_em').notNull(),
+});
+
+/** Dados da empresa do cliente: registro único, todos os campos opcionais (instalação "crua"). */
+export const empresa = sqliteTable('empresa', {
+  id: integer('id').primaryKey(),
+  razaoSocial: text('razao_social'),
+  cnpj: text('cnpj'),
+  endereco: text('endereco'),
+  telefone: text('telefone'),
+  email: text('email'),
+  logotipoCaminho: text('logotipo_caminho'),
+  rodape: text('rodape'),
+  atualizadoEm: text('atualizado_em').notNull(),
+});
+
+/** Numeração sequencial por ano (ORC-2026 -> último número usado). */
+export const sequencias = sqliteTable('sequencias', {
+  chave: text('chave').primaryKey(),
+  ultimo: integer('ultimo').notNull(),
+});
+
+export const orcamentos = sqliteTable(
+  'orcamentos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    numero: text('numero').notNull().unique(),
+    clienteId: integer('cliente_id')
+      .notNull()
+      .references(() => clientes.id),
+    status: text('status', { enum: ['rascunho', 'gerado', 'aprovado', 'recusado', 'expirado'] }).notNull(),
+    /** Datas em texto ISO "AAAA-MM-DD". */
+    validadeAte: text('validade_ate').notNull(),
+    inicioPrevisto: text('inicio_previsto').notNull(),
+    fimPrevisto: text('fim_previsto').notNull(),
+    observacoes: text('observacoes'),
+    subtotalCentavos: integer('subtotal_centavos').notNull().default(0),
+    descontoCentavos: integer('desconto_centavos').notNull().default(0),
+    totalCentavos: integer('total_centavos').notNull().default(0),
+    criadoPor: integer('criado_por')
+      .notNull()
+      .references(() => usuarios.id),
+    aprovadoEm: text('aprovado_em'),
+    /** Última data (inclusive) em que a aprovação segura o estoque. */
+    reservaAprovacaoAte: text('reserva_aprovacao_ate'),
+    /** Liberação manual da reserva antes do prazo. */
+    reservaLiberadaEm: text('reserva_liberada_em'),
+    criadoEm: text('criado_em').notNull(),
+    atualizadoEm: text('atualizado_em').notNull(),
+  },
+  (t) => [
+    index('orcamentos_cliente_idx').on(t.clienteId),
+    index('orcamentos_status_idx').on(t.status),
+    index('orcamentos_periodo_idx').on(t.inicioPrevisto, t.fimPrevisto),
+    index('orcamentos_criado_idx').on(t.criadoEm),
+  ],
+);
+
+export const orcamentoItens = sqliteTable(
+  'orcamento_itens',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    orcamentoId: integer('orcamento_id')
+      .notNull()
+      .references(() => orcamentos.id, { onDelete: 'cascade' }),
+    produtoId: integer('produto_id')
+      .notNull()
+      .references(() => produtos.id),
+    quantidade: integer('quantidade').notNull(),
+    descontoCentavos: integer('desconto_centavos').notNull().default(0),
+    posicao: integer('posicao').notNull().default(0),
+  },
+  (t) => [index('orcamento_itens_orcamento_idx').on(t.orcamentoId), index('orcamento_itens_produto_idx').on(t.produtoId)],
+);
+
+/** Composição do período de cada item (ex.: 1 mensal + 2 semanais + 1 diária), com a tabela de preços editada. */
+export const orcamentoItemPeriodos = sqliteTable(
+  'orcamento_item_periodos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => orcamentoItens.id, { onDelete: 'cascade' }),
+    periodo: text('periodo', { enum: ['diaria', 'semanal', 'mensal'] }).notNull(),
+    quantidade: integer('quantidade').notNull(),
+    valorUnitarioCentavos: integer('valor_unitario_centavos').notNull(),
+  },
+  (t) => [uniqueIndex('orcamento_item_periodos_unico').on(t.itemId, t.periodo)],
+);
+
+/** PDFs gerados ou anexados. Nunca sobrescritos: cada geração é uma nova versão. */
+export const documentosGerados = sqliteTable(
+  'documentos_gerados',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tipo: text('tipo', { enum: ['orcamento', 'contrato', 'contrato_assinado'] }).notNull(),
+    referenciaId: integer('referencia_id').notNull(),
+    versao: integer('versao').notNull(),
+    caminho: text('caminho').notNull(),
+    nomeOriginal: text('nome_original'),
+    hash: text('hash').notNull(),
+    tamanhoBytes: integer('tamanho_bytes').notNull(),
+    geradoEm: text('gerado_em').notNull(),
+    geradoPor: integer('gerado_por')
+      .notNull()
+      .references(() => usuarios.id),
+  },
+  (t) => [uniqueIndex('documentos_gerados_versao_unica').on(t.tipo, t.referenciaId, t.versao)],
+);
+
+export type OrcamentoRow = typeof orcamentos.$inferSelect;
+export type OrcamentoItemRow = typeof orcamentoItens.$inferSelect;
+export type OrcamentoItemPeriodoRow = typeof orcamentoItemPeriodos.$inferSelect;
+export type DocumentoGeradoRow = typeof documentosGerados.$inferSelect;
+export type EmpresaRow = typeof empresa.$inferSelect;

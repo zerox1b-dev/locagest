@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { criarApp } from './app';
 import { ArmazenamentoEmDisco } from './armazenamento/armazenamento';
+import { GeradorPdfChromium } from './pdf/gerador';
 import { carregarArquivoEnv, carregarConfig } from './config';
 import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
@@ -14,7 +15,10 @@ const bancoJaExistia = existsSync(caminhoBanco);
 const { db } = abrirBanco(caminhoBanco);
 aplicarMigrations(db);
 
-const { fastify, usuariosRepo } = criarApp(db, config, { armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`) });
+const { fastify, usuariosRepo } = criarApp(db, config, {
+  armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`),
+  gerador: new GeradorPdfChromium(),
+});
 
 const senhaInicial = await criarAdminPadrao(usuariosRepo);
 if (senhaInicial) {

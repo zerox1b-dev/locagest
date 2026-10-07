@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { criarApp } from './app';
 import { ArmazenamentoEmMemoria } from './armazenamento/armazenamento';
+import { GeradorPdfFalso } from './pdf/gerador';
 import { carregarConfig, PASTA_DA_API } from './config';
 import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
@@ -38,7 +39,7 @@ describe('reiniciar o servidor não apaga nada', () => {
   async function ligar() {
     const conexao = abrirBanco(join(pasta, 'locagest.db'));
     aplicarMigrations(conexao.db);
-    const app = criarApp(conexao.db, { sessaoHoras: 1 }, { armazenamento: new ArmazenamentoEmMemoria() });
+    const app = criarApp(conexao.db, { sessaoHoras: 1 }, { armazenamento: new ArmazenamentoEmMemoria(), gerador: new GeradorPdfFalso() });
     const senhaInicial = await criarAdminPadrao(app.usuariosRepo);
     return { ...conexao, app, senhaInicial };
   }
