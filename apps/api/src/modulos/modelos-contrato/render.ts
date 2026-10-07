@@ -30,6 +30,8 @@ export interface DadosContrato {
   inicio: string;
   fim: string;
   totalCentavos: number;
+  /** Desconto geral do contrato, já abatido no total (aparece na tabela de equipamentos). */
+  descontoGeralCentavos?: number;
   /** Condições já em forma de texto (ex.: "50% do valor do contrato"); vazio some do texto. */
   multaAtraso: string | null;
   jurosMora: string | null;
@@ -142,7 +144,11 @@ function tabelaItensHtml(d: DadosContrato): string {
   return `<table class="itens">
     <thead><tr><th>Equipamento</th><th>Patrimônio</th><th class="num">Qtd.</th><th class="num">Valor</th></tr></thead>
     <tbody>${linhas}</tbody>
-    <tfoot><tr><td colspan="3">Valor total</td><td class="num">${formatarReais(d.totalCentavos)}</td></tr></tfoot>
+    <tfoot>${
+      (d.descontoGeralCentavos ?? 0) > 0
+        ? `<tr class="desconto"><td colspan="3">Desconto</td><td class="num">−${formatarReais(d.descontoGeralCentavos!)}</td></tr>`
+        : ''
+    }<tr><td colspan="3">Valor total</td><td class="num">${formatarReais(d.totalCentavos)}</td></tr></tfoot>
   </table>`;
 }
 

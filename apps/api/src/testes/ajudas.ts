@@ -38,6 +38,8 @@ export interface OpcoesAmbiente {
   consultaCep?: ConsultaCep;
   contratos?: EstoqueEmContratos;
   vinculosModelo?: VinculosModelo;
+  /** Limite do contrato assinado anexado, em bytes (padrão do sistema: 15 MB). */
+  anexoMaxBytes?: number;
 }
 
 export async function criarAmbiente(opcoes: OpcoesAmbiente = {}): Promise<Ambiente> {
@@ -47,7 +49,8 @@ export async function criarAmbiente(opcoes: OpcoesAmbiente = {}): Promise<Ambien
   const gerador = new GeradorPdfFalso();
   let hoje = new Date(2026, 9, 6, 10, 0, 0); // 06/10/2026, para os testes não dependerem do dia em que rodam
   const relogio: Relogio = () => new Date(hoje);
-  const app = criarApp(db, { sessaoHoras: 1 }, { ...opcoes, armazenamento, gerador, relogio });
+  const { anexoMaxBytes, ...opcoesDoApp } = opcoes;
+  const app = criarApp(db, { sessaoHoras: 1, anexoMaxBytes }, { ...opcoesDoApp, armazenamento, gerador, relogio });
 
   const agora = new Date().toISOString();
   app.usuariosRepo.criar({

@@ -63,7 +63,4 @@ export function rotasOrcamentos(app: FastifyInstance, servico: OrcamentosServico
   app.get('/api/orcamentos/:id/pdf', async (req, reply) =>
     enviarPdf(reply, await servico.arquivoAtual(validar(idSchema, req.params).id)),
   );
-  app.get('/api/documentos/:id/arquivo', async (req, reply) =>
-    enviarPdf(reply, await servico.arquivoDoDocumento(validar(idSchema, req.params).id)),
-  );
 }

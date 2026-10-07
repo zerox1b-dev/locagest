@@ -10,3 +10,4 @@ export * from './periodo';
 export * from './orcamentos';
 export * from './extenso';
 export * from './modelos-contrato';
+export * from './contratos';

@@ -15,12 +15,17 @@ import { rotasClientes } from './modulos/clientes/rotas';
 import { ClientesServico, type VinculosCliente } from './modulos/clientes/servico';
 import { rotasModelosContrato } from './modulos/modelos-contrato/rotas';
 import { ModelosContratoServico, type VinculosModelo } from './modulos/modelos-contrato/servico';
-import { HistoricoOrcamentos, VinculosOrcamentos } from './modulos/orcamentos/integracoes';
+import { rotasContratos } from './modulos/contratos/rotas';
+import { ContratosServico } from './modulos/contratos/servico';
+import { ContratosEstoque } from './modulos/contratos/estoque';
+import { rotasDocumentos } from './modulos/documentos/rotas';
+import { DocumentosServico } from './modulos/documentos/servico';
+import { HistoricoDoCliente, VinculosDeDocumentos } from './modulos/integracoes';
 import { rotasOrcamentos } from './modulos/orcamentos/rotas';
 import { OrcamentosServico } from './modulos/orcamentos/servico';
 import type { EstoqueEmContratos } from './modulos/estoque/disponibilidade';
 import type { GeradorPdf } from './pdf/gerador';
-import type { Relogio } from './modulos/sistema/relogio';
+import { hojeIso, relogioDoSistema, type Relogio } from './modulos/sistema/relogio';
 import { FotosProdutoServico } from './modulos/produtos/foto';
 import { rotasProdutos } from './modulos/produtos/rotas';
 import { ProdutosServico, type Vinculos } from './modulos/produtos/servico';
@@ -50,7 +55,7 @@ export interface App {
 
 export function criarApp(
   db: Db,
-  config: Pick<Config, 'sessaoHoras'>,
+  config: Pick<Config, 'sessaoHoras'> & Partial<Pick<Config, 'anexoMaxBytes'>>,
   opcoes: {
     vinculos?: Vinculos;
     vinculosCliente?: VinculosCliente;
@@ -64,7 +69,9 @@ export function criarApp(
   },
 ): App {
   const fastify = Fastify({ logger: false });
-  const vinculosOrcamentos = new VinculosOrcamentos(db);
+  const relogio = opcoes.relogio ?? relogioDoSistema;
+  const vinculosDocumentos = new VinculosDeDocumentos(db);
+  const contratosEstoque = new ContratosEstoque(db, () => hojeIso(relogio));
   const usuariosRepo = new UsuariosRepositorio(db);
   const sessoes = new SessoesRepositorio(db, config.sessaoHoras * 3_600_000);
   const auth = new AuthServico(usuariosRepo, sessoes);
@@ -92,7 +99,7 @@ export function criarApp(
     }
     const e = erro as { statusCode?: number };
     if (e.statusCode === 413) {
-      return reply.code(413).send({ erro: 'O arquivo é grande demais (máximo de 5 MB).' });
+      return reply.code(413).send({ erro: 'O arquivo é grande demais para o limite configurado.' });
     }
     if (e.statusCode && e.statusCode < 500) {
       return reply.code(e.statusCode).send({ erro: 'Requisição inválida.' });
@@ -107,7 +114,7 @@ export function criarApp(
   rotasUsuarios(fastify, usuarios);
   rotasProdutos(
     fastify,
-    new ProdutosServico(db, opcoes.vinculos ?? vinculosOrcamentos, opcoes.armazenamento),
+    new ProdutosServico(db, opcoes.vinculos ?? vinculosDocumentos, opcoes.armazenamento),
     new FotosProdutoServico(db, opcoes.armazenamento),
   );
 
@@ -116,8 +123,8 @@ export function criarApp(
     new ClientesServico(
       db,
       opcoes.consultaCnpj ?? new ConsultaCnpjComCache(new BrasilApiCnpj()),
-      opcoes.vinculosCliente ?? vinculosOrcamentos,
-      new HistoricoOrcamentos(db),
+      opcoes.vinculosCliente ?? vinculosDocumentos,
+      new HistoricoDoCliente(db),
     ),
   );
 
@@ -128,18 +135,25 @@ export function criarApp(
     new OrcamentosServico(db, {
       gerador: opcoes.gerador,
       armazenamento: opcoes.armazenamento,
-      contratos: opcoes.contratos,
-      relogio: opcoes.relogio,
+      contratos: opcoes.contratos ?? contratosEstoque,
+      relogio,
     }),
   );
+
+  rotasContratos(
+    fastify,
+    new ContratosServico(db, { gerador: opcoes.gerador, armazenamento: opcoes.armazenamento, relogio }),
+    { anexoMaxBytes: config.anexoMaxBytes ?? 15 * 1024 * 1024 },
+  );
+  rotasDocumentos(fastify, new DocumentosServico(db, opcoes.armazenamento));
 
   rotasModelosContrato(
     fastify,
     new ModelosContratoServico(db, {
       gerador: opcoes.gerador,
       armazenamento: opcoes.armazenamento,
-      vinculos: opcoes.vinculosModelo,
-      relogio: opcoes.relogio,
+      vinculos: opcoes.vinculosModelo ?? vinculosDocumentos,
+      relogio,
     }),
   );
 

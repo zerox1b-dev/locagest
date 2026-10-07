@@ -27,6 +27,7 @@ import { carregarEmpresaPdf } from '../../pdf/comum';
 import { montarHtmlOrcamento } from '../../pdf/orcamento-html';
 import type { GeradorPdf } from '../../pdf/gerador';
 import { DisponibilidadeServico, semContratos, type EstoqueEmContratos } from '../estoque/disponibilidade';
+import { enderecoEmLinha } from '../clientes/endereco';
 import { ProdutosRepositorio } from '../produtos/repositorio';
 import { ConfiguracoesRepositorio } from '../sistema/configuracoes';
 import { hojeIso, relogioDoSistema, type Relogio } from '../sistema/relogio';
@@ -243,7 +244,7 @@ export class OrcamentosServico {
         nomeFantasia: dto.cliente.nomeFantasia,
         telefone: dto.cliente.telefone,
         email: dto.cliente.email,
-        endereco: await this.enderecoDoCliente(o.clienteId),
+        endereco: enderecoEmLinha(this.repo.cliente(o.clienteId)!),
       },
       empresa: await carregarEmpresaPdf(this.db, this.armazenamento),
     });
@@ -519,15 +520,9 @@ export class OrcamentosServico {
       itens,
       documentos,
       aprovadoEm: o.aprovadoEm,
+      contrato: repo.contratoDoOrcamento(o.id),
       criadoPor: repo.criadorDoOrcamento(o.criadoPor),
       atualizadoEm: o.atualizadoEm,
     };
-  }
-
-  private async enderecoDoCliente(clienteId: number): Promise<string> {
-    const c = this.repo.cliente(clienteId)!;
-    const rua = [c.logradouro, c.numero].filter(Boolean).join(', ');
-    const cidade = [c.cidade, c.uf].filter(Boolean).join('/');
-    return [rua, c.complemento, c.bairro, cidade, c.cep].filter(Boolean).join(' - ');
   }
 }

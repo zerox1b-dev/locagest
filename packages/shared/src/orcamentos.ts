@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ClienteResumoDto } from './clientes';
+import type { StatusContrato } from './contratos';
 import { paginacaoSchema } from './paginacao';
 import { dataValida, diferencaEmDias } from './periodo';
 import { PERIODOS, type Periodo } from './produtos';
@@ -181,6 +182,8 @@ export interface OrcamentoDto extends OrcamentoResumoDto {
   itens: ItemOrcamentoDto[];
   documentos: DocumentoGeradoDto[];
   aprovadoEm: string | null;
+  /** Contrato gerado a partir deste orçamento (o mais recente que não foi cancelado). */
+  contrato: { id: number; numero: string; status: StatusContrato } | null;
   criadoPor: string;
   atualizadoEm: string;
 }

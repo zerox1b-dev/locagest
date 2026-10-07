@@ -11,6 +11,8 @@ const envSchema = z.object({
   HOST: z.string().default('0.0.0.0'),
   DATA_DIR: z.string().default('./data'),
   SESSION_HOURS: z.coerce.number().positive().default(12),
+  /** Tamanho máximo do contrato assinado anexado (PDF ou foto), em MB. */
+  ANEXO_MAX_MB: z.coerce.number().positive().max(200).default(15),
 });
 
 export interface Config {
@@ -19,6 +21,8 @@ export interface Config {
   /** Pasta única dos dados (banco SQLite e arquivos gerados). */
   dataDir: string;
   sessaoHoras: number;
+  /** Limite, em bytes, do contrato assinado anexado. */
+  anexoMaxBytes: number;
 }
 
 export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -30,6 +34,7 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     // mudasse com a pasta atual criaria um banco novo e vazio, parecendo que "apagou tudo".
     dataDir: isAbsolute(e.DATA_DIR) ? resolve(e.DATA_DIR) : resolve(PASTA_DA_API, e.DATA_DIR),
     sessaoHoras: e.SESSION_HOURS,
+    anexoMaxBytes: Math.floor(e.ANEXO_MAX_MB * 1024 * 1024),
   };
 }
 

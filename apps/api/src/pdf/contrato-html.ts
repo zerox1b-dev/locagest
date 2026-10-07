@@ -7,8 +7,8 @@ export interface DadosLayoutContrato {
   corpoHtml: string;
   empresa: DadosEmpresaPdf | null;
   corDestaque?: string;
-  /** Pré-visualização de modelo: marca d'água em todas as páginas. */
-  previa?: boolean;
+  /** Marca d'água em todas as páginas (pré-visualização, rascunho). */
+  marca?: { titulo: string; subtitulo?: string };
 }
 
 /** Documento HTML completo de um contrato: serve de pré-visualização na tela e vira PDF no Chromium. */
@@ -48,6 +48,7 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
   table.itens th.num, table.itens td.num { text-align: right; white-space: nowrap; }
   table.itens td.forte { font-weight: 600; }
   table.itens tfoot td { font-weight: 700; border-bottom: 0; border-top: 1px solid var(--texto); }
+  table.itens tfoot tr.desconto td { font-weight: 400; border-top: 0; color: var(--suave); }
   .assinaturas { margin-top: 34px; break-inside: avoid; }
   .assinaturas .par { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-bottom: 30px; }
   .assinaturas .traco { border-top: 1px solid var(--texto); margin-bottom: 4px; }
@@ -59,7 +60,7 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
 </style>
 </head>
 <body>
-  ${d.previa ? '<div class="marca">PRÉ-VISUALIZAÇÃO<small>DADOS FICTÍCIOS</small></div>' : ''}
+  ${d.marca ? `<div class="marca">${escapar(d.marca.titulo)}${d.marca.subtitulo ? `<small>${escapar(d.marca.subtitulo)}</small>` : ''}</div>` : ''}
   ${
     empresaPreenchida
       ? `<div class="empresa">

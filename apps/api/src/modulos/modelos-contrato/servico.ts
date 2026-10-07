@@ -155,7 +155,7 @@ export class ModelosContratoServico {
       titulo: 'Pré-visualização do modelo de contrato',
       corpoHtml: renderizarCorpo(corpo, valoresDoContrato(dados)),
       empresa: dados.empresa,
-      previa: true,
+      marca: { titulo: 'PRÉ-VISUALIZAÇÃO', subtitulo: 'DADOS FICTÍCIOS' },
     });
   }
 

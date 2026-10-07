@@ -314,3 +314,128 @@ export const modelosContrato = sqliteTable(
 );
 
 export type ModeloContratoRow = typeof modelosContrato.$inferSelect;
+
+/** Contratos de locação. Só `gerado` e `ativo` seguram estoque (ver `modulos/estoque`). */
+export const contratos = sqliteTable(
+  'contratos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    numero: text('numero').notNull().unique(),
+    clienteId: integer('cliente_id')
+      .notNull()
+      .references(() => clientes.id),
+    /** Orçamento aprovado de onde o contrato nasceu; vazio quando o contrato é direto. */
+    orcamentoId: integer('orcamento_id').references(() => orcamentos.id),
+    modeloId: integer('modelo_id').references(() => modelosContrato.id),
+    /** Versão do modelo no momento em que o texto foi gravado (para avisar se o modelo mudou depois). */
+    modeloVersao: integer('modelo_versao'),
+    /** Retrato do texto do modelo, gravado ao gerar o PDF: editar o modelo depois não altera este contrato. */
+    corpoRetrato: text('corpo_retrato'),
+    status: text('status', { enum: ['rascunho', 'gerado', 'ativo', 'encerrado', 'cancelado'] }).notNull(),
+    /** Datas em texto ISO "AAAA-MM-DD". O vencimento é o dia da devolução. */
+    inicioEm: text('inicio_em').notNull(),
+    vencimentoEm: text('vencimento_em').notNull(),
+    subtotalCentavos: integer('subtotal_centavos').notNull().default(0),
+    descontoCentavos: integer('desconto_centavos').notNull().default(0),
+    totalCentavos: integer('total_centavos').notNull().default(0),
+    multaAtrasoTipo: text('multa_atraso_tipo', { enum: ['percentual', 'valor'] }),
+    /** Percentual: pontos-base (50% = 5000). Valor: centavos. */
+    multaAtrasoValor: integer('multa_atraso_valor'),
+    /** Juros de mora ao mês, em pontos-base (2% = 200). */
+    jurosMoraBp: integer('juros_mora_bp'),
+    caucaoCentavos: integer('caucao_centavos'),
+    caucaoCondicoes: text('caucao_condicoes'),
+    condicoesExtras: text('condicoes_extras'),
+    observacoes: text('observacoes'),
+    /** Quando as condições foram revisadas e salvas no passo a passo (vazio: ainda valem os padrões sugeridos). */
+    condicoesDefinidasEm: text('condicoes_definidas_em'),
+    criadoPor: integer('criado_por')
+      .notNull()
+      .references(() => usuarios.id),
+    geradoEm: text('gerado_em'),
+    ativadoEm: text('ativado_em'),
+    ativadoVia: text('ativado_via', { enum: ['manual', 'pdf_assinado'] }),
+    encerradoEm: text('encerrado_em'),
+    canceladoEm: text('cancelado_em'),
+    criadoEm: text('criado_em').notNull(),
+    atualizadoEm: text('atualizado_em').notNull(),
+  },
+  (t) => [
+    index('contratos_cliente_idx').on(t.clienteId),
+    index('contratos_status_idx').on(t.status),
+    index('contratos_periodo_idx').on(t.inicioEm, t.vencimentoEm),
+    index('contratos_vencimento_idx').on(t.vencimentoEm),
+    index('contratos_orcamento_idx').on(t.orcamentoId),
+    index('contratos_modelo_idx').on(t.modeloId),
+  ],
+);
+
+export const contratoItens = sqliteTable(
+  'contrato_itens',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    contratoId: integer('contrato_id')
+      .notNull()
+      .references(() => contratos.id, { onDelete: 'cascade' }),
+    produtoId: integer('produto_id')
+      .notNull()
+      .references(() => produtos.id),
+    quantidade: integer('quantidade').notNull(),
+    descontoCentavos: integer('desconto_centavos').notNull().default(0),
+    posicao: integer('posicao').notNull().default(0),
+  },
+  (t) => [index('contrato_itens_contrato_idx').on(t.contratoId), index('contrato_itens_produto_idx').on(t.produtoId)],
+);
+
+/** Composição do período de cada item do contrato (mesma ideia do orçamento). */
+export const contratoItemPeriodos = sqliteTable(
+  'contrato_item_periodos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => contratoItens.id, { onDelete: 'cascade' }),
+    periodo: text('periodo', { enum: ['diaria', 'semanal', 'mensal'] }).notNull(),
+    quantidade: integer('quantidade').notNull(),
+    valorUnitarioCentavos: integer('valor_unitario_centavos').notNull(),
+  },
+  (t) => [uniqueIndex('contrato_item_periodos_unico').on(t.itemId, t.periodo)],
+);
+
+/** Unidades específicas do contrato (só produtos por unidade); o patrimônio delas vai no texto. */
+export const contratoItemUnidades = sqliteTable(
+  'contrato_item_unidades',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => contratoItens.id, { onDelete: 'cascade' }),
+    unidadeId: integer('unidade_id')
+      .notNull()
+      .references(() => unidades.id),
+  },
+  (t) => [uniqueIndex('contrato_item_unidades_unico').on(t.itemId, t.unidadeId), index('contrato_item_unidades_unidade_idx').on(t.unidadeId)],
+);
+
+/** Renovações: novo período no mesmo contrato, mantendo o histórico. */
+export const contratoRenovacoes = sqliteTable(
+  'contrato_renovacoes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    contratoId: integer('contrato_id')
+      .notNull()
+      .references(() => contratos.id, { onDelete: 'cascade' }),
+    vencimentoAnterior: text('vencimento_anterior').notNull(),
+    vencimentoNovo: text('vencimento_novo').notNull(),
+    valorCentavos: integer('valor_centavos').notNull().default(0),
+    observacoes: text('observacoes'),
+    criadoPor: integer('criado_por')
+      .notNull()
+      .references(() => usuarios.id),
+    criadoEm: text('criado_em').notNull(),
+  },
+  (t) => [index('contrato_renovacoes_contrato_idx').on(t.contratoId)],
+);
+
+export type ContratoRow = typeof contratos.$inferSelect;
+export type ContratoRenovacaoRow = typeof contratoRenovacoes.$inferSelect;

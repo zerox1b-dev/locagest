@@ -1,19 +1,20 @@
-import { normalizarBusca, normalizarDocumento, type ListarOrcamentosParams, type PeriodoDoItem } from '@locagest/shared';
-import { and, asc, count, desc, eq, gte, inArray, lt, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
+import { normalizarBusca, normalizarDocumento, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
+import { and, asc, count, desc, eq, gte, inArray, lt, ne, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
 import {
   clientes,
+  contratos,
   documentosGerados,
   orcamentoItemPeriodos,
   orcamentoItens,
   orcamentos,
   produtos,
-  sequencias,
   usuarios,
   type ClienteRow,
   type DocumentoGeradoRow,
   type OrcamentoRow,
 } from '../../db/schema';
+import { proximoNumero } from '../sistema/numeracao';
 
 const contem = (coluna: SQLWrapper, termo: string): SQL =>
   sql`${coluna} like ${`%${termo.replace(/[\\%_]/g, '\\$&')}%`} escape '\\'`;
@@ -38,14 +39,22 @@ export interface NovoItem {
 export class OrcamentosRepositorio {
   constructor(private readonly db: Executor) {}
 
-  /** Próximo número do ano (ORC-2026-0001), reiniciando a cada ano. Chamar dentro de uma transação. */
+  /** Próximo número do ano (ORC-2026-0001). Chamar dentro de uma transação. */
   proximoNumero(ano: number): string {
-    const chave = `ORC-${ano}`;
-    const atual = this.db.select().from(sequencias).where(eq(sequencias.chave, chave)).get();
-    const proximo = (atual?.ultimo ?? 0) + 1;
-    if (atual) this.db.update(sequencias).set({ ultimo: proximo }).where(eq(sequencias.chave, chave)).run();
-    else this.db.insert(sequencias).values({ chave, ultimo: proximo }).run();
-    return `${chave}-${String(proximo).padStart(4, '0')}`;
+    return proximoNumero(this.db, 'ORC', ano);
+  }
+
+  /** Contrato gerado a partir deste orçamento (o mais recente que não foi cancelado). */
+  contratoDoOrcamento(orcamentoId: number): { id: number; numero: string; status: StatusContrato } | null {
+    return (
+      this.db
+        .select({ id: contratos.id, numero: contratos.numero, status: contratos.status })
+        .from(contratos)
+        .where(and(eq(contratos.orcamentoId, orcamentoId), ne(contratos.status, 'cancelado')))
+        .orderBy(desc(contratos.id))
+        .limit(1)
+        .get() ?? null
+    );
   }
 
   inserir(dados: typeof orcamentos.$inferInsert): OrcamentoRow {
