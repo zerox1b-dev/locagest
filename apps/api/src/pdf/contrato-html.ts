@@ -38,7 +38,7 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
   .empresa .dados { color: var(--suave); font-size: 8.5pt; }
   h1 { font-size: 13pt; text-align: center; text-transform: uppercase; letter-spacing: 0.02em; margin: 6px 0 16px; }
   h2 { font-size: 10pt; text-transform: uppercase; margin: 16px 0 6px; break-after: avoid; color: var(--destaque); }
-  p { text-align: justify; margin-bottom: 7px; hyphens: auto; }
+  p { text-align: justify; margin-bottom: 7px; hyphens: manual; }
   ul { margin: 0 0 7px 18px; padding: 0; }
   li { text-align: justify; margin-bottom: 2px; }
   table.itens { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9pt; }
