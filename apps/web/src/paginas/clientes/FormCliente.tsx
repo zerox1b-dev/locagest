@@ -82,6 +82,7 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
   const navegar = useNavigate();
   const qc = useQueryClient();
   const proximaChave = useRef(1);
+  const consultaAutomatica = useRef<string | null>(null);
 
   const [tipo, setTipo] = useState<TipoCliente>(cliente?.tipo ?? 'PF');
   const [documento, setDocumento] = useState(cliente ? formatarDocumento(cliente.documento) : '');
@@ -125,14 +126,24 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
   const docCompleto = docNormalizado.length === (tipo === 'PF' ? 11 : 14);
   const docValido = docCompleto && validarDocumento(tipo, docNormalizado);
 
+  /** Só no cadastro novo (ao editar, o tipo é fixo): trocar PF/PJ recomeça o formulário inteiro, sem sobrar dado do outro tipo. */
   function trocarTipo(novo: TipoCliente) {
     setTipo(novo);
     setDocumento('');
+    setNome('');
+    setNomeFantasia('');
+    setRg('');
+    setEmail('');
+    setTelefone('');
+    setEndereco(ENDERECO_EM_BRANCO);
+    setContatos([]);
+    setObservacoes('');
     setExistente(null);
     setConsulta(null);
     setEstadoConsulta({ situacao: 'parado' });
     setCampos({});
-    if (novo === 'PJ') setRg('');
+    setErro('');
+    consultaAutomatica.current = null;
   }
 
   // Documento completo e válido: avisa se já existe cadastro com ele.
@@ -189,7 +200,6 @@ function Formulario({ cliente }: { cliente?: ClienteDto }) {
   }
 
   // Cliente novo: ao completar um CNPJ válido, os dados da empresa vêm sozinhos.
-  const consultaAutomatica = useRef<string | null>(null);
   useEffect(() => {
     if (editando || tipo !== 'PJ' || !docValido || existente) return;
     if (consultaAutomatica.current === docNormalizado) return;
