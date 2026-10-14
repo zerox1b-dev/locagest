@@ -130,7 +130,9 @@
       Pop $0
       ${NSD_CreateLabel} 0 44u 100% 12u "Administrador do sistema:"
       Pop $0
-      ${If} $LoginAdmin != ""
+      ${If} $SemLogin == "1"
+        ${NSD_CreateLabel} 8u 57u 95% 24u "Sem login de usuário: o sistema abre direto como administrador deste computador."
+      ${ElseIf} $LoginAdmin != ""
         ${NSD_CreateLabel} 8u 57u 95% 12u "Login: $LoginAdmin  (a senha foi definida e não é exibida)"
       ${Else}
         ${NSD_CreateLabel} 8u 57u 95% 24u "Já existe um administrador de uma instalação anterior; ele será mantido."
