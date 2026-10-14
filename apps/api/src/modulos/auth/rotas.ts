@@ -10,9 +10,10 @@ export const COOKIE_SESSAO = 'locagest_sessao';
 interface Deps {
   auth: AuthServico;
   sessoes: SessoesRepositorio;
+  semLogin: boolean;
 }
 
-export function rotasAuth(app: FastifyInstance, { auth, sessoes }: Deps): void {
+export function rotasAuth(app: FastifyInstance, { auth, sessoes, semLogin }: Deps): void {
   app.post('/api/auth/login', async (req, reply) => {
     const entrada = validar(loginSchema, req.body);
     const { usuario, token, expiraEm } = await auth.entrar(entrada);
@@ -34,7 +35,7 @@ export function rotasAuth(app: FastifyInstance, { auth, sessoes }: Deps): void {
   });
 
   app.get('/api/auth/me', async (req) => {
-    const corpo: SessaoDto = { usuario: paraDto(req.usuario!) };
+    const corpo: SessaoDto = { usuario: paraDto(req.usuario!), ...(semLogin && { semLogin }) };
     return corpo;
   });
 

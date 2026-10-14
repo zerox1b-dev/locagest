@@ -69,6 +69,8 @@ export interface UsuarioDto {
 
 export interface SessaoDto {
   usuario: UsuarioDto;
+  /** Instalação desktop escolhida "sem login": não há tela de entrada, saída nem gestão de usuários. */
+  semLogin?: boolean;
 }
 
 export interface ErroApi {

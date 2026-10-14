@@ -1,4 +1,5 @@
-﻿; Tela do instalador: o usuário escolhe o login e a senha do administrador (só na primeira instalação).
+﻿; Telas do instalador (só na primeira instalação): o usuário escolhe se quer usar sem login de usuário
+; (grava %APPDATA%\LocaGest\sem-login.flag) ou, com login, escolhe o login e a senha do administrador.
 ; Os dados vão para %APPDATA%\LocaGest\admin-inicial.txt e o sistema os lê na primeira abertura,
 ; cria o administrador e apaga o arquivo.
 
@@ -13,8 +14,40 @@
     Var CampoLogin
     Var CampoSenha
     Var CampoSenha2
+    Var SemLogin
+    Var CampoSemLogin
+
+    ; Vazio = página não mostrada (atualização: mantém o que já estava); "0" = com login; "1" = sem login.
+    Function PaginaAcessoCriar
+      IfFileExists "$APPDATA\LocaGest\dados\locagest.db" 0 +2
+        Abort
+      !insertmacro MUI_HEADER_TEXT "Acesso ao sistema" "Escolha se o LocaGest vai pedir login de usuário."
+      nsDialogs::Create 1018
+      Pop $0
+      ${NSD_CreateCheckbox} 0 0 100% 12u "Usar sem login de usuário"
+      Pop $CampoSemLogin
+      ${If} $SemLogin == "1"
+        ${NSD_Check} $CampoSemLogin
+      ${EndIf}
+      ${NSD_CreateLabel} 0 18u 100% 36u "Com esta opção, o sistema abre direto, sem tela de entrada e sem cadastro de usuários. Indicado para um computador usado por uma única pessoa. Qualquer pessoa que abrir o programa neste computador terá acesso a todos os dados."
+      Pop $0
+      nsDialogs::Show
+    FunctionEnd
+
+    Function PaginaAcessoSair
+      ${NSD_GetState} $CampoSemLogin $0
+      ${If} $0 == 1
+        StrCpy $SemLogin "1"
+      ${Else}
+        StrCpy $SemLogin "0"
+      ${EndIf}
+    FunctionEnd
 
     Function PaginaAdminCriar
+      ; Sem login: não há administrador para escolher.
+      ${If} $SemLogin == "1"
+        Abort
+      ${EndIf}
       ; Reinstalação ou atualização: já existe banco, então o administrador já existe.
       IfFileExists "$APPDATA\LocaGest\dados\locagest.db" 0 +2
         Abort
@@ -88,11 +121,21 @@
 
 !macro customPageAfterChangeDir
   !ifndef BUILD_UNINSTALLER
+    Page custom PaginaAcessoCriar PaginaAcessoSair
     Page custom PaginaAdminCriar PaginaAdminSair
   !endif
 !macroend
 
 !macro customInstall
+  ; Só grava a escolha quando a página foi mostrada (primeira instalação); na atualização, mantém a anterior.
+  ${If} $SemLogin == "1"
+    CreateDirectory "$APPDATA\LocaGest"
+    FileOpen $0 "$APPDATA\LocaGest\sem-login.flag" w
+    FileWrite $0 "1"
+    FileClose $0
+  ${ElseIf} $SemLogin == "0"
+    Delete "$APPDATA\LocaGest\sem-login.flag"
+  ${EndIf}
   ${If} $LoginAdmin != ""
     CreateDirectory "$APPDATA\LocaGest"
     FileOpen $0 "$APPDATA\LocaGest\admin-inicial.txt" w

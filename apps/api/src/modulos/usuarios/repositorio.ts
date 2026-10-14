@@ -17,6 +17,15 @@ export class UsuariosRepositorio {
     return this.db.select().from(usuarios).where(eq(usuarios.login, login)).get();
   }
 
+  primeiroAdminAtivo(): UsuarioRow | undefined {
+    return this.db
+      .select()
+      .from(usuarios)
+      .where(and(eq(usuarios.perfil, 'admin'), eq(usuarios.ativo, true)))
+      .orderBy(asc(usuarios.id))
+      .get();
+  }
+
   total(): number {
     return this.db.select({ n: count() }).from(usuarios).get()?.n ?? 0;
   }

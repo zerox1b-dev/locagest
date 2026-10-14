@@ -7,7 +7,7 @@ import { criarApp } from './app';
 import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
 import { GeradorPdfFalso } from './pdf/gerador';
-import { criarAdminInformado, lerAdminInformado } from './seed';
+import { criarAdminInformado, garantirUsuarioLocal, lerAdminInformado } from './seed';
 
 function novoApp() {
   const { db } = abrirBanco(':memory:');
@@ -54,5 +54,39 @@ describe('administrador informado na instalação', () => {
     expect(await criarAdminInformado(app.usuariosRepo, caminho)).toBe(false);
     expect(existsSync(caminho)).toBe(false);
     expect(app.usuariosRepo.total()).toBe(1);
+  });
+});
+
+describe('modo sem login (desktop)', () => {
+  function appSemLogin() {
+    const { db } = abrirBanco(':memory:');
+    aplicarMigrations(db);
+    return criarApp(db, { sessaoHoras: 1, semLogin: true }, { armazenamento: new ArmazenamentoEmMemoria(), gerador: new GeradorPdfFalso() });
+  }
+
+  it('cria o usuário local e responde às rotas sem cookie nem senha', async () => {
+    const app = appSemLogin();
+    await garantirUsuarioLocal(app.usuariosRepo);
+    const me = await app.fastify.inject({ method: 'GET', url: '/api/auth/me' });
+    expect(me.statusCode).toBe(200);
+    expect(me.json().semLogin).toBe(true);
+    expect(me.json().usuario.perfil).toBe('admin');
+    const lista = await app.fastify.inject({ method: 'GET', url: '/api/produtos' });
+    expect(lista.statusCode).toBe(200);
+  });
+
+  it('reaproveita o administrador que já existia e não cria outro', async () => {
+    const app = appSemLogin();
+    await criarAdminInformado(app.usuariosRepo, arquivo('maria\r\nsenha-forte-123'));
+    await garantirUsuarioLocal(app.usuariosRepo);
+    expect(app.usuariosRepo.total()).toBe(1);
+    const me = await app.fastify.inject({ method: 'GET', url: '/api/auth/me' });
+    expect(me.json().usuario.login).toBe('maria');
+  });
+
+  it('o modo com login continua exigindo sessão e não anuncia semLogin', async () => {
+    const app = novoApp();
+    await garantirUsuarioLocal(app.usuariosRepo);
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/auth/me' })).statusCode).toBe(401);
   });
 });

@@ -7,7 +7,7 @@ import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
 import { garantirModeloPadrao } from './modulos/modelos-contrato/modelo-padrao';
 import { iniciarAgendadorDeAvisos } from './modulos/avisos/agendador';
-import { criarAdminInformado, criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './seed';
+import { criarAdminInformado, criarAdminPadrao, garantirUsuarioLocal, LOGIN_ADMIN_PADRAO } from './seed';
 
 carregarArquivoEnv();
 const config = carregarConfig();
@@ -32,7 +32,12 @@ const arquivoAdmin = process.env.ADMIN_INICIAL_ARQUIVO;
 const adminInformado = arquivoAdmin ? await criarAdminInformado(usuariosRepo, arquivoAdmin) : false;
 if (adminInformado) console.log('Administrador criado com o login e a senha informados na instalação.');
 
-const senhaInicial = await criarAdminPadrao(usuariosRepo);
+// Sem login: o administrador padrão com senha provisória não faz sentido; basta o usuário local.
+if (config.semLogin) {
+  await garantirUsuarioLocal(usuariosRepo);
+  console.log('Modo sem login: o sistema abre direto, sem tela de entrada.');
+}
+const senhaInicial = config.semLogin ? null : await criarAdminPadrao(usuariosRepo);
 if (senhaInicial) {
   console.log('');
   console.log('============================================================');

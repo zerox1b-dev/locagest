@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, Menu, shell } from 'electron';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -46,6 +47,8 @@ async function iniciarApi() {
   process.env.MIGRATIONS_DIR = join(import.meta.dirname, 'drizzle');
   process.env.APP_VERSION = app.getVersion();
   process.env.ADMIN_INICIAL_ARQUIVO = join(app.getPath('userData'), 'admin-inicial.txt');
+  // "Usar sem login de usuário" marcado no instalador: ele grava este marcador e o sistema abre direto, sem tela de entrada.
+  process.env.SEM_LOGIN = existsSync(join(app.getPath('userData'), 'sem-login.flag')) ? '1' : '0';
   // Se o sistema criar o administrador padrão (sem login escolhido na instalação), a senha provisória só
   // sai no terminal; aqui ela é capturada para ser mostrada ao usuário.
   let senhaProvisoria;
