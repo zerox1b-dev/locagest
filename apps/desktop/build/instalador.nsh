@@ -116,6 +116,33 @@
         Abort
       ${EndIf}
     FunctionEnd
+
+    Function ResumoCriar
+      !insertmacro MUI_HEADER_TEXT "Confirme a instalação" "Confira os dados abaixo. Para corrigir algo, clique em Voltar."
+      nsDialogs::Create 1018
+      Pop $0
+      ; O botão desta tela é o que dá início à cópia dos arquivos.
+      GetDlgItem $0 $HWNDPARENT 1
+      SendMessage $0 ${WM_SETTEXT} 0 "STR:Instalar"
+      ${NSD_CreateLabel} 0 0 100% 12u "Local de instalação:"
+      Pop $0
+      ${NSD_CreateLabel} 8u 13u 95% 24u "$INSTDIR"
+      Pop $0
+      ${NSD_CreateLabel} 0 44u 100% 12u "Administrador do sistema:"
+      Pop $0
+      ${If} $LoginAdmin != ""
+        ${NSD_CreateLabel} 8u 57u 95% 12u "Login: $LoginAdmin  (a senha foi definida e não é exibida)"
+      ${Else}
+        ${NSD_CreateLabel} 8u 57u 95% 24u "Já existe um administrador de uma instalação anterior; ele será mantido."
+      ${EndIf}
+      Pop $0
+      ${NSD_CreateLabel} 0 90u 100% 24u "Clique em Instalar para confirmar. Os cadastros ficam na pasta do seu usuário e são apagados se o programa for desinstalado."
+      Pop $0
+      nsDialogs::Show
+    FunctionEnd
+
+    Function ResumoSair
+    FunctionEnd
   !endif
 !macroend
 
@@ -123,6 +150,7 @@
   !ifndef BUILD_UNINSTALLER
     Page custom PaginaAcessoCriar PaginaAcessoSair
     Page custom PaginaAdminCriar PaginaAdminSair
+    Page custom ResumoCriar ResumoSair
   !endif
 !macroend
 
