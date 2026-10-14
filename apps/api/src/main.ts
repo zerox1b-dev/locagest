@@ -23,6 +23,7 @@ const gerador = new GeradorPdfChromium();
 const { fastify, usuariosRepo, avisos } = criarApp(db, config, {
   armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`),
   gerador,
+  pastaWeb: config.pastaWeb,
 });
 
 const senhaInicial = await criarAdminPadrao(usuariosRepo);

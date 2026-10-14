@@ -13,6 +13,8 @@ const envSchema = z.object({
   SESSION_HOURS: z.coerce.number().positive().default(12),
   /** Tamanho máximo do contrato assinado anexado (PDF ou foto), em MB. */
   ANEXO_MAX_MB: z.coerce.number().positive().max(200).default(15),
+  /** Pasta do front compilado; vazio = usa `apps/web/dist` se existir. */
+  WEB_DIR: z.string().optional(),
 });
 
 export interface Config {
@@ -23,6 +25,8 @@ export interface Config {
   sessaoHoras: number;
   /** Limite, em bytes, do contrato assinado anexado. */
   anexoMaxBytes: number;
+  /** Front compilado servido pela API, ou indefinido (front roda à parte, no Vite). */
+  pastaWeb?: string;
 }
 
 export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -35,6 +39,7 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dataDir: isAbsolute(e.DATA_DIR) ? resolve(e.DATA_DIR) : resolve(PASTA_DA_API, e.DATA_DIR),
     sessaoHoras: e.SESSION_HOURS,
     anexoMaxBytes: Math.floor(e.ANEXO_MAX_MB * 1024 * 1024),
+    pastaWeb: pastaDoFront(e.WEB_DIR),
   };
 }
 
@@ -46,4 +51,11 @@ export function carregarArquivoEnv(): void {
       return;
     }
   }
+}
+
+function pastaDoFront(informada?: string): string | undefined {
+  const pasta = informada
+    ? isAbsolute(informada) ? resolve(informada) : resolve(PASTA_DA_API, informada)
+    : resolve(PASTA_DA_API, '../web/dist');
+  return existsSync(resolve(pasta, 'index.html')) ? pasta : undefined;
 }

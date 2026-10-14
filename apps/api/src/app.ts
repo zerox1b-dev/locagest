@@ -1,3 +1,4 @@
+import fastifyStatic from '@fastify/static';
 import cookie from '@fastify/cookie';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Armazenamento } from './armazenamento/armazenamento';
@@ -77,6 +78,8 @@ export function criarApp(
     contratos?: EstoqueEmContratos;
     vinculosModelo?: VinculosModelo;
     relogio?: Relogio;
+    /** Front já compilado (`apps/web/dist`). Quando informado, a API também serve a interface (modo desktop/produção). */
+    pastaWeb?: string;
   },
 ): App {
   const fastify = Fastify({ logger: false });
@@ -119,7 +122,14 @@ export function criarApp(
     return reply.code(500).send({ erro: 'Erro interno. Tente novamente.' });
   });
 
-  fastify.setNotFoundHandler((_req, reply) => reply.code(404).send({ erro: 'Rota não encontrada.' }));
+  const pastaWeb = opcoes.pastaWeb;
+  if (pastaWeb) fastify.register(fastifyStatic, { root: pastaWeb, wildcard: false });
+
+  fastify.setNotFoundHandler((req, reply) => {
+    // Rotas do front (React Router) caem no index.html; a API continua respondendo 404 em JSON.
+    if (pastaWeb && req.method === 'GET' && !req.url.startsWith('/api/')) return reply.sendFile('index.html');
+    return reply.code(404).send({ erro: 'Rota não encontrada.' });
+  });
 
   rotasAuth(fastify, { auth, sessoes });
   rotasUsuarios(fastify, usuarios);
