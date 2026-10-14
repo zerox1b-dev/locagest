@@ -19,6 +19,24 @@ rmSync(release, { recursive: true, force: true });
 mkdirSync(preparo, { recursive: true });
 cpSync(resolve(aqui, 'dist'), resolve(preparo, 'dist'), { recursive: true });
 cpSync(resolve(aqui, 'build'), resolve(preparo, 'build'), { recursive: true });
+
+// O termo de licença (build/licenca.txt) vira RTF com acentos escapados: é o formato que a tela do
+// instalador mostra sem erro de acentuação.
+const termo = readFileSync(resolve(aqui, 'build/licenca.txt'), 'utf8');
+const rtf = [...termo.replace(/\r\n/g, '\n')]
+  .map((c) => {
+    const BARRA = String.fromCharCode(92);
+    if (c === '\n') return `${BARRA}par\n`;
+    if (c === BARRA || c === '{' || c === '}') return BARRA + c;
+    const cod = c.codePointAt(0);
+    return cod > 126 ? `${BARRA}u${cod}?` : c;
+  })
+  .join('');
+const B = String.fromCharCode(92);
+writeFileSync(
+  resolve(preparo, 'build/licenca.rtf'),
+  `{${B}rtf1${B}ansi${B}ansicpg1252${B}deff0{${B}fonttbl{${B}f0${B}fswiss Arial;}}${B}f0${B}fs20 ${rtf}}`,
+);
 writeFileSync(
   resolve(preparo, 'package.json'),
   JSON.stringify(
@@ -54,7 +72,8 @@ await build({
     npmRebuild: false, // argon2 e better-sqlite3 usam N-API: os binários prontos servem no Electron
     nsis: {
       oneClick: false,
-      allowToChangeInstallationDirectory: false,
+      allowToChangeInstallationDirectory: true,
+      license: resolve(preparo, 'build/licenca.rtf'),
       language: '1046',
       include: resolve(preparo, 'build/instalador.nsh'),
       perMachine: false,
