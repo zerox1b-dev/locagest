@@ -85,7 +85,8 @@ await build({
       language: '1046',
       include: resolve(preparo, 'build/instalador.nsh'),
       perMachine: false,
-      deleteAppDataOnUninstall: false, // desinstalar nunca apaga os cadastros
+      // Desinstalar apaga tamb√©m %APPDATA%ocagest (cadastros e banco). atualizar por cima n„£o apaga nada.
+      deleteappdataonuninstall: true,
       artifactName: 'LocaGest-Setup-${version}.exe',
     },
   },
