@@ -1,0 +1,31 @@
+TERMO DE LICENÇA DE USO DO SOFTWARE LOCAGEST
+NIDUS SOLUÇÕES DIGITAIS LTDA
+
+Leia com atenção antes de instalar. Ao clicar em "Eu concordo", você declara que leu e aceita este termo. Se não concordar, clique em "Cancelar": a instalação não será feita.
+
+1. Titular e propriedade
+O LocaGest (o "Programa") pertence à NIDUS SOLUÇÕES DIGITAIS LTDA, CNPJ 57.581.208/0001-69, com sede na Avenida Paulista, 1106, sala 01, 16º andar, Bela Vista, São Paulo/SP, CEP 01.310-914 (o "Titular"). O Programa, incluindo código, telas, textos, modelos, marcas e documentação, é software de propriedade fechada e pertence exclusivamente ao Titular. Este termo não transfere a você nenhum direito de propriedade, apenas uma licença de uso.
+
+2. Licença de uso
+O Titular concede a você uma licença limitada, não exclusiva, intransferível e revogável para instalar e usar o Programa, nos computadores e para as finalidades acordadas com o Titular.
+
+3. O que não é permitido
+Sem autorização prévia e por escrito do Titular, é proibido:
+a) copiar, distribuir, publicar, vender, alugar ou compartilhar o Programa ou o instalador com terceiros;
+b) ceder, sublicenciar ou transferir esta licença;
+c) modificar, adaptar, traduzir ou criar obras derivadas do Programa;
+d) descompilar, desmontar, fazer engenharia reversa ou tentar obter o código-fonte;
+e) remover avisos de propriedade, nome ou marca do Programa;
+f) usar o Programa para fins ilegais ou que violem direitos de terceiros.
+
+4. Seus dados
+Os cadastros e documentos criados no Programa pertencem a você e ficam armazenados no seu próprio computador. Você é responsável pelas informações que registra, pelo uso adequado de dados pessoais de seus clientes (Lei Geral de Proteção de Dados) e pela guarda de cópias de segurança.
+
+5. Garantia e responsabilidade
+O Programa é fornecido "como está". O Titular se esforça para entregar um sistema confiável, mas não garante que ele funcione sem interrupções ou erros. Na extensão permitida pela lei, o Titular não responde por perdas indiretas, lucros cessantes ou perda de dados decorrentes do uso do Programa.
+
+6. Encerramento
+Esta licença termina automaticamente se você descumprir qualquer item deste termo. Ao término, você deve deixar de usar o Programa e remover as cópias instaladas.
+
+7. Disposições gerais
+Este termo é regido pelas leis do Brasil. Fica eleito o foro da Comarca de São Paulo/SP para resolver eventuais divergências. O Titular pode atualizar o Programa e este termo, comunicando as mudanças relevantes.
