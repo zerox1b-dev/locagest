@@ -12,6 +12,12 @@ const preparo = resolve(aqui, 'preparo');
 const release = resolve(aqui, 'release');
 const pkg = JSON.parse(readFileSync(resolve(aqui, 'package.json'), 'utf8'));
 
+// Cada alteração commitada é uma nova versão: maior.menor vêm do package.json (0.1) e o último número é a
+// quantidade de commits. Assim o instalador sempre sobe de número e o Windows trata como atualização.
+const compilacao = execSync('git rev-list --count HEAD', { cwd: aqui, encoding: 'utf8' }).trim();
+const versao = `${pkg.version.split('.').slice(0, 2).join('.')}.${compilacao}`;
+console.log(`Versão do instalador: ${versao}`);
+
 execSync('node scripts/build.mjs', { cwd: aqui, stdio: 'inherit' });
 
 rmSync(preparo, { recursive: true, force: true });
@@ -43,9 +49,10 @@ writeFileSync(
     {
       name: 'locagest',
       productName: 'LocaGest',
-      version: pkg.version,
+    copyright: 'Copyright (c) NIDUS SOLUÇÕES DIGITAIS LTDA. Todos os direitos reservados.',
+      version: versao,
       description: pkg.description,
-      author: 'LocaGest',
+      author: 'NIDUS SOLUÇÕES DIGITAIS LTDA',
       main: 'dist/main.mjs',
       type: 'module',
       dependencies: pkg.dependencies,
@@ -65,6 +72,7 @@ await build({
   config: {
     appId: 'br.com.locagest.desktop',
     productName: 'LocaGest',
+    copyright: 'Copyright (c) NIDUS SOLUÇÕES DIGITAIS LTDA. Todos os direitos reservados.',
     electronVersion: pkg.devDependencies.electron.replace(/^[^\d]*/, ''),
     directories: { output: release, buildResources: resolve(preparo, 'build') },
     win: { icon: 'icone.png', target: [{ target: 'nsis', arch: ['x64'] }] },

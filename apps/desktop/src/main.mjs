@@ -44,6 +44,7 @@ async function iniciarApi() {
   process.env.DATA_DIR = join(app.getPath('userData'), 'dados');
   process.env.WEB_DIR = join(import.meta.dirname, 'web');
   process.env.MIGRATIONS_DIR = join(import.meta.dirname, 'drizzle');
+  process.env.APP_VERSION = app.getVersion();
   process.env.ADMIN_INICIAL_ARQUIVO = join(app.getPath('userData'), 'admin-inicial.txt');
   // Se o sistema criar o administrador padrão (sem login escolhido na instalação), a senha provisória só
   // sai no terminal; aqui ela é capturada para ser mostrada ao usuário.

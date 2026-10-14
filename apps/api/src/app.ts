@@ -50,7 +50,10 @@ declare module 'fastify' {
 }
 
 // A aparência é pública: a tela de login também usa a cor e a fonte escolhidas.
-const ROTAS_PUBLICAS = new Set(['POST /api/auth/login', 'GET /api/aparencia']);
+const ROTAS_PUBLICAS = new Set(['POST /api/auth/login', 'GET /api/aparencia', 'GET /api/versao']);
+
+/** Empresa que desenvolve o sistema, mostrada na tela junto da versão. */
+export const EMPRESA_DESENVOLVEDORA = 'NIDUS Soluções Digitais';
 // Com troca de senha pendente, só estas rotas funcionam.
 const ROTAS_COM_TROCA_PENDENTE = new Set([
   'GET /api/auth/me',
@@ -80,6 +83,8 @@ export function criarApp(
     relogio?: Relogio;
     /** Front já compilado (`apps/web/dist`). Quando informado, a API também serve a interface (modo desktop/produção). */
     pastaWeb?: string;
+    /** Versão do sistema exibida na tela. */
+    versao?: string;
   },
 ): App {
   const fastify = Fastify({ logger: false });
@@ -121,6 +126,8 @@ export function criarApp(
     console.error('Erro não tratado na API:', erro);
     return reply.code(500).send({ erro: 'Erro interno. Tente novamente.' });
   });
+
+  fastify.get('/api/versao', async () => ({ versao: opcoes.versao ?? 'dev', empresa: EMPRESA_DESENVOLVEDORA }));
 
   const pastaWeb = opcoes.pastaWeb;
   if (pastaWeb) fastify.register(fastifyStatic, { root: pastaWeb, wildcard: false });

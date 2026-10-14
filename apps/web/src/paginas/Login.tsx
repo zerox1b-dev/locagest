@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Campo } from '@/componentes/Campo';
+import { RodapeVersao } from '@/componentes/RodapeVersao';
 import { ApiError } from '@/lib/api';
 import { useSessao } from '@/lib/sessao';
 
@@ -80,6 +81,7 @@ export function Login() {
             </form>
           </CardContent>
         </Card>
+        <RodapeVersao className="mt-6 text-center" />
       </div>
     </main>
   );

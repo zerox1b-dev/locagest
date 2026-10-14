@@ -472,3 +472,14 @@ Implementado na etapa 7 (`modulos/avisos`).
 - Integração: disponibilidade (casos de borda), reserva de 7 dias ao aprovar o orçamento (e liberação ao vencer), fluxo
   orçamento → contrato → alocação, versões de PDF gerado e assinado.
 - Dados de teste **fictícios** (CPF/CNPJ de geradores públicos de teste).
+
+## Versão do sistema
+
+- A versão aparece na tela de login e no rodapé do menu lateral ("LocaGest versão X", "Desenvolvido por
+  NIDUS Soluções Digitais"), vinda de `GET /api/versao` (pública).
+- No instalador desktop a versão é `maior.menor.compilação`: `maior.menor` vem de
+  `apps/desktop/package.json` (hoje 0.1) e `compilação` é a quantidade de commits (`git rev-list --count HEAD`).
+  Cada alteração commitada gera, portanto, uma versão nova, e o Windows trata o instalador como atualização.
+  Para mudar o `maior.menor`, edite a versão do `apps/desktop/package.json`.
+- Fora do desktop (`pnpm dev`) a versão mostrada é a do `package.json` da raiz com o sufixo `-dev`;
+  a variável `APP_VERSION` sobrescreve.

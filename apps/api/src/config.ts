@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
@@ -15,6 +15,8 @@ const envSchema = z.object({
   ANEXO_MAX_MB: z.coerce.number().positive().max(200).default(15),
   /** Pasta do front compilado; vazio = usa `apps/web/dist` se existir. */
   WEB_DIR: z.string().optional(),
+  /** Versão exibida no sistema; o app desktop informa a do instalador. Vazio = versão do package.json da raiz. */
+  APP_VERSION: z.string().optional(),
 });
 
 export interface Config {
@@ -27,6 +29,8 @@ export interface Config {
   anexoMaxBytes: number;
   /** Front compilado servido pela API, ou indefinido (front roda à parte, no Vite). */
   pastaWeb?: string;
+  /** Versão do sistema mostrada na tela. */
+  versao: string;
 }
 
 export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -40,6 +44,7 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     sessaoHoras: e.SESSION_HOURS,
     anexoMaxBytes: Math.floor(e.ANEXO_MAX_MB * 1024 * 1024),
     pastaWeb: pastaDoFront(e.WEB_DIR),
+    versao: e.APP_VERSION?.trim() || versaoDoPacote(),
   };
 }
 
@@ -58,4 +63,13 @@ function pastaDoFront(informada?: string): string | undefined {
     ? isAbsolute(informada) ? resolve(informada) : resolve(PASTA_DA_API, informada)
     : resolve(PASTA_DA_API, '../web/dist');
   return existsSync(resolve(pasta, 'index.html')) ? pasta : undefined;
+}
+
+function versaoDoPacote(): string {
+  try {
+    const pacote = JSON.parse(readFileSync(resolve(PASTA_DA_API, '../../package.json'), 'utf8')) as { version?: string };
+    return pacote.version ? `${pacote.version}-dev` : 'dev';
+  } catch {
+    return 'dev';
+  }
 }

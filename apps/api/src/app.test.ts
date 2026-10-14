@@ -175,3 +175,14 @@ describe('usuários', () => {
     expect((await entrar('maria', 'outraprovisoria')).json().usuario.trocarSenha).toBe(true);
   });
 });
+
+describe('versão do sistema', () => {
+  it('informa versão e empresa sem exigir login', async () => {
+    const { db } = abrirBanco(':memory:');
+    aplicarMigrations(db);
+    const comVersao = criarApp(db, { sessaoHoras: 1 }, { armazenamento: new ArmazenamentoEmMemoria(), gerador: new GeradorPdfFalso(), versao: '0.1.42' });
+    const res = await comVersao.fastify.inject({ method: 'GET', url: '/api/versao' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ versao: '0.1.42', empresa: 'NIDUS Soluções Digitais' });
+  });
+});

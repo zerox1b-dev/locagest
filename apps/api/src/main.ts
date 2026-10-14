@@ -24,6 +24,7 @@ const { fastify, usuariosRepo, avisos } = criarApp(db, config, {
   armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`),
   gerador,
   pastaWeb: config.pastaWeb,
+  versao: config.versao,
 });
 
 // Desktop: o administrador pode ter sido escolhido durante a instalação (arquivo apagado logo após o uso).

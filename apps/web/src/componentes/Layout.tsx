@@ -20,6 +20,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
+import { RodapeVersao } from '@/componentes/RodapeVersao';
 import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
 import { escolherModo, useModo } from '@/lib/modo';
 import { useSessao } from '@/lib/sessao';
@@ -159,9 +160,10 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <RodapeVersao className={cn('px-4 pb-2 md:mt-auto', recolhido && 'md:sr-only')} />
         <div
           className={cn(
-            'flex items-center gap-2 border-t border-sidebar-border px-4 py-3 md:mt-auto',
+            'flex items-center gap-2 border-t border-sidebar-border px-4 py-3',
             recolhido && 'md:flex-col md:px-0',
           )}
         >
