@@ -475,7 +475,7 @@ Implementado na etapa 7 (`modulos/avisos`).
 
 ## Versão do sistema
 
-- A versão aparece na tela de login e no rodapé do menu lateral ("LocaGest versão X", "Desenvolvido por
+- A versão aparece na tela de login e no rodapé de todas as telas ("LocaGest versão X", "Desenvolvido por
   NIDUS Soluções Digitais"), vinda de `GET /api/versao` (pública).
 - No instalador desktop a versão é `maior.menor.compilação`: `maior.menor` vem de
   `apps/desktop/package.json` (hoje 0.1) e `compilação` é a quantidade de commits (`git rev-list --count HEAD`).

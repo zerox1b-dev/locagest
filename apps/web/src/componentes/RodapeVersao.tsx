@@ -7,8 +7,8 @@ interface Versao {
   empresa: string;
 }
 
-/** Versão do sistema e quem o desenvolveu; fica na tela de login e no menu lateral. */
-export function RodapeVersao({ className }: { className?: string }) {
+/** Versão do sistema e quem o desenvolveu; fica no rodapé de todas as telas e na tela de login. */
+export function RodapeVersao({ className, linhaUnica }: { className?: string; linhaUnica?: boolean }) {
   const { data } = useQuery({
     queryKey: ['versao'],
     queryFn: () => api<Versao>('/versao'),
@@ -19,7 +19,7 @@ export function RodapeVersao({ className }: { className?: string }) {
   return (
     <p className={cn('text-xs leading-snug text-muted-foreground', className)}>
       <span className="font-medium">LocaGest versão {data.versao}</span>
-      <br />
+      {linhaUnica ? ' · ' : <br />}
       Desenvolvido por {data.empresa}
     </p>
   );

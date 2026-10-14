@@ -160,10 +160,9 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <RodapeVersao className={cn('px-4 pb-2 md:mt-auto', recolhido && 'md:sr-only')} />
         <div
           className={cn(
-            'flex items-center gap-2 border-t border-sidebar-border px-4 py-3',
+            'flex items-center gap-2 border-t border-sidebar-border px-4 py-3 md:mt-auto',
             recolhido && 'md:flex-col md:px-0',
           )}
         >
@@ -196,6 +195,9 @@ export function Layout() {
         <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
           <Outlet />
         </main>
+        <footer className="border-t px-4 py-3 md:px-8">
+          <RodapeVersao linhaUnica className="text-center" />
+        </footer>
       </div>
       <AjudaDeAtalhos aberta={ajuda} aoMudar={setAjuda} atalhos={atalhos} />
     </div>
