@@ -7,7 +7,7 @@ import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
 import { garantirModeloPadrao } from './modulos/modelos-contrato/modelo-padrao';
 import { iniciarAgendadorDeAvisos } from './modulos/avisos/agendador';
-import { criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './seed';
+import { criarAdminInformado, criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './seed';
 
 carregarArquivoEnv();
 const config = carregarConfig();
@@ -25,6 +25,11 @@ const { fastify, usuariosRepo, avisos } = criarApp(db, config, {
   gerador,
   pastaWeb: config.pastaWeb,
 });
+
+// Desktop: o administrador pode ter sido escolhido durante a instalação (arquivo apagado logo após o uso).
+const arquivoAdmin = process.env.ADMIN_INICIAL_ARQUIVO;
+const adminInformado = arquivoAdmin ? await criarAdminInformado(usuariosRepo, arquivoAdmin) : false;
+if (adminInformado) console.log('Administrador criado com o login e a senha informados na instalação.');
 
 const senhaInicial = await criarAdminPadrao(usuariosRepo);
 if (senhaInicial) {

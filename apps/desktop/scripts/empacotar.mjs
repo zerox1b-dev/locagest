@@ -53,7 +53,10 @@ await build({
     files: ['dist/**', 'node_modules/**', 'package.json', '!**/*.map'],
     npmRebuild: false, // argon2 e better-sqlite3 usam N-API: os binários prontos servem no Electron
     nsis: {
-      oneClick: true,
+      oneClick: false,
+      allowToChangeInstallationDirectory: false,
+      language: '1046',
+      include: resolve(preparo, 'build/instalador.nsh'),
       perMachine: false,
       deleteAppDataOnUninstall: false, // desinstalar nunca apaga os cadastros
       artifactName: 'LocaGest-Setup-${version}.exe',

@@ -44,10 +44,21 @@ async function iniciarApi() {
   process.env.DATA_DIR = join(app.getPath('userData'), 'dados');
   process.env.WEB_DIR = join(import.meta.dirname, 'web');
   process.env.MIGRATIONS_DIR = join(import.meta.dirname, 'drizzle');
+  process.env.ADMIN_INICIAL_ARQUIVO = join(app.getPath('userData'), 'admin-inicial.txt');
+  // Se o sistema criar o administrador padrão (sem login escolhido na instalação), a senha provisória só
+  // sai no terminal; aqui ela é capturada para ser mostrada ao usuário.
+  let senhaProvisoria;
+  const logOriginal = console.log;
+  console.log = (...partes) => {
+    const achada = String(partes[0]).match(/senha provisória: (S+)/);
+    if (achada) senhaProvisoria = achada[1];
+    logOriginal(...partes);
+  };
   await import(pathToFileURL(join(import.meta.dirname, 'api.mjs')).href);
+  console.log = logOriginal;
   const url = `http://${HOST}:${porta}`;
   await esperarApi(url);
-  return url;
+  return { url, senhaProvisoria };
 }
 
 function abrirJanela(url) {
@@ -80,7 +91,20 @@ app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {
   try {
-    abrirJanela(await iniciarApi());
+    const { url, senhaProvisoria } = await iniciarApi();
+    abrirJanela(url);
+    if (senhaProvisoria) {
+      dialog.showMessageBox(janela, {
+        type: 'info',
+        title: 'LocaGest',
+        message: 'Primeiro acesso',
+        detail: `Entre com o login admin e a senha provisória abaixo. O sistema vai pedir para você trocá-la.
+
+${senhaProvisoria}
+
+Anote agora: ela não será mostrada de novo.`,
+      });
+    }
   } catch (erro) {
     dialog.showErrorBox('LocaGest', `Não foi possível iniciar o sistema.\n\n${erro?.message ?? erro}`);
     app.quit();
