@@ -225,7 +225,7 @@ revisto).
 
 | Tema | Decisão |
 | --- | --- |
-| Plataforma | **Só web** (React). Sem desktop/Electron. Se o cliente decidir instalar no Windows: serviço do Windows + navegador |
+| Plataforma | **Web (React + API Node) e desktop instalável para Windows (Electron)**, na branch `desktop`; servidor na rede interna + navegador continua possível |
 | Escala | Hoje 1 usuário (administrador), mas tudo é projetado para crescer (multiusuário, mais dados, outro banco) |
 | PDF | Chromium (Playwright): precisa ficar idêntico à tela |
 | Rede | Uso interno, sem preocupação com domínio ou exposição pública |

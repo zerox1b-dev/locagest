@@ -55,8 +55,9 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 
 ## Plataforma e escala
 
-- **Só web.** Sem Electron nem versão desktop. Windows (serviço + navegador) só se o cliente
-  decidir; até lá, nada específico de Windows no código.
+- **Web + desktop (Electron).** O sistema continua web; a versão desktop instalável para Windows
+  (Electron) é desenvolvida na branch `desktop`, reaproveitando front e API sem duplicar código.
+  Código específico de desktop fica isolado em `apps/desktop`.
 - PDF de orçamento e contrato via **Chromium (Playwright)**, para ficar igual à tela.
 - Hoje há 1 usuário, mas **sempre projetar pensando em escala**: API sem estado em memória,
   listagens paginadas com índices, transação única para operações de estoque, arquivos atrás

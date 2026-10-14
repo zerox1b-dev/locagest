@@ -49,10 +49,26 @@ vencido). Fontes e bibliotecas são instaladas no projeto (nada carregado de CDN
 dona do `.db`; o front só fala com ela por HTTP. Em rede interna basta um computador da empresa
 rodar a API e os demais abrirem o endereço no navegador.
 
-**Plataforma: só web.** Não haverá versão desktop nem Electron. O desenvolvimento e a
-homologação são todos web. **Se e quando o cliente decidir** instalar no Windows, o caminho é
-**serviço do Windows + navegador**: a API sobe sozinha quando o computador liga e o pessoal
-acessa pelo navegador. Nada disso entra no código antes dessa decisão.
+**Plataforma: web + desktop (Electron).** O sistema continua web (React + API Node) e passa a
+ter também uma versão **desktop instalável para Windows** (um `.exe`: o usuário instala, abre e
+já roda tudo no próprio computador). O desenvolvimento acontece na branch `desktop`.
+
+Como funciona o desktop:
+
+- O **Electron** abre uma janela e, ao iniciar, sobe a mesma API Node dentro do aplicativo, em
+  `127.0.0.1` e porta livre. Não existe segunda base de código: o front e a API são os mesmos,
+  e o código específico fica isolado em `apps/desktop`.
+- Em produção a **API serve o front já compilado** (`apps/web/dist`) na mesma porta; em
+  desenvolvimento o front continua no Vite.
+- Os dados ficam na pasta do usuário (`%APPDATA%\LocaGest`, via `DATA_DIR`), fora da pasta de
+  instalação, para atualizar o programa sem perder cadastros.
+- Módulos nativos (`better-sqlite3`, `argon2`) são recompilados para a versão do Electron no
+  empacotamento. O Chromium dos PDFs segue a regra atual (baixa sozinho; usa Edge/Chrome enquanto
+  baixa) ou pode usar o do próprio Electron.
+- Instalador gerado com `electron-builder`. Sem certificado de assinatura o Windows mostra o aviso
+  "editor desconhecido"; a compra do certificado é decisão do cliente.
+- Limite: cada instalação tem o próprio banco. Vários computadores no mesmo banco continuam sendo
+  o modo servidor na rede interna (API em um computador, os demais no navegador).
 
 **Caminho para Postgres/Supabase**: a regra de negócio fica em serviços que usam repositórios;
 trocar o driver do Drizzle e rodar as migrations no Postgres. Evitar recursos exclusivos do SQLite.
