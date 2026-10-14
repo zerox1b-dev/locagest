@@ -1,0 +1,62 @@
+// Gera o instalador do Windows (apps/desktop/release/LocaGest-Setup-<versão>.exe).
+// Monta uma pasta de preparo só com o necessário (código empacotado + módulos nativos instalados
+// de forma plana com npm), porque o electron-builder não lida bem com o node_modules do pnpm.
+import { build } from 'electron-builder';
+import { execSync } from 'node:child_process';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const preparo = resolve(aqui, 'preparo');
+const release = resolve(aqui, 'release');
+const pkg = JSON.parse(readFileSync(resolve(aqui, 'package.json'), 'utf8'));
+
+execSync('node scripts/build.mjs', { cwd: aqui, stdio: 'inherit' });
+
+rmSync(preparo, { recursive: true, force: true });
+rmSync(release, { recursive: true, force: true });
+mkdirSync(preparo, { recursive: true });
+cpSync(resolve(aqui, 'dist'), resolve(preparo, 'dist'), { recursive: true });
+writeFileSync(
+  resolve(preparo, 'package.json'),
+  JSON.stringify(
+    {
+      name: 'locagest',
+      productName: 'LocaGest',
+      version: pkg.version,
+      description: pkg.description,
+      author: 'LocaGest',
+      main: 'dist/main.mjs',
+      type: 'module',
+      dependencies: pkg.dependencies,
+    },
+    null,
+    2,
+  ),
+);
+
+console.log('Instalando dependências do aplicativo...');
+execSync('npm install --omit=dev --no-audit --no-fund', { cwd: preparo, stdio: 'inherit' });
+
+console.log('Gerando o instalador...');
+await build({
+  projectDir: preparo,
+  publish: 'never',
+  config: {
+    appId: 'br.com.locagest.desktop',
+    productName: 'LocaGest',
+    electronVersion: pkg.devDependencies.electron.replace(/^[^\d]*/, ''),
+    directories: { output: release },
+    files: ['dist/**', 'node_modules/**', 'package.json', '!**/*.map'],
+    npmRebuild: false, // argon2 e better-sqlite3 usam N-API: os binários prontos servem no Electron
+    win: { target: [{ target: 'nsis', arch: ['x64'] }] },
+    nsis: {
+      oneClick: true,
+      perMachine: false,
+      deleteAppDataOnUninstall: false, // desinstalar nunca apaga os cadastros
+      artifactName: 'LocaGest-Setup-${version}.exe',
+    },
+  },
+});
+console.log('Pronto: apps/desktop/release');
