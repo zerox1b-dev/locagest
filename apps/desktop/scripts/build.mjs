@@ -32,4 +32,5 @@ await build({
 });
 
 cpSync(resolve(aqui, 'src/main.mjs'), resolve(dist, 'main.mjs'));
+cpSync(resolve(aqui, 'build/icone.png'), resolve(dist, 'icone.png'));
 console.log('Pronto: apps/desktop/dist');

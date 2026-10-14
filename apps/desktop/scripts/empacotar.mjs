@@ -18,6 +18,7 @@ rmSync(preparo, { recursive: true, force: true });
 rmSync(release, { recursive: true, force: true });
 mkdirSync(preparo, { recursive: true });
 cpSync(resolve(aqui, 'dist'), resolve(preparo, 'dist'), { recursive: true });
+cpSync(resolve(aqui, 'build'), resolve(preparo, 'build'), { recursive: true });
 writeFileSync(
   resolve(preparo, 'package.json'),
   JSON.stringify(
@@ -47,10 +48,10 @@ await build({
     appId: 'br.com.locagest.desktop',
     productName: 'LocaGest',
     electronVersion: pkg.devDependencies.electron.replace(/^[^\d]*/, ''),
-    directories: { output: release },
+    directories: { output: release, buildResources: resolve(preparo, 'build') },
+    win: { icon: 'icone.png', target: [{ target: 'nsis', arch: ['x64'] }] },
     files: ['dist/**', 'node_modules/**', 'package.json', '!**/*.map'],
     npmRebuild: false, // argon2 e better-sqlite3 usam N-API: os binários prontos servem no Electron
-    win: { target: [{ target: 'nsis', arch: ['x64'] }] },
     nsis: {
       oneClick: true,
       perMachine: false,

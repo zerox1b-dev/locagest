@@ -58,6 +58,7 @@ function abrirJanela(url) {
     minWidth: 1024,
     minHeight: 640,
     title: 'LocaGest',
+    icon: join(import.meta.dirname, 'icone.png'),
     show: false,
     autoHideMenuBar: true,
   });
