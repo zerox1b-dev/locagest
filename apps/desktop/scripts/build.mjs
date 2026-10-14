@@ -1,0 +1,35 @@
+// Gera apps/desktop/dist: a API empacotada em um arquivo só, o processo principal do Electron,
+// o front compilado (web) e as migrations. Módulos nativos e fontes ficam como dependências.
+import { build } from 'esbuild';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const raiz = resolve(aqui, '../..');
+const dist = resolve(aqui, 'dist');
+
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(dist, { recursive: true });
+
+console.log('Compilando o front...');
+execSync('pnpm --filter @locagest/web build', { cwd: raiz, stdio: 'inherit' });
+cpSync(resolve(raiz, 'apps/web/dist'), resolve(dist, 'web'), { recursive: true });
+cpSync(resolve(raiz, 'apps/api/drizzle'), resolve(dist, 'drizzle'), { recursive: true });
+
+console.log('Empacotando a API...');
+await build({
+  entryPoints: [resolve(raiz, 'apps/api/src/main.ts')],
+  outfile: resolve(dist, 'api.mjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  external: ['better-sqlite3', 'argon2', 'playwright-core', '@fontsource-variable/*'],
+  // Pacotes CommonJS empacotados em ESM precisam de require.
+  banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
+});
+
+cpSync(resolve(aqui, 'src/main.mjs'), resolve(dist, 'main.mjs'));
+console.log('Pronto: apps/desktop/dist');

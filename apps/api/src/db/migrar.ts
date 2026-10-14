@@ -3,7 +3,8 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { carregarArquivoEnv, carregarConfig } from '../config';
 import { abrirBanco, type Db } from './conexao';
 
-export const PASTA_MIGRATIONS = fileURLToPath(new URL('../../drizzle', import.meta.url));
+/** `MIGRATIONS_DIR` existe para o app empacotado (desktop), onde a pasta não fica ao lado do código-fonte. */
+export const PASTA_MIGRATIONS = process.env.MIGRATIONS_DIR ?? fileURLToPath(new URL('../../drizzle', import.meta.url));
 
 export function aplicarMigrations(db: Db): void {
   migrate(db, { migrationsFolder: PASTA_MIGRATIONS });
