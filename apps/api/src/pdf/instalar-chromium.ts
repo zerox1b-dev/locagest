@@ -17,6 +17,8 @@ export function instalarChromiumDoPlaywright(): Promise<void> {
     const filho = spawn(process.execPath, [cli, 'install', 'chromium'], {
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
+      // No app desktop, `process.execPath` é o Electron: sem isto ele abriria outra janela do sistema em vez de rodar a CLI.
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
     });
 
     let saida = '';

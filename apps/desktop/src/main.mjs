@@ -78,8 +78,20 @@ function abrirJanela(url) {
     autoHideMenuBar: true,
   });
   janela.once('ready-to-show', () => janela.show());
-  // Links externos abrem no navegador do sistema, nunca dentro do app.
+  // PDFs e anexos do próprio sistema (mesmo endereço) abrem numa janela do app, porque dependem do login desta
+  // janela; no navegador do sistema eles pediriam login e não abririam. Outros links vão para o navegador.
   janela.webContents.setWindowOpenHandler(({ url: destino }) => {
+    if (new URL(destino).origin === new URL(url).origin) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 1100,
+          height: 800,
+          autoHideMenuBar: true,
+          icon: join(import.meta.dirname, 'icone.png'),
+        },
+      };
+    }
     if (/^https?:/.test(destino)) shell.openExternal(destino);
     return { action: 'deny' };
   });
