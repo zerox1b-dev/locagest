@@ -1,0 +1,5 @@
+- Versão e empresa desenvolvedora no rodapé de todas as telas.
+- Instalador com termo de licença, escolha da pasta e resumo final antes de instalar.
+- Opção de usar o sistema sem login de usuário.
+- Aviso de atualização no instalador, com as novidades da versão.
+- Desinstalar remove também os dados do programa.

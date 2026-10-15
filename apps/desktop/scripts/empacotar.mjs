@@ -43,6 +43,22 @@ writeFileSync(
   resolve(preparo, 'build/licenca.rtf'),
   `{${B}rtf1${B}ansi${B}ansicpg1252${B}deff0{${B}fonttbl{${B}f0${B}fswiss Arial;}}${B}f0${B}fs20 ${rtf}}`,
 );
+// Novidades da versão (build/novidades.txt): o instalador mostra na tela de atualização. Vira uma constante do NSIS.
+const DOLAR = String.fromCharCode(36);
+const BARRA_INV = String.fromCharCode(92);
+const QUEBRA_NSIS = `${DOLAR}${BARRA_INV}r${DOLAR}${BARRA_INV}n`;
+const CR = String.fromCharCode(13);
+const LF = String.fromCharCode(10);
+const novidades = readFileSync(resolve(aqui, 'build/novidades.txt'), 'utf8').split(CR + LF).join(LF).trim();
+if (novidades.length > 900) throw new Error('build/novidades.txt passou de 900 caracteres: resuma (limite do texto do instalador).');
+const novidadesNsis = novidades
+  .split(DOLAR).join(DOLAR + DOLAR)
+  .split('"').join(DOLAR + BARRA_INV + '"')
+  .split(LF).join(QUEBRA_NSIS);
+// O BOM no começo faz o NSIS ler o arquivo como UTF-8 (acentos).
+// A constante vai para o começo da cópia do script do instalador em preparo (o original em build/ não muda).
+const scriptInstalador = readFileSync(resolve(aqui, 'build/instalador.nsh'), 'utf8').replace('﻿', '');
+writeFileSync(resolve(preparo, 'build/instalador.nsh'), '﻿!define NOVIDADES "' + novidadesNsis + '"' + LF + scriptInstalador);
 writeFileSync(
   resolve(preparo, 'package.json'),
   JSON.stringify(

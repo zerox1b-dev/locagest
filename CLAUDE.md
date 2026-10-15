@@ -20,6 +20,9 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   comparar com o `HEAD` local e trazer o que veio de lá (`git merge --ff-only FETCH_HEAD`, ou
   avisar o usuário se houver divergência ou alterações locais não commitadas). Só então começar.
   Ao terminar a sessão, commitar e dar push.
+- Desktop (branch `desktop`): ao mudar algo que o usuário percebe, atualizar `apps/desktop/build/novidades.txt`
+  (lista curta, até 900 caracteres, do que mudou desde o último instalador entregue ao cliente). O
+  instalador mostra esse texto na tela de atualização.
 - Nunca apagar `apps/api/data` (banco do usuário); testes manuais usam `DATA_DIR` e porta próprios.
 
 ## Produto
