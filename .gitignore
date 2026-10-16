@@ -31,3 +31,8 @@ Thumbs.db
 .idea/
 preparo/
 release/
+
+# segredo das licencas
+.chave-privada.txt
+.wrangler/
+.dev.vars

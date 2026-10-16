@@ -1,0 +1,25 @@
+{
+  "name": "@locagest/licencas",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Servidor de licenças do LocaGest (Cloudflare Worker + D1)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "migrar:local": "wrangler d1 migrations apply locagest-licencas --local",
+    "migrar:remoto": "wrangler d1 migrations apply locagest-licencas --remote",
+    "chaves:par": "node scripts/par-de-chaves.mjs",
+    "chave:gerar": "node scripts/gerar-chave.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3",
+    "wrangler": "^4.0.0"
+  }
+}
