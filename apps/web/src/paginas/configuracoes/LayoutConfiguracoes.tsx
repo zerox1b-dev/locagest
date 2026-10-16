@@ -1,4 +1,4 @@
-import { Building2, History, KeyRound, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { Building2, Download, History, KeyRound, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { ponteDesktop } from '@/lib/desktop';
 import { cn } from '@/lib/utils';
@@ -9,6 +9,7 @@ const ABAS: { para: string; rotulo: string; icone: LucideIcon; soDesktop?: boole
   { para: 'padroes', rotulo: 'Padrões do sistema', icone: SlidersHorizontal },
   { para: 'email', rotulo: 'E-mail de recuperação', icone: Mail },
   { para: 'licenca', rotulo: 'Licença', icone: KeyRound, soDesktop: true },
+  { para: 'atualizacao', rotulo: 'Atualização', icone: Download, soDesktop: true },
   { para: 'auditoria', rotulo: 'Auditoria', icone: History },
 ];
 

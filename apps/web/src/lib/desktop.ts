@@ -11,7 +11,31 @@ export interface InfoLicenca {
   chave?: string | null;
 }
 
+export type SituacaoAtualizacao = 'indisponivel' | 'atualizado' | 'verificando' | 'disponivel' | 'baixando' | 'pronta' | 'erro';
+
+export interface EstadoAtualizacao {
+  estado: SituacaoAtualizacao;
+  versaoAtual: string;
+  versaoNova: string | null;
+  /** Texto das novidades da versão nova (uma por linha). */
+  novidades: string | null;
+  /** 0 a 100, durante o download. */
+  progresso: number;
+  erro: string | null;
+  /** Última verificação concluída (ISO 8601). */
+  verificadoEm: string | null;
+}
+
 export interface PonteDesktop {
+  atualizacao: {
+    estado(): Promise<EstadoAtualizacao | null>;
+    verificar(): Promise<EstadoAtualizacao | null>;
+    baixar(): Promise<EstadoAtualizacao | null>;
+    /** Fecha o sistema, instala a versão baixada e abre de novo. */
+    instalar(): Promise<boolean>;
+    /** Avisa a cada mudança de estado; devolve a função que cancela. */
+    aoMudar(funcao: (estado: EstadoAtualizacao) => void): () => void;
+  };
   licenca: {
     info(): Promise<InfoLicenca>;
     /** Libera a vaga no servidor de licenças; com sucesso, o app reinicia e pede a chave de novo. */

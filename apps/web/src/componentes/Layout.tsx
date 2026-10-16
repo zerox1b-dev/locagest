@@ -20,6 +20,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
+import { AvisoAtualizacao } from '@/componentes/AvisoAtualizacao';
 import { RodapeVersao } from '@/componentes/RodapeVersao';
 import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
 import { escolherModo, useModo } from '@/lib/modo';
@@ -193,6 +194,7 @@ export function Layout() {
           </Button>
         </header>
         <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
+          <AvisoAtualizacao />
           <Outlet />
         </main>
         <footer className="border-t px-4 py-3 md:px-8">

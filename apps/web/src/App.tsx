@@ -4,6 +4,7 @@ import { Layout } from '@/componentes/Layout';
 import { useSessao } from '@/lib/sessao';
 import { useTemaDoSistema } from '@/lib/tema';
 import { Aparencia } from '@/paginas/configuracoes/Aparencia';
+import { Atualizacao } from '@/paginas/configuracoes/Atualizacao';
 import { Auditoria } from '@/paginas/configuracoes/Auditoria';
 import { EmailRecuperacao } from '@/paginas/configuracoes/EmailRecuperacao';
 import { Empresa } from '@/paginas/configuracoes/Empresa';
@@ -88,6 +89,7 @@ export function App() {
             <Route path="padroes" element={<Padroes />} />
             <Route path="email" element={<EmailRecuperacao />} />
             <Route path="licenca" element={<Licenca />} />
+            <Route path="atualizacao" element={<Atualizacao />} />
             <Route path="auditoria" element={<Auditoria />} />
           </Route>
         )}
