@@ -1,4 +1,4 @@
-import { Building2, History, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { Building2, History, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
@@ -6,6 +6,7 @@ const ABAS: { para: string; rotulo: string; icone: LucideIcon }[] = [
   { para: 'empresa', rotulo: 'Empresa', icone: Building2 },
   { para: 'aparencia', rotulo: 'Aparência', icone: Palette },
   { para: 'padroes', rotulo: 'Padrões do sistema', icone: SlidersHorizontal },
+  { para: 'email', rotulo: 'E-mail de recuperação', icone: Mail },
   { para: 'auditoria', rotulo: 'Auditoria', icone: History },
 ];
 

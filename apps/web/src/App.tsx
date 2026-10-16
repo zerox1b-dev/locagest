@@ -5,11 +5,13 @@ import { useSessao } from '@/lib/sessao';
 import { useTemaDoSistema } from '@/lib/tema';
 import { Aparencia } from '@/paginas/configuracoes/Aparencia';
 import { Auditoria } from '@/paginas/configuracoes/Auditoria';
+import { EmailRecuperacao } from '@/paginas/configuracoes/EmailRecuperacao';
 import { Empresa } from '@/paginas/configuracoes/Empresa';
 import { LayoutConfiguracoes } from '@/paginas/configuracoes/LayoutConfiguracoes';
 import { Padroes } from '@/paginas/configuracoes/Padroes';
 import { Inicio } from '@/paginas/Inicio';
 import { Login } from '@/paginas/Login';
+import { RecuperarSenha } from '@/paginas/RecuperarSenha';
 import { TrocarSenha } from '@/paginas/TrocarSenha';
 import { EditorModelo } from '@/paginas/modelos-contrato/EditorModelo';
 import { ListaModelos } from '@/paginas/modelos-contrato/ListaModelos';
@@ -37,6 +39,7 @@ export function App() {
     return (
       <Routes>
         <Route path="/entrar" element={<Login />} />
+        <Route path="/recuperar-senha" element={<RecuperarSenha />} />
         <Route path="*" element={<Navigate to="/entrar" replace />} />
       </Routes>
     );
@@ -82,6 +85,7 @@ export function App() {
             <Route path="empresa" element={<Empresa />} />
             <Route path="aparencia" element={<Aparencia />} />
             <Route path="padroes" element={<Padroes />} />
+            <Route path="email" element={<EmailRecuperacao />} />
             <Route path="auditoria" element={<Auditoria />} />
           </Route>
         )}

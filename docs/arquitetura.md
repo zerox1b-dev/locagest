@@ -487,10 +487,18 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   - Sem vaga: responde 409 com a lista dos computadores; o usuário escolhe qual remover e o app repete o pedido com `substituir`.
     A troca (apagar + inserir) é uma única transação, e o INSERT só ocorre se ainda houver vaga, então ativações simultâneas não passam do limite.
 - **Uso:** o token fica em `%APPDATA%LocaGestlicenca.json`. A cada abertura o app só confere a assinatura (chave pública embutida) e se o token é deste computador, sem internet.
+- **E-mail do administrador e recuperação de senha:** o instalador exige login, senha e **e-mail** do administrador (não existe mais "sem login").
+  Na primeira ativação da chave, o e-mail é enviado ao servidor e **vincula-se à chave** (as ativações seguintes não o alteram; `licencas.email`).
+  "Esqueci a senha" (tela de login, só no desktop ativado): o app usa o token da licença para pedir um código de 6 dígitos ao Worker, que o envia por e-mail
+  (Resend) ao e-mail vinculado; com o código certo, a API redefine a senha do administrador principal e encerra as sessões dele.
+  Códigos valem 15 minutos, uso único, 5 tentativas cada e no máximo 5 pedidos por hora por licença; só o hash do código fica no banco (`codigos`).
+- **Trocar o e-mail** (Configurações > E-mail de recuperação): o código de confirmação vai para o endereço **novo**, a troca só vale depois de digitá-lo,
+  e o e-mail atual recebe um aviso. A cópia local fica em `usuarios.email` (administrador principal); a fonte da verdade é o servidor.
 - **Limites assumidos:** licença perpétua; remover um computador da lista não o desativa (ele nunca mais consulta o servidor); revogar a chave só impede novas ativações.
   É dissuasão contra o compartilhamento casual, não proteção contra quem altera o app.
 - **Segurança:** a chave privada de assinatura é segredo do Worker (`CHAVE_PRIVADA`) e fica fora do git; há limite de tentativas por IP contra adivinhação de chaves.
-- **Privacidade (LGPD):** o servidor só recebe o hash do computador, o nome dado a ele e o IP da requisição; nenhum dado de cliente ou de locação.
+- **Privacidade (LGPD):** o servidor recebe o hash do computador, o nome dado a ele, o IP da requisição e o **e-mail do administrador** (dado pessoal, necessário à recuperação de senha); nenhum dado de cliente ou de locação.
+  Segredos do Worker: `CHAVE_PRIVADA` e `RESEND_API_KEY`; o remetente (`EMAIL_REMETENTE`) precisa de domínio verificado no Resend.
 
 ## Versão do sistema
 

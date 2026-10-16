@@ -4,3 +4,4 @@
 - Desinstalar remove também os dados do programa.
 - Ativação por chave de licença no primeiro acesso, com limite de computadores por chave.
 - Instalador pede e-mail do administrador (recuperação de senha); o modo sem login foi removido.
+- Esqueci a senha: o código de recuperação chega por e-mail; o e-mail pode ser trocado em Configurações.

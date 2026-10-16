@@ -1,17 +1,21 @@
 import { loginSchema } from '@locagest/shared';
+import { useQuery } from '@tanstack/react-query';
 import { Loader2, Warehouse } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Campo } from '@/componentes/Campo';
 import { RodapeVersao } from '@/componentes/RodapeVersao';
-import { ApiError } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { useSessao } from '@/lib/sessao';
 
 export function Login() {
   const { entrar } = useSessao();
+  // O link "Esqueci a senha" só aparece onde há como recuperar (aplicativo instalado e ativado).
+  const recuperacao = useQuery({ queryKey: ['recuperacao-disponivel'], queryFn: () => api<{ disponivel: boolean }>('/auth/recuperacao') });
   const [login, setLogin] = useState('');
   const [senha, setSenha] = useState('');
   const [campos, setCampos] = useState<Record<string, string>>({});
@@ -79,6 +83,13 @@ export function Login() {
                 </Button>
               </FieldGroup>
             </form>
+            {recuperacao.data?.disponivel && (
+              <p className="mt-4 text-center text-sm">
+                <Link to="/recuperar-senha" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  Esqueci a senha
+                </Link>
+              </p>
+            )}
           </CardContent>
         </Card>
         <RodapeVersao className="mt-6 text-center" />
