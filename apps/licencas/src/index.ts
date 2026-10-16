@@ -272,8 +272,17 @@ async function emailConfirmar(corpo: Record<string, unknown>, env: Env): Promise
   return json({ email: r });
 }
 
+/** Libera a vaga deste computador (botão "Desativar" do app). Vale o token assinado; repetir o pedido não dá erro. */
+async function desativar(corpo: Record<string, unknown>, env: Env): Promise<Response> {
+  const dados = typeof corpo.token === 'string' && corpo.token.length < 2000 ? await verificarToken(corpo.token, env.CHAVE_PUBLICA) : null;
+  if (!dados) return erro(403, 'TOKEN_INVALIDO', 'Esta instalação não está ativada.');
+  await env.DB.prepare('DELETE FROM ativacoes WHERE licenca_id = ?1 AND maquina = ?2').bind(dados.lic, dados.maq).run();
+  return json({ ok: true });
+}
+
 const ROTAS: Record<string, (corpo: Record<string, unknown>, env: Env) => Promise<Response>> = {
   '/ativar': ativar,
+  '/desativar': desativar,
   '/recuperar/solicitar': recuperarSolicitar,
   '/recuperar/confirmar': recuperarConfirmar,
   '/email/solicitar': emailSolicitar,
