@@ -88,7 +88,8 @@
   --danger: oklch(0.55 0.22 27);
   --danger-soft: oklch(0.96 0.03 25);
 
-  --sidebar: oklch(1 0 0);
+  /* A sidebar se separa do conteúdo pelo tom (sem linha divisória): um passo mais escura que o fundo. */
+  --sidebar: oklch(0.955 0.008 255);
   --sidebar-foreground: oklch(0.28 0.02 260);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);

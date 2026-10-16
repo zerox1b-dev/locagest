@@ -7,6 +7,10 @@ contextBridge.exposeInMainWorld('locagestDesktop', {
     info: () => ipcRenderer.invoke('licenca:info'),
     desativar: () => ipcRenderer.invoke('licenca:desativar'),
   },
+  janela: {
+    /** Ajusta a cor dos botões da janela ao tema do sistema ('claro' ou 'escuro'). */
+    aplicarTema: (modo) => ipcRenderer.invoke('janela:tema', modo),
+  },
   atualizacao: {
     estado: () => ipcRenderer.invoke('atualizacao:estado'),
     verificar: () => ipcRenderer.invoke('atualizacao:verificar'),

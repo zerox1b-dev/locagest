@@ -54,7 +54,7 @@ export function BarraSalvar({ erro, alterado, resumo, className, children }: Pro
     <div
       ref={barra}
       className={cn(
-        'sticky bottom-0 z-10 -mx-4 -mb-6 md:-mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8',
+        'sticky bottom-0 z-10 -mx-4 -mb-6 md:-mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-card/95 px-4 py-3 shadow-[0_-10px_16px_-12px_rgb(0_0_0/0.25)] backdrop-blur md:-mx-8 md:px-8',
         className,
       )}
     >

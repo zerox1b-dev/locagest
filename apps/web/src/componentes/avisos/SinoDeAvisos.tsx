@@ -44,7 +44,7 @@ export function SinoDeAvisos() {
           <Button
             variant="ghost"
             size="icon"
-            className="relative"
+            className="relative text-muted-foreground"
             aria-label={naoLidos > 0 ? `Avisos de vencimento: ${naoLidos} não lido${naoLidos === 1 ? '' : 's'}` : 'Avisos de vencimento'}
             title="Avisos de vencimento"
           />
@@ -60,7 +60,7 @@ export function SinoDeAvisos() {
           </span>
         )}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[min(24rem,calc(100vw-2rem))] gap-0 p-0">
+      <PopoverContent side="right" align="start" sideOffset={8} className="w-[min(24rem,calc(100vw-2rem))] gap-0 p-0">
         <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
           <p className="text-sm font-medium">Avisos de vencimento</p>
           {naoLidos > 0 && (

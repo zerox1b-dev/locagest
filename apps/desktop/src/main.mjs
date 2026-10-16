@@ -69,6 +69,18 @@ if (URL_ATUALIZACOES_TESTE) {
 }
 electronUpdater.autoUpdater.logger = null;
 
+/** Altura da faixa dos botões da janela e cor dos símbolos (claros no tema escuro, escuros no claro). */
+const ALTURA_BARRA = 36;
+const SIMBOLOS_ESCURO = '#e8eaf0';
+const SIMBOLOS_CLARO = '#23262f';
+
+function registrarPonteDaJanela() {
+  ipcMain.handle('janela:tema', (evento, modo) => {
+    if (!doSistema(evento) || !janela || janela.isDestroyed()) return;
+    janela.setTitleBarOverlay({ color: '#00000000', symbolColor: modo === 'claro' ? SIMBOLOS_CLARO : SIMBOLOS_ESCURO, height: ALTURA_BARRA });
+  });
+}
+
 function registrarPonteDaAtualizacao() {
   ipcMain.handle('atualizacao:estado', (evento) => (doSistema(evento) ? atualizador.estado() : null));
   ipcMain.handle('atualizacao:verificar', async (evento) => (doSistema(evento) ? atualizador.verificar({ manual: true }) : null));
@@ -195,6 +207,10 @@ function abrirJanela(url) {
     icon: join(import.meta.dirname, 'icone.png'),
     show: false,
     autoHideMenuBar: true,
+    // Sem moldura: só os botões de minimizar, maximizar e fechar, por cima do sistema (a cor dos símbolos segue o tema).
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#00000000', symbolColor: SIMBOLOS_ESCURO, height: ALTURA_BARRA },
+    backgroundColor: '#1b1d23',
     webPreferences: {
       preload: join(import.meta.dirname, 'licenca', 'preload-app.cjs'),
       contextIsolation: true,
@@ -234,6 +250,7 @@ app.on('window-all-closed', () => app.quit());
 app.whenReady().then(async () => {
   registrarPonteDaLicenca();
   registrarPonteDaAtualizacao();
+  registrarPonteDaJanela();
   try {
     if (EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')))) {
       if (!(await pedirAtivacao())) return app.quit();

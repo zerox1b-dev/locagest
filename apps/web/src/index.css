@@ -11,6 +11,14 @@
 /* Modo escuro por classe (não pela preferência do sistema): o usuário escolhe e a escolha fica salva. */
 @custom-variant dark (&:is(.dark, .dark *));
 
+/* Janela do desktop sem moldura: só as faixas marcadas arrastam a janela; todo o resto continua clicável. */
+.arrastar-janela {
+  -webkit-app-region: drag;
+}
+.arrastar-janela :is(button, a, input, select, textarea, [role='separator']) {
+  -webkit-app-region: no-drag;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

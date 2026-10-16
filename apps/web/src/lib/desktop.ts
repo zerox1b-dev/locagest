@@ -27,6 +27,9 @@ export interface EstadoAtualizacao {
 }
 
 export interface PonteDesktop {
+  janela: {
+    aplicarTema(modo: 'claro' | 'escuro'): Promise<void>;
+  };
   atualizacao: {
     estado(): Promise<EstadoAtualizacao | null>;
     verificar(): Promise<EstadoAtualizacao | null>;

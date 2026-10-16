@@ -23,6 +23,7 @@ import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
 import { AvisoAtualizacao } from '@/componentes/AvisoAtualizacao';
 import { RodapeVersao } from '@/componentes/RodapeVersao';
 import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
+import { ponteDesktop } from '@/lib/desktop';
 import { escolherModo, useModo } from '@/lib/modo';
 import { useSessao } from '@/lib/sessao';
 import { cn } from '@/lib/utils';
@@ -79,6 +80,12 @@ export function Layout() {
   const { usuario, sair } = useSessao();
   const itens = ITENS.filter((i) => (!i.soAdmin || usuario?.perfil === 'admin'));
   const modo = useModo();
+  const desktop = ponteDesktop() !== undefined;
+
+  // No desktop, os botões da janela seguem o tema do sistema.
+  useEffect(() => {
+    void ponteDesktop()?.janela?.aplicarTema(modo);
+  }, [modo]);
   const [recolhido, setRecolhido] = useState(lerMenuRecolhido);
   const [largura, setLargura] = useState(lerLargura);
   const [redimensionando, setRedimensionando] = useState(false);
@@ -177,12 +184,13 @@ export function Layout() {
       )}
       style={recolhido ? undefined : { gridTemplateColumns: `${largura}px 1fr` }}
     >
-      <aside className="relative border-b border-sidebar-border bg-sidebar md:flex md:min-h-screen md:flex-col md:overflow-hidden md:border-r md:border-b-0">
+      <aside className="relative bg-sidebar md:flex md:min-h-screen md:flex-col md:overflow-hidden">
         <div
           className={cn(
-            'flex h-14 items-center gap-2 px-4 md:h-16',
-            // Recolhido: logotipo e botão empilhados e centralizados na coluna estreita.
-            recolhido ? 'md:h-auto md:flex-col md:justify-center md:gap-1 md:px-0 md:py-3' : 'md:px-5',
+            'flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 px-4 md:pt-5 md:pb-2',
+            desktop && 'arrastar-janela',
+            // Recolhido: logotipo, botão e ícones empilhados e centralizados na coluna estreita.
+            recolhido ? 'md:flex-col md:justify-center md:gap-1 md:px-0' : 'md:px-5',
           )}
         >
           <Warehouse className="size-5 shrink-0 text-primary" aria-hidden />
@@ -199,6 +207,31 @@ export function Layout() {
           >
             {recolhido ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
+          {/* No celular os ícones ficam na mesma linha da logo; no computador, logo abaixo dela. */}
+          <div className={cn('ml-auto flex items-center gap-0.5', recolhido ? 'md:ml-0 md:flex-col' : 'md:-ml-2 md:basis-full')}>
+            <SinoDeAvisos />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground"
+              onClick={() => escolherModo(modo === 'escuro' ? 'claro' : 'escuro')}
+              aria-label={modo === 'escuro' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'}
+              title={modo === 'escuro' ? 'Modo claro' : 'Modo escuro'}
+            >
+              {modo === 'escuro' ? <Sun /> : <Moon />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground"
+              nativeButton={false}
+              render={<NavLink to="/minha-senha" />}
+              aria-label="Trocar minha senha"
+              title="Trocar minha senha"
+            >
+              <KeyRound />
+            </Button>
+          </div>
         </div>
         <nav id="menu-principal" aria-label="Principal" className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:pt-3 md:pb-0">
           {itens.map(({ para, rotulo, icone: Icone, fim }, i) => (
@@ -222,7 +255,7 @@ export function Layout() {
         </nav>
         <div
           className={cn(
-            'flex items-center gap-2 border-t border-sidebar-border px-4 py-3 md:mt-auto',
+            'flex items-center gap-2 px-4 py-3 md:mt-auto',
             recolhido && 'md:flex-col md:px-0',
           )}
         >
@@ -258,27 +291,14 @@ export function Layout() {
         )}
       </aside>
 
-      <div className="flex min-w-0 flex-col">
-        <header className="flex h-14 items-center justify-end gap-2 border-b bg-card px-4 md:h-16 md:px-8">
-          <SinoDeAvisos />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => escolherModo(modo === 'escuro' ? 'claro' : 'escuro')}
-            aria-label={modo === 'escuro' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'}
-            title={modo === 'escuro' ? 'Modo claro' : 'Modo escuro'}
-          >
-            {modo === 'escuro' ? <Sun /> : <Moon />}
-          </Button>
-          <Button variant="ghost" size="icon" nativeButton={false} render={<NavLink to="/minha-senha" />} aria-label="Trocar minha senha" title="Trocar minha senha">
-            <KeyRound />
-          </Button>
-        </header>
-        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
+      <div className="relative flex min-w-0 flex-col">
+        {/* Faixa para arrastar a janela, atrás dos botões de minimizar, maximizar e fechar. */}
+        {desktop && <div className="arrastar-janela absolute inset-x-0 top-0 hidden h-9 md:block" aria-hidden />}
+        <main className={cn('flex-1 px-4 py-6 md:px-8 md:py-8', desktop && 'md:pt-12')}>
           <AvisoAtualizacao />
           <Outlet />
         </main>
-        <footer className="border-t px-4 py-3 md:px-8">
+        <footer className="px-4 py-4 md:px-8">
           <RodapeVersao linhaUnica className="text-center" />
         </footer>
       </div>

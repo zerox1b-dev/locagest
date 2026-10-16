@@ -18,15 +18,15 @@ export function LayoutConfiguracoes() {
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">Configurações</h1>
-      <nav aria-label="Configurações" className="mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b">
+      <nav aria-label="Configurações" className="mt-4 flex gap-1 overflow-x-auto overflow-y-hidden pb-1">
         {ABAS.filter((a) => !a.soDesktop || ponteDesktop()).map(({ para, rotulo, icone: Icone }) => (
           <NavLink
             key={para}
             to={para}
             className={({ isActive }) =>
               cn(
-                '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                isActive ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
+                'flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                isActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )
             }
           >
