@@ -32,7 +32,8 @@ export function BarraSalvar({ erro, alterado, resumo, className, children }: Pro
       el.style.marginTop = '0px';
       // A margem negativa de baixo da barra já cancela o espaçamento do main: ela encosta no fim dele, junto do rodapé.
       const fimDoConteudo = main.getBoundingClientRect().bottom;
-      const folga = Math.max(0, Math.round(fimDoConteudo - el.getBoundingClientRect().bottom));
+      // 2 px a menos: sobra um fio invisível entre a barra e o rodapé em vez de uma rolagem inútil por arredondamento.
+      const folga = Math.max(0, Math.floor(fimDoConteudo - el.getBoundingClientRect().bottom) - 2);
       el.style.position = '';
       // A margem de cima se funde com a de baixo do elemento anterior (o espaço entre os blocos do formulário): soma as duas.
       const espacoAnterior = el.previousElementSibling ? parseFloat(getComputedStyle(el.previousElementSibling).marginBottom) || 0 : 0;
@@ -47,6 +48,8 @@ export function BarraSalvar({ erro, alterado, resumo, className, children }: Pro
     // O rodapé e o resto da página terminam de carregar depois: confere de novo (e a cada redimensionamento da janela).
     const conferencias = [100, 500].map((ms) => setTimeout(ajustar, ms));
     window.addEventListener('resize', agendar);
+    // A fonte do sistema muda a altura dos textos quando termina de carregar.
+    void document.fonts?.ready.then(agendar);
     const observador = new ResizeObserver(agendar);
     observador.observe(main);
     if (el.parentElement) observador.observe(el.parentElement);
