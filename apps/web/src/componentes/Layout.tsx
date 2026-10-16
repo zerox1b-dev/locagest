@@ -57,8 +57,8 @@ function lerMenuRecolhido(): boolean {
 }
 
 export function Layout() {
-  const { usuario, sair, semLogin } = useSessao();
-  const itens = ITENS.filter((i) => (!i.soAdmin || usuario?.perfil === 'admin') && !(semLogin && i.para === '/usuarios'));
+  const { usuario, sair } = useSessao();
+  const itens = ITENS.filter((i) => (!i.soAdmin || usuario?.perfil === 'admin'));
   const modo = useModo();
   const [recolhido, setRecolhido] = useState(lerMenuRecolhido);
   const [ajuda, setAjuda] = useState(false);
@@ -160,22 +160,20 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        {!semLogin && (
-          <div
-            className={cn(
-              'flex items-center gap-2 border-t border-sidebar-border px-4 py-3 md:mt-auto',
-              recolhido && 'md:flex-col md:px-0',
-            )}
-          >
-            <div className={cn('min-w-0 flex-1 leading-tight', recolhido && 'md:sr-only')}>
-              <p className="truncate text-sm font-medium">{usuario?.nome}</p>
-              <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário'}</p>
-            </div>
-            <Button variant="ghost" size="icon" onClick={() => void sair()} aria-label="Sair" title="Sair">
-              <LogOut />
-            </Button>
+        <div
+          className={cn(
+            'flex items-center gap-2 border-t border-sidebar-border px-4 py-3 md:mt-auto',
+            recolhido && 'md:flex-col md:px-0',
+          )}
+        >
+          <div className={cn('min-w-0 flex-1 leading-tight', recolhido && 'md:sr-only')}>
+            <p className="truncate text-sm font-medium">{usuario?.nome}</p>
+            <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário'}</p>
           </div>
-        )}
+          <Button variant="ghost" size="icon" onClick={() => void sair()} aria-label="Sair" title="Sair">
+            <LogOut />
+          </Button>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">

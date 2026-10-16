@@ -70,7 +70,7 @@ export interface App {
 
 export function criarApp(
   db: Db,
-  config: Pick<Config, 'sessaoHoras'> & Partial<Pick<Config, 'anexoMaxBytes' | 'semLogin'>>,
+  config: Pick<Config, 'sessaoHoras'> & Partial<Pick<Config, 'anexoMaxBytes'>>,
   opcoes: {
     vinculos?: Vinculos;
     vinculosCliente?: VinculosCliente;
@@ -95,21 +95,12 @@ export function criarApp(
   const sessoes = new SessoesRepositorio(db, config.sessaoHoras * 3_600_000);
   const auth = new AuthServico(usuariosRepo, sessoes);
   const usuarios = new UsuariosServico(usuariosRepo, sessoes);
-  const semLogin = config.semLogin ?? false;
 
   fastify.register(cookie);
 
   fastify.addHook('onRequest', async (req) => {
     const chave = `${req.method} ${req.url.split('?')[0]}`;
     if (!req.url.startsWith('/api/') || ROTAS_PUBLICAS.has(chave)) return;
-
-    // Desktop sem login: todo acesso é do administrador local (a config só aceita isso com HOST local).
-    if (semLogin) {
-      const local = usuariosRepo.primeiroAdminAtivo();
-      if (!local) throw naoAutenticado();
-      req.usuario = local;
-      return;
-    }
 
     const token = req.cookies[COOKIE_SESSAO];
     const usuario = token ? sessoes.usuarioDoToken(token) : undefined;
@@ -147,7 +138,7 @@ export function criarApp(
     return reply.code(404).send({ erro: 'Rota não encontrada.' });
   });
 
-  rotasAuth(fastify, { auth, sessoes, semLogin });
+  rotasAuth(fastify, { auth, sessoes });
   rotasUsuarios(fastify, usuarios);
   rotasProdutos(
     fastify,

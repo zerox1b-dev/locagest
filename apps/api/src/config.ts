@@ -17,14 +17,7 @@ const envSchema = z.object({
   WEB_DIR: z.string().optional(),
   /** Versão exibida no sistema; o app desktop informa a do instalador. Vazio = versão do package.json da raiz. */
   APP_VERSION: z.string().optional(),
-  /** Desktop "sem login": todo acesso entra como o administrador local. Só vale com HOST local (127.0.0.1). */
-  SEM_LOGIN: z
-    .enum(['0', '1', 'true', 'false'])
-    .default('0')
-    .transform((v) => v === '1' || v === 'true'),
 });
-
-const HOSTS_LOCAIS = new Set(['127.0.0.1', 'localhost', '::1']);
 
 export interface Config {
   port: number;
@@ -38,17 +31,11 @@ export interface Config {
   pastaWeb?: string;
   /** Versão do sistema mostrada na tela. */
   versao: string;
-  /** Sem tela de login: o acesso é do administrador local. Nunca aceito fora da própria máquina. */
-  semLogin: boolean;
 }
 
 export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const e = envSchema.parse(env);
-  if (e.SEM_LOGIN && !HOSTS_LOCAIS.has(e.HOST)) {
-    throw new Error('SEM_LOGIN só pode ser usado com HOST local (127.0.0.1): sem login, qualquer um da rede veria os dados.');
-  }
   return {
-    semLogin: e.SEM_LOGIN,
     port: e.PORT,
     host: e.HOST,
     // Mesmo banco não importa de qual pasta o servidor seja iniciado: um caminho que

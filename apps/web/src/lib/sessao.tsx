@@ -6,7 +6,6 @@ import { api, ApiError } from './api';
 interface SessaoContexto {
   usuario: UsuarioDto | null;
   /** Instalação desktop "sem login": sem tela de entrada, botão de sair nem gestão de usuários. */
-  semLogin: boolean;
   carregando: boolean;
   entrar(dados: LoginInput): Promise<UsuarioDto>;
   sair(): Promise<void>;
@@ -45,15 +44,13 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   const valor: SessaoContexto = {
     usuario: consulta.data?.usuario ?? null,
-    semLogin: consulta.data?.semLogin ?? false,
     carregando: consulta.isPending,
     entrar: async (dados) => (await login.mutateAsync(dados)).usuario,
     sair: async () => {
       await logout.mutateAsync();
       qc.setQueryData(CHAVE, null);
     },
-    atualizar: (usuario) =>
-      qc.setQueryData<SessaoDto>(CHAVE, { usuario, ...(consulta.data?.semLogin && { semLogin: true }) }),
+    atualizar: (usuario) => qc.setQueryData<SessaoDto>(CHAVE, { usuario }),
   };
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

@@ -27,25 +27,6 @@ export async function criarAdminPadrao(repo: UsuariosRepositorio): Promise<strin
 }
 
 /**
- * Modo sem login (desktop): garante o administrador local que responde por todo acesso. Se o banco já tem
- * um administrador ativo (instalação anterior com login), ele é reaproveitado e o histórico continua no nome dele.
- * O usuário criado aqui tem senha aleatória que ninguém conhece: ele só existe para registrar quem fez cada coisa.
- */
-export async function garantirUsuarioLocal(repo: UsuariosRepositorio): Promise<void> {
-  if (repo.primeiroAdminAtivo()) return;
-  const agora = new Date().toISOString();
-  repo.criar({
-    nome: 'Usuário local',
-    login: 'local',
-    senhaHash: await gerarHash(gerarSenhaProvisoria()),
-    perfil: 'admin',
-    trocarSenha: false,
-    criadoEm: agora,
-    atualizadoEm: agora,
-  });
-}
-
-/**
  * Lê o administrador escolhido durante a instalação (desktop): arquivo de duas linhas, login e senha,
  * em UTF-8 ou UTF-16 com BOM. Devolve undefined se o arquivo não existir ou estiver inválido.
  */

@@ -28,7 +28,7 @@ import { ListaProdutos } from '@/paginas/produtos/ListaProdutos';
 import { Usuarios } from '@/paginas/Usuarios';
 
 export function App() {
-  const { usuario, carregando, semLogin } = useSessao();
+  const { usuario, carregando } = useSessao();
   useTemaDoSistema();
 
   if (carregando) return <Carregando tela />;
@@ -74,8 +74,8 @@ export function App() {
         <Route path="produtos/novo" element={<FormProduto />} />
         <Route path="produtos/:id" element={<DetalheProduto />} />
         <Route path="produtos/:id/editar" element={<FormProduto />} />
-        {!semLogin && <Route path="minha-senha" element={<TrocarSenha />} />}
-        {usuario.perfil === 'admin' && !semLogin && <Route path="usuarios" element={<Usuarios />} />}
+        <Route path="minha-senha" element={<TrocarSenha />} />
+        {usuario.perfil === 'admin' && <Route path="usuarios" element={<Usuarios />} />}
         {usuario.perfil === 'admin' && (
           <Route path="configuracoes" element={<LayoutConfiguracoes />}>
             <Route index element={<Navigate to="empresa" replace />} />
