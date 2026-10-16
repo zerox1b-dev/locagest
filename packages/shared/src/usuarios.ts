@@ -30,7 +30,7 @@ export const emailSchema = z
   .trim()
   .toLowerCase()
   .max(254, 'O e-mail é longo demais.')
-  .regex(/^[^s@]+@[^s@]+.[^s@]+$/, 'Informe um e-mail válido.');
+  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Informe um e-mail válido.');
 
 export const loginSchema = z.object({
   login: z.string().trim().toLowerCase().min(1, 'Informe o login.'),

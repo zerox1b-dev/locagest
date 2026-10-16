@@ -33,6 +33,15 @@ describe('administrador informado na instalação', () => {
     expect(res.json().usuario.email).toBe('maria@empresa.com.br');
   });
 
+  it('aceita e-mails comuns, inclusive com a letra s no começo e ponto no nome', () => {
+    for (const email of ['jgbispo20@gmail.com', 'sandra.souza@empresa.com.br', 'a-b_c+d@sub.dominio.org']) {
+      const lido = lerAdminInformado(arquivo(`admin
+senha-forte-123
+${email}`));
+      expect(lido?.email, email).toBe(email);
+    }
+  });
+
   it('recusa quando o e-mail falta ou é inválido (o e-mail é obrigatório)', () => {
     expect(lerAdminInformado(arquivo('admin\r\nsenha-forte-123'))).toBeUndefined();
     expect(lerAdminInformado(arquivo('admin\r\nsenha-forte-123\r\nsem-arroba'))).toBeUndefined();

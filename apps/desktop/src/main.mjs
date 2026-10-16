@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, shell } from 'e
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { lerSenhaProvisoria } from './senha-provisoria.mjs';
 import { ativar, desativar, emailDoAdminInicial, estaLicenciado, lerInfo, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
 const HOST = '127.0.0.1';
@@ -128,8 +129,7 @@ async function iniciarApi() {
   let senhaProvisoria;
   const logOriginal = console.log;
   console.log = (...partes) => {
-    const achada = String(partes[0]).match(/senha provisória: (S+)/);
-    if (achada) senhaProvisoria = achada[1];
+    senhaProvisoria ??= lerSenhaProvisoria(String(partes[0]));
     logOriginal(...partes);
   };
   await import(pathToFileURL(join(import.meta.dirname, 'api.mjs')).href);
