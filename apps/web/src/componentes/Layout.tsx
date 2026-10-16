@@ -16,7 +16,7 @@ import {
   Warehouse,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent as TeclaReact, type PointerEvent as PonteiroReact } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
@@ -57,13 +57,68 @@ function lerMenuRecolhido(): boolean {
   }
 }
 
+const CHAVE_LARGURA = 'locagest.menu-largura';
+const LARGURA_PADRAO = 240;
+const LARGURA_MIN = 200;
+const LARGURA_MAX = 360;
+const PASSO_TECLADO = 16;
+
+const limitarLargura = (px: number) => Math.min(LARGURA_MAX, Math.max(LARGURA_MIN, Math.round(px)));
+
+/** A largura escolhida fica neste navegador; sem armazenamento (ou valor estranho), vale a padrão. */
+function lerLargura(): number {
+  try {
+    const n = Number(localStorage.getItem(CHAVE_LARGURA));
+    return Number.isFinite(n) && n > 0 ? limitarLargura(n) : LARGURA_PADRAO;
+  } catch {
+    return LARGURA_PADRAO;
+  }
+}
+
 export function Layout() {
   const { usuario, sair } = useSessao();
   const itens = ITENS.filter((i) => (!i.soAdmin || usuario?.perfil === 'admin'));
   const modo = useModo();
   const [recolhido, setRecolhido] = useState(lerMenuRecolhido);
+  const [largura, setLargura] = useState(lerLargura);
+  const [redimensionando, setRedimensionando] = useState(false);
   const [ajuda, setAjuda] = useState(false);
   const navegar = useNavigate();
+
+  function guardarLargura(px: number) {
+    try {
+      localStorage.setItem(CHAVE_LARGURA, String(px));
+    } catch {
+      // Sem armazenamento: vale só até recarregar a página.
+    }
+  }
+
+  function mudarLargura(px: number) {
+    const nova = limitarLargura(px);
+    setLargura(nova);
+    guardarLargura(nova);
+  }
+
+  function arrastar(e: PonteiroReact<HTMLDivElement>) {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setRedimensionando(true);
+  }
+  function aoArrastar(e: PonteiroReact<HTMLDivElement>) {
+    if (redimensionando) setLargura(limitarLargura(e.clientX));
+  }
+  function soltar(e: PonteiroReact<HTMLDivElement>) {
+    if (!redimensionando) return;
+    setRedimensionando(false);
+    guardarLargura(limitarLargura(e.clientX));
+  }
+  function teclasDaAlca(e: TeclaReact<HTMLDivElement>) {
+    const passo = e.key === 'ArrowRight' ? PASSO_TECLADO : e.key === 'ArrowLeft' ? -PASSO_TECLADO : 0;
+    if (passo) mudarLargura(largura + passo);
+    else if (e.key === 'Home') mudarLargura(LARGURA_MIN);
+    else if (e.key === 'End') mudarLargura(LARGURA_MAX);
+    else return;
+    e.preventDefault();
+  }
 
   function alternarMenu() {
     const novo = !recolhido;
@@ -114,11 +169,15 @@ export function Layout() {
   return (
     <div
       className={cn(
-        'min-h-screen md:grid md:transition-[grid-template-columns] md:duration-200',
-        recolhido ? 'md:grid-cols-[4rem_1fr]' : 'md:grid-cols-[15rem_1fr]',
+        'min-h-screen md:grid',
+        // Sem animação enquanto arrasta, para a barra acompanhar o mouse.
+        !redimensionando && 'md:transition-[grid-template-columns] md:duration-200',
+        redimensionando && 'select-none',
+        recolhido && 'md:grid-cols-[4rem_1fr]',
       )}
+      style={recolhido ? undefined : { gridTemplateColumns: `${largura}px 1fr` }}
     >
-      <aside className="border-b border-sidebar-border bg-sidebar md:flex md:min-h-screen md:flex-col md:overflow-hidden md:border-r md:border-b-0">
+      <aside className="relative border-b border-sidebar-border bg-sidebar md:flex md:min-h-screen md:flex-col md:overflow-hidden md:border-r md:border-b-0">
         <div
           className={cn(
             'flex h-14 items-center gap-2 px-4 md:h-16',
@@ -175,6 +234,28 @@ export function Layout() {
             <LogOut />
           </Button>
         </div>
+      {!recolhido && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Largura do menu lateral"
+            aria-valuemin={LARGURA_MIN}
+            aria-valuemax={LARGURA_MAX}
+            aria-valuenow={largura}
+            tabIndex={0}
+            title="Arraste para mudar a largura (duplo clique restaura)"
+            onPointerDown={arrastar}
+            onPointerMove={aoArrastar}
+            onPointerUp={soltar}
+            onPointerCancel={soltar}
+            onDoubleClick={() => mudarLargura(LARGURA_PADRAO)}
+            onKeyDown={teclasDaAlca}
+            className={cn(
+              'absolute inset-y-0 right-0 z-20 hidden w-1.5 cursor-col-resize touch-none transition-colors hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none md:block',
+              redimensionando && 'bg-primary/60',
+            )}
+          />
+        )}
       </aside>
 
       <div className="flex min-w-0 flex-col">

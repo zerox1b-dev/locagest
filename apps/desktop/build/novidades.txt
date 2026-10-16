@@ -2,6 +2,7 @@
 - Produtos: seleção de várias unidades para excluir de uma vez.
 - Modelo de contrato: botão direito no texto para inserir campos sem voltar ao topo.
 - Auditoria: busca por texto e 10, 50 ou 100 itens por tela.
+- Menu lateral: largura ajustável arrastando a borda (200 a 360 px).
 - Versão e empresa desenvolvedora no rodapé de todas as telas.
 - Ativação por chave de licença, com limite de computadores por chave.
 - Instalador pede o e-mail do administrador; "Esqueci a senha" envia o código por e-mail.
