@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src file: http: https:; script-src file: http: https:; font-src file: http: https:; img-src data:"
+    />
+    <title>LocaGest - Ativação</title>
+    <link rel="stylesheet" href="ativacao.css" />
+  </head>
+  <body>
+    <main class="cartao">
+      <div class="marca" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+          <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+        </svg>
+      </div>
+
+      <!-- Passo 1: chave e nome do computador -->
+      <section id="passo-chave">
+        <h1>Ativar o LocaGest</h1>
+        <p class="apoio">Informe a chave de licença para usar o sistema neste computador.</p>
+        <form id="form-chave" novalidate>
+          <label for="chave">Chave de licença</label>
+          <input id="chave" class="chave" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="14" />
+          <label for="nome">Nome deste computador</label>
+          <input id="nome" type="text" autocomplete="off" maxlength="60" placeholder="Ex.: Recepção" />
+          <p class="dica">Esse nome ajuda a reconhecer o computador caso você precise liberar a vaga depois.</p>
+          <p id="erro" class="mensagem erro" role="alert" hidden></p>
+          <button id="ativar" type="submit">Ativar</button>
+        </form>
+      </section>
+
+      <!-- Passo 2: limite de computadores atingido, escolher qual remover -->
+      <section id="passo-limite" hidden>
+        <h1>Limite de computadores atingido</h1>
+        <p class="apoio" id="texto-limite"></p>
+        <form id="form-limite" novalidate>
+          <fieldset id="lista-maquinas"></fieldset>
+          <p id="erro-limite" class="mensagem erro" role="alert" hidden></p>
+          <button id="trocar" type="submit" disabled>Remover e ativar este computador</button>
+          <button id="voltar" type="button" class="secundario">Voltar</button>
+        </form>
+      </section>
+
+      <!-- Passo 3: pronto -->
+      <section id="passo-pronto" hidden>
+        <h1>Licença ativada</h1>
+        <p class="apoio">Abrindo o sistema...</p>
+      </section>
+    </main>
+    <script src="ativacao.js"></script>
+  </body>
+</html>

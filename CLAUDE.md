@@ -56,6 +56,13 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   diária; há modo **automático** e **manual**, e a tabela de preços é editável por item.
 - CNPJ: preenchimento automático via API pública; CPF: digitação manual com validação de dígitos.
 
+## Licença (desktop)
+
+- Só o desktop instalado exige licença: chave de 12 caracteres + limite de computadores (padrão 5), ativada
+  uma vez pela internet num Cloudflare Worker + D1 (`apps/licencas`); depois o app confere um token assinado
+  offline. Detalhes em `docs/arquitetura.md` §8. A chave privada de assinatura (`.chave-privada.txt`) nunca vai
+  para o git.
+
 ## Plataforma e escala
 
 - **Web + desktop (Electron).** O sistema continua web; a versão desktop instalável para Windows

@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && electron .",
     "empacotar": "node scripts/empacotar.mjs",
+    "test": "node --test \"src/**/*.test.mjs\"",
     "typecheck": "echo \"sem TypeScript no desktop ainda\""
   },
   "devDependencies": {

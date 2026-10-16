@@ -1,8 +1,9 @@
-import { app, BrowserWindow, dialog, Menu, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ativar, estaLicenciado, nomeSugerido } from './licenca/licenca.mjs';
 
 const HOST = '127.0.0.1';
 
@@ -12,6 +13,45 @@ if (!app.requestSingleInstanceLock()) app.quit();
 app.setPath('userData', join(app.getPath('appData'), 'LocaGest'));
 
 let janela;
+let janelaAtivacao;
+
+// O instalado exige licença ativada. Rodando do código-fonte (pnpm dev) não exige, a não ser que se peça para testar.
+const EXIGE_LICENCA = app.isPackaged || process.env.LOCAGEST_EXIGIR_LICENCA === '1';
+
+/** Abre a tela de ativação. Resolve `true` quando a licença foi ativada e `false` se a janela for fechada antes. */
+function pedirAtivacao() {
+  const pastaDados = app.getPath('userData');
+  return new Promise((resolver) => {
+    ipcMain.handle('licenca:nome', () => nomeSugerido());
+    ipcMain.handle('licenca:ativar', async (_evento, pedido) => {
+      const texto = (v) => (typeof v === 'string' ? v : '');
+      const r = await ativar(pastaDados, {
+        chave: texto(pedido?.chave),
+        nome: texto(pedido?.nome).trim(),
+        substituir: pedido?.substituir === undefined ? undefined : texto(pedido.substituir),
+      });
+      if (r.ok) resolver(true);
+      return r;
+    });
+    Menu.setApplicationMenu(null);
+    janelaAtivacao = new BrowserWindow({
+      width: 520,
+      height: 640,
+      resizable: false,
+      title: 'LocaGest - Ativação',
+      icon: join(import.meta.dirname, 'icone.png'),
+      autoHideMenuBar: true,
+      webPreferences: {
+        preload: join(import.meta.dirname, 'licenca', 'preload.cjs'),
+        contextIsolation: true,
+        sandbox: true,
+        nodeIntegration: false,
+      },
+    });
+    janelaAtivacao.on('closed', () => resolver(false));
+    janelaAtivacao.loadFile(join(import.meta.dirname, 'licenca', 'ativacao.html'));
+  });
+}
 
 function portaLivre() {
   return new Promise((resolver, rejeitar) => {
@@ -107,8 +147,13 @@ app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {
   try {
+    if (EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')))) {
+      if (!(await pedirAtivacao())) return app.quit();
+    }
     const { url, senhaProvisoria } = await iniciarApi();
     abrirJanela(url);
+    // A tela de ativação só fecha com o sistema já aberto, para o app não encerrar sem janelas.
+    if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.close();
     if (senhaProvisoria) {
       dialog.showMessageBox(janela, {
         type: 'info',

@@ -32,5 +32,7 @@ await build({
 });
 
 cpSync(resolve(aqui, 'src/main.mjs'), resolve(dist, 'main.mjs'));
+// Licença: regras, tela de ativação e ponte (os testes ficam de fora).
+cpSync(resolve(aqui, 'src/licenca'), resolve(dist, 'licenca'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
 cpSync(resolve(aqui, 'build/icone.png'), resolve(dist, 'icone.png'));
 console.log('Pronto: apps/desktop/dist');

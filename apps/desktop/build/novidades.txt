@@ -3,3 +3,4 @@
 - Opção de usar o sistema sem login de usuário.
 - Aviso de atualização no instalador, com as novidades da versão.
 - Desinstalar remove também os dados do programa.
+- Ativação por chave de licença no primeiro acesso, com limite de computadores por chave.

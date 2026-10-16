@@ -473,6 +473,25 @@ Implementado na etapa 7 (`modulos/avisos`).
   orçamento → contrato → alocação, versões de PDF gerado e assinado.
 - Dados de teste **fictícios** (CPF/CNPJ de geradores públicos de teste).
 
+## 8. Licença do desktop (chave + até N computadores)
+
+Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. Código: servidor em `apps/licencas`
+(Cloudflare Worker + D1) e cliente em `apps/desktop/src/licenca`.
+
+- **Chave:** 12 caracteres aleatórios (`XXXX-XXXX-XXXX`, sem I/O/0/1), emitida por `pnpm --filter @locagest/licencas chave:gerar --cliente "Nome" --maquinas 5`.
+  No D1 guarda-se só o hash (SHA-256) da chave, o cliente e o limite de computadores.
+- **Ativação (única vez que usa a internet):** no primeiro acesso o app pede a chave e um nome para o computador e chama `POST /ativar`.
+  O servidor identifica o computador por um hash do MachineGuid do Windows (o valor cru não sai da máquina).
+  - Mesmo computador de novo (reinstalação): reaproveita a vaga.
+  - Há vaga: registra e devolve um **token** assinado (Ed25519) preso àquele computador.
+  - Sem vaga: responde 409 com a lista dos computadores; o usuário escolhe qual remover e o app repete o pedido com `substituir`.
+    A troca (apagar + inserir) é uma única transação, e o INSERT só ocorre se ainda houver vaga, então ativações simultâneas não passam do limite.
+- **Uso:** o token fica em `%APPDATA%LocaGestlicenca.json`. A cada abertura o app só confere a assinatura (chave pública embutida) e se o token é deste computador, sem internet.
+- **Limites assumidos:** licença perpétua; remover um computador da lista não o desativa (ele nunca mais consulta o servidor); revogar a chave só impede novas ativações.
+  É dissuasão contra o compartilhamento casual, não proteção contra quem altera o app.
+- **Segurança:** a chave privada de assinatura é segredo do Worker (`CHAVE_PRIVADA`) e fica fora do git; há limite de tentativas por IP contra adivinhação de chaves.
+- **Privacidade (LGPD):** o servidor só recebe o hash do computador, o nome dado a ele e o IP da requisição; nenhum dado de cliente ou de locação.
+
 ## Versão do sistema
 
 - A versão aparece na tela de login e no rodapé de todas as telas ("LocaGest versão X", "Desenvolvido por
