@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { FieldError } from '@/components/ui/field';
 import { cn } from '@/lib/utils';
 
@@ -17,12 +17,44 @@ interface Props {
 /**
  * Barra de ações fixa no rodapé da janela: o botão de salvar nunca fica lá no fim de uma página
  * longa. Vai dentro do container da página; as margens negativas casam com o espaçamento do `main`.
+ * Em página curta, empurra a barra para o fim da área de conteúdo, junto do rodapé, em vez de deixá-la solta no meio.
  */
 export function BarraSalvar({ erro, alterado, resumo, className, children }: Props) {
+  const barra = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = barra.current;
+    const main = el?.closest('main');
+    if (!el || !main) return;
+    const ajustar = () => {
+      // Mede com a barra fora do modo "fixa", para pegar o lugar natural dela no fluxo da página.
+      el.style.position = 'static';
+      el.style.marginTop = '0px';
+      const fimDoConteudo = main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
+      const folga = Math.max(0, Math.round(fimDoConteudo - el.getBoundingClientRect().bottom));
+      el.style.position = '';
+      el.style.marginTop = folga > 0 ? `${folga}px` : '';
+    };
+    let quadro = 0;
+    const agendar = () => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(ajustar);
+    };
+    ajustar();
+    const observador = new ResizeObserver(agendar);
+    observador.observe(main);
+    if (el.parentElement) observador.observe(el.parentElement);
+    return () => {
+      cancelAnimationFrame(quadro);
+      observador.disconnect();
+    };
+  }, []);
+
   return (
     <div
+      ref={barra}
       className={cn(
-        'sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8',
+        'sticky bottom-0 z-10 -mx-4 -mb-6 md:-mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8',
         className,
       )}
     >
