@@ -23,6 +23,7 @@ import { Campo } from '@/componentes/Campo';
 import { Carregando } from '@/componentes/Carregando';
 import { Confirmar } from '@/componentes/Confirmar';
 import { MenuCampos, type ModoInsercao } from '@/componentes/modelos-contrato/MenuCampos';
+import { MenuContextoEditor } from '@/componentes/modelos-contrato/MenuContextoEditor';
 import { api, ApiError } from '@/lib/api';
 import {
   alternarPrefixoDeLinha,
@@ -89,6 +90,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
   }
 
   const area = useRef<HTMLTextAreaElement>(null);
+  const [menuContexto, setMenuContexto] = useState<{ x: number; y: number } | null>(null);
   const selecaoPendente = useRef<[number, number] | null>(null);
 
   // Restaura a seleção depois que o React atualiza o texto (e depois que o menu devolve o foco ao botão).
@@ -143,6 +145,22 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
       return aplicar(inserirBloco(corpo, ini, fim, `{{#se ${chave}}}\nTexto que só aparece se houver valor: {{${chave}}}\n{{/se}}`));
     }
     aplicar(inserirNoCursor(corpo, ini, fim, `{{${chave}}}`));
+  }
+
+  async function editarTexto(acao: 'cortar' | 'copiar' | 'colar') {
+    const [ini, fim] = selecao();
+    try {
+      if (acao === 'colar') {
+        const texto = await navigator.clipboard.readText();
+        if (texto) aplicar(inserirNoCursor(corpo, ini, fim, texto));
+        return;
+      }
+      if (ini === fim) return;
+      await navigator.clipboard.writeText(corpo.slice(ini, fim));
+      if (acao === 'cortar') aplicar(inserirNoCursor(corpo, ini, fim, ''));
+    } catch {
+      toast.error('Não foi possível usar a área de transferência. Use Ctrl+C, Ctrl+X ou Ctrl+V.');
+    }
   }
 
   function irParaLinha(linha: number) {
@@ -288,7 +306,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
         className="space-y-5"
       >
         <div className={cn('grid items-start gap-5', mostrarPrevia && 'xl:grid-cols-2')}>
-          <Card>
+          <Card className="overflow-visible">
             <CardHeader>
               <CardTitle>Texto do modelo</CardTitle>
             </CardHeader>
@@ -307,7 +325,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
                 </div>
 
                 <div>
-                  <div className="mb-2 flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Formatação do texto">
+                  <div className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-1.5 bg-card py-1.5" role="toolbar" aria-label="Formatação do texto">
                     <MenuCampos aoEscolher={inserirCampo} />
                     <span className="mx-1 h-5 w-px bg-border" aria-hidden />
                     <Button type="button" variant="ghost" size="icon" aria-label="Título do documento" title="Título do documento" onClick={() => formatar(() => alternarPrefixoDeLinha(corpo, ...selecao(), '# '))}>
@@ -339,7 +357,22 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
                     className="min-h-[28rem] resize-y font-mono text-[13px] leading-relaxed"
                     value={corpo}
                     onChange={(e) => setCorpo(e.target.value)}
+                    onContextMenu={(e) => {
+                      // Shift + botão direito mantém o menu normal do navegador.
+                      if (e.shiftKey) return;
+                      e.preventDefault();
+                      setMenuContexto({ x: e.clientX, y: e.clientY });
+                    }}
                   />
+                  {menuContexto && (
+                    <MenuContextoEditor
+                      x={menuContexto.x}
+                      y={menuContexto.y}
+                      aoEscolherCampo={inserirCampo}
+                      aoEditar={(acao) => void editarTexto(acao)}
+                      aoFechar={() => setMenuContexto(null)}
+                    />
+                  )}
                   {campos.corpo && <FieldError>{campos.corpo}</FieldError>}
                 </div>
 
@@ -382,7 +415,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
                     </li>
                     <li>Uma linha em branco separa os parágrafos.</li>
                     <li>
-                      Use o botão <strong>Inserir campo</strong> para colocar dados do cliente, da empresa e do contrato. Os blocos prontos (tabela de equipamentos e assinaturas) ficam sozinhos em uma linha.
+                      Use o botão <strong>Inserir campo</strong> (ou clique com o botão direito no texto, perto de onde quer o campo) para colocar dados do cliente, da empresa e do contrato. Os blocos prontos (tabela de equipamentos e assinaturas) ficam sozinhos em uma linha.
                     </li>
                     <li>
                       <code className="font-mono">{'{{#se contrato.caucao}}'} ... {'{{/se}}'}</code>: o trecho só aparece quando o campo tem valor.
