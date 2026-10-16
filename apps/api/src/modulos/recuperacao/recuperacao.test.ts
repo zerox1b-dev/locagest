@@ -39,7 +39,8 @@ async function montar(servidor?: ServidorLicencas) {
   const entrar = async (login: string, senha: string) => {
     const r = await app.fastify.inject({ method: 'POST', url: '/api/auth/login', payload: { login, senha } });
     const c = r.cookies.find((x) => x.name === 'locagest_sessao');
-    return { status: r.statusCode, cookies: c ? { locagest_sessao: c.value } : {} };
+    const cookies: Record<string, string> = c ? { locagest_sessao: c.value } : {};
+    return { status: r.statusCode, cookies };
   };
   return { app, entrar };
 }
