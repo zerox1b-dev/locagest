@@ -24,24 +24,31 @@ function arquivo(conteudo: Buffer | string): string {
 describe('administrador informado na instalação', () => {
   it('cria o administrador com a senha escolhida, sem troca obrigatória, e apaga o arquivo', async () => {
     const app = novoApp();
-    const caminho = arquivo('Maria.Silva\r\nsenha-forte-123');
+    const caminho = arquivo('Maria.Silva\r\nsenha-forte-123\r\nMaria@Empresa.com.br');
     expect(await criarAdminInformado(app.usuariosRepo, caminho)).toBe(true);
     expect(existsSync(caminho)).toBe(false);
     const res = await app.fastify.inject({ method: 'POST', url: '/api/auth/login', payload: { login: 'maria.silva', senha: 'senha-forte-123' } });
     expect(res.statusCode).toBe(200);
     expect(res.json().usuario.trocarSenha).toBe(false);
+    expect(res.json().usuario.email).toBe('maria@empresa.com.br');
+  });
+
+  it('recusa quando o e-mail falta ou é inválido (o e-mail é obrigatório)', () => {
+    expect(lerAdminInformado(arquivo('admin\r\nsenha-forte-123'))).toBeUndefined();
+    expect(lerAdminInformado(arquivo('admin\r\nsenha-forte-123\r\nsem-arroba'))).toBeUndefined();
+    expect(lerAdminInformado(arquivo('admin\r\nsenha-forte-123\r\nfulano@semponto'))).toBeUndefined();
   });
 
   it('aceita UTF-16 com BOM (como o instalador grava) e senha com acento', () => {
-    const texto = '﻿admin\r\nsenhaçã-123';
-    expect(lerAdminInformado(arquivo(Buffer.from(texto, 'utf16le')))).toEqual({ login: 'admin', senha: 'senhaçã-123' });
+    const texto = '﻿admin\r\nsenhaçã-123\r\nadmin@empresa.com.br';
+    expect(lerAdminInformado(arquivo(Buffer.from(texto, 'utf16le')))).toEqual({ login: 'admin', senha: 'senhaçã-123', email: 'admin@empresa.com.br' });
   });
 
   it('recusa login ou senha fora das regras e ainda apaga o arquivo', async () => {
     const app = novoApp();
-    expect(lerAdminInformado(arquivo('ab\r\nsenha-forte-123'))).toBeUndefined();
-    expect(lerAdminInformado(arquivo('admin\r\ncurta'))).toBeUndefined();
-    const caminho = arquivo('admin\r\ncurta');
+    expect(lerAdminInformado(arquivo('ab\r\nsenha-forte-123\r\na@b.com'))).toBeUndefined();
+    expect(lerAdminInformado(arquivo('admin\r\ncurta\r\na@b.com'))).toBeUndefined();
+    const caminho = arquivo('admin\r\ncurta\r\na@b.com');
     expect(await criarAdminInformado(app.usuariosRepo, caminho)).toBe(false);
     expect(existsSync(caminho)).toBe(false);
     expect(app.usuariosRepo.total()).toBe(0);
@@ -49,8 +56,8 @@ describe('administrador informado na instalação', () => {
 
   it('não mexe em quem já existe (reinstalação) e apaga o arquivo', async () => {
     const app = novoApp();
-    await criarAdminInformado(app.usuariosRepo, arquivo('admin\r\nsenha-forte-123'));
-    const caminho = arquivo('outro\r\noutra-senha-123');
+    await criarAdminInformado(app.usuariosRepo, arquivo('admin\r\nsenha-forte-123\r\na@b.com'));
+    const caminho = arquivo('outro\r\noutra-senha-123\r\nb@c.com');
     expect(await criarAdminInformado(app.usuariosRepo, caminho)).toBe(false);
     expect(existsSync(caminho)).toBe(false);
     expect(app.usuariosRepo.total()).toBe(1);

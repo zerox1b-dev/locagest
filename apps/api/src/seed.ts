@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
-import { SENHA_MINIMO } from '@locagest/shared';
+import { emailSchema, SENHA_MINIMO } from '@locagest/shared';
 import { gerarHash, gerarSenhaProvisoria } from './modulos/auth/senha';
 import type { UsuariosRepositorio } from './modulos/usuarios/repositorio';
 
@@ -27,18 +27,20 @@ export async function criarAdminPadrao(repo: UsuariosRepositorio): Promise<strin
 }
 
 /**
- * Lê o administrador escolhido durante a instalação (desktop): arquivo de duas linhas, login e senha,
+ * Lê o administrador escolhido durante a instalação (desktop): arquivo de três linhas (login, senha e e-mail),
  * em UTF-8 ou UTF-16 com BOM. Devolve undefined se o arquivo não existir ou estiver inválido.
  */
-export function lerAdminInformado(arquivo: string): { login: string; senha: string } | undefined {
+export function lerAdminInformado(arquivo: string): { login: string; senha: string; email: string } | undefined {
   if (!existsSync(arquivo)) return undefined;
   const bruto = readFileSync(arquivo);
   const texto = bruto[0] === 0xff && bruto[1] === 0xfe ? bruto.toString('utf16le') : bruto.toString('utf8');
-  const [login, senha] = texto.replace(/^﻿/, '').split(/\r?\n/);
+  const [login, senha, email] = texto.replace(/^﻿/, '').split(/\r?\n/);
   const loginLimpo = (login ?? '').trim().toLowerCase();
   if (!/^[a-z0-9._-]{3,40}$/.test(loginLimpo)) return undefined;
   if (!senha || senha.length < SENHA_MINIMO || senha.length > 128) return undefined;
-  return { login: loginLimpo, senha };
+  const emailValido = emailSchema.safeParse(email ?? '');
+  if (!emailValido.success) return undefined;
+  return { login: loginLimpo, senha, email: emailValido.data };
 }
 
 /**
@@ -55,6 +57,7 @@ export async function criarAdminInformado(repo: UsuariosRepositorio, arquivo: st
       login: informado.login,
       senhaHash: await gerarHash(informado.senha),
       perfil: 'admin',
+      email: informado.email,
       trocarSenha: false,
       criadoEm: agora,
       atualizadoEm: agora,

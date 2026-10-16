@@ -24,6 +24,14 @@ const nome = z
   .min(2, 'Informe o nome.')
   .max(120, 'O nome é longo demais.');
 
+/** E-mail de recuperação: confere só o formato; quem confirma que é de verdade é o código enviado a ele. */
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, 'O e-mail é longo demais.')
+  .regex(/^[^s@]+@[^s@]+.[^s@]+$/, 'Informe um e-mail válido.');
+
 export const loginSchema = z.object({
   login: z.string().trim().toLowerCase().min(1, 'Informe o login.'),
   senha: z.string().min(1, 'Informe a senha.'),
@@ -61,6 +69,8 @@ export interface UsuarioDto {
   nome: string;
   login: string;
   perfil: Perfil;
+  /** E-mail de recuperação de senha (o administrador criado na instalação sempre tem). */
+  email: string | null;
   ativo: boolean;
   trocarSenha: boolean;
   ultimoAcessoEm: string | null;

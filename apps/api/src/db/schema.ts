@@ -6,6 +6,7 @@ export const usuarios = sqliteTable('usuarios', {
   login: text('login').notNull().unique(),
   senhaHash: text('senha_hash').notNull(),
   perfil: text('perfil', { enum: ['admin', 'usuario'] }).notNull(),
+  email: text('email'),
   ativo: integer('ativo', { mode: 'boolean' }).notNull().default(true),
   trocarSenha: integer('trocar_senha', { mode: 'boolean' }).notNull().default(false),
   tentativasFalhas: integer('tentativas_falhas').notNull().default(0),

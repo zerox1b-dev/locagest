@@ -16,6 +16,7 @@ export function paraDto(u: UsuarioRow): UsuarioDto {
     nome: u.nome,
     login: u.login,
     perfil: u.perfil,
+    email: u.email,
     ativo: u.ativo,
     trocarSenha: u.trocarSenha,
     ultimoAcessoEm: u.ultimoAcessoEm,

@@ -10,30 +10,38 @@
     Var LoginAdmin
     Var SenhaAdmin
     Var SenhaAdmin2
+    Var EmailAdmin
     Var CampoLogin
     Var CampoSenha
     Var CampoSenha2
+    Var CampoEmail
     Var VersaoAnterior
 
     Function PaginaAdminCriar
       ; Reinstalação ou atualização: já existe banco, então o administrador já existe.
       IfFileExists "$APPDATA\LocaGest\dados\locagest.db" 0 +2
         Abort
-      !insertmacro MUI_HEADER_TEXT "Administrador do sistema" "Escolha o login e a senha de quem vai gerenciar o LocaGest."
+      !insertmacro MUI_HEADER_TEXT "Administrador do sistema" "Escolha o login, a senha e o e-mail de quem vai gerenciar o LocaGest."
       nsDialogs::Create 1018
       Pop $0
-      ${NSD_CreateLabel} 0 0 100% 12u "Login (letras, números, ponto, hífen ou sublinhado; de 3 a 40 caracteres):"
+      ${NSD_CreateLabel} 0 0 100% 10u "Login (letras, números, ponto, hífen ou sublinhado; de 3 a 40 caracteres):"
       Pop $0
-      ${NSD_CreateText} 0 14u 100% 12u "$LoginAdmin"
+      ${NSD_CreateText} 0 11u 100% 12u "$LoginAdmin"
       Pop $CampoLogin
-      ${NSD_CreateLabel} 0 36u 100% 12u "Senha (mínimo de 8 caracteres):"
+      ${NSD_CreateLabel} 0 27u 100% 10u "Senha (mínimo de 8 caracteres):"
       Pop $0
-      ${NSD_CreatePassword} 0 50u 100% 12u ""
+      ${NSD_CreatePassword} 0 38u 100% 12u ""
       Pop $CampoSenha
-      ${NSD_CreateLabel} 0 72u 100% 12u "Repita a senha:"
+      ${NSD_CreateLabel} 0 54u 100% 10u "Repita a senha:"
       Pop $0
-      ${NSD_CreatePassword} 0 86u 100% 12u ""
+      ${NSD_CreatePassword} 0 65u 100% 12u ""
       Pop $CampoSenha2
+      ${NSD_CreateLabel} 0 81u 100% 10u "E-mail (para recuperar a senha do administrador):"
+      Pop $0
+      ${NSD_CreateText} 0 92u 100% 12u "$EmailAdmin"
+      Pop $CampoEmail
+      ${NSD_CreateLabel} 0 108u 100% 20u "O e-mail fica vinculado à licença do sistema. Se você esquecer a senha, um código de recuperação é enviado para ele."
+      Pop $0
       nsDialogs::Show
     FunctionEnd
 
@@ -83,6 +91,54 @@
         MessageBox MB_ICONEXCLAMATION "As duas senhas não são iguais."
         Abort
       ${EndIf}
+
+      ; E-mail: sem espaços, com um único @ (não no começo) e um ponto depois dele (não no fim).
+      ${NSD_GetText} $CampoEmail $EmailAdmin
+      StrLen $0 $EmailAdmin
+      ${If} $0 < 6
+      ${OrIf} $0 > 254
+        Goto EmailRuim
+      ${EndIf}
+      StrCpy $1 0
+      StrCpy $3 0
+      StrCpy $6 0
+      EmailLoop:
+        ${If} $1 >= $0
+          Goto EmailFim
+        ${EndIf}
+        StrCpy $2 $EmailAdmin 1 $1
+        ${If} $2 == " "
+          Goto EmailRuim
+        ${EndIf}
+        ${If} $2 == "@"
+          ${If} $3 != 0
+            Goto EmailRuim
+          ${EndIf}
+          ${If} $1 == 0
+            Goto EmailRuim
+          ${EndIf}
+          IntOp $3 $1 + 1
+        ${ElseIf} $2 == "."
+          ${If} $3 != 0
+            ${If} $1 > $3
+              StrCpy $6 1
+            ${EndIf}
+          ${EndIf}
+        ${EndIf}
+        IntOp $1 $1 + 1
+        Goto EmailLoop
+      EmailFim:
+      StrCpy $2 $EmailAdmin 1 -1
+      ${If} $3 == 0
+      ${OrIf} $6 == 0
+      ${OrIf} $2 == "."
+        Goto EmailRuim
+      ${EndIf}
+      Goto EmailOk
+      EmailRuim:
+        MessageBox MB_ICONEXCLAMATION "Informe um e-mail válido (exemplo: nome@empresa.com.br)."
+        Abort
+      EmailOk:
     FunctionEnd
 
     Function ResumoCriar
@@ -116,12 +172,12 @@
       ${NSD_CreateLabel} 0 44u 100% 12u "Administrador do sistema:"
       Pop $0
       ${If} $LoginAdmin != ""
-        ${NSD_CreateLabel} 8u 57u 95% 12u "Login: $LoginAdmin  (a senha foi definida e não é exibida)"
+        ${NSD_CreateLabel} 8u 57u 95% 24u "Login: $LoginAdmin  (a senha foi definida e não é exibida)$\r$\nE-mail: $EmailAdmin"
       ${Else}
         ${NSD_CreateLabel} 8u 57u 95% 24u "Já existe um administrador de uma instalação anterior; ele será mantido."
       ${EndIf}
       Pop $0
-      ${NSD_CreateLabel} 0 90u 100% 24u "Clique em Instalar para confirmar. Os cadastros ficam na pasta do seu usuário e são apagados se o programa for desinstalado."
+      ${NSD_CreateLabel} 0 94u 100% 24u "Clique em Instalar para confirmar. Os cadastros ficam na pasta do seu usuário e são apagados se o programa for desinstalado."
       Pop $0
       nsDialogs::Show
     FunctionEnd
@@ -144,7 +200,7 @@
   ${If} $LoginAdmin != ""
     CreateDirectory "$APPDATA\LocaGest"
     FileOpen $0 "$APPDATA\LocaGest\admin-inicial.txt" w
-    FileWriteUTF16LE /BOM $0 "$LoginAdmin$\r$\n$SenhaAdmin"
+    FileWriteUTF16LE /BOM $0 "$LoginAdmin$\r$\n$SenhaAdmin$\r$\n$EmailAdmin"
     FileClose $0
   ${EndIf}
 !macroend
