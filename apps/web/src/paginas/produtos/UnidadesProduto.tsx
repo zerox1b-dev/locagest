@@ -4,15 +4,17 @@ import {
   ESTADOS_UNIDADE,
   ROTULO_ESTADO,
   type EstadoUnidade,
+  type ExclusaoUnidadesDto,
   type Pagina,
   type ProdutoDto,
   type UnidadeDto,
 } from '@locagest/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Pencil, Plus, Search } from 'lucide-react';
+import { Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -55,6 +57,15 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
   const [pagina, setPagina] = useState(1);
   const [adicionando, setAdicionando] = useState(false);
   const [editando, setEditando] = useState<UnidadeDto | null>(null);
+  const [marcadas, setMarcadas] = useState<Set<number>>(new Set());
+  const [todasDoFiltro, setTodasDoFiltro] = useState(false);
+  const [confirmandoLote, setConfirmandoLote] = useState(false);
+  const aposMudar = useAposMudarUnidades(produto.id);
+
+  const limparSelecao = () => {
+    setMarcadas(new Set());
+    setTodasDoFiltro(false);
+  };
 
   const consulta = new URLSearchParams({ pagina: String(pagina), porPagina: String(POR_PAGINA) });
   if (busca) consulta.set('busca', busca);
@@ -67,6 +78,56 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
   });
 
   const semNenhuma = data?.total === 0 && !busca && estado === TODOS;
+
+  const idsDaPagina = data?.itens.map((u) => u.id) ?? [];
+  const paginaMarcada = idsDaPagina.length > 0 && idsDaPagina.every((id) => marcadas.has(id));
+  const algumaMarcada = idsDaPagina.some((id) => marcadas.has(id));
+  const quantasMarcadas = todasDoFiltro ? (data?.total ?? 0) : marcadas.size;
+
+  function alternarPagina(marcar: boolean) {
+    setTodasDoFiltro(false);
+    setMarcadas((atuais) => {
+      const novas = new Set(atuais);
+      for (const id of idsDaPagina) {
+        if (marcar) novas.add(id);
+        else novas.delete(id);
+      }
+      return novas;
+    });
+  }
+
+  function alternarUma(id: number, marcar: boolean) {
+    setTodasDoFiltro(false);
+    setMarcadas((atuais) => {
+      const novas = new Set(atuais);
+      if (marcar) novas.add(id);
+      else novas.delete(id);
+      return novas;
+    });
+  }
+
+  const excluirLote = useMutation({
+    mutationFn: () =>
+      api<ExclusaoUnidadesDto>(`/produtos/${produto.id}/unidades/excluir`, {
+        corpo: todasDoFiltro ? { filtro: { ...(busca ? { busca } : {}), ...(estado !== TODOS ? { estado } : {}) } } : { ids: [...marcadas] },
+      }),
+    onSuccess: (r) => {
+      aposMudar();
+      limparSelecao();
+      setConfirmandoLote(false);
+      if (r.excluidas > 0) toast.success(`${r.excluidas === 1 ? 'Unidade excluída' : `${r.excluidas} unidades excluídas`}.`);
+      if (r.vinculadas.length > 0) {
+        const lista = r.vinculadas.length > 6 ? `${r.vinculadas.slice(0, 6).join(', ')} e mais ${r.vinculadas.length - 6}` : r.vinculadas.join(', ');
+        toast.warning(
+          `${r.vinculadas.length === 1 ? 'Uma unidade não foi excluída' : `${r.vinculadas.length} unidades não foram excluídas`} porque ${r.vinculadas.length === 1 ? 'está' : 'estão'} em contrato: ${lista}. Dê baixa nela${r.vinculadas.length === 1 ? '' : 's'}.`,
+        );
+      }
+    },
+    onError: (e) => {
+      setConfirmandoLote(false);
+      toast.error(mensagem(e));
+    },
+  });
 
   return (
     <section aria-labelledby="titulo-unidades">
@@ -93,6 +154,7 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
               onChange={(e) => {
                 setTextoBusca(e.target.value);
                 setPagina(1);
+                limparSelecao();
               }}
             />
           </div>
@@ -102,6 +164,7 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
             aoMudar={(v) => {
               setEstado(v);
               setPagina(1);
+              limparSelecao();
             }}
           />
         </div>
@@ -125,10 +188,42 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
         <p className="rounded-lg border bg-card px-4 py-8 text-center text-sm text-muted-foreground">Nenhuma unidade encontrada.</p>
       ) : (
         <div className={isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+          {quantasMarcadas > 0 && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm" role="status">
+              <p>
+                <span className="font-medium tabular-nums">{quantasMarcadas}</span> {quantasMarcadas === 1 ? 'unidade selecionada' : 'unidades selecionadas'}
+                {!todasDoFiltro && paginaMarcada && data.total > idsDaPagina.length && (
+                  <>
+                    {' · '}
+                    <button type="button" className="font-medium text-primary hover:underline" onClick={() => setTodasDoFiltro(true)}>
+                      Selecionar as {data.total} do filtro
+                    </button>
+                  </>
+                )}
+              </p>
+              <div className="flex gap-2">
+                <Button variant="ghost" size="sm" onClick={limparSelecao}>
+                  Limpar seleção
+                </Button>
+                <Button variant="danger" size="sm" onClick={() => setConfirmandoLote(true)}>
+                  <Trash2 />
+                  Excluir
+                </Button>
+              </div>
+            </div>
+          )}
           <div className="overflow-x-auto rounded-lg border bg-card">
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-10">
+                    <Checkbox
+                      aria-label="Selecionar todas as unidades desta página"
+                      checked={paginaMarcada || todasDoFiltro}
+                      indeterminate={algumaMarcada && !paginaMarcada && !todasDoFiltro}
+                      onChange={(e) => (e.target.checked ? alternarPagina(true) : limparSelecao())}
+                    />
+                  </TableHead>
                   <TableHead>Código</TableHead>
                   <TableHead>Patrimônio</TableHead>
                   <TableHead>Estado</TableHead>
@@ -140,7 +235,15 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
               </TableHeader>
               <TableBody>
                 {data.itens.map((u) => (
-                  <TableRow key={u.id}>
+                  <TableRow key={u.id} data-state={todasDoFiltro || marcadas.has(u.id) ? 'selected' : undefined}>
+                    <TableCell>
+                      <Checkbox
+                        aria-label={`Selecionar ${u.codigo}`}
+                        checked={todasDoFiltro || marcadas.has(u.id)}
+                        disabled={todasDoFiltro}
+                        onChange={(e) => alternarUma(u.id, e.target.checked)}
+                      />
+                    </TableCell>
                     <TableCell className="font-mono text-sm font-medium">{u.codigo}</TableCell>
                     <TableCell>{u.patrimonio ?? <span className="text-muted-foreground">—</span>}</TableCell>
                     <TableCell>
@@ -161,6 +264,15 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
         </div>
       )}
 
+      <Confirmar
+        aberto={confirmandoLote}
+        titulo={`Excluir ${quantasMarcadas === 1 ? 'a unidade selecionada' : `${quantasMarcadas} unidades`}?`}
+        descricao="As unidades somem do inventário. As que estão em contrato não são excluídas: para essas, dê baixa."
+        rotuloConfirmar="Excluir"
+        enviando={excluirLote.isPending}
+        aoConfirmar={() => excluirLote.mutate()}
+        aoFechar={() => setConfirmandoLote(false)}
+      />
       <AdicionarUnidades produto={produto} aberto={adicionando} aoFechar={() => setAdicionando(false)} />
       <EditarUnidade produto={produto} unidade={editando} aoFechar={() => setEditando(null)} />
     </section>

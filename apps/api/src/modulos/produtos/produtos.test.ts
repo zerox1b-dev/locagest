@@ -313,6 +313,49 @@ describe('exclusão', () => {
   });
 });
 
+describe('exclusão em lote de unidades', () => {
+  const total = async (a: Ambiente, produtoId: number) => (await a.get(`/api/produtos/${produtoId}/unidades?porPagina=100`)).corpo.total as number;
+
+  it('exclui as unidades escolhidas e ignora ids de outro produto', async () => {
+    const p = await criarProduto(produtoUnidade());
+    const outro = await criarProduto(produtoUnidade({ nome: 'Outro', prefixo: 'OUT' }));
+    const unidades = (await amb.enviar('POST', `/api/produtos/${p.id}/unidades`, { unidades: [{}, {}, {}, {}] })).corpo as { id: number }[];
+    const alheia = (await amb.enviar('POST', `/api/produtos/${outro.id}/unidades`, { unidades: [{}] })).corpo[0];
+
+    const r = await amb.enviar('POST', `/api/produtos/${p.id}/unidades/excluir`, { ids: [unidades[0]!.id, unidades[1]!.id, alheia.id] });
+    expect(r.status).toBe(200);
+    expect(r.corpo).toEqual({ excluidas: 2, vinculadas: [] });
+    expect(await total(amb, p.id)).toBe(2);
+    expect(await total(amb, outro.id)).toBe(1);
+  });
+
+  it('exclui todas as do filtro e valida o pedido', async () => {
+    const p = await criarProduto(produtoUnidade());
+    const un = (await amb.enviar('POST', `/api/produtos/${p.id}/unidades`, { unidades: [{}, {}, {}] })).corpo as { id: number; observacoes: string | null }[];
+    await amb.enviar('PUT', `/api/unidades/${un[0]!.id}`, { patrimonio: null, estado: 'baixa', observacoes: null });
+
+    const r = await amb.enviar('POST', `/api/produtos/${p.id}/unidades/excluir`, { filtro: { estado: 'ativo' } });
+    expect(r.corpo).toEqual({ excluidas: 2, vinculadas: [] });
+    expect(await total(amb, p.id)).toBe(1);
+
+    expect((await amb.enviar('POST', `/api/produtos/${p.id}/unidades/excluir`, {})).status).toBe(400);
+    expect((await amb.enviar('POST', `/api/produtos/${p.id}/unidades/excluir`, { ids: [1], filtro: {} })).status).toBe(400);
+    expect((await amb.enviar('POST', '/api/produtos/9999/unidades/excluir', { ids: [1] })).status).toBe(404);
+  });
+
+  it('as unidades em contrato ficam e voltam no aviso', async () => {
+    const emContrato = new Set<number>();
+    const vinculado = await criarAmbiente({ vinculos: { produtoVinculado: () => false, unidadeVinculada: (id: number) => emContrato.has(id) } });
+    const p = (await vinculado.enviar('POST', '/api/produtos', produtoUnidade())).corpo;
+    const un = (await vinculado.enviar('POST', `/api/produtos/${p.id}/unidades`, { unidades: [{}, {}, {}] })).corpo as { id: number; codigo: string }[];
+    emContrato.add(un[1]!.id);
+
+    const r = await vinculado.enviar('POST', `/api/produtos/${p.id}/unidades/excluir`, { ids: un.map((u) => u.id) });
+    expect(r.corpo).toEqual({ excluidas: 2, vinculadas: [un[1]!.codigo] });
+    expect(await total(vinculado, p.id)).toBe(1);
+  });
+});
+
 describe('foto', () => {
   const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(40, 1)]);
   const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(40, 2)]);

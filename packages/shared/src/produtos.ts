@@ -183,6 +183,30 @@ export const listarUnidadesSchema = paginacaoSchema.extend({
 });
 export type ListarUnidadesParams = z.infer<typeof listarUnidadesSchema>;
 
+export const MAX_EXCLUIR_UNIDADES = 1000;
+
+/** Exclusão em lote: ou uma lista de unidades, ou todas as que batem com o filtro da tela (busca e estado). */
+export const excluirUnidadesSchema = z
+  .object({
+    ids: z.array(z.number().int().positive()).min(1).max(MAX_EXCLUIR_UNIDADES).optional(),
+    filtro: z
+      .object({
+        busca: z.string().trim().max(60).optional(),
+        estado: z.enum(ESTADOS_UNIDADE).optional(),
+      })
+      .optional(),
+  })
+  .refine((v) => (v.ids === undefined) !== (v.filtro === undefined), {
+    message: 'Informe as unidades ou o filtro, não os dois.',
+  });
+export type ExcluirUnidadesInput = z.infer<typeof excluirUnidadesSchema>;
+
+export interface ExclusaoUnidadesDto {
+  excluidas: number;
+  /** Códigos das unidades que ficaram porque estão em contrato (para dar baixa). */
+  vinculadas: string[];
+}
+
 export interface UnidadeDto {
   id: number;
   produtoId: number;

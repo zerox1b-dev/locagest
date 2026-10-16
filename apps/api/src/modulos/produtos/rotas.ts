@@ -3,6 +3,7 @@ import {
   criarAjusteSchema,
   criarProdutoSchema,
   criarUnidadesSchema,
+  excluirUnidadesSchema,
   editarProdutoSchema,
   editarUnidadeSchema,
   listarProdutosSchema,
@@ -89,6 +90,11 @@ export function rotasProdutos(app: FastifyInstance, servico: ProdutosServico, fo
   app.post('/api/produtos/:id/unidades', async (req, reply) => {
     const { id } = validar(idSchema, req.params);
     return reply.code(201).send(servico.criarUnidades(id, validar(criarUnidadesSchema, req.body)));
+  });
+
+  app.post('/api/produtos/:id/unidades/excluir', async (req) => {
+    const { id } = validar(idSchema, req.params);
+    return servico.excluirUnidades(id, validar(excluirUnidadesSchema, req.body));
   });
 
   app.put('/api/unidades/:id', async (req) => {

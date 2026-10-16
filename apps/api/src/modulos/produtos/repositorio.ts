@@ -209,7 +209,7 @@ export class ProdutosRepositorio {
     );
   }
 
-  listarUnidades(produtoId: number, p: ListarUnidadesParams): { linhas: UnidadeRow[]; total: number } {
+  private filtrosUnidades(produtoId: number, p: { estado?: ListarUnidadesParams['estado']; busca?: string }): SQL {
     const filtros: SQL[] = [eq(unidades.produtoId, produtoId)];
     if (p.estado) filtros.push(eq(unidades.estado, p.estado));
     if (p.busca) {
@@ -218,7 +218,36 @@ export class ProdutosRepositorio {
         or(comecaCom(sql`lower(${unidades.codigo})`, termo), contem(sql`lower(${unidades.patrimonio})`, termo))!,
       );
     }
-    const onde = and(...filtros);
+    return and(...filtros)!;
+  }
+
+  /** Unidades do produto que batem com o filtro da tela (sem paginar). */
+  unidadesDoFiltro(produtoId: number, p: { estado?: ListarUnidadesParams['estado']; busca?: string }): UnidadeRow[] {
+    return this.db.select().from(unidades).where(this.filtrosUnidades(produtoId, p)).orderBy(asc(unidades.id)).all();
+  }
+
+  /** Unidades do produto entre os ids informados (ids de outro produto são ignorados). */
+  unidadesPorIds(produtoId: number, ids: number[]): UnidadeRow[] {
+    const achadas: UnidadeRow[] = [];
+    // Em blocos, para respeitar o limite de variáveis de uma consulta.
+    for (let i = 0; i < ids.length; i += 500) {
+      achadas.push(
+        ...this.db
+          .select()
+          .from(unidades)
+          .where(and(eq(unidades.produtoId, produtoId), inArray(unidades.id, ids.slice(i, i + 500))))
+          .all(),
+      );
+    }
+    return achadas.sort((a, b) => a.id - b.id);
+  }
+
+  excluirUnidades(ids: number[]): void {
+    for (let i = 0; i < ids.length; i += 500) this.db.delete(unidades).where(inArray(unidades.id, ids.slice(i, i + 500))).run();
+  }
+
+  listarUnidades(produtoId: number, p: ListarUnidadesParams): { linhas: UnidadeRow[]; total: number } {
+    const onde = this.filtrosUnidades(produtoId, p);
     const linhas = this.db
       .select()
       .from(unidades)

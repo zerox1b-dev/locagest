@@ -10,6 +10,8 @@ import {
   type CriarUnidadesInput,
   type EditarProdutoInput,
   type EditarUnidadeInput,
+  type ExclusaoUnidadesDto,
+  type ExcluirUnidadesInput,
   type ListarProdutosParams,
   type ListarUnidadesParams,
   type Pagina,
@@ -290,6 +292,26 @@ export class ProdutosServico {
       throw new ErroNegocio('Esta unidade está em orçamento ou contrato e não pode ser excluída. Dê baixa nela.', 409);
     }
     this.repo.excluirUnidade(id);
+  }
+
+  /**
+   * Exclui várias unidades de um produto de uma vez. As que estão em contrato ficam (têm de levar baixa) e são
+   * devolvidas no resultado; ids que não são deste produto são ignorados.
+   */
+  excluirUnidades(produtoId: number, entrada: ExcluirUnidadesInput): ExclusaoUnidadesDto {
+    return this.db.transaction((tx) => {
+      const repo = new ProdutosRepositorio(tx);
+      if (!repo.produtoPorId(produtoId)) throw naoEncontrado('Produto');
+      const alvo = entrada.ids ? repo.unidadesPorIds(produtoId, entrada.ids) : repo.unidadesDoFiltro(produtoId, entrada.filtro ?? {});
+      const livres: number[] = [];
+      const vinculadas: string[] = [];
+      for (const u of alvo) {
+        if (this.vinculos.unidadeVinculada(u.id)) vinculadas.push(u.codigo);
+        else livres.push(u.id);
+      }
+      repo.excluirUnidades(livres);
+      return { excluidas: livres.length, vinculadas };
+    });
   }
 
   // ---------- Ajustes de estoque (produtos controlados por quantidade) ----------
