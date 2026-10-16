@@ -1,10 +1,10 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ativar, conferirToken, gravarToken, idDaMaquina, lerTokenGravado } from './licenca.mjs';
+import { ativar, conferirToken, desativar, gravarToken, idDaMaquina, lerInfo, lerTokenGravado } from './licenca.mjs';
 
 const { privateKey, publicKey } = generateKeyPairSync('ed25519');
 const publicaB64 = publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
@@ -96,5 +96,59 @@ describe('e-mail do administrador do instalador', () => {
     };
     await ativar(pasta, { chave: 'k', nome: 'PC', email: 'a@b.com' }, { buscar });
     assert.equal(corpo.email, 'a@b.com');
+  });
+});
+
+describe('chave guardada, info e desativação', () => {
+  // "Proteção" de mentira: reversível, só para testar o fluxo (no app é o safeStorage do Windows).
+  const protecao = {
+    disponivel: () => true,
+    cifrar: (t) => Buffer.from(`cifrado:${t}`).toString('base64'),
+    decifrar: (b) => Buffer.from(b, 'base64').toString().replace('cifrado:', ''),
+  };
+  const resposta = (status, corpo) => async () => ({ ok: status < 400, status, json: async () => corpo });
+
+  it('ao ativar guarda a chave cifrada e a tela consegue lê-la de volta', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'locagest-chave-'));
+    const maq = await idDaMaquina(dir);
+    const token = criarToken({ v: 1, lic: 'l1', maq, nome: 'Recepção', em: '2026-10-16T12:00:00.000Z' });
+    const r = await ativar(dir, { chave: 'abcd efgh-jkmn', nome: 'Recepção' }, { buscar: resposta(200, { token }), protecao, chavePublicaBase64: publicaB64 });
+    assert.deepEqual(r, { ok: true });
+    const info = await lerInfo(dir, protecao, publicaB64);
+    assert.deepEqual(info, { ativado: true, nomeComputador: 'Recepção', ativadoEm: '2026-10-16T12:00:00.000Z', chave: 'ABCD-EFGH-JKMN' });
+    // O arquivo não guarda a chave em texto puro.
+    assert.ok(!readFileSync(join(dir, 'licenca.json'), 'utf8').includes('ABCD'));
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('sem proteção disponível (ou ativado antes disso), a chave vem nula', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'locagest-chave-'));
+    const maq = await idDaMaquina(dir);
+    const token = criarToken({ v: 1, lic: 'l1', maq, nome: 'PC', em: 'x' });
+    await ativar(dir, { chave: 'ABCD-EFGH-JKMN', nome: 'PC' }, { buscar: resposta(200, { token }), protecao: { ...protecao, disponivel: () => false }, chavePublicaBase64: publicaB64 });
+    assert.equal((await lerInfo(dir, protecao, publicaB64)).chave, null);
+    assert.deepEqual(await lerInfo(mkdtempSync(join(tmpdir(), 'locagest-vazio-')), protecao, publicaB64), { ativado: false });
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('desativar só apaga a licença local se o servidor confirmar', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'locagest-desativar-'));
+    gravarToken(dir, 'abc.def', 'x');
+    const semRede = await desativar(dir, { buscar: async () => { throw new Error('rede'); } });
+    assert.match(semRede.erro, /internet/);
+    assert.equal(lerTokenGravado(dir), 'abc.def');
+
+    const recusou = await desativar(dir, { buscar: resposta(500, { erro: 'Erro interno.' }) });
+    assert.equal(recusou.erro, 'Erro interno.');
+    assert.equal(lerTokenGravado(dir), 'abc.def');
+
+    let corpoEnviado;
+    const ok = await desativar(dir, { buscar: async (_u, init) => { corpoEnviado = JSON.parse(init.body); return { ok: true, status: 200, json: async () => ({ ok: true }) }; } });
+    assert.deepEqual(ok, { ok: true });
+    assert.equal(corpoEnviado.token, 'abc.def');
+    assert.equal(lerTokenGravado(dir), null);
+    // Sem nada gravado, desativar não dá erro.
+    assert.deepEqual(await desativar(dir, { buscar: resposta(200, {}) }), { ok: true });
+    rmSync(dir, { recursive: true, force: true });
   });
 });

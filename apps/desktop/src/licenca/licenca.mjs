@@ -2,7 +2,7 @@
 // licenças e pede a ativação. A internet só é usada na ativação; depois o app confere tudo offline.
 import { createHash, createPublicKey, verify } from 'node:crypto';
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
 import { CHAVE_PUBLICA_BASE64 } from './chave-publica.mjs';
@@ -86,10 +86,61 @@ export function lerTokenGravado(pastaDados) {
   }
 }
 
-export function gravarToken(pastaDados, token) {
+/** `chaveCifrada` (opcional): a chave de licença protegida pelo Windows, só para o administrador poder revê-la depois. */
+export function gravarToken(pastaDados, token, chaveCifrada) {
   const arquivo = join(pastaDados, ARQUIVO_LICENCA);
   mkdirSync(dirname(arquivo), { recursive: true });
-  writeFileSync(arquivo, JSON.stringify({ token }));
+  writeFileSync(arquivo, JSON.stringify({ token, ...(chaveCifrada && { chaveCifrada }) }));
+}
+
+/** `ABCD-EFGH-JKMN` em maiúsculas e com hífens, qualquer que seja a forma digitada. */
+function formatarChave(chave) {
+  const limpa = String(chave).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return limpa.replace(/(.{4})(?=.)/g, '$1-');
+}
+
+/**
+ * Dados da licença deste computador para mostrar na tela, ou `{ ativado: false }`. `protecao` é quem sabe decifrar a
+ * chave guardada (no app, o `safeStorage` do Electron); sem ela, ou se a chave não foi guardada, `chave` vem `null`.
+ */
+export async function lerInfo(pastaDados, protecao, chavePublicaBase64 = CHAVE_PUBLICA_BASE64) {
+  const token = lerTokenGravado(pastaDados);
+  const dados = token ? conferirToken(token, await idDaMaquina(pastaDados), chavePublicaBase64) : null;
+  if (!dados) return { ativado: false };
+  let chave = null;
+  try {
+    const cifrada = JSON.parse(readFileSync(join(pastaDados, ARQUIVO_LICENCA), 'utf8')).chaveCifrada;
+    if (cifrada && protecao?.disponivel()) chave = protecao.decifrar(cifrada);
+  } catch {
+    // sem chave guardada: a tela avisa
+  }
+  return { ativado: true, nomeComputador: dados.nome, ativadoEm: dados.em, chave };
+}
+
+/**
+ * Libera a vaga deste computador no servidor e, só se ele confirmar, apaga a licença daqui.
+ * Sem internet nada muda: o computador continua ativado.
+ */
+export async function desativar(pastaDados, { url = URL_LICENCAS, buscar = fetch } = {}) {
+  const token = lerTokenGravado(pastaDados);
+  if (token) {
+    try {
+      const resposta = await buscar(`${url}/desativar`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!resposta.ok) {
+        const corpo = await resposta.json().catch(() => null);
+        return { erro: corpo?.erro ?? 'O servidor de licenças recusou o pedido. Tente novamente.' };
+      }
+    } catch {
+      return { erro: 'Não foi possível falar com o servidor de licenças. Confira a conexão com a internet e tente de novo.' };
+    }
+  }
+  rmSync(join(pastaDados, ARQUIVO_LICENCA), { force: true });
+  return { ok: true };
 }
 
 /** O app já está ativado neste computador? Offline: só confere o token gravado. */
@@ -105,7 +156,7 @@ export async function estaLicenciado(pastaDados) {
  *  - `{ limite: true, maximo, maquinas }`: a chave já está em uso no máximo de computadores (escolher qual remover);
  *  - `{ erro }`: mensagem para mostrar.
  */
-export async function ativar(pastaDados, { chave, nome, email, substituir }, { url = URL_LICENCAS, buscar = fetch } = {}) {
+export async function ativar(pastaDados, { chave, nome, email, substituir }, { url = URL_LICENCAS, buscar = fetch, protecao, chavePublicaBase64 = CHAVE_PUBLICA_BASE64 } = {}) {
   const maquina = await idDaMaquina(pastaDados);
   let resposta;
   try {
@@ -125,8 +176,8 @@ export async function ativar(pastaDados, { chave, nome, email, substituir }, { u
     // resposta sem JSON: tratada abaixo
   }
   if (resposta.ok && corpo?.token) {
-    if (!conferirToken(corpo.token, maquina)) return { erro: 'A resposta do servidor de licenças não pôde ser validada.' };
-    gravarToken(pastaDados, corpo.token);
+    if (!conferirToken(corpo.token, maquina, chavePublicaBase64)) return { erro: 'A resposta do servidor de licenças não pôde ser validada.' };
+    gravarToken(pastaDados, corpo.token, protecao?.disponivel() ? protecao.cifrar(formatarChave(chave)) : undefined);
     return { ok: true };
   }
   if (resposta.status === 409 && corpo?.codigo === 'LIMITE') {
