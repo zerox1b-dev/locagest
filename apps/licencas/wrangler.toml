@@ -6,8 +6,8 @@ preview_urls = false
 [vars]
 # Chave pública que confere os tokens (a mesma embutida no aplicativo). Não é segredo.
 CHAVE_PUBLICA = "MCowBQYDK2VwAyEAkkdKhlJgrbqZ6TuDTuSSSOewITxnbjcBwbEK0+6bNVs="
-# Remetente dos e-mails (domínio verificado no Resend). Troque pelo real antes de enviar de verdade.
-EMAIL_REMETENTE = "LocaGest <licencas@example.com>"
+# Remetente dos e-mails (domínio verificado no Resend).
+EMAIL_REMETENTE = "LocaGest <licencas@zerox1b.dev>"
 
 [[d1_databases]]
 binding = "DB"
