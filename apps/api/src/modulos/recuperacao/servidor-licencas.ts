@@ -3,6 +3,8 @@ import { ErroNegocio } from '../../erros';
 
 /** O que a API precisa do servidor de licenças (Cloudflare Worker) para recuperar senha e trocar o e-mail. */
 export interface ServidorLicencas {
+  /** E-mail vinculado à licença (completo), ou null se ainda não há. */
+  emailAtual(): Promise<string | null>;
   solicitarRecuperacao(): Promise<{ email: string; validadeMinutos: number }>;
   /** Lança ErroNegocio se o código estiver errado, expirado ou já usado. */
   confirmarRecuperacao(codigo: string): Promise<void>;
@@ -50,6 +52,10 @@ export class ServidorLicencasHttp implements ServidorLicencas {
       throw new ErroNegocio(json?.erro ?? 'O servidor de licenças recusou o pedido.', status);
     }
     return json as T;
+  }
+
+  async emailAtual() {
+    return (await this.chamar<{ email: string | null }>('/email/atual', {})).email;
   }
 
   solicitarRecuperacao() {

@@ -11,6 +11,10 @@ import type { ServidorLicencas } from './servidor-licencas';
 /** Servidor de licenças de mentira: o código certo é 123456. */
 class ServidorFalso implements ServidorLicencas {
   pedidos: string[] = [];
+  email: string | null = 'dono@empresa.com.br';
+  async emailAtual() {
+    return this.email;
+  }
   async solicitarRecuperacao() {
     this.pedidos.push('recuperacao');
     return { email: 'do***@empresa.com.br', validadeMinutos: 15 };
@@ -24,7 +28,8 @@ class ServidorFalso implements ServidorLicencas {
   }
   async confirmarTrocaEmail(codigo: string) {
     if (codigo !== '123456') throw new ErroNegocio('Código incorreto.', 403);
-    return 'novo@empresa.com.br';
+    this.email = 'novo@empresa.com.br';
+    return this.email;
   }
 }
 
@@ -96,6 +101,30 @@ describe('esqueci a senha do administrador', () => {
     expect((await entrar('dono', 'senha-antiga-1')).status).toBe(429);
     await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: '123456', novaSenha: 'senha-nova-123' } });
     expect((await entrar('dono', 'senha-nova-123')).status).toBe(200);
+  });
+});
+
+describe('e-mail de recuperação mostrado na tela', () => {
+  it('vem do servidor de licenças e corrige a cópia local do administrador', async () => {
+    const servidor = new ServidorFalso();
+    servidor.email = 'cadastrado-na-ativacao@empresa.com.br';
+    const { app, entrar } = await montar(servidor);
+    app.usuariosRepo.atualizar(app.usuariosRepo.primeiroAdminAtivo()!.id, { email: null });
+    const admin = (await entrar('dono', 'senha-antiga-1')).cookies;
+    const r = await app.fastify.inject({ method: 'GET', url: '/api/configuracoes/email', cookies: admin });
+    expect(r.json()).toEqual({ email: 'cadastrado-na-ativacao@empresa.com.br' });
+    expect(app.usuariosRepo.primeiroAdminAtivo()!.email).toBe('cadastrado-na-ativacao@empresa.com.br');
+  });
+
+  it('sem acesso ao servidor, mostra a cópia local', async () => {
+    const servidor = new ServidorFalso();
+    servidor.emailAtual = async () => {
+      throw new ErroNegocio('sem internet', 502);
+    };
+    const { app, entrar } = await montar(servidor);
+    const admin = (await entrar('dono', 'senha-antiga-1')).cookies;
+    const r = await app.fastify.inject({ method: 'GET', url: '/api/configuracoes/email', cookies: admin });
+    expect(r.json()).toEqual({ email: 'dono@empresa.com.br' });
   });
 });
 

@@ -31,6 +31,13 @@ describe('ServidorLicencasHttp', () => {
     expect(enviado?.corpo.token).toBe('tok.en');
   });
 
+  it('lê o e-mail vinculado à licença', async () => {
+    const servidor = new ServidorLicencasHttp('u', arquivoComToken('t'), resposta(200, { email: 'dono@empresa.com.br' }));
+    expect(await servidor.emailAtual()).toBe('dono@empresa.com.br');
+    const vazio = new ServidorLicencasHttp('u', arquivoComToken('t'), resposta(200, { email: null }));
+    expect(await vazio.emailAtual()).toBeNull();
+  });
+
   it('sem licença gravada, pede para ativar', async () => {
     const servidor = new ServidorLicencasHttp('https://licencas.exemplo', join(pasta, 'nao-existe.json'), resposta(200, {}));
     await expect(servidor.solicitarRecuperacao()).rejects.toMatchObject({ status: 403 });

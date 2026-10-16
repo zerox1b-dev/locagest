@@ -48,8 +48,22 @@ export class RecuperacaoServico {
     return { login: admin.login };
   }
 
-  emailAtual(): EmailRecuperacaoDto {
-    return { email: this.usuarios.primeiroAdminAtivo()?.email ?? null };
+  /**
+   * E-mail de recuperação. O do servidor de licenças é o que vale (é para onde o código vai); a cópia local do
+   * administrador é atualizada com ele. Sem conexão, mostra a cópia local.
+   */
+  async emailAtual(): Promise<EmailRecuperacaoDto> {
+    const admin = this.usuarios.primeiroAdminAtivo();
+    if (this.servidor) {
+      try {
+        const doServidor = await this.servidor.emailAtual();
+        if (admin && doServidor && admin.email !== doServidor) this.usuarios.atualizar(admin.id, { email: doServidor });
+        if (doServidor) return { email: doServidor };
+      } catch {
+        // sem conexão ou sem licença: cai na cópia local
+      }
+    }
+    return { email: admin?.email ?? null };
   }
 
   /** Envia o código de confirmação ao e-mail NOVO; a troca só vale depois de confirmada. */

@@ -250,6 +250,13 @@ async function recuperarConfirmar(corpo: Record<string, unknown>, env: Env): Pro
   return r instanceof Response ? r : json({ ok: true });
 }
 
+/** E-mail vinculado à licença (a fonte da verdade); quem pede é uma instalação ativada, com o token. */
+async function emailAtual(corpo: Record<string, unknown>, env: Env): Promise<Response> {
+  const licenca = await autenticarInstalacao(env, corpo.token);
+  if (licenca instanceof Response) return licenca;
+  return json({ email: licenca.email });
+}
+
 async function emailSolicitar(corpo: Record<string, unknown>, env: Env): Promise<Response> {
   const licenca = await autenticarInstalacao(env, corpo.token);
   if (licenca instanceof Response) return licenca;
@@ -285,6 +292,7 @@ const ROTAS: Record<string, (corpo: Record<string, unknown>, env: Env) => Promis
   '/desativar': desativar,
   '/recuperar/solicitar': recuperarSolicitar,
   '/recuperar/confirmar': recuperarConfirmar,
+  '/email/atual': emailAtual,
   '/email/solicitar': emailSolicitar,
   '/email/confirmar': emailConfirmar,
 };

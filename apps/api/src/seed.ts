@@ -49,6 +49,9 @@ export function lerAdminInformado(arquivo: string): { login: string; senha: stri
  */
 export async function criarAdminInformado(repo: UsuariosRepositorio, arquivo: string): Promise<boolean> {
   const informado = lerAdminInformado(arquivo);
+  if (!informado && existsSync(arquivo)) {
+    console.warn('admin-inicial.txt inválido (login, senha ou e-mail fora das regras): o administrador informado na instalação não foi criado.');
+  }
   const jaTemUsuario = repo.total() > 0;
   if (informado && !jaTemUsuario) {
     const agora = new Date().toISOString();
