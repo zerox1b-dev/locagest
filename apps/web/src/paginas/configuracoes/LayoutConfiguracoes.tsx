@@ -18,7 +18,7 @@ export function LayoutConfiguracoes() {
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">Configurações</h1>
-      <nav aria-label="Configurações" className="mt-4 flex gap-1 overflow-x-auto border-b">
+      <nav aria-label="Configurações" className="mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b">
         {ABAS.filter((a) => !a.soDesktop || ponteDesktop()).map(({ para, rotulo, icone: Icone }) => (
           <NavLink
             key={para}

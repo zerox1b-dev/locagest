@@ -507,7 +507,7 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 ## Versão do sistema
 
 - A versão aparece na tela de login e no rodapé de todas as telas ("LocaGest versão X", "Desenvolvido por
-  NIDUS Soluções Digitais"), vinda de `GET /api/versao` (pública).
+  zerox1b"), vinda de `GET /api/versao` (pública).
 - No instalador desktop a versão é `maior.menor.compilação`: `maior.menor` vem de
   `apps/desktop/package.json` (hoje 0.1) e `compilação` é a quantidade de commits (`git rev-list --count HEAD`).
   Cada alteração commitada gera, portanto, uma versão nova, e o Windows trata o instalador como atualização.

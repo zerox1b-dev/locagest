@@ -64,7 +64,7 @@ const ROTAS_PUBLICAS = new Set([
 ]);
 
 /** Empresa que desenvolve o sistema, mostrada na tela junto da versão. */
-export const EMPRESA_DESENVOLVEDORA = 'NIDUS Soluções Digitais';
+export const EMPRESA_DESENVOLVEDORA = 'zerox1b';
 // Com troca de senha pendente, só estas rotas funcionam.
 const ROTAS_COM_TROCA_PENDENTE = new Set([
   'GET /api/auth/me',
