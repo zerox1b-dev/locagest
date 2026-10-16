@@ -35,5 +35,7 @@ cpSync(resolve(aqui, 'src/main.mjs'), resolve(dist, 'main.mjs'));
 cpSync(resolve(aqui, 'src/senha-provisoria.mjs'), resolve(dist, 'senha-provisoria.mjs'));
 // Licença: regras, tela de ativação e ponte (os testes ficam de fora).
 cpSync(resolve(aqui, 'src/licenca'), resolve(dist, 'licenca'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
+// Atualização automática: controlador e chave pública que confere as versões publicadas.
+cpSync(resolve(aqui, 'src/atualizacao'), resolve(dist, 'atualizacao'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
 cpSync(resolve(aqui, 'build/icone.png'), resolve(dist, 'icone.png'));
 console.log('Pronto: apps/desktop/dist');

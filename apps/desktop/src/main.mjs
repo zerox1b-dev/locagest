@@ -1,7 +1,11 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, shell } from 'electron';
+import electronUpdater from 'electron-updater';
+import { rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { criarAtualizador, REPOSITORIO_ATUALIZACOES } from './atualizacao/atualizador.mjs';
+import { CHAVE_PUBLICA_ATUALIZACAO_BASE64 } from './atualizacao/chave-publica.mjs';
 import { lerSenhaProvisoria } from './senha-provisoria.mjs';
 import { ativar, desativar, emailDoAdminInicial, estaLicenciado, lerInfo, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
@@ -24,16 +28,57 @@ const protecao = {
   decifrar: (base64) => safeStorage.decryptString(Buffer.from(base64, 'base64')),
 };
 
+/** Só a janela do sistema (a origem aberta nela) pode usar as pontes do desktop. */
+function doSistema(evento) {
+  try {
+    return origemDoSistema !== undefined && new URL(evento.senderFrame.url).origin === origemDoSistema;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Atualização automática. `LOCAGEST_ATUALIZACOES_URL` troca o repositório de downloads por uma pasta/endereço de testes
+ * (com latest.yml, o instalador e o assinatura.json); sem isso só funciona no app instalado.
+ */
+const URL_ATUALIZACOES_TESTE = process.env.LOCAGEST_ATUALIZACOES_URL?.replace(/\/+$/, '');
+const atualizador = criarAtualizador({
+  autoUpdater: electronUpdater.autoUpdater,
+  versaoAtual: app.getVersion(),
+  ativo: app.isPackaged || Boolean(URL_ATUALIZACOES_TESTE),
+  chavePublicaBase64: process.env.LOCAGEST_CHAVE_ATUALIZACAO ?? CHAVE_PUBLICA_ATUALIZACAO_BASE64,
+  urlDaAssinatura: (versao) =>
+    URL_ATUALIZACOES_TESTE
+      ? `${URL_ATUALIZACOES_TESTE}/assinatura.json`
+      : `https://github.com/${REPOSITORIO_ATUALIZACOES.owner}/${REPOSITORIO_ATUALIZACOES.repo}/releases/download/v${versao}/assinatura.json`,
+  buscarJson: async (url) => {
+    const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  },
+  descartar: (arquivo) => rm(arquivo, { force: true }),
+  aoMudar: (estado) => {
+    if (janela && !janela.isDestroyed()) janela.webContents.send('atualizacao:mudou', estado);
+  },
+});
+if (URL_ATUALIZACOES_TESTE) {
+  electronUpdater.autoUpdater.forceDevUpdateConfig = true;
+  electronUpdater.autoUpdater.setFeedURL({ provider: 'generic', url: URL_ATUALIZACOES_TESTE });
+} else {
+  electronUpdater.autoUpdater.setFeedURL({ provider: 'github', ...REPOSITORIO_ATUALIZACOES });
+}
+electronUpdater.autoUpdater.logger = null;
+
+function registrarPonteDaAtualizacao() {
+  ipcMain.handle('atualizacao:estado', (evento) => (doSistema(evento) ? atualizador.estado() : null));
+  ipcMain.handle('atualizacao:verificar', async (evento) => (doSistema(evento) ? atualizador.verificar({ manual: true }) : null));
+  ipcMain.handle('atualizacao:baixar', async (evento) => (doSistema(evento) ? atualizador.baixar() : null));
+  ipcMain.handle('atualizacao:instalar', (evento) => (doSistema(evento) ? atualizador.instalar() : false));
+}
+
 /** Ponte da janela principal (Configurações > Licença): ver os dados da licença e liberar a vaga deste computador. */
 function registrarPonteDaLicenca() {
   const pastaDados = app.getPath('userData');
-  const doSistema = (evento) => {
-    try {
-      return origemDoSistema !== undefined && new URL(evento.senderFrame.url).origin === origemDoSistema;
-    } catch {
-      return false;
-    }
-  };
   ipcMain.handle('licenca:info', async (evento) => (doSistema(evento) ? lerInfo(pastaDados, protecao) : { ativado: false }));
   ipcMain.handle('licenca:desativar', async (evento) => {
     if (!doSistema(evento)) return { erro: 'Ação não permitida.' };
@@ -188,12 +233,14 @@ app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {
   registrarPonteDaLicenca();
+  registrarPonteDaAtualizacao();
   try {
     if (EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')))) {
       if (!(await pedirAtivacao())) return app.quit();
     }
     const { url, senhaProvisoria } = await iniciarApi();
     abrirJanela(url);
+    atualizador.iniciar();
     // A tela de ativação só fecha com o sistema já aberto, para o app não encerrar sem janelas.
     if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.close();
     if (senhaProvisoria) {

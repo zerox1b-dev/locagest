@@ -7,4 +7,16 @@ contextBridge.exposeInMainWorld('locagestDesktop', {
     info: () => ipcRenderer.invoke('licenca:info'),
     desativar: () => ipcRenderer.invoke('licenca:desativar'),
   },
+  atualizacao: {
+    estado: () => ipcRenderer.invoke('atualizacao:estado'),
+    verificar: () => ipcRenderer.invoke('atualizacao:verificar'),
+    baixar: () => ipcRenderer.invoke('atualizacao:baixar'),
+    instalar: () => ipcRenderer.invoke('atualizacao:instalar'),
+    /** Chama `funcao` a cada mudança de estado; devolve a função que cancela. */
+    aoMudar: (funcao) => {
+      const ouvinte = (_evento, estado) => funcao(estado);
+      ipcRenderer.on('atualizacao:mudou', ouvinte);
+      return () => ipcRenderer.removeListener('atualizacao:mudou', ouvinte);
+    },
+  },
 });

@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && electron .",
     "empacotar": "node scripts/empacotar.mjs",
+    "publicar": "node scripts/publicar.mjs",
     "test": "node --test \"src/**/*.test.mjs\"",
     "typecheck": "echo \"sem TypeScript no desktop ainda\""
   },
@@ -25,6 +26,7 @@
     "@fontsource-variable/source-sans-3": "^5.3.0",
     "argon2": "^0.45.1",
     "better-sqlite3": "^13.0.3",
+    "electron-updater": "^6.8.9",
     "playwright-core": "^1.63.0"
   }
 }

@@ -1,0 +1,132 @@
+// Atualização automática do desktop. Procura versões novas num repositório público de downloads (GitHub Releases),
+// avisa o sistema, baixa só quando a pessoa pede e só instala o que estiver assinado com a chave do LocaGest.
+// Tudo que depende do Electron entra por parâmetro, para dar para testar sem abrir o aplicativo.
+import { motivoDaRecusa, sha512DoArquivo } from './assinatura.mjs';
+
+/** Onde ficam as versões publicadas (repositório público só com os instaladores). */
+export const REPOSITORIO_ATUALIZACOES = { owner: 'jbug0x', repo: 'locagest-releases' };
+
+const INTERVALO_VERIFICACAO_MS = 6 * 60 * 60 * 1000;
+const ESPERA_PRIMEIRA_VERIFICACAO_MS = 30 * 1000;
+
+/** Estados que a tela mostra: inativo, verificando, atualizado, disponivel, baixando, pronta, erro. */
+const estadoInicial = (versaoAtual, disponivel) => ({
+  estado: disponivel ? 'atualizado' : 'indisponivel',
+  versaoAtual,
+  versaoNova: null,
+  novidades: null,
+  progresso: 0,
+  erro: null,
+  verificadoEm: null,
+});
+
+/** Notas de versão chegam como texto ou como lista (uma por versão); a tela quer só texto. */
+function textoDasNovidades(notas) {
+  if (!notas) return null;
+  const texto = Array.isArray(notas) ? notas.map((n) => n?.note ?? '').join('\n') : String(notas);
+  const limpo = texto.replace(/<[^>]*>/g, '').trim();
+  return limpo || null;
+}
+
+/**
+ * @param {object} p
+ * @param {import('node:events').EventEmitter & Record<string, any>} p.autoUpdater  electron-updater (ou um falso nos testes)
+ * @param {string} p.versaoAtual
+ * @param {boolean} p.ativo  false quando roda do código-fonte: não há o que atualizar
+ * @param {(url: string) => Promise<unknown>} p.buscarJson  baixa o assinatura.json
+ * @param {(versao: string) => string} p.urlDaAssinatura
+ * @param {string} p.chavePublicaBase64
+ * @param {(estado: object) => void} p.aoMudar  chamado a cada mudança de estado (a janela recebe)
+ * @param {(arquivo: string) => Promise<void>} [p.descartar]  apaga o instalador baixado que foi recusado
+ */
+export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, urlDaAssinatura, chavePublicaBase64, aoMudar, descartar }) {
+  let estado = estadoInicial(versaoAtual, ativo);
+  let temporizador;
+  let verificando = false;
+
+  const definir = (mudancas) => {
+    estado = { ...estado, ...mudancas };
+    aoMudar(estado);
+  };
+
+  autoUpdater.autoDownload = false;
+  // Só passa a instalar ao fechar o app depois que a assinatura for conferida.
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.allowDowngrade = false;
+
+  autoUpdater.on('update-available', (info) => {
+    definir({ estado: 'disponivel', versaoNova: info.version, novidades: textoDasNovidades(info.releaseNotes), progresso: 0, erro: null });
+  });
+  autoUpdater.on('update-not-available', () => {
+    definir({ estado: 'atualizado', versaoNova: null, novidades: null, erro: null });
+  });
+  autoUpdater.on('download-progress', (p) => {
+    definir({ estado: 'baixando', progresso: Math.max(0, Math.min(100, Math.round(p.percent ?? 0))) });
+  });
+  autoUpdater.on('update-downloaded', async (info) => {
+    try {
+      const sha512 = await sha512DoArquivo(info.downloadedFile);
+      const dados = await buscarJson(urlDaAssinatura(info.version));
+      const motivo = motivoDaRecusa(dados, { versao: info.version, sha512, chavePublicaBase64 });
+      if (motivo) {
+        await descartar?.(info.downloadedFile);
+        autoUpdater.autoInstallOnAppQuit = false;
+        definir({ estado: 'erro', progresso: 0, erro: `A atualização foi recusada por segurança (${motivo}). Nada foi instalado.` });
+        return;
+      }
+      autoUpdater.autoInstallOnAppQuit = true;
+      definir({ estado: 'pronta', progresso: 100, erro: null });
+    } catch {
+      definir({ estado: 'erro', progresso: 0, erro: 'Não foi possível conferir a assinatura da atualização. Nada foi instalado; tente de novo.' });
+    }
+  });
+  autoUpdater.on('error', () => {
+    // Sem internet ou repositório fora do ar: a verificação em segundo plano não incomoda; a manual avisa.
+    verificando = false;
+    definir({ estado: 'erro', progresso: 0, erro: 'Não foi possível falar com o servidor de atualizações. Confira a internet e tente de novo.' });
+  });
+
+  async function verificar({ manual = false } = {}) {
+    if (!ativo || verificando || estado.estado === 'baixando' || estado.estado === 'pronta') return estado;
+    verificando = true;
+    if (manual) definir({ estado: 'verificando', erro: null });
+    try {
+      await autoUpdater.checkForUpdates();
+      definir({ verificadoEm: new Date().toISOString() });
+    } catch {
+      if (!manual) definir({ estado: estado.versaoNova ? 'disponivel' : 'atualizado', erro: null });
+    } finally {
+      verificando = false;
+    }
+    return estado;
+  }
+
+  async function baixar() {
+    if (estado.estado !== 'disponivel' && estado.estado !== 'erro') return estado;
+    if (!estado.versaoNova) return estado;
+    definir({ estado: 'baixando', progresso: 0, erro: null });
+    try {
+      await autoUpdater.downloadUpdate();
+    } catch {
+      definir({ estado: 'erro', progresso: 0, erro: 'O download da atualização falhou. Tente de novo.' });
+    }
+    return estado;
+  }
+
+  function instalar() {
+    if (estado.estado !== 'pronta') return false;
+    // Instalação silenciosa e o app volta a abrir sozinho.
+    autoUpdater.quitAndInstall(true, true);
+    return true;
+  }
+
+  function iniciar() {
+    if (!ativo) return;
+    setTimeout(() => void verificar(), ESPERA_PRIMEIRA_VERIFICACAO_MS).unref?.();
+    temporizador = setInterval(() => void verificar(), INTERVALO_VERIFICACAO_MS);
+    temporizador.unref?.();
+  }
+
+  return { verificar, baixar, instalar, iniciar, estado: () => estado, parar: () => clearInterval(temporizador) };
+}

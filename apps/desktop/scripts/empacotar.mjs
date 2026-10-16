@@ -6,6 +6,7 @@ import { execSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REPOSITORIO_ATUALIZACOES } from '../src/atualizacao/atualizador.mjs';
 
 const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const preparo = resolve(aqui, 'preparo');
@@ -93,6 +94,9 @@ await build({
     directories: { output: release, buildResources: resolve(preparo, 'build') },
     win: { icon: 'icone.png', target: [{ target: 'nsis', arch: ['x64'] }] },
     files: ['dist/**', 'node_modules/**', 'package.json', '!**/*.map'],
+    // Gera o latest.yml (e o app-update.yml) da atualização automática; o envio é feito por scripts/publicar.mjs.
+    publish: [{ provider: 'github', ...REPOSITORIO_ATUALIZACOES }],
+    releaseInfo: { releaseNotes: novidades },
     npmRebuild: false, // argon2 e better-sqlite3 usam N-API: os binários prontos servem no Electron
     nsis: {
       oneClick: false,
