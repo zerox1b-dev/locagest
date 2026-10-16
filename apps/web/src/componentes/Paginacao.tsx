@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Seletor } from '@/componentes/Seletor';
+import { cn } from '@/lib/utils';
 
 interface Props {
   pagina: number;
@@ -10,16 +11,18 @@ interface Props {
   /** Quando informado, mostra a escolha de itens por tela (ex.: 10, 50, 100). */
   opcoesPorPagina?: number[];
   aoMudarPorPagina?(porPagina: number): void;
+  /** Acima da lista (mais à mão) ou abaixo dela, que é o padrão. */
+  posicao?: 'topo' | 'rodape';
 }
 
-export function Paginacao({ pagina, porPagina, total, aoMudar, opcoesPorPagina, aoMudarPorPagina }: Props) {
+export function Paginacao({ pagina, porPagina, total, aoMudar, opcoesPorPagina, aoMudarPorPagina, posicao = 'rodape' }: Props) {
   if (total === 0) return null;
   const ultima = Math.max(1, Math.ceil(total / porPagina));
   const de = (pagina - 1) * porPagina + 1;
   const ate = Math.min(total, pagina * porPagina);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-3 text-sm text-muted-foreground">
+    <div className={cn('flex flex-wrap items-center justify-between gap-3 px-1 text-sm text-muted-foreground', posicao === 'topo' ? 'pb-3' : 'pt-3')}>
       <div className="flex flex-wrap items-center gap-3">
         <p className="tabular-nums">
           {de}–{ate} de {total}

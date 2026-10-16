@@ -99,6 +99,11 @@ export function Auditoria() {
         </div>
       ) : (
         <div className={isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+          <Paginacao
+            posicao="topo" pagina={data.pagina} porPagina={data.porPagina} total={data.total} aoMudar={(n) => atualizar({ pagina: n === 1 ? null : String(n) })}
+            opcoesPorPagina={OPCOES_POR_PAGINA}
+            aoMudarPorPagina={(n) => atualizar({ porPagina: n === POR_PAGINA_PADRAO ? null : String(n), pagina: null })}
+          />
           <div className="overflow-x-auto rounded-lg border bg-card">
             <Table>
               <TableHeader>
@@ -133,10 +138,6 @@ export function Auditoria() {
               </TableBody>
             </Table>
           </div>
-          <Paginacao pagina={data.pagina} porPagina={data.porPagina} total={data.total} aoMudar={(n) => atualizar({ pagina: n === 1 ? null : String(n) })}
-            opcoesPorPagina={OPCOES_POR_PAGINA}
-            aoMudarPorPagina={(n) => atualizar({ porPagina: n === POR_PAGINA_PADRAO ? null : String(n), pagina: null })}
-          />
         </div>
       )}
     </div>
