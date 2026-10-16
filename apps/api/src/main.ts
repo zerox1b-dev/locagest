@@ -6,6 +6,7 @@ import { carregarArquivoEnv, carregarConfig } from './config';
 import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
 import { garantirModeloPadrao } from './modulos/modelos-contrato/modelo-padrao';
+import { ServidorLicencasHttp } from './modulos/recuperacao/servidor-licencas';
 import { iniciarAgendadorDeAvisos } from './modulos/avisos/agendador';
 import { criarAdminInformado, criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './seed';
 
@@ -25,6 +26,11 @@ const { fastify, usuariosRepo, avisos } = criarApp(db, config, {
   gerador,
   pastaWeb: config.pastaWeb,
   versao: config.versao,
+  // Só o desktop ativado informa isto (variáveis definidas pelo app): é o que habilita "Esqueci a senha".
+  servidorLicencas:
+    process.env.LICENCAS_URL && process.env.LICENCA_ARQUIVO
+      ? new ServidorLicencasHttp(process.env.LICENCAS_URL, process.env.LICENCA_ARQUIVO)
+      : undefined,
 });
 
 // Desktop: o administrador pode ter sido escolhido durante a instalação (arquivo apagado logo após o uso).

@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import { criarApp } from '../../app';
+import { ArmazenamentoEmMemoria } from '../../armazenamento/armazenamento';
+import { abrirBanco } from '../../db/conexao';
+import { aplicarMigrations } from '../../db/migrar';
+import { ErroNegocio } from '../../erros';
+import { GeradorPdfFalso } from '../../pdf/gerador';
+import { gerarHash } from '../auth/senha';
+import type { ServidorLicencas } from './servidor-licencas';
+
+/** Servidor de licenças de mentira: o código certo é 123456. */
+class ServidorFalso implements ServidorLicencas {
+  pedidos: string[] = [];
+  async solicitarRecuperacao() {
+    this.pedidos.push('recuperacao');
+    return { email: 'do***@empresa.com.br', validadeMinutos: 15 };
+  }
+  async confirmarRecuperacao(codigo: string) {
+    if (codigo !== '123456') throw new ErroNegocio('Código incorreto.', 403);
+  }
+  async solicitarTrocaEmail(email: string) {
+    this.pedidos.push(`troca:${email}`);
+    return { email: 'no***@empresa.com.br', validadeMinutos: 15 };
+  }
+  async confirmarTrocaEmail(codigo: string) {
+    if (codigo !== '123456') throw new ErroNegocio('Código incorreto.', 403);
+    return 'novo@empresa.com.br';
+  }
+}
+
+async function montar(servidor?: ServidorLicencas) {
+  const { db } = abrirBanco(':memory:');
+  aplicarMigrations(db);
+  const app = criarApp(db, { sessaoHoras: 1 }, { armazenamento: new ArmazenamentoEmMemoria(), gerador: new GeradorPdfFalso(), servidorLicencas: servidor });
+  const agora = new Date().toISOString();
+  const base = { trocarSenha: false, criadoEm: agora, atualizadoEm: agora };
+  app.usuariosRepo.criar({ ...base, nome: 'Dono', login: 'dono', perfil: 'admin', email: 'dono@empresa.com.br', senhaHash: await gerarHash('senha-antiga-1') });
+  app.usuariosRepo.criar({ ...base, nome: 'Atendente', login: 'atendente', perfil: 'usuario', senhaHash: await gerarHash('senha-atendente-1') });
+  const entrar = async (login: string, senha: string) => {
+    const r = await app.fastify.inject({ method: 'POST', url: '/api/auth/login', payload: { login, senha } });
+    const c = r.cookies.find((x) => x.name === 'locagest_sessao');
+    return { status: r.statusCode, cookies: c ? { locagest_sessao: c.value } : {} };
+  };
+  return { app, entrar };
+}
+
+describe('esqueci a senha do administrador', () => {
+  it('sem servidor de licenças (web), fica indisponível', async () => {
+    const { app } = await montar();
+    const disp = await app.fastify.inject({ method: 'GET', url: '/api/auth/recuperacao' });
+    expect(disp.json()).toEqual({ disponivel: false });
+    const pedido = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar' });
+    expect(pedido.statusCode).toBe(404);
+  });
+
+  it('funciona sem estar logado: pede o código e redefine a senha com ele', async () => {
+    const servidor = new ServidorFalso();
+    const { app, entrar } = await montar(servidor);
+    const sessaoAntiga = await entrar('dono', 'senha-antiga-1');
+
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/auth/recuperacao' })).json()).toEqual({ disponivel: true });
+    const pedido = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar' });
+    expect(pedido.statusCode).toBe(200);
+    expect(pedido.json().email).toBe('do***@empresa.com.br');
+
+    const ok = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: '123456', novaSenha: 'senha-nova-123' } });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json().login).toBe('dono');
+
+    expect((await entrar('dono', 'senha-antiga-1')).status).toBe(401);
+    expect((await entrar('dono', 'senha-nova-123')).status).toBe(200);
+    // A sessão que já existia foi encerrada.
+    const me = await app.fastify.inject({ method: 'GET', url: '/api/auth/me', cookies: sessaoAntiga.cookies });
+    expect(me.statusCode).toBe(401);
+  });
+
+  it('código errado não muda a senha', async () => {
+    const { app, entrar } = await montar(new ServidorFalso());
+    const r = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: '000000', novaSenha: 'senha-nova-123' } });
+    expect(r.statusCode).toBe(403);
+    expect((await entrar('dono', 'senha-antiga-1')).status).toBe(200);
+  });
+
+  it('valida o código e a senha nova no servidor', async () => {
+    const { app } = await montar(new ServidorFalso());
+    const a = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: 'abc', novaSenha: 'senha-nova-123' } });
+    expect(a.statusCode).toBe(400);
+    const b = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: '123456', novaSenha: 'curta' } });
+    expect(b.statusCode).toBe(400);
+  });
+
+  it('desbloqueia o administrador que errou a senha vezes demais', async () => {
+    const { app, entrar } = await montar(new ServidorFalso());
+    for (let i = 0; i < 5; i++) await entrar('dono', 'errada-errada');
+    expect((await entrar('dono', 'senha-antiga-1')).status).toBe(429);
+    await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: '123456', novaSenha: 'senha-nova-123' } });
+    expect((await entrar('dono', 'senha-nova-123')).status).toBe(200);
+  });
+});
+
+describe('trocar o e-mail de recuperação', () => {
+  it('só o administrador vê e troca; a troca só vale com o código', async () => {
+    const servidor = new ServidorFalso();
+    const { app, entrar } = await montar(servidor);
+    const admin = (await entrar('dono', 'senha-antiga-1')).cookies;
+    const comum = (await entrar('atendente', 'senha-atendente-1')).cookies;
+
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/configuracoes/email', cookies: comum })).statusCode).toBe(403);
+    expect((await app.fastify.inject({ method: 'POST', url: '/api/configuracoes/email/solicitar', cookies: comum, payload: { email: 'x@y.com' } })).statusCode).toBe(403);
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/configuracoes/email' })).statusCode).toBe(401);
+
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/configuracoes/email', cookies: admin })).json()).toEqual({ email: 'dono@empresa.com.br' });
+
+    const invalido = await app.fastify.inject({ method: 'POST', url: '/api/configuracoes/email/solicitar', cookies: admin, payload: { email: 'sem-arroba' } });
+    expect(invalido.statusCode).toBe(400);
+
+    const pedido = await app.fastify.inject({ method: 'POST', url: '/api/configuracoes/email/solicitar', cookies: admin, payload: { email: 'Novo@Empresa.com.br' } });
+    expect(pedido.statusCode).toBe(200);
+    expect(servidor.pedidos).toContain('troca:novo@empresa.com.br');
+    // Ainda não confirmou: o e-mail continua o antigo.
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/configuracoes/email', cookies: admin })).json().email).toBe('dono@empresa.com.br');
+
+    const errado = await app.fastify.inject({ method: 'POST', url: '/api/configuracoes/email/confirmar', cookies: admin, payload: { codigo: '000000' } });
+    expect(errado.statusCode).toBe(403);
+
+    const ok = await app.fastify.inject({ method: 'POST', url: '/api/configuracoes/email/confirmar', cookies: admin, payload: { codigo: '123456' } });
+    expect(ok.json()).toEqual({ email: 'novo@empresa.com.br' });
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/configuracoes/email', cookies: admin })).json().email).toBe('novo@empresa.com.br');
+  });
+});

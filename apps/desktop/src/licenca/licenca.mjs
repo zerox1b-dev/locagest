@@ -46,6 +46,21 @@ export function nomeSugerido() {
 }
 
 /**
+ * E-mail do administrador escolhido no instalador: terceira linha de `admin-inicial.txt` (UTF-16 com BOM ou UTF-8).
+ * O arquivo só existe até o sistema criar o administrador, então isto precisa rodar antes de a API subir.
+ */
+export function emailDoAdminInicial(arquivo) {
+  try {
+    const bruto = readFileSync(arquivo);
+    const texto = bruto[0] === 0xff && bruto[1] === 0xfe ? bruto.toString('utf16le') : bruto.toString('utf8');
+    const email = (texto.replace(/^\uFEFF/, '').split(/\r?\n/)[2] ?? '').trim().toLowerCase();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Confere o token (assinatura e se é deste computador). Devolve os dados do token ou `null`.
  * Passar a chave pública só serve aos testes.
  */
@@ -84,19 +99,20 @@ export async function estaLicenciado(pastaDados) {
 }
 
 /**
- * Pede a ativação ao servidor. Resultados:
+ * Pede a ativação ao servidor. `email` é o do administrador (o servidor guarda o da primeira ativação da chave).
+ * Resultados:
  *  - `{ ok: true }`: ativado e token gravado;
  *  - `{ limite: true, maximo, maquinas }`: a chave já está em uso no máximo de computadores (escolher qual remover);
  *  - `{ erro }`: mensagem para mostrar.
  */
-export async function ativar(pastaDados, { chave, nome, substituir }, { url = URL_LICENCAS, buscar = fetch } = {}) {
+export async function ativar(pastaDados, { chave, nome, email, substituir }, { url = URL_LICENCAS, buscar = fetch } = {}) {
   const maquina = await idDaMaquina(pastaDados);
   let resposta;
   try {
     resposta = await buscar(`${url}/ativar`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chave, maquina, nome, substituir }),
+      body: JSON.stringify({ chave, maquina, nome, email, substituir }),
       signal: AbortSignal.timeout(15_000),
     });
   } catch {

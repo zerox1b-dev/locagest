@@ -2,7 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ativar, estaLicenciado, nomeSugerido } from './licenca/licenca.mjs';
+import { ativar, emailDoAdminInicial, estaLicenciado, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
 const HOST = '127.0.0.1';
 
@@ -27,6 +27,8 @@ function pedirAtivacao() {
       const r = await ativar(pastaDados, {
         chave: texto(pedido?.chave),
         nome: texto(pedido?.nome).trim(),
+        // E-mail do administrador escolhido no instalador: o servidor o vincula à chave na primeira ativação.
+        email: emailDoAdminInicial(join(pastaDados, 'admin-inicial.txt')),
         substituir: pedido?.substituir === undefined ? undefined : texto(pedido.substituir),
       });
       if (r.ok) resolver(true);
@@ -86,6 +88,9 @@ async function iniciarApi() {
   process.env.MIGRATIONS_DIR = join(import.meta.dirname, 'drizzle');
   process.env.APP_VERSION = app.getVersion();
   process.env.ADMIN_INICIAL_ARQUIVO = join(app.getPath('userData'), 'admin-inicial.txt');
+  // Habilita "Esqueci a senha": a API usa o token da licença para pedir ao servidor de licenças o código por e-mail.
+  process.env.LICENCAS_URL = URL_LICENCAS;
+  process.env.LICENCA_ARQUIVO = join(app.getPath('userData'), 'licenca.json');
   // Se o sistema criar o administrador padrão (sem login escolhido na instalação), a senha provisória só
   // sai no terminal; aqui ela é capturada para ser mostrada ao usuário.
   let senhaProvisoria;

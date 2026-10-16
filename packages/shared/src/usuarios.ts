@@ -85,3 +85,29 @@ export interface ErroApi {
   erro: string;
   campos?: Record<string, string>;
 }
+
+const codigoDeConfirmacao = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, 'Informe o código de 6 dígitos enviado por e-mail.');
+
+/** Recuperar a senha do administrador com o código recebido no e-mail vinculado à licença. */
+export const recuperarSenhaSchema = z.object({ codigo: codigoDeConfirmacao, novaSenha: senha });
+export type RecuperarSenhaInput = z.infer<typeof recuperarSenhaSchema>;
+
+export const trocarEmailSchema = z.object({ email: emailSchema });
+export type TrocarEmailInput = z.infer<typeof trocarEmailSchema>;
+
+export const confirmarCodigoSchema = z.object({ codigo: codigoDeConfirmacao });
+export type ConfirmarCodigoInput = z.infer<typeof confirmarCodigoSchema>;
+
+/** Resposta de "enviamos um código": o e-mail aparece mascarado (jo***@empresa.com). */
+export interface CodigoEnviadoDto {
+  email: string;
+  validadeMinutos: number;
+}
+
+export interface EmailRecuperacaoDto {
+  /** E-mail de recuperação atual (completo), ou null se ainda não há. */
+  email: string | null;
+}

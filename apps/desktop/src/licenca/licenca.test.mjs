@@ -70,3 +70,31 @@ describe('token gravado', () => {
     assert.equal(lerTokenGravado(pasta), 'abc.def');
   });
 });
+
+describe('e-mail do administrador do instalador', () => {
+  it('lê a terceira linha (UTF-16 com BOM, como o instalador grava) e ignora lixo', async () => {
+    const { writeFileSync } = await import('node:fs');
+    const { emailDoAdminInicial } = await import('./licenca.mjs');
+    const utf16 = join(pasta, 'admin-utf16.txt');
+    writeFileSync(utf16, Buffer.from('﻿maria\r\nsenha-forte-123\r\nMaria@Empresa.com.br', 'utf16le'));
+    assert.equal(emailDoAdminInicial(utf16), 'maria@empresa.com.br');
+
+    const semEmail = join(pasta, 'admin-sem-email.txt');
+    writeFileSync(semEmail, 'maria\r\nsenha-forte-123');
+    assert.equal(emailDoAdminInicial(semEmail), undefined);
+    const ruim = join(pasta, 'admin-ruim.txt');
+    writeFileSync(ruim, 'maria\r\nsenha-forte-123\r\nsem-arroba');
+    assert.equal(emailDoAdminInicial(ruim), undefined);
+    assert.equal(emailDoAdminInicial(join(pasta, 'nao-existe.txt')), undefined);
+  });
+
+  it('a ativação envia o e-mail ao servidor', async () => {
+    let corpo;
+    const buscar = async (_url, init) => {
+      corpo = JSON.parse(init.body);
+      return { ok: false, status: 403, json: async () => ({ erro: 'x' }) };
+    };
+    await ativar(pasta, { chave: 'k', nome: 'PC', email: 'a@b.com' }, { buscar });
+    assert.equal(corpo.email, 'a@b.com');
+  });
+});

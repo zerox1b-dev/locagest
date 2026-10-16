@@ -22,6 +22,9 @@ import { AuditoriaServico } from './modulos/auditoria/servico';
 import { rotasAvisos } from './modulos/avisos/rotas';
 import { rotasConfiguracoes } from './modulos/configuracoes/rotas';
 import { ConfiguracoesServico } from './modulos/configuracoes/servico';
+import { rotasRecuperacao } from './modulos/recuperacao/rotas';
+import { RecuperacaoServico } from './modulos/recuperacao/servico';
+import type { ServidorLicencas } from './modulos/recuperacao/servidor-licencas';
 import { rotasEmpresa } from './modulos/empresa/rotas';
 import { EmpresaServico } from './modulos/empresa/servico';
 import { AvisosServico } from './modulos/avisos/servico';
@@ -50,7 +53,15 @@ declare module 'fastify' {
 }
 
 // A aparência é pública: a tela de login também usa a cor e a fonte escolhidas.
-const ROTAS_PUBLICAS = new Set(['POST /api/auth/login', 'GET /api/aparencia', 'GET /api/versao']);
+const ROTAS_PUBLICAS = new Set([
+  'POST /api/auth/login',
+  'GET /api/aparencia',
+  'GET /api/versao',
+  // Esqueci a senha: a pessoa não está logada.
+  'GET /api/auth/recuperacao',
+  'POST /api/auth/recuperar/solicitar',
+  'POST /api/auth/recuperar/confirmar',
+]);
 
 /** Empresa que desenvolve o sistema, mostrada na tela junto da versão. */
 export const EMPRESA_DESENVOLVEDORA = 'NIDUS Soluções Digitais';
@@ -85,6 +96,8 @@ export function criarApp(
     pastaWeb?: string;
     /** Versão do sistema exibida na tela. */
     versao?: string;
+    /** Servidor de licenças (desktop): recuperação de senha e troca do e-mail por código. Sem ele, a recuperação fica indisponível. */
+    servidorLicencas?: ServidorLicencas;
   },
 ): App {
   const fastify = Fastify({ logger: false });
@@ -178,6 +191,7 @@ export function criarApp(
   rotasAvisos(fastify, avisos);
 
   rotasConfiguracoes(fastify, new ConfiguracoesServico(db, relogio));
+  rotasRecuperacao(fastify, new RecuperacaoServico(usuariosRepo, sessoes, opcoes.servidorLicencas));
   rotasEmpresa(fastify, new EmpresaServico(db, opcoes.armazenamento, relogio));
   const auditoria = new AuditoriaServico(db, relogio);
   rotasAuditoria(fastify, auditoria);
