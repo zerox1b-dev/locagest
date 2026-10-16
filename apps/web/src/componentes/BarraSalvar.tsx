@@ -30,22 +30,30 @@ export function BarraSalvar({ erro, alterado, resumo, className, children }: Pro
       // Mede com a barra fora do modo "fixa", para pegar o lugar natural dela no fluxo da página.
       el.style.position = 'static';
       el.style.marginTop = '0px';
-      const fimDoConteudo = main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
+      // A margem negativa de baixo da barra já cancela o espaçamento do main: ela encosta no fim dele, junto do rodapé.
+      const fimDoConteudo = main.getBoundingClientRect().bottom;
       const folga = Math.max(0, Math.round(fimDoConteudo - el.getBoundingClientRect().bottom));
       el.style.position = '';
-      el.style.marginTop = folga > 0 ? `${folga}px` : '';
+      // A margem de cima se funde com a de baixo do elemento anterior (o espaço entre os blocos do formulário): soma as duas.
+      const espacoAnterior = el.previousElementSibling ? parseFloat(getComputedStyle(el.previousElementSibling).marginBottom) || 0 : 0;
+      el.style.marginTop = folga > 0 ? `${folga + espacoAnterior}px` : '';
     };
-    let quadro = 0;
+    let espera: ReturnType<typeof setTimeout> | undefined;
     const agendar = () => {
-      cancelAnimationFrame(quadro);
-      quadro = requestAnimationFrame(ajustar);
+      clearTimeout(espera);
+      espera = setTimeout(ajustar, 16);
     };
     ajustar();
+    // O rodapé e o resto da página terminam de carregar depois: confere de novo (e a cada redimensionamento da janela).
+    const conferencias = [100, 500].map((ms) => setTimeout(ajustar, ms));
+    window.addEventListener('resize', agendar);
     const observador = new ResizeObserver(agendar);
     observador.observe(main);
     if (el.parentElement) observador.observe(el.parentElement);
     return () => {
-      cancelAnimationFrame(quadro);
+      clearTimeout(espera);
+      conferencias.forEach(clearTimeout);
+      window.removeEventListener('resize', agendar);
       observador.disconnect();
     };
   }, []);

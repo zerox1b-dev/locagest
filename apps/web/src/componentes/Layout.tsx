@@ -298,7 +298,7 @@ export function Layout() {
           <AvisoAtualizacao />
           <Outlet />
         </main>
-        <footer className="px-4 py-4 md:px-8">
+        <footer className="min-h-[calc(1.5rem+16.5px)] px-4 py-3 md:px-8">
           <RodapeVersao linhaUnica className="text-center" />
         </footer>
       </div>
