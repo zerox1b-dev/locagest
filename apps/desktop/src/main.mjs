@@ -1,8 +1,8 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, shell } from 'electron';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ativar, emailDoAdminInicial, estaLicenciado, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
+import { ativar, desativar, emailDoAdminInicial, estaLicenciado, lerInfo, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
 const HOST = '127.0.0.1';
 
@@ -13,6 +13,38 @@ app.setPath('userData', join(app.getPath('appData'), 'LocaGest'));
 
 let janela;
 let janelaAtivacao;
+/** Origem (http://127.0.0.1:porta) do sistema aberto na janela principal; só ela pode usar a ponte da licença. */
+let origemDoSistema;
+
+/** A chave de licença é guardada cifrada pelo Windows (DPAPI), para o administrador poder revê-la em Configurações. */
+const protecao = {
+  disponivel: () => safeStorage.isEncryptionAvailable(),
+  cifrar: (texto) => safeStorage.encryptString(texto).toString('base64'),
+  decifrar: (base64) => safeStorage.decryptString(Buffer.from(base64, 'base64')),
+};
+
+/** Ponte da janela principal (Configurações > Licença): ver os dados da licença e liberar a vaga deste computador. */
+function registrarPonteDaLicenca() {
+  const pastaDados = app.getPath('userData');
+  const doSistema = (evento) => {
+    try {
+      return origemDoSistema !== undefined && new URL(evento.senderFrame.url).origin === origemDoSistema;
+    } catch {
+      return false;
+    }
+  };
+  ipcMain.handle('licenca:info', async (evento) => (doSistema(evento) ? lerInfo(pastaDados, protecao) : { ativado: false }));
+  ipcMain.handle('licenca:desativar', async (evento) => {
+    if (!doSistema(evento)) return { erro: 'Ação não permitida.' };
+    const r = await desativar(pastaDados);
+    // Vaga liberada: reinicia o app, que volta a pedir a chave (os dados do sistema continuam neste computador).
+    if (r.ok) setTimeout(() => {
+      app.relaunch();
+      app.exit(0);
+    }, 800);
+    return r;
+  });
+}
 
 // O instalado exige licença ativada. Rodando do código-fonte (pnpm dev) não exige, a não ser que se peça para testar.
 const EXIGE_LICENCA = app.isPackaged || process.env.LOCAGEST_EXIGIR_LICENCA === '1';
@@ -30,7 +62,7 @@ function pedirAtivacao() {
         // E-mail do administrador escolhido no instalador: o servidor o vincula à chave na primeira ativação.
         email: emailDoAdminInicial(join(pastaDados, 'admin-inicial.txt')),
         substituir: pedido?.substituir === undefined ? undefined : texto(pedido.substituir),
-      });
+      }, { protecao });
       if (r.ok) resolver(true);
       return r;
     });
@@ -118,7 +150,14 @@ function abrirJanela(url) {
     icon: join(import.meta.dirname, 'icone.png'),
     show: false,
     autoHideMenuBar: true,
+    webPreferences: {
+      preload: join(import.meta.dirname, 'licenca', 'preload-app.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+    },
   });
+  origemDoSistema = new URL(url).origin;
   janela.once('ready-to-show', () => janela.show());
   // PDFs e anexos do próprio sistema (mesmo endereço) abrem numa janela do app, porque dependem do login desta
   // janela; no navegador do sistema eles pediriam login e não abririam. Outros links vão para o navegador.
@@ -148,6 +187,7 @@ app.on('second-instance', () => {
 app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {
+  registrarPonteDaLicenca();
   try {
     if (EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')))) {
       if (!(await pedirAtivacao())) return app.quit();

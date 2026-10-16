@@ -1,12 +1,14 @@
-import { Building2, History, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { Building2, History, KeyRound, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { ponteDesktop } from '@/lib/desktop';
 import { cn } from '@/lib/utils';
 
-const ABAS: { para: string; rotulo: string; icone: LucideIcon }[] = [
+const ABAS: { para: string; rotulo: string; icone: LucideIcon; soDesktop?: boolean }[] = [
   { para: 'empresa', rotulo: 'Empresa', icone: Building2 },
   { para: 'aparencia', rotulo: 'Aparência', icone: Palette },
   { para: 'padroes', rotulo: 'Padrões do sistema', icone: SlidersHorizontal },
   { para: 'email', rotulo: 'E-mail de recuperação', icone: Mail },
+  { para: 'licenca', rotulo: 'Licença', icone: KeyRound, soDesktop: true },
   { para: 'auditoria', rotulo: 'Auditoria', icone: History },
 ];
 
@@ -16,7 +18,7 @@ export function LayoutConfiguracoes() {
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">Configurações</h1>
       <nav aria-label="Configurações" className="mt-4 flex gap-1 overflow-x-auto border-b">
-        {ABAS.map(({ para, rotulo, icone: Icone }) => (
+        {ABAS.filter((a) => !a.soDesktop || ponteDesktop()).map(({ para, rotulo, icone: Icone }) => (
           <NavLink
             key={para}
             to={para}

@@ -7,6 +7,7 @@ import { Aparencia } from '@/paginas/configuracoes/Aparencia';
 import { Auditoria } from '@/paginas/configuracoes/Auditoria';
 import { EmailRecuperacao } from '@/paginas/configuracoes/EmailRecuperacao';
 import { Empresa } from '@/paginas/configuracoes/Empresa';
+import { Licenca } from '@/paginas/configuracoes/Licenca';
 import { LayoutConfiguracoes } from '@/paginas/configuracoes/LayoutConfiguracoes';
 import { Padroes } from '@/paginas/configuracoes/Padroes';
 import { Inicio } from '@/paginas/Inicio';
@@ -86,6 +87,7 @@ export function App() {
             <Route path="aparencia" element={<Aparencia />} />
             <Route path="padroes" element={<Padroes />} />
             <Route path="email" element={<EmailRecuperacao />} />
+            <Route path="licenca" element={<Licenca />} />
             <Route path="auditoria" element={<Auditoria />} />
           </Route>
         )}

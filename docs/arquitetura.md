@@ -494,6 +494,10 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   Códigos valem 15 minutos, uso único, 5 tentativas cada e no máximo 5 pedidos por hora por licença; só o hash do código fica no banco (`codigos`).
 - **Trocar o e-mail** (Configurações > E-mail de recuperação): o código de confirmação vai para o endereço **novo**, a troca só vale depois de digitá-lo,
   e o e-mail atual recebe um aviso. A cópia local fica em `usuarios.email` (administrador principal); a fonte da verdade é o servidor.
+- **Chave e desativação (Configurações > Licença, só no desktop):** ao ativar, o app guarda a chave cifrada pelo Windows (`safeStorage`/DPAPI) em `licenca.json`;
+  a tela mostra computador, data de ativação e a chave (escondida, com "Mostrar" e "Copiar"). "Desativar este computador" chama `POST /desativar` (vale o token
+  assinado, é idempotente) e **só apaga a licença local se o servidor confirmar**; depois o app reinicia e volta a pedir a chave. A ponte é `window.locagestDesktop`
+  (preload do Electron), aceita só da janela do próprio sistema; no navegador (web) a aba não aparece.
 - **Limites assumidos:** licença perpétua; remover um computador da lista não o desativa (ele nunca mais consulta o servidor); revogar a chave só impede novas ativações.
   É dissuasão contra o compartilhamento casual, não proteção contra quem altera o app.
 - **Segurança:** a chave privada de assinatura é segredo do Worker (`CHAVE_PRIVADA`) e fica fora do git; há limite de tentativas por IP contra adivinhação de chaves.
