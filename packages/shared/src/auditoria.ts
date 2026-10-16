@@ -16,6 +16,8 @@ export const ROTULO_ENTIDADE_AUDITORIA: Record<EntidadeAuditoria, string> = {
 
 export const listarAuditoriaSchema = paginacaoSchema.extend({
   entidade: z.enum(ENTIDADES_AUDITORIA).optional(),
+  /** Trecho do resumo, da ação ou do nome de quem fez (sem diferenciar maiúsculas nem acentos). */
+  busca: z.string().trim().max(100).optional(),
 });
 export type ListarAuditoriaParams = z.infer<typeof listarAuditoriaSchema>;
 

@@ -156,6 +156,18 @@ describe('consultar a auditoria', () => {
     expect((await amb.get('/api/auditoria?entidade=banana')).status).toBe(400);
   });
 
+  it('busca por trecho do resumo ou do nome, sem diferenciar acento nem maiúscula', async () => {
+    await orcamento();
+    await orcamento();
+    const itens = async (busca: string) => ((await eventos(`?busca=${encodeURIComponent(busca)}`)).itens as { resumo: string }[]).map((e) => e.resumo);
+    expect(await itens('ORCAMENTO')).toHaveLength(2);
+    expect(await itens('0002')).toEqual(['Orçamento ORC-2026-0002 criado']);
+    expect(await itens('admin de teste')).toHaveLength(2);
+    expect(await itens('zzz')).toEqual([]);
+    expect((await eventos('?busca=zzz')).total).toBe(0);
+    expect(await itens('100%')).toEqual([]);
+  });
+
   it('só o administrador consulta', async () => {
     const comum = await cookiesDeUsuarioComum(amb);
     expect((await amb.app.fastify.inject({ method: 'GET', url: '/api/auditoria', cookies: comum })).statusCode).toBe(403);

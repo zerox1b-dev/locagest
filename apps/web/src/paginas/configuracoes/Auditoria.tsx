@@ -5,17 +5,21 @@ import {
   type Pagina,
 } from '@locagest/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { History } from 'lucide-react';
+import { History, Search } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Carregando } from '@/componentes/Carregando';
 import { Paginacao } from '@/componentes/Paginacao';
 import { Seletor, type OpcaoSeletor } from '@/componentes/Seletor';
 import { api } from '@/lib/api';
 import { formatarDataHora } from '@/lib/formatar';
+import { useAtraso } from '@/lib/hooks';
 
-const POR_PAGINA = 25;
+const OPCOES_POR_PAGINA = [10, 50, 100];
+const POR_PAGINA_PADRAO = 10;
 const TODAS = 'todas';
 const OPCOES: OpcaoSeletor<string>[] = [{ value: TODAS, label: 'Tudo' }, ...ENTIDADES_AUDITORIA.map((e) => ({ value: e, label: ROTULO_ENTIDADE_AUDITORIA[e] }))];
 
@@ -32,6 +36,10 @@ export function Auditoria() {
   const [params, setParams] = useSearchParams();
   const entidade = params.get('tipo') ?? TODAS;
   const pagina = Math.max(1, Number(params.get('pagina')) || 1);
+  const pedido = Number(params.get('porPagina'));
+  const porPagina = OPCOES_POR_PAGINA.includes(pedido) ? pedido : POR_PAGINA_PADRAO;
+  const [textoBusca, setTextoBusca] = useState('');
+  const busca = useAtraso(textoBusca);
 
   function atualizar(mudancas: Record<string, string | null>) {
     setParams(
@@ -47,8 +55,9 @@ export function Auditoria() {
     );
   }
 
-  const consulta = new URLSearchParams({ pagina: String(pagina), porPagina: String(POR_PAGINA) });
+  const consulta = new URLSearchParams({ pagina: String(pagina), porPagina: String(porPagina) });
   if (entidade !== TODAS) consulta.set('entidade', entidade);
+  if (busca) consulta.set('busca', busca);
   const { data, isPending, isPlaceholderData, error } = useQuery({
     queryKey: ['auditoria', consulta.toString()],
     queryFn: () => api<Pagina<AuditoriaDto>>(`/auditoria?${consulta}`),
@@ -57,8 +66,22 @@ export function Auditoria() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
-        <div className="w-56">
+      <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_14rem]">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input
+            type="search"
+            aria-label="Buscar na auditoria"
+            placeholder="Buscar por texto ou por quem fez"
+            className="pl-8"
+            value={textoBusca}
+            onChange={(e) => {
+              setTextoBusca(e.target.value);
+              atualizar({ pagina: null });
+            }}
+          />
+        </div>
+        <div>
           <Seletor valor={entidade} opcoes={OPCOES} aoMudar={(v) => atualizar({ tipo: v === TODAS ? null : v, pagina: null })} />
         </div>
       </div>
@@ -72,7 +95,7 @@ export function Auditoria() {
       ) : data.total === 0 ? (
         <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-14 text-center">
           <History className="mb-3 size-8 text-muted-foreground" aria-hidden />
-          <p className="font-medium">Nenhum registro ainda</p>
+          <p className="font-medium">{busca || entidade !== TODAS ? 'Nenhum registro encontrado' : 'Nenhum registro ainda'}</p>
         </div>
       ) : (
         <div className={isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
@@ -110,7 +133,10 @@ export function Auditoria() {
               </TableBody>
             </Table>
           </div>
-          <Paginacao pagina={data.pagina} porPagina={data.porPagina} total={data.total} aoMudar={(n) => atualizar({ pagina: n === 1 ? null : String(n) })} />
+          <Paginacao pagina={data.pagina} porPagina={data.porPagina} total={data.total} aoMudar={(n) => atualizar({ pagina: n === 1 ? null : String(n) })}
+            opcoesPorPagina={OPCOES_POR_PAGINA}
+            aoMudarPorPagina={(n) => atualizar({ porPagina: n === POR_PAGINA_PADRAO ? null : String(n), pagina: null })}
+          />
         </div>
       )}
     </div>
