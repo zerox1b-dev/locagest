@@ -1,8 +1,8 @@
+- Atualização automática: o sistema avisa de versão nova e atualiza com um clique (Configurações > Atualização).
+- Produtos: seleção de várias unidades para excluir de uma vez.
+- Modelo de contrato: botão direito no texto para inserir campos sem voltar ao topo.
+- Auditoria: busca por texto e 10, 50 ou 100 itens por tela.
 - Versão e empresa desenvolvedora no rodapé de todas as telas.
-- Instalador com termo de licença, escolha da pasta e resumo final antes de instalar.
-- Aviso de atualização no instalador, com as novidades da versão.
-- Desinstalar remove também os dados do programa.
-- Ativação por chave de licença no primeiro acesso, com limite de computadores por chave.
-- Instalador pede e-mail do administrador (recuperação de senha); o modo sem login foi removido.
-- Esqueci a senha: o código de recuperação chega por e-mail; o e-mail pode ser trocado em Configurações.
-- Configurações > Licença: mostra a chave usada na ativação e permite liberar a vaga deste computador.
+- Ativação por chave de licença, com limite de computadores por chave.
+- Instalador pede o e-mail do administrador; "Esqueci a senha" envia o código por e-mail.
+- Configurações > Licença: mostra a chave e libera a vaga deste computador.

@@ -514,3 +514,28 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   Para mudar o `maior.menor`, edite a versão do `apps/desktop/package.json`.
 - Fora do desktop (`pnpm dev`) a versão mostrada é a do `package.json` da raiz com o sufixo `-dev`;
   a variável `APP_VERSION` sobrescreve.
+
+## 9. Atualização automática do desktop
+
+- **Onde ficam as versões:** repositório público `jbug0x/locagest-releases`, só com Releases (instalador `.exe`, `.blockmap`,
+  `latest.yml` e `assinatura.json`), sem código. Cada Release é a tag `v<versão>` (a mesma versão do instalador).
+- **Cliente:** `electron-updater` (provedor `github`), controlado por `apps/desktop/src/atualizacao/atualizador.mjs`. Só roda no app
+  instalado (`app.isPackaged`). Procura 30 s depois de abrir e a cada 6 h; nunca baixa sozinho (`autoDownload` desligado): a pessoa
+  clica em **Baixar atualização** (faixa no topo do sistema ou Configurações > Atualização) e depois em **Reiniciar e atualizar**
+  (instalação silenciosa, o app reabre sozinho). Se ela não reiniciar, a versão baixada é instalada ao fechar o app.
+- **Assinatura (chave nossa):** cada versão leva um `assinatura.json` `{ versao, sha512, assinatura }` (Ed25519 sobre
+  `locagest-atualizacao\n<versão>\n<sha512 do instalador>`). Antes de permitir a instalação o app calcula o SHA-512 do instalador baixado,
+  busca o `assinatura.json` da versão e confere com a chave pública embutida (`src/atualizacao/chave-publica.mjs`); se não bater, descarta
+  o arquivo e não instala. Assim, quem só tem acesso ao repositório de downloads não consegue entregar um programa adulterado.
+  A chave privada (`apps/desktop/.chave-privada-atualizacao.txt`, fora do git) é gerada por `scripts/gerar-chave-atualizacao.mjs`.
+  **Se for perdida**, é preciso gerar outra e entregar um instalador novo manualmente (os apps só aceitam a chave embutida neles).
+- **Publicar:** `pnpm --filter @locagest/desktop publicar` (ensaio: gera o instalador e a assinatura, sem enviar) e
+  `... publicar -- --enviar` (cria a Release com o `gh`). Exige árvore commitada (a versão vem da contagem de commits). As notas da
+  Release vêm de `build/novidades.txt`.
+- **Dados do usuário:** o instalador do electron-builder passa `--updated` ao desinstalar a versão antiga, e o `deleteAppDataOnUninstall`
+  só vale sem essa marca; atualizar não apaga `%APPDATA%\LocaGest`. As telas customizadas do instalador (administrador, resumo) não
+  aparecem na instalação silenciosa e o administrador não é recriado (o banco já existe).
+- **Ponte:** `window.locagestDesktop.atualizacao` (`estado`, `verificar`, `baixar`, `instalar`, `aoMudar`), aceita só da janela do sistema.
+- **Testes locais:** `LOCAGEST_ATUALIZACOES_URL` aponta o app para uma pasta/endereço próprio (com `latest.yml`, o instalador e
+  `assinatura.json`) e `LOCAGEST_CHAVE_ATUALIZACAO` troca a chave pública conferida.
+- **Instalações antigas** (sem o atualizador) precisam de uma instalação manual da primeira versão que o traz.
