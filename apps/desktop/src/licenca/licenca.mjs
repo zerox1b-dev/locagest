@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { CHAVE_PUBLICA_BASE64 } from './chave-publica.mjs';
 
 /** Endereço do servidor de licenças (Cloudflare Worker). `LOCAGEST_LICENCAS_URL` troca por outro, para testes. */
-export const URL_LICENCAS = process.env.LOCAGEST_LICENCAS_URL ?? 'https://locagest-licencas.workers.dev';
+export const URL_LICENCAS = process.env.LOCAGEST_LICENCAS_URL ?? 'https://locagest-licencas.jgbispo20.workers.dev';
 
 const ARQUIVO_LICENCA = 'licenca.json';
 
