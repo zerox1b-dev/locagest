@@ -2,11 +2,10 @@ name = "locagest-licencas"
 main = "src/index.ts"
 compatibility_date = "2026-10-01"
 
-# Preencher database_id com o id devolvido por `wrangler d1 create locagest-licencas`.
 [[d1_databases]]
 binding = "DB"
 database_name = "locagest-licencas"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "041eb3d3-f70f-4680-a1d6-9a061325f9c2"
 migrations_dir = "migrations"
 
 # Segredo (não vai no repositório): CHAVE_PRIVADA, a chave Ed25519 que assina as licenças.
