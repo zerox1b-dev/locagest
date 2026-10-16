@@ -90,6 +90,8 @@ export function Layout() {
   const [largura, setLargura] = useState(lerLargura);
   const [redimensionando, setRedimensionando] = useState(false);
   const [ajuda, setAjuda] = useState(false);
+  // Enquanto o Alt está apertado, o menu mostra o número do atalho (Alt + número) de cada item.
+  const [altApertado, setAltApertado] = useState(false);
   const navegar = useNavigate();
 
   function guardarLargura(px: number) {
@@ -167,6 +169,20 @@ export function Layout() {
     return () => window.removeEventListener('keydown', aoTeclar);
   });
 
+  useEffect(() => {
+    const aoApertar = (e: KeyboardEvent) => e.key === 'Alt' && setAltApertado(true);
+    const aoSoltar = (e: KeyboardEvent) => e.key === 'Alt' && setAltApertado(false);
+    const aoPerderFoco = () => setAltApertado(false);
+    window.addEventListener('keydown', aoApertar);
+    window.addEventListener('keyup', aoSoltar);
+    window.addEventListener('blur', aoPerderFoco);
+    return () => {
+      window.removeEventListener('keydown', aoApertar);
+      window.removeEventListener('keyup', aoSoltar);
+      window.removeEventListener('blur', aoPerderFoco);
+    };
+  }, []);
+
   const atalhos = [
     { descricao: 'Recolher ou expandir o menu lateral', teclas: ['B'] },
     { descricao: 'Ir para a página do menu (1 = Início, 2 = Orçamentos…)', teclas: ['Alt', '1 a ' + itens.length] },
@@ -242,7 +258,7 @@ export function Layout() {
               title={`${rotulo} (Alt+${i + 1})`}
               className={({ isActive }) =>
                 cn(
-                  'flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent',
+                  'relative flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent',
                   recolhido && 'md:justify-center md:px-0',
                   isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
                 )
@@ -250,6 +266,19 @@ export function Layout() {
             >
               <Icone className="size-4 shrink-0" aria-hidden />
               <span className={cn(recolhido && 'md:sr-only')}>{rotulo}</span>
+              {altApertado && i < 9 && (
+                <kbd
+                  aria-hidden
+                  className={cn(
+                    // Fora do fluxo, para o texto do item não quebrar de linha quando o número aparece.
+                    'absolute top-1/2 right-2 flex size-5 -translate-y-1/2 items-center justify-center rounded bg-primary font-sans text-xs font-semibold text-primary-foreground tabular-nums',
+                    // Menu recolhido: o número vai para o canto do ícone.
+                    recolhido && 'md:top-1 md:right-1 md:size-4 md:translate-y-0 md:text-[0.65rem]',
+                  )}
+                >
+                  {i + 1}
+                </kbd>
+              )}
             </NavLink>
           ))}
         </nav>
