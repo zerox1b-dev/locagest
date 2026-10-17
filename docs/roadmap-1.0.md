@@ -26,7 +26,7 @@ Anotações de 17/10/2026. Nada aqui foi implementado ainda; é o plano combinad
 
 ## Ordem de trabalho
 
-1. **Tela inicial** (decidir conteúdo; possivelmente personalizável pelo usuário).
+1. **Tela inicial** (feito: blocos personalizáveis por usuário com arrastar e redimensionar, gráfico com shadcn/Recharts; ver `arquitetura.md` §10).
 2. Base visual: tokens, menu lateral, cartões, tipografia e animações.
 3. Telas de cadastro e listagens (composição e alinhamento).
 4. Configurações.
@@ -38,7 +38,7 @@ Anotações de 17/10/2026. Nada aqui foi implementado ainda; é o plano combinad
 - **Escopo:** por usuário; o administrador define o padrão para usuários novos.
 - **Catálogo inicial de blocos:** contratos ativos, a vencer em 8 a 30 dias, perto de vencer (já existem) + orçamentos recentes e
   reservas perto de expirar, gráfico de contratos ativos no tempo, itens em manutenção/indisponíveis, totais do mês.
-- Próximo passo: protótipo da tela com a skill `impeccable`, mostrado ao usuário antes de implementar.
+- Protótipo aprovado e implementado (arrastar e redimensionar livre, em vez de só ordenar).
 
 ### Ideias originais
 

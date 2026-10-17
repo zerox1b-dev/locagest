@@ -1,10 +1,9 @@
+- Tela inicial nova: blocos que você arrasta, redimensiona e oculta (Personalizar), com gráfico de contratos ativos, resumo do mês, estoque, orçamentos recentes e itens em manutenção.
 - Atualização automática: o sistema avisa de versão nova e atualiza com um clique (Configurações > Atualização).
 - Produtos: seleção de várias unidades para excluir de uma vez.
 - Modelo de contrato: botão direito no texto para inserir campos sem voltar ao topo.
 - Auditoria: busca por texto e 10, 50 ou 100 itens por tela.
 - Menu lateral: largura ajustável arrastando a borda; ao segurar Alt aparece o número de cada atalho.
-- Visual novo: sem linhas, ícones sob a logo, janela só com botões de controle e Configurações em lista de seções.
-- Versão e empresa desenvolvedora no rodapé de todas as telas.
 - Ativação por chave de licença, com limite de computadores por chave.
 - Instalador pede o e-mail do administrador; "Esqueci a senha" envia o código por e-mail.
 - Configurações > Licença: mostra a chave e libera a vaga deste computador.

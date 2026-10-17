@@ -37,12 +37,12 @@ export interface ItemLayoutInicio {
 
 /** Arranjo de instalação. O administrador pode trocar o padrão e cada pessoa monta o seu. */
 export const LAYOUT_INICIO_PADRAO: readonly ItemLayoutInicio[] = [
-  { k: 'contratos', x: 0, y: 0, w: 12, h: 6 },
-  { k: 'resumo', x: 0, y: 6, w: 12, h: 3 },
-  { k: 'grafico', x: 0, y: 9, w: 8, h: 6 },
-  { k: 'estoque', x: 8, y: 9, w: 4, h: 6 },
-  { k: 'orcamentos', x: 0, y: 15, w: 7, h: 5 },
-  { k: 'manutencao', x: 7, y: 15, w: 5, h: 5 },
+  { k: 'contratos', x: 0, y: 0, w: 12, h: 7 },
+  { k: 'resumo', x: 0, y: 7, w: 12, h: 3 },
+  { k: 'grafico', x: 0, y: 10, w: 8, h: 6 },
+  { k: 'estoque', x: 8, y: 10, w: 4, h: 6 },
+  { k: 'orcamentos', x: 0, y: 16, w: 7, h: 5 },
+  { k: 'manutencao', x: 7, y: 16, w: 5, h: 5 },
 ];
 
 const inteiro = (min: number, max: number) => z.number().int().min(min).max(max);

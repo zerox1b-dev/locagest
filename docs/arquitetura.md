@@ -544,3 +544,20 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 - **Testes locais:** `LOCAGEST_ATUALIZACOES_URL` aponta o app para uma pasta/endereço próprio (com `latest.yml`, o instalador e
   `assinatura.json`) e `LOCAGEST_CHAVE_ATUALIZACAO` troca a chave pública conferida.
 - **Instalações antigas** (sem o atualizador) precisam de uma instalação manual da primeira versão que o traz.
+
+## 10. Tela inicial (blocos personalizáveis)
+
+- **Blocos** (chave em `@locagest/shared`, `inicio.ts`): `contratos` (ativos, 8 a 30 dias e até 7 dias, com as mesmas consultas de antes),
+  `resumo` (valor contratado no mês, orçamentos aprovados, em aberto e reservas a expirar, com variação sobre o mês anterior),
+  `grafico` (contratos ativos no fim de cada um dos últimos 12 meses), `estoque` (disponível, locado, reservado e em manutenção hoje),
+  `orcamentos` (5 mais recentes, com o prazo da reserva dos aprovados) e `manutencao` (unidades e produtos por quantidade fora de circulação).
+- **API** (`apps/api/src/modulos/inicio`): `GET /api/inicio/resumo` devolve os números de todos os blocos de uma vez (os de contratos usam `/api/contratos`).
+  "Contratos ativos" conta contratos ativados e ainda não encerrados nem cancelados em cada fim de mês. No estoque, "locado" é o que está em contratos
+  hoje e "reservado" é a quantidade em orçamentos aprovados com reserva ativa (de qualquer período), limitada ao que ainda está livre hoje.
+- **Arranjo por pessoa:** `GET/PUT/DELETE /api/inicio/layout` (grade de 12 colunas, cada bloco com `x, y, w, h`; tamanho mínimo por bloco, sem sobreposição,
+  validado no servidor). O administrador define o padrão dos demais em `PUT/DELETE /api/inicio/layout-padrao`. Guardado em `configuracoes`
+  (`inicio.layout.usuario.<id>` e `inicio.layout.padrao`), sem migration; valor estragado volta ao padrão em vez de quebrar a tela.
+  Ordem de precedência: arranjo da pessoa, padrão do administrador, padrão de instalação.
+- **Front:** `react-grid-layout` (arrastar e redimensionar, só no modo Personalizar; o arranjo é salvo ~0,6 s depois da última mexida) e os gráficos do shadcn/ui
+  (`components/ui/chart.tsx`, sobre o Recharts, com as cores do tema). Abaixo de 640 px os blocos empilham em uma coluna e a personalização some.
+  Cada bloco responde à própria largura (container queries), então continua legível ao ser redimensionado.
