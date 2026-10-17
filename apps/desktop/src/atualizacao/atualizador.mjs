@@ -10,7 +10,8 @@ const INTERVALO_VERIFICACAO_MS = 6 * 60 * 60 * 1000;
 const ESPERA_PRIMEIRA_VERIFICACAO_MS = 30 * 1000;
 
 /** Estados que a tela mostra: inativo, verificando, atualizado, disponivel, baixando, pronta, erro. */
-const estadoInicial = (versaoAtual, disponivel) => ({
+const estadoInicial = (versaoAtual, disponivel, beta) => ({
+  beta,
   estado: disponivel ? 'atualizado' : 'indisponivel',
   versaoAtual,
   versaoNova: null,
@@ -35,13 +36,13 @@ function textoDasNovidades(notas) {
  * @param {boolean} p.ativo  false quando roda do código-fonte: não há o que atualizar
  * @param {(url: string) => Promise<unknown>} p.buscarJson  baixa o assinatura.json
  * @param {(versao: string) => string} p.urlDaAssinatura
- * @param {string} p.chavePublicaBase64
+ * @param {string | ((versao: string) => string)} p.chavePublicaBase64  chave única, ou uma função que escolhe a chave pela versão baixada (estável ou beta)
  * @param {(estado: object) => void} p.aoMudar  chamado a cada mudança de estado (a janela recebe)
  * @param {(arquivo: string) => Promise<void>} [p.descartar]  apaga o instalador baixado que foi recusado
  * @param {boolean} [p.permitirPrerelease]  true no canal beta (as Releases beta são marcadas como pré-lançamento)
  */
 export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, urlDaAssinatura, chavePublicaBase64, aoMudar, descartar, permitirPrerelease = false }) {
-  let estado = estadoInicial(versaoAtual, ativo);
+  let estado = estadoInicial(versaoAtual, ativo, permitirPrerelease);
   let temporizador;
   let verificando = false;
 
@@ -54,6 +55,7 @@ export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, 
   // Só passa a instalar ao fechar o app depois que a assinatura for conferida.
   autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.allowPrerelease = permitirPrerelease;
+  const chaveDa = (versao) => (typeof chavePublicaBase64 === 'function' ? chavePublicaBase64(versao) : chavePublicaBase64);
   autoUpdater.allowDowngrade = false;
 
   autoUpdater.on('update-available', (info) => {
@@ -69,7 +71,7 @@ export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, 
     try {
       const sha512 = await sha512DoArquivo(info.downloadedFile);
       const dados = await buscarJson(urlDaAssinatura(info.version));
-      const motivo = motivoDaRecusa(dados, { versao: info.version, sha512, chavePublicaBase64 });
+      const motivo = motivoDaRecusa(dados, { versao: info.version, sha512, chavePublicaBase64: chaveDa(info.version) });
       if (motivo) {
         await descartar?.(info.downloadedFile);
         autoUpdater.autoInstallOnAppQuit = false;
@@ -122,6 +124,12 @@ export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, 
     return true;
   }
 
+  /** Liga ou desliga o recebimento de versões beta (pré-lançamentos). Vale para as próximas verificações. */
+  function definirBeta(participar) {
+    autoUpdater.allowPrerelease = Boolean(participar);
+    definir({ beta: Boolean(participar), estado: estado.estado === 'disponivel' ? 'atualizado' : estado.estado, versaoNova: estado.estado === 'disponivel' ? null : estado.versaoNova, novidades: estado.estado === 'disponivel' ? null : estado.novidades });
+  }
+
   function iniciar() {
     if (!ativo) return;
     setTimeout(() => void verificar(), ESPERA_PRIMEIRA_VERIFICACAO_MS).unref?.();
@@ -129,5 +137,5 @@ export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, 
     temporizador.unref?.();
   }
 
-  return { verificar, baixar, instalar, iniciar, estado: () => estado, parar: () => clearInterval(temporizador) };
+  return { verificar, baixar, instalar, definirBeta, iniciar, estado: () => estado, parar: () => clearInterval(temporizador) };
 }

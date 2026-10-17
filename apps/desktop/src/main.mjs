@@ -2,10 +2,12 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, shell } from 'e
 import electronUpdater from 'electron-updater';
 import { rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { criarAtualizador, REPOSITORIO_ATUALIZACOES } from './atualizacao/atualizador.mjs';
 import { chavePublicaDaVersao, ehVersaoBeta } from './atualizacao/chave-publica.mjs';
+import { lerConfigLocal, salvarConfigLocal } from './config-local.mjs';
+import { assumirPasta, bater, caminhoDeRede, copiarDados, inspecionarPasta, INTERVALO_DA_BATIDA_MS, liberarPasta } from './dados/pasta-dados.mjs';
 import { lerSenhaProvisoria } from './senha-provisoria.mjs';
 import { ativar, desativar, emailDoAdminInicial, estaLicenciado, lerInfo, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
@@ -15,6 +17,13 @@ if (!app.requestSingleInstanceLock()) app.quit();
 
 // Pasta de dados fixa e com nome amigável: %APPDATA%\LocaGest (não depende do nome do pacote).
 app.setPath('userData', join(app.getPath('appData'), 'LocaGest'));
+
+// Ajustes só deste computador (participar do beta, pasta dos dados), fora do banco.
+const PASTA_DO_APP = app.getPath('userData');
+const PASTA_PADRAO_DOS_DADOS = join(PASTA_DO_APP, 'dados');
+const pastaDados = lerConfigLocal(PASTA_DO_APP).pastaDados ?? PASTA_PADRAO_DOS_DADOS;
+/** Quem instalou uma versão beta recebe betas até dizer o contrário; os demais só se ligarem a opção. */
+const participaDoBeta = () => lerConfigLocal(PASTA_DO_APP).participarDoBeta ?? ehVersaoBeta(app.getVersion());
 
 let janela;
 let janelaAtivacao;
@@ -46,8 +55,9 @@ const atualizador = criarAtualizador({
   autoUpdater: electronUpdater.autoUpdater,
   versaoAtual: app.getVersion(),
   ativo: app.isPackaged || Boolean(URL_ATUALIZACOES_TESTE),
-  chavePublicaBase64: process.env.LOCAGEST_CHAVE_ATUALIZACAO ?? chavePublicaDaVersao(app.getVersion()),
-  permitirPrerelease: ehVersaoBeta(app.getVersion()),
+  // A chave vem da versão baixada: beta e estável são assinadas com chaves diferentes.
+  chavePublicaBase64: (versao) => process.env.LOCAGEST_CHAVE_ATUALIZACAO ?? chavePublicaDaVersao(versao),
+  permitirPrerelease: participaDoBeta(),
   urlDaAssinatura: (versao) =>
     URL_ATUALIZACOES_TESTE
       ? `${URL_ATUALIZACOES_TESTE}/assinatura.json`
@@ -87,6 +97,104 @@ function registrarPonteDaAtualizacao() {
   ipcMain.handle('atualizacao:verificar', async (evento) => (doSistema(evento) ? atualizador.verificar({ manual: true }) : null));
   ipcMain.handle('atualizacao:baixar', async (evento) => (doSistema(evento) ? atualizador.baixar() : null));
   ipcMain.handle('atualizacao:instalar', (evento) => (doSistema(evento) ? atualizador.instalar() : false));
+}
+
+/** Ponte do beta e da pasta dos dados (Configurações > Atualização e Configurações > Dados e backup). */
+function registrarPonteDosDados() {
+  const instaladoBeta = ehVersaoBeta(app.getVersion());
+  ipcMain.handle('atualizacao:beta', (evento) => (doSistema(evento) ? { participa: participaDoBeta(), instaladoBeta } : null));
+  ipcMain.handle('atualizacao:definir-beta', async (evento, participar) => {
+    if (!doSistema(evento) || typeof participar !== 'boolean') return null;
+    salvarConfigLocal(PASTA_DO_APP, { participarDoBeta: participar });
+    atualizador.definirBeta(participar);
+    return { participa: participar, instaladoBeta };
+  });
+
+  ipcMain.handle('dados:info', (evento) =>
+    doSistema(evento) ? { pasta: pastaDados, pastaPadrao: PASTA_PADRAO_DOS_DADOS, padrao: pastaDados === PASTA_PADRAO_DOS_DADOS, emRede: caminhoDeRede(pastaDados) } : null,
+  );
+  ipcMain.handle('dados:inspecionar', (evento, pasta) => (doSistema(evento) && typeof pasta === 'string' && isAbsolute(pasta) ? inspecionarPasta(pasta) : null));
+  ipcMain.handle('dados:escolher', async (evento) => {
+    if (!doSistema(evento) || !janela) return null;
+    const r = await dialog.showOpenDialog(janela, { title: 'Escolha a pasta dos dados do LocaGest', properties: ['openDirectory', 'createDirectory'] });
+    return r.canceled || !r.filePaths[0] ? null : inspecionarPasta(r.filePaths[0]);
+  });
+  /** modo "copiar": leva os dados atuais para a pasta (que precisa estar sem banco); "usar": a pasta já tem um banco do LocaGest. */
+  ipcMain.handle('dados:aplicar', (evento, pedido) => {
+    if (!doSistema(evento) || typeof pedido?.pasta !== 'string' || !isAbsolute(pedido.pasta)) return { erro: 'Ação não permitida.' };
+    const pasta = pedido.pasta;
+    if (pasta === pastaDados) return { erro: 'Esta já é a pasta dos dados.' };
+    const i = inspecionarPasta(pasta);
+    if (!i.gravavel) return { erro: 'Não foi possível gravar nesta pasta. Escolha outra ou confira a permissão de acesso.' };
+    if (pedido.modo === 'copiar') {
+      if (i.temBanco) return { erro: 'Esta pasta já tem um banco de dados do LocaGest. Escolha usar os dados que estão nela.' };
+    } else if (pedido.modo === 'usar') {
+      if (!i.temBanco) return { erro: 'Não há banco de dados do LocaGest nesta pasta.' };
+    } else {
+      return { erro: 'Ação não permitida.' };
+    }
+    salvarConfigLocal(PASTA_DO_APP, {
+      pastaDados: pasta === PASTA_PADRAO_DOS_DADOS ? undefined : pasta,
+      mover: pedido.modo === 'copiar' ? { de: pastaDados, para: pasta } : undefined,
+    });
+    reiniciarDepois();
+    return { ok: true };
+  });
+  ipcMain.handle('aplicativo:reiniciar', (evento) => {
+    if (!doSistema(evento)) return false;
+    reiniciarDepois();
+    return true;
+  });
+}
+
+/** Fecha e abre o aplicativo de novo, devolvendo antes a pasta dos dados (o app.exit não passa pelo encerramento normal). */
+function reiniciarDepois() {
+  setTimeout(() => {
+    liberarPasta(pastaDados);
+    app.relaunch();
+    app.exit(0);
+  }, 800);
+}
+
+/**
+ * Antes de subir o sistema: conclui a troca de pasta (copia os dados para a nova) e assume a pasta, para dois computadores
+ * não abrirem o mesmo banco ao mesmo tempo. Devolve false se o aplicativo deve fechar.
+ */
+async function prepararDados() {
+  const { mover } = lerConfigLocal(PASTA_DO_APP);
+  if (mover) {
+    try {
+      copiarDados(mover.de, mover.para);
+      salvarConfigLocal(PASTA_DO_APP, { mover: undefined });
+    } catch (erro) {
+      // Volta para a pasta de antes: nada se perde e o sistema abre normalmente.
+      salvarConfigLocal(PASTA_DO_APP, { mover: undefined, pastaDados: mover.de === PASTA_PADRAO_DOS_DADOS ? undefined : mover.de });
+      dialog.showErrorBox(
+        'LocaGest',
+        `Não foi possível copiar os dados para a pasta escolhida.\n\n${erro?.message ?? erro}\n\nO sistema continuará usando a pasta anterior.`,
+      );
+      app.relaunch();
+      app.exit(0);
+      return false;
+    }
+  }
+  for (;;) {
+    const r = assumirPasta(pastaDados);
+    if (r.ok) break;
+    const { response } = await dialog.showMessageBox({
+      type: 'warning',
+      title: 'LocaGest',
+      message: 'Os dados estão em uso em outro computador',
+      detail: `A pasta ${pastaDados} está aberta no computador "${r.computador}". Dois computadores não podem usar o mesmo banco ao mesmo tempo, porque os dados podem se corromper.\n\nFeche o LocaGest lá e tente de novo.`,
+      buttons: ['Tentar de novo', 'Sair'],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response === 1) return false;
+  }
+  setInterval(() => bater(pastaDados), INTERVALO_DA_BATIDA_MS).unref();
+  app.on('will-quit', () => liberarPasta(pastaDados));
+  return true;
 }
 
 /** Ponte da janela principal (Configurações > Licença): ver os dados da licença e liberar a vaga deste computador. */
@@ -174,7 +282,9 @@ async function iniciarApi() {
   // Mesmos ajustes do .env, só que fixos para o app: dados na pasta do usuário e só acessível neste computador.
   process.env.PORT = String(porta);
   process.env.HOST = HOST;
-  process.env.DATA_DIR = join(app.getPath('userData'), 'dados');
+  process.env.DATA_DIR = pastaDados;
+  // Pasta em rede: o modo WAL do SQLite não funciona por rede; usa o modo tradicional (mais lento, porém seguro).
+  process.env.SQLITE_JOURNAL_MODE = caminhoDeRede(pastaDados) ? 'delete' : 'wal';
   process.env.WEB_DIR = join(import.meta.dirname, 'web');
   process.env.MIGRATIONS_DIR = join(import.meta.dirname, 'drizzle');
   process.env.APP_VERSION = app.getVersion();
@@ -251,11 +361,13 @@ app.on('window-all-closed', () => app.quit());
 app.whenReady().then(async () => {
   registrarPonteDaLicenca();
   registrarPonteDaAtualizacao();
+  registrarPonteDosDados();
   registrarPonteDaJanela();
   try {
     if (EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')))) {
       if (!(await pedirAtivacao())) return app.quit();
     }
+    if (!(await prepararDados())) return app.quit();
     const { url, senhaProvisoria } = await iniciarApi();
     abrirJanela(url);
     atualizador.iniciar();

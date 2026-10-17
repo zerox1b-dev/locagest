@@ -11,7 +11,18 @@ contextBridge.exposeInMainWorld('locagestDesktop', {
     /** Ajusta a cor dos botões da janela ao tema do sistema ('claro' ou 'escuro'). */
     aplicarTema: (modo) => ipcRenderer.invoke('janela:tema', modo),
   },
+  dados: {
+    info: () => ipcRenderer.invoke('dados:info'),
+    inspecionar: (pasta) => ipcRenderer.invoke('dados:inspecionar', pasta),
+    escolherPasta: () => ipcRenderer.invoke('dados:escolher'),
+    aplicar: (pedido) => ipcRenderer.invoke('dados:aplicar', pedido),
+  },
+  aplicativo: {
+    reiniciar: () => ipcRenderer.invoke('aplicativo:reiniciar'),
+  },
   atualizacao: {
+    beta: () => ipcRenderer.invoke('atualizacao:beta'),
+    definirBeta: (participar) => ipcRenderer.invoke('atualizacao:definir-beta', participar),
     estado: () => ipcRenderer.invoke('atualizacao:estado'),
     verificar: () => ipcRenderer.invoke('atualizacao:verificar'),
     baixar: () => ipcRenderer.invoke('atualizacao:baixar'),

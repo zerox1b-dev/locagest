@@ -15,11 +15,14 @@ export interface Conexao {
   fechar(): void;
 }
 
-/** Abre o SQLite em modo WAL. Use ':memory:' nos testes. */
+/**
+ * Abre o SQLite em modo WAL (ou no modo tradicional `delete`, quando a pasta fica em rede: o WAL não funciona por rede).
+ * Use ':memory:' nos testes.
+ */
 export function abrirBanco(caminho: string): Conexao {
   if (caminho !== ':memory:') mkdirSync(dirname(caminho), { recursive: true });
   const sqlite = new Database(caminho);
-  sqlite.pragma('journal_mode = WAL');
+  sqlite.pragma(`journal_mode = ${process.env.SQLITE_JOURNAL_MODE === 'delete' ? 'DELETE' : 'WAL'}`);
   sqlite.pragma('busy_timeout = 5000');
   sqlite.pragma('foreign_keys = ON');
   return { db: drizzle(sqlite, { schema }), fechar: () => sqlite.close() };

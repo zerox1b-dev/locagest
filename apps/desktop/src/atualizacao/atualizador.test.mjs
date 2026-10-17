@@ -124,3 +124,44 @@ test('verificação em segundo plano que falha não mostra erro; a manual mostra
   assert.equal(atualizador.estado().estado, 'erro');
   assert.match(atualizador.estado().erro, /servidor de atualizações/);
 });
+
+test('participar do beta liga e desliga o recebimento de pré-lançamentos', () => {
+  const { au, atualizador } = montar({});
+  assert.equal(au.allowPrerelease, false);
+  assert.equal(atualizador.estado().beta, false);
+  atualizador.definirBeta(true);
+  assert.equal(au.allowPrerelease, true);
+  assert.equal(atualizador.estado().beta, true);
+  atualizador.definirBeta(false);
+  assert.equal(au.allowPrerelease, false);
+});
+
+test('a chave pública é escolhida pela versão baixada (beta e estável têm chaves diferentes)', async () => {
+  const outra = generateKeyPairSync('ed25519');
+  const chaveBeta = outra.publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
+  const instalador = join(pasta, 'LocaGest-Setup-0.1.300-beta.exe');
+  writeFileSync(instalador, 'instalador beta');
+  const au = Object.assign(new EventEmitter(), {
+    async checkForUpdates() {},
+    async downloadUpdate() {
+      au.emit('update-downloaded', { version: '0.1.300-beta', downloadedFile: instalador });
+      await new Promise((r) => setTimeout(r, 20));
+    },
+    quitAndInstall() {},
+  });
+  const assinaturaBeta = assinar('0.1.300-beta', await sha512DoArquivo(instalador), outra.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'));
+  const atualizador = criarAtualizador({
+    autoUpdater: au,
+    versaoAtual: '0.1.128',
+    ativo: true,
+    chavePublicaBase64: (versao) => (versao.endsWith('-beta') ? chaveBeta : chaves.publica),
+    urlDaAssinatura: () => 'x',
+    buscarJson: async () => assinaturaBeta,
+    aoMudar: () => {},
+    descartar: async () => {},
+  });
+  atualizador.definirBeta(true);
+  au.emit('update-available', { version: '0.1.300-beta' });
+  await atualizador.baixar();
+  assert.equal(atualizador.estado().estado, 'pronta');
+});

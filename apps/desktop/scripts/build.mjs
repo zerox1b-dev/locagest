@@ -33,6 +33,9 @@ await build({
 
 cpSync(resolve(aqui, 'src/main.mjs'), resolve(dist, 'main.mjs'));
 cpSync(resolve(aqui, 'src/senha-provisoria.mjs'), resolve(dist, 'senha-provisoria.mjs'));
+// Ajustes locais (beta, pasta dos dados) e a trava de uso da pasta de dados.
+cpSync(resolve(aqui, 'src/config-local.mjs'), resolve(dist, 'config-local.mjs'));
+cpSync(resolve(aqui, 'src/dados'), resolve(dist, 'dados'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
 // Licença: regras, tela de ativação e ponte (os testes ficam de fora).
 cpSync(resolve(aqui, 'src/licenca'), resolve(dist, 'licenca'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
 // Atualização automática: controlador e chave pública que confere as versões publicadas.
