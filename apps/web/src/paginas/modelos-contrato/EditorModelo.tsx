@@ -92,19 +92,27 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const [menuContexto, setMenuContexto] = useState<{ x: number; y: number } | null>(null);
   const selecaoPendente = useRef<[number, number] | null>(null);
+  // Posição de rolagem da caixa de texto e da página antes da edição, para a inserção não tirar o usuário do lugar.
+  const rolagemPendente = useRef<{ caixa: number; pagina: number } | null>(null);
 
   // Restaura a seleção depois que o React atualiza o texto (e depois que o menu devolve o foco ao botão).
   useLayoutEffect(() => {
     const pendente = selecaoPendente.current;
     if (!pendente || !area.current) return;
     selecaoPendente.current = null;
+    const rolagem = rolagemPendente.current;
+    rolagemPendente.current = null;
     const el = area.current;
-    el.focus();
-    el.setSelectionRange(pendente[0], pendente[1]);
-    const temporizador = setTimeout(() => {
-      el.focus();
+    const restaurar = () => {
+      el.focus({ preventScroll: true });
       el.setSelectionRange(pendente[0], pendente[1]);
-    }, 60);
+      if (rolagem) {
+        el.scrollTop = rolagem.caixa;
+        window.scrollTo({ top: rolagem.pagina });
+      }
+    };
+    restaurar();
+    const temporizador = setTimeout(restaurar, 60);
     return () => clearTimeout(temporizador);
   }, [corpo]);
 
@@ -131,6 +139,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
 
   function aplicar(e: Edicao) {
     selecaoPendente.current = [e.inicio, e.fim];
+    rolagemPendente.current = { caixa: area.current?.scrollTop ?? 0, pagina: window.scrollY };
     setCorpo(e.texto);
   }
   const selecao = (): [number, number] => {
