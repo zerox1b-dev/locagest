@@ -5,7 +5,7 @@ import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
 import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
 import * as schema from './schema';
 
-export type Db = BetterSQLite3Database<typeof schema>;
+export type Db = BetterSQLite3Database<typeof schema> & { $client: Database.Database };
 
 /** Banco ou transação: os repositórios aceitam os dois, para rodar vários passos numa transação só. */
 export type Executor = BaseSQLiteDatabase<'sync', Database.RunResult, typeof schema>;

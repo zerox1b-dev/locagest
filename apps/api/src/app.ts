@@ -20,6 +20,10 @@ import { registrarGanchoDeAuditoria } from './modulos/auditoria/gancho';
 import { rotasAuditoria } from './modulos/auditoria/rotas';
 import { AuditoriaServico } from './modulos/auditoria/servico';
 import { rotasAvisos } from './modulos/avisos/rotas';
+import { rotasBackup } from './modulos/backup/rotas';
+import { BackupServico } from './modulos/backup/servico';
+import { migracoesConhecidas } from './modulos/backup/restauracao';
+import { PASTA_MIGRATIONS } from './db/migrar';
 import { rotasInicio } from './modulos/inicio/rotas';
 import { InicioServico } from './modulos/inicio/servico';
 import { rotasConfiguracoes } from './modulos/configuracoes/rotas';
@@ -83,7 +87,7 @@ export interface App {
 
 export function criarApp(
   db: Db,
-  config: Pick<Config, 'sessaoHoras'> & Partial<Pick<Config, 'anexoMaxBytes'>>,
+  config: Pick<Config, 'sessaoHoras'> & Partial<Pick<Config, 'anexoMaxBytes' | 'dataDir'>>,
   opcoes: {
     vinculos?: Vinculos;
     vinculosCliente?: VinculosCliente;
@@ -193,6 +197,20 @@ export function criarApp(
   rotasAvisos(fastify, avisos);
 
   rotasInicio(fastify, new InicioServico(db, { relogio, contratos: opcoes.contratos ?? contratosEstoque }));
+
+  // Backup e restauração precisam da pasta dos dados; sem ela (testes com banco em memória) as rotas não existem.
+  if (config.dataDir) {
+    rotasBackup(
+      fastify,
+      new BackupServico(db, {
+        dataDir: config.dataDir,
+        versao: opcoes.versao ?? 'dev',
+        migracoesDoSistema: migracoesConhecidas(PASTA_MIGRATIONS),
+        limiteEnvioBytes: 4 * 1024 ** 3,
+        relogio,
+      }),
+    );
+  }
 
   rotasConfiguracoes(fastify, new ConfiguracoesServico(db, relogio));
   rotasRecuperacao(fastify, new RecuperacaoServico(usuariosRepo, sessoes, opcoes.servidorLicencas));

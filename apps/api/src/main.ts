@@ -4,6 +4,7 @@ import { ArmazenamentoEmDisco } from './armazenamento/armazenamento';
 import { GeradorPdfChromium } from './pdf/gerador';
 import { carregarArquivoEnv, carregarConfig } from './config';
 import { abrirBanco } from './db/conexao';
+import { aplicarRestauracaoPendente } from './modulos/backup/restauracao';
 import { aplicarMigrations } from './db/migrar';
 import { garantirModeloPadrao } from './modulos/modelos-contrato/modelo-padrao';
 import { ServidorLicencasHttp } from './modulos/recuperacao/servidor-licencas';
@@ -12,6 +13,10 @@ import { criarAdminInformado, criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './see
 
 carregarArquivoEnv();
 const config = carregarConfig();
+
+// Backup restaurado pelo administrador: troca o banco e os arquivos antes de abrir qualquer coisa.
+const dadosAnteriores = aplicarRestauracaoPendente(config.dataDir);
+if (dadosAnteriores) console.log(`Backup restaurado. Os dados que existiam antes ficaram guardados em: ${dadosAnteriores}`);
 
 const caminhoBanco = `${config.dataDir}/locagest.db`;
 const bancoJaExistia = existsSync(caminhoBanco);
