@@ -2,6 +2,8 @@
 // avisa o sistema, baixa só quando a pessoa pede e só instala o que estiver assinado com a chave do LocaGest.
 // Tudo que depende do Electron entra por parâmetro, para dar para testar sem abrir o aplicativo.
 import { motivoDaRecusa, sha512DoArquivo } from './assinatura.mjs';
+import { ehVersaoBeta } from './chave-publica.mjs';
+import { ehMaisAntiga } from './versoes.mjs';
 
 /** Onde ficam as versões publicadas (repositório público só com os instaladores). */
 export const REPOSITORIO_ATUALIZACOES = { owner: 'jbug0x', repo: 'locagest-releases' };
@@ -12,6 +14,8 @@ const ESPERA_PRIMEIRA_VERIFICACAO_MS = 30 * 1000;
 /** Estados que a tela mostra: inativo, verificando, atualizado, disponivel, baixando, pronta, erro. */
 const estadoInicial = (versaoAtual, disponivel, beta) => ({
   beta,
+  /** A versão oferecida é anterior à instalada (quem saiu do beta volta para a última versão final). */
+  rebaixa: false,
   estado: disponivel ? 'atualizado' : 'indisponivel',
   versaoAtual,
   versaoNova: null,
@@ -56,13 +60,16 @@ export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, 
   autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.allowPrerelease = permitirPrerelease;
   const chaveDa = (versao) => (typeof chavePublicaBase64 === 'function' ? chavePublicaBase64(versao) : chavePublicaBase64);
-  autoUpdater.allowDowngrade = false;
+  // Quem está numa versão beta e saiu do beta recebe a última versão final, mesmo que o número dela seja menor que o da beta instalada.
+  // Fora esse caso, nunca se volta para uma versão anterior.
+  const permiteVoltar = (participaDoBeta) => !participaDoBeta && ehVersaoBeta(versaoAtual);
+  autoUpdater.allowDowngrade = permiteVoltar(permitirPrerelease);
 
   autoUpdater.on('update-available', (info) => {
-    definir({ estado: 'disponivel', versaoNova: info.version, novidades: textoDasNovidades(info.releaseNotes), progresso: 0, erro: null });
+    definir({ estado: 'disponivel', rebaixa: ehMaisAntiga(info.version, versaoAtual), versaoNova: info.version, novidades: textoDasNovidades(info.releaseNotes), progresso: 0, erro: null });
   });
   autoUpdater.on('update-not-available', () => {
-    definir({ estado: 'atualizado', versaoNova: null, novidades: null, erro: null });
+    definir({ estado: 'atualizado', rebaixa: false, versaoNova: null, novidades: null, erro: null });
   });
   autoUpdater.on('download-progress', (p) => {
     definir({ estado: 'baixando', progresso: Math.max(0, Math.min(100, Math.round(p.percent ?? 0))) });
@@ -127,7 +134,8 @@ export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, 
   /** Liga ou desliga o recebimento de versões beta (pré-lançamentos). Vale para as próximas verificações. */
   function definirBeta(participar) {
     autoUpdater.allowPrerelease = Boolean(participar);
-    definir({ beta: Boolean(participar), estado: estado.estado === 'disponivel' ? 'atualizado' : estado.estado, versaoNova: estado.estado === 'disponivel' ? null : estado.versaoNova, novidades: estado.estado === 'disponivel' ? null : estado.novidades });
+    autoUpdater.allowDowngrade = permiteVoltar(Boolean(participar));
+    definir({ beta: Boolean(participar), rebaixa: estado.estado === 'disponivel' ? false : estado.rebaixa, estado: estado.estado === 'disponivel' ? 'atualizado' : estado.estado, versaoNova: estado.estado === 'disponivel' ? null : estado.versaoNova, novidades: estado.estado === 'disponivel' ? null : estado.novidades });
   }
 
   function iniciar() {

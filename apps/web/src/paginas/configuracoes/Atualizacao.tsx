@@ -49,7 +49,7 @@ function ParticiparDoBeta({ aoMudar }: { aoMudar: () => void }) {
         htmlFor="participar-beta"
         descricao={
           instaladoBeta && !participa
-            ? 'A versão instalada é beta. Sem participar, você só recebe uma atualização quando sair uma versão final mais nova que esta.'
+            ? 'Você saiu do beta: o sistema oferece a última versão final, mesmo que ela seja anterior a esta versão de teste. Antes de voltar, faça um backup em Dados e backup.'
             : 'Receba as versões de teste antes do lançamento final. Elas trazem novidades primeiro, mas podem ter falhas. Seus dados e configurações são mantidos.'
         }
       >
@@ -93,7 +93,9 @@ export function Atualizacao() {
         : estado.estado === 'atualizado'
           ? 'Você está com a versão mais recente.'
           : estado.versaoNova
-            ? `Versão nova disponível: ${estado.versaoNova}`
+            ? estado.rebaixa
+              ? `Última versão final: ${estado.versaoNova}. Ela é anterior à versão de teste instalada.`
+              : `Versão nova disponível: ${estado.versaoNova}`
             : undefined;
 
   return (
@@ -112,7 +114,7 @@ export function Atualizacao() {
           {(estado.estado === 'disponivel' || (estado.estado === 'erro' && estado.versaoNova)) && (
             <Button onClick={() => void atualizacao.baixar()}>
               <Download />
-              Baixar atualização
+              {estado.rebaixa ? 'Baixar a versão final' : 'Baixar atualização'}
             </Button>
           )}
           {estado.estado === 'baixando' && (
@@ -124,7 +126,7 @@ export function Atualizacao() {
           {estado.estado === 'pronta' && (
             <Button onClick={() => setConfirmando(true)}>
               <RefreshCw />
-              Reiniciar e atualizar
+              {estado.rebaixa ? 'Reiniciar e voltar à versão final' : 'Reiniciar e atualizar'}
             </Button>
           )}
           {estado.estado !== 'indisponivel' && estado.estado !== 'baixando' && estado.estado !== 'pronta' && (
@@ -144,7 +146,7 @@ export function Atualizacao() {
 
         {estado.versaoNova && estado.estado !== 'atualizado' && (
           <div className="rounded-xl border bg-card px-4 py-3">
-            <p className="text-sm font-semibold">Novidades da versão {estado.versaoNova}</p>
+            <p className="text-sm font-semibold">{estado.rebaixa ? `Versão final ${estado.versaoNova}` : `Novidades da versão ${estado.versaoNova}`}</p>
             {estado.novidades ? <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{estado.novidades}</p> : <p className="mt-1 text-sm text-muted-foreground">Sem notas para esta versão.</p>}
             {estado.estado === 'baixando' && (
               <div className="mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={estado.progresso} aria-label="Progresso do download">
@@ -162,9 +164,13 @@ export function Atualizacao() {
 
       <Confirmar
         aberto={confirmando}
-        titulo="Reiniciar e atualizar agora?"
-        descricao="O LocaGest vai fechar, instalar a versão nova e abrir de novo sozinho. Salve o que estiver fazendo antes de continuar."
-        rotuloConfirmar="Reiniciar e atualizar"
+        titulo={estado.rebaixa ? 'Voltar para a versão final agora?' : 'Reiniciar e atualizar agora?'}
+        descricao={
+          estado.rebaixa
+            ? 'O LocaGest vai fechar, instalar a versão final (que é anterior à versão de teste atual) e abrir de novo sozinho. Seus dados são mantidos, mas se a versão de teste mudou o banco, faça um backup antes (Dados e backup). Salve o que estiver fazendo.'
+            : 'O LocaGest vai fechar, instalar a versão nova e abrir de novo sozinho. Salve o que estiver fazendo antes de continuar.'
+        }
+        rotuloConfirmar={estado.rebaixa ? 'Reiniciar e voltar' : 'Reiniciar e atualizar'}
         tom="normal"
         aoConfirmar={() => {
           setConfirmando(false);

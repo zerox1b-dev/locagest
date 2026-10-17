@@ -16,6 +16,8 @@ export type SituacaoAtualizacao = 'indisponivel' | 'atualizado' | 'verificando' 
 export interface EstadoAtualizacao {
   /** Este computador recebe versões beta (pré-lançamentos). */
   beta?: boolean;
+  /** A versão oferecida é anterior à instalada: quem saiu do beta volta para a última versão final. */
+  rebaixa?: boolean;
   estado: SituacaoAtualizacao;
   versaoAtual: string;
   versaoNova: string | null;

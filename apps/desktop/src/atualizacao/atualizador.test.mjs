@@ -165,3 +165,46 @@ test('a chave pública é escolhida pela versão baixada (beta e estável têm c
   await atualizador.baixar();
   assert.equal(atualizador.estado().estado, 'pronta');
 });
+
+/** Atualizador com a versão instalada e a opção de beta escolhidas, sem o resto da montagem. */
+function montarComVersao(versaoAtual, participar = false) {
+  const au = Object.assign(new EventEmitter(), { async checkForUpdates() {}, async downloadUpdate() {}, quitAndInstall() {} });
+  const atualizador = criarAtualizador({
+    autoUpdater: au,
+    versaoAtual,
+    ativo: true,
+    chavePublicaBase64: chaves.publica,
+    urlDaAssinatura: () => 'x',
+    buscarJson: async () => null,
+    aoMudar: () => {},
+    permitirPrerelease: participar,
+  });
+  return { au, atualizador };
+}
+
+test('quem está numa versão beta e sai do beta pode voltar para a última versão final, mesmo anterior', () => {
+  const { au, atualizador } = montarComVersao('0.1.146-beta', false);
+  assert.equal(au.allowDowngrade, true);
+  au.emit('update-available', { version: '0.1.128' });
+  assert.equal(atualizador.estado().rebaixa, true);
+  assert.equal(atualizador.estado().versaoNova, '0.1.128');
+});
+
+test('participando do beta, nunca volta para versão anterior', () => {
+  const { au, atualizador } = montarComVersao('0.1.146-beta', true);
+  assert.equal(au.allowDowngrade, false);
+  atualizador.definirBeta(false);
+  assert.equal(au.allowDowngrade, true);
+  atualizador.definirBeta(true);
+  assert.equal(au.allowDowngrade, false);
+});
+
+test('na versão final, voltar para versão anterior nunca é permitido', () => {
+  const { au, atualizador } = montarComVersao('0.1.128', false);
+  assert.equal(au.allowDowngrade, false);
+  atualizador.definirBeta(true);
+  atualizador.definirBeta(false);
+  assert.equal(au.allowDowngrade, false);
+  au.emit('update-available', { version: '0.1.150' });
+  assert.equal(atualizador.estado().rebaixa, false);
+});

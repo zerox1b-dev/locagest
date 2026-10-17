@@ -573,7 +573,7 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 - **Ajustes só deste computador** (`apps/desktop/src/config-local.mjs`, arquivo `%APPDATA%\LocaGest\desktop.json`, fora do banco, que pode ser compartilhado ou trocado):
   `participarDoBeta` e `pastaDados`.
 - **Participar do beta** (Configurações > Atualização): liga `allowPrerelease` no atualizador. Quem instalou uma versão beta já participa por padrão. A chave de assinatura é escolhida pela
-  versão baixada (`-beta` usa a chave beta). Quem sai do beta fica na versão instalada até a estável passar dela.
+  versão baixada (`-beta` usa a chave beta). Quem instalou uma beta e sai do beta recebe a **última versão final** (`allowDowngrade`), mesmo que o número dela seja menor que o da beta; a tela avisa que é um retorno e recomenda backup antes, porque uma beta pode ter mudado o banco. Na versão final nunca se volta para versão anterior.
 - **Pasta dos dados** (Configurações > Dados e backup, só no desktop): escolhida numa janela do Windows. "Copiar" leva banco, log e arquivos para a pasta nova no próximo início (a antiga fica como cópia);
   "usar" passa a abrir um banco que já está na pasta. Se a cópia falhar, o app volta à pasta anterior. Caminho de rede (`\servidor\pasta`) abre o SQLite sem WAL (`SQLITE_JOURNAL_MODE=delete`).
 - **Trava de uso:** o app cria `locagest.trava` na pasta dos dados (computador, processo e batida a cada 15 s). Outro computador não abre a mesma pasta enquanto a batida tiver menos de 60 s
