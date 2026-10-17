@@ -42,8 +42,8 @@ describe('aparenciaSchema', () => {
 describe('variaveisCss', () => {
   it('traduz a aparência em tokens', () => {
     expect(variaveisCss(APARENCIA_PADRAO)).toEqual({
-      '--cor-destaque': '#1D4ED8',
-      '--fonte': "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
+      '--cor-destaque': '#0067C0',
+      '--fonte': expect.stringContaining('Segoe UI Variable Text'),
       '--radius': '0.5rem',
     });
     expect(variaveisCss({ corDestaque: '#0F766E', fonte: 'ibm-plex-sans', arredondamento: 'reto' })).toMatchObject({

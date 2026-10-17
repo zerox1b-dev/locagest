@@ -10,6 +10,8 @@
   --font-sans: var(--fonte);
   --font-heading: var(--fonte);
 
+  --color-mica: var(--mica);
+  --color-superficie: var(--superficie);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -47,55 +49,59 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  /* Controle 4 px, cartão e diálogo 8 px (com o arredondamento "Médio"); o cliente escala tudo em Aparência. */
+  --radius-md: calc(var(--radius) * 0.5);
+  --radius-lg: calc(var(--radius) * 0.5);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-ctl: calc(var(--radius) * 0.5);
+  --radius-cartao: var(--radius);
 }
 
 :root {
-  --fonte: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --fonte: "Segoe UI Variable Text", "Segoe UI", 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --radius: 0.5rem;
 
-  /* Neutros levemente azulados, no estilo dos painéis de gestão */
-  --background: oklch(0.985 0.003 255);
-  --foreground: oklch(0.21 0.02 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.02 260);
-  --secondary: oklch(0.96 0.006 255);
-  --secondary-foreground: oklch(0.28 0.02 260);
-  --muted: oklch(0.96 0.006 255);
-  --muted-foreground: oklch(0.5 0.02 260);
-  /* Os tons suaves de destaque derivam da cor de destaque, então trocar a cor em Configurações > Aparência troca todos. */
-  --accent: color-mix(in oklab, var(--primary) 9%, white);
-  --accent-foreground: color-mix(in oklab, var(--primary) 70%, black);
-  --border: oklch(0.91 0.008 255);
-  --input: oklch(0.88 0.01 255);
+  /* Nativo Windows (Fluent): ver DESIGN.md. Neutros levemente azulados; um só acento, editável em Configurações > Aparência. */
+  --mica: #f3f3f3; /* fundo da janela e do menu lateral */
+  --superficie: #f9f9f9; /* área de conteúdo */
+  --background: var(--superficie);
+  --foreground: #1a1a1a;
+  --card: #fdfdfd;
+  --card-foreground: #1a1a1a;
+  --popover: #fdfdfd;
+  --popover-foreground: #1a1a1a;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f0f0f0;
+  --muted-foreground: #5d5d5d;
+  /* Realce neutro de hover e seleção (itens de menu, linhas); o acento fica para botão principal, foco, link e ícone ativo. */
+  --accent: #00000010;
+  --accent-foreground: #1a1a1a;
+  --border: #00000015;
+  --input: #00000029;
 
-  /* Cor de destaque escolhida em Configurações > Aparência (padrão: azul #1D4ED8). `--primary` sai dela. */
-  --cor-destaque: #1d4ed8;
+  /* Cor de destaque escolhida em Configurações > Aparência (padrão: azul do Windows). `--primary` sai dela. */
+  --cor-destaque: #0067c0;
   --primary: var(--cor-destaque);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: color-mix(in oklab, var(--primary) 75%, white);
+  --primary-foreground: #ffffff;
+  --ring: var(--primary);
 
-  --destructive: oklch(0.55 0.22 27);
-  --success: oklch(0.52 0.14 150);
-  --success-soft: oklch(0.95 0.04 150);
-  --warning: oklch(0.58 0.14 70);
-  --warning-soft: oklch(0.96 0.05 85);
-  --danger: oklch(0.55 0.22 27);
-  --danger-soft: oklch(0.96 0.03 25);
+  --destructive: #c42b1c;
+  --success: #0f7b0f;
+  --success-soft: #dff6dd;
+  --warning: #9d5d00;
+  --warning-soft: #fff4ce;
+  --danger: #c42b1c;
+  --danger-soft: #fde7e9;
 
-  /* A sidebar se separa do conteúdo pelo tom (sem linha divisória): um passo mais escura que o fundo. */
-  --sidebar: oklch(0.955 0.008 255);
-  --sidebar-foreground: oklch(0.28 0.02 260);
+  --sidebar: var(--mica);
+  --sidebar-foreground: #1a1a1a;
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: oklch(0.91 0.008 255);
+  --sidebar-accent: #0000000d;
+  --sidebar-accent-foreground: #1a1a1a;
+  --sidebar-border: #00000015;
   --sidebar-ring: var(--ring);
 }
 
@@ -106,34 +112,35 @@
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.17 0.01 260);
-  --foreground: oklch(0.96 0.005 255);
-  --card: oklch(0.21 0.012 260);
-  --card-foreground: oklch(0.96 0.005 255);
-  --popover: oklch(0.23 0.012 260);
-  --popover-foreground: oklch(0.96 0.005 255);
-  --secondary: oklch(0.27 0.012 260);
-  --secondary-foreground: oklch(0.94 0.005 255);
-  --muted: oklch(0.26 0.012 260);
-  --muted-foreground: oklch(0.72 0.015 255);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
+  --mica: #202020;
+  --superficie: #272727;
+  --foreground: #ffffff;
+  --card: #2d2d2d;
+  --card-foreground: #ffffff;
+  --popover: #2d2d2d;
+  --popover-foreground: #ffffff;
+  --secondary: #343434;
+  --secondary-foreground: #ffffff;
+  --muted: #343434;
+  --muted-foreground: #c8c8c8;
+  --accent: #ffffff12;
+  --accent-foreground: #ffffff;
+  --border: #ffffff12;
+  --input: #ffffff24;
 
-  --primary: color-mix(in oklab, var(--cor-destaque) 55%, white);
-  --primary-foreground: oklch(0.2 0.02 260);
-  --accent: color-mix(in oklab, var(--primary) 20%, var(--card));
-  --accent-foreground: color-mix(in oklab, var(--primary) 80%, white);
-  --ring: color-mix(in oklab, var(--primary) 70%, black);
+  --primary: color-mix(in oklab, var(--cor-destaque) 45%, white);
+  --primary-foreground: #000000;
 
-  --destructive: oklch(0.68 0.2 25);
-  --success: oklch(0.74 0.15 150);
-  --success-soft: oklch(0.29 0.05 150);
-  --warning: oklch(0.8 0.14 78);
-  --warning-soft: oklch(0.31 0.05 80);
-  --danger: oklch(0.72 0.19 25);
-  --danger-soft: oklch(0.3 0.06 25);
+  --destructive: #ff99a4;
+  --success: #6ccb5f;
+  --success-soft: #393d1b;
+  --warning: #fce100;
+  --warning-soft: #433519;
+  --danger: #ff99a4;
+  --danger-soft: #442726;
 
-  --sidebar: oklch(0.2 0.012 260);
-  --sidebar-foreground: oklch(0.92 0.01 255);
-  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-foreground: #ffffff;
+  --sidebar-accent: #ffffff12;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #ffffff12;
 }

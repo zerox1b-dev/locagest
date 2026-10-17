@@ -14,6 +14,7 @@ export interface FonteDoSistema {
 
 /** Fontes hospedadas no próprio sistema (nada vem de CDN); o cliente escolhe entre elas, sem enviar fonte própria. */
 export const FONTES = [
+  { chave: 'sistema', rotulo: 'Sistema (Segoe UI no Windows)', familia: 'Segoe UI Variable Text' },
   { chave: 'inter', rotulo: 'Inter', familia: 'Inter Variable' },
   { chave: 'open-sans', rotulo: 'Open Sans', familia: 'Open Sans Variable' },
   { chave: 'source-sans-3', rotulo: 'Source Sans 3', familia: 'Source Sans 3 Variable' },
@@ -39,11 +40,12 @@ export interface Aparencia {
   arredondamento: ChaveRaio;
 }
 
-export const APARENCIA_PADRAO: Aparencia = { corDestaque: '#1D4ED8', fonte: 'inter', arredondamento: 'medio' };
+export const APARENCIA_PADRAO: Aparencia = { corDestaque: '#0067C0', fonte: 'sistema', arredondamento: 'medio' };
 
 /** Cores prontas para escolher; todas passam na validação de contraste. */
 export const CORES_SUGERIDAS = [
-  { rotulo: 'Azul', hex: '#1D4ED8' },
+  { rotulo: 'Azul Windows', hex: '#0067C0' },
+  { rotulo: 'Azul escuro', hex: '#1D4ED8' },
   { rotulo: 'Verde', hex: '#15803D' },
   { rotulo: 'Turquesa', hex: '#0F766E' },
   { rotulo: 'Roxo', hex: '#6D28D9' },
@@ -98,7 +100,8 @@ export function variaveisCss(a: Aparencia): Record<'--cor-destaque' | '--fonte' 
   const raio = RAIOS.find((r) => r.chave === a.arredondamento) ?? RAIOS[2];
   return {
     '--cor-destaque': a.corDestaque,
-    '--fonte': `'${fonte.familia}', ui-sans-serif, system-ui, sans-serif`,
+    // A fonte do sistema entra com a pilha do Windows e Inter (hospedada) como substituta em outros sistemas.
+    '--fonte': fonte.chave === 'sistema' ? `"Segoe UI Variable Text", "Segoe UI", 'Inter Variable', ui-sans-serif, system-ui, sans-serif` : `'${fonte.familia}', ui-sans-serif, system-ui, sans-serif`,
     '--radius': raio.valor,
   };
 }

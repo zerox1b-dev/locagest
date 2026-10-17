@@ -19,7 +19,9 @@ const fontesEmBase64 = new Map<string, string>();
  * A fonte escolhida em Configurações, embutida no próprio HTML: o PDF não depende de internet nem de fonte
  * instalada. Todas as fontes do sistema são pacotes `@fontsource-variable/<chave>` com o arquivo latino.
  */
-export function fonteEmbutida(chave: ChaveFonte = 'inter'): string {
+export function fonteEmbutida(escolhida: ChaveFonte = 'inter'): string {
+  // A fonte do sistema (Segoe UI) não existe fora do Windows: o PDF usa Inter, hospedada no projeto, para sair igual em qualquer computador.
+  const chave = escolhida === 'sistema' ? 'inter' : escolhida;
   let base64 = fontesEmBase64.get(chave);
   if (base64 === undefined) {
     const require = createRequire(import.meta.url);
@@ -36,7 +38,7 @@ export function aparenciaDoPdf(db: Db): Pick<Aparencia, 'corDestaque' | 'fonte'>
   return { corDestaque, fonte };
 }
 
-export const COR_DESTAQUE_PADRAO = '#1D4ED8';
+export const COR_DESTAQUE_PADRAO = '#0067C0';
 
 /** Só aceita cor no formato #RRGGBB; qualquer outra coisa cai no padrão. */
 export const corValida = (cor: string | undefined) => (/^#[0-9a-fA-F]{6}$/.test(cor ?? '') ? cor! : COR_DESTAQUE_PADRAO);

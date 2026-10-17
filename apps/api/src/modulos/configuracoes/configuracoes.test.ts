@@ -196,9 +196,9 @@ describe('aparência', () => {
     expect(amb.gerador.ultimoHtml).toContain(fonteEmbutida('open-sans'));
   });
 
-  it('sem configurar nada, os PDFs seguem em Inter e azul', async () => {
+  it('sem configurar nada, os PDFs usam Inter (a fonte do sistema não existe fora do Windows) e o azul padrão', async () => {
     await previaEmPdf();
-    expect(amb.gerador.ultimoHtml).toContain('--destaque: #1D4ED8');
+    expect(amb.gerador.ultimoHtml).toContain('--destaque: #0067C0');
     expect(amb.gerador.ultimoHtml).toContain(fonteEmbutida('inter'));
   });
 
