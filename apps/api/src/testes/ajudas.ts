@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { criarApp, type App } from '../app';
 import { ArmazenamentoEmMemoria } from '../armazenamento/armazenamento';
 import { abrirBanco } from '../db/conexao';
@@ -52,7 +55,9 @@ export async function criarAmbiente(opcoes: OpcoesAmbiente = {}): Promise<Ambien
   let hoje = new Date(2026, 9, 6, 10, 0, 0); // 06/10/2026, para os testes não dependerem do dia em que rodam
   const relogio: Relogio = () => new Date(hoje);
   const { anexoMaxBytes, ...opcoesDoApp } = opcoes;
-  const app = criarApp(db, { sessaoHoras: 1, anexoMaxBytes }, { ...opcoesDoApp, armazenamento, gerador, relogio });
+  // Pasta de dados temporária: o backup e a restauração precisam dela (o banco dos testes continua em memória).
+  const dataDir = mkdtempSync(join(tmpdir(), 'locagest-teste-'));
+  const app = criarApp(db, { sessaoHoras: 1, anexoMaxBytes, dataDir }, { ...opcoesDoApp, armazenamento, gerador, relogio });
 
   const agora = new Date().toISOString();
   app.usuariosRepo.criar({
