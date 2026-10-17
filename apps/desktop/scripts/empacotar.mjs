@@ -98,7 +98,7 @@ await build({
     win: { icon: 'icone.png', target: [{ target: 'nsis', arch: ['x64'] }] },
     files: ['dist/**', 'node_modules/**', 'package.json', '!**/*.map'],
     // Gera o latest.yml (e o app-update.yml) da atualização automática; o envio é feito por scripts/publicar.mjs.
-    publish: [{ provider: 'github', ...REPOSITORIO_ATUALIZACOES }],
+    publish: [{ provider: 'github', ...REPOSITORIO_ATUALIZACOES, channel: canal === 'beta' ? 'beta' : 'latest' }],
     releaseInfo: { releaseNotes: novidades },
     npmRebuild: false, // argon2 e better-sqlite3 usam N-API: os binários prontos servem no Electron
     nsis: {
