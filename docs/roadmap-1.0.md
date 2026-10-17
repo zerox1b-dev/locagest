@@ -1,0 +1,40 @@
+# Roadmap da versão 1.0 (renovação visual)
+
+Anotações de 17/10/2026. Nada aqui foi implementado ainda; é o plano combinado para as betas da 1.0.
+
+## Versionamento
+
+- As betas passam a ser `1.0.0-beta.1`, `1.0.0-beta.2`, ... até a estável `1.0.0`. Correções depois do lançamento: `1.0.1`, `1.0.2`.
+- Hoje o número vem da contagem de commits (`0.1.N`); o `empacotar.mjs` e o `publicar.mjs` precisam ser adaptados
+  (versão-base no `package.json`; `N` da beta = quantidade de betas já publicadas dessa base).
+- O selo BETA do menu lateral continua valendo enquanto a versão tiver `-beta`.
+
+## Objetivo visual
+
+- Tirar a cara de "painel genérico de IA". Inspiração principal: apps do macOS (Finder, Configurações do Sistema): limpo, fluido, com respiro.
+- Referências enviadas pelo usuário (menu lateral e dashboards escuros): menu lateral em "vidro" com item ativo em pílula e
+  barra de destaque, busca no topo com atalho, perfil do usuário na base do menu, cartões com cantos bem arredondados e
+  bordas sutis, números grandes nos indicadores, gráficos suaves com tooltip, selo de variação (+8,4%).
+  Ressalvas: não copiar cartão de "upgrade" nem assistente de IA; manter a regra do projeto (ícones Lucide, sem emoji,
+  cores/fonte/arredondamento em tokens, cor de destaque editável em Configurações > Aparência, claro e escuro).
+- Fluidez: transições curtas entre páginas, listas e cartões entrando suave, menu e painéis com mola, carregamento
+  com esqueletos; respeitar "reduzir movimento" do Windows.
+- Composição: hoje muita coisa fica colada à esquerda e o lado direito sobra vazio (atualização, cadastros).
+  Usar largura máxima por tipo de tela, conteúdo centralizado, duas colunas em formulários, painel lateral de resumo/ações;
+  reorganizar Configurações (seções alinhadas e agrupadas).
+- Ferramenta de design: skill `impeccable`, com protótipos mostrados ao usuário antes de implementar.
+
+## Ordem de trabalho
+
+1. **Tela inicial** (decidir conteúdo; possivelmente personalizável pelo usuário).
+2. Base visual: tokens, menu lateral, cartões, tipografia e animações.
+3. Telas de cadastro e listagens (composição e alinhamento).
+4. Configurações.
+5. Revisão geral, modo escuro e acessibilidade; lançar a `1.0.0`.
+
+## Tela inicial (em decisão)
+
+- Manter as colunas de contratos (ativos, a vencer em 8 a 30 dias, perto de vencer em 7 dias ou menos).
+- Ocupar a parte de baixo, hoje vazia, com blocos opcionais: orçamentos recentes e reservas perto de expirar,
+  gráfico de contratos ativos ao longo do tempo, itens em manutenção/indisponíveis, totais do mês.
+- Ideia do usuário: a tela inicial ser **personalizável** (cada pessoa escolhe o que quer ver).
