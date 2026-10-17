@@ -20,6 +20,8 @@ import { registrarGanchoDeAuditoria } from './modulos/auditoria/gancho';
 import { rotasAuditoria } from './modulos/auditoria/rotas';
 import { AuditoriaServico } from './modulos/auditoria/servico';
 import { rotasAvisos } from './modulos/avisos/rotas';
+import { rotasInicio } from './modulos/inicio/rotas';
+import { InicioServico } from './modulos/inicio/servico';
 import { rotasConfiguracoes } from './modulos/configuracoes/rotas';
 import { ConfiguracoesServico } from './modulos/configuracoes/servico';
 import { rotasRecuperacao } from './modulos/recuperacao/rotas';
@@ -189,6 +191,8 @@ export function criarApp(
   rotasDocumentos(fastify, new DocumentosServico(db, opcoes.armazenamento));
   const avisos = new AvisosServico(db, relogio);
   rotasAvisos(fastify, avisos);
+
+  rotasInicio(fastify, new InicioServico(db, { relogio, contratos: opcoes.contratos ?? contratosEstoque }));
 
   rotasConfiguracoes(fastify, new ConfiguracoesServico(db, relogio));
   rotasRecuperacao(fastify, new RecuperacaoServico(usuariosRepo, sessoes, opcoes.servidorLicencas));
