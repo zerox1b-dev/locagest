@@ -46,3 +46,40 @@ Anotações de 17/10/2026. Nada aqui foi implementado ainda; é o plano combinad
 - Ocupar a parte de baixo, hoje vazia, com blocos opcionais: orçamentos recentes e reservas perto de expirar,
   gráfico de contratos ativos ao longo do tempo, itens em manutenção/indisponíveis, totais do mês.
 - Ideia do usuário: a tela inicial ser **personalizável** (cada pessoa escolhe o que quer ver).
+
+## Lista de tarefas (pedida em 17/10/2026, nada iniciado)
+
+Cada etapa abaixo é feita e publicada como beta separada, depois de aprovada pelo usuário. Antes de tocar numa tela, mostrar o protótipo (skill `impeccable`).
+
+### A. Editor de modelo de contrato (dois modos, sem pré-visualização ao vivo)
+
+1. **Decidir o formato guardado.** Hoje o texto é um Markdown mínimo com `{{campos}}`, e o PDF sai igual à pré-visualização porque o sistema controla a marcação.
+   Para o modo "como o Word" (fonte, tamanho, cor, alinhamento), o Markdown não basta. Opções: (a) guardar HTML restrito (lista fixa de tags e estilos, tudo limpo no servidor);
+   (b) manter Markdown e só oferecer o que ele expressa (negrito, itálico, títulos, listas, alinhamento por convenção). Recomendado: (a), com conversão Markdown <-> HTML para os modelos existentes não quebrarem.
+2. **Dois modos de edição** com alternância no topo do editor: "Markdown" (como hoje) e "Normal" (estilo Word/Medium: barra de formatação, títulos, negrito/itálico/sublinhado, listas, alinhamento, fonte e tamanho, cor, recuo).
+   Biblioteca candidata: Tiptap (ProseMirror), com os campos `{{...}}`, `{{#se}}`, `{{tabela_itens}}` e `{{assinaturas}}` como blocos/marcas próprias (menu de campos e botão direito continuam).
+3. **Trocar de modo sem perder nada** (converter nos dois sentidos e avisar quando algo do modo Normal não existe em Markdown).
+4. **Tirar a pré-visualização simultânea** e dar mais espaço ao texto: botão "Mostrar pré-visualização" abre uma visão em tela cheia (ou painel que se fecha) com o contrato como PDF de teste, só quando pedido.
+5. **PDF e validação:** o gerador (`contrato-html.ts`) e `analisarModelo` passam a aceitar o formato novo; sanitizar no servidor; testes de ida e volta.
+6. **Modelos já gravados** continuam abrindo e gerando o mesmo PDF (contratos antigos guardam o retrato do texto, então não mudam).
+
+### B. Preenchimento de tela em todo o sistema
+
+7. **Levantamento** tela a tela do que está "colado à esquerda" com a direita vazia (Configurações, cadastros, detalhes, listas).
+8. **Largura e colunas por tipo de tela:** formulários em duas colunas, grupos lado a lado, painel lateral de resumo/ações; largura máxima só onde ajuda a leitura.
+9. **Configurações > Dados e backup:** cartões lado a lado (backup e restauração em uma linha; local dos dados ao lado ou abaixo, ocupando a largura).
+10. **Configurações > Padrões do sistema:** orçamento e reserva lado a lado, multa/juros/caução em outro grupo, avisos e numeração em grupos próprios, todos em grade.
+11. **Demais seções de Configurações** (Empresa, Aparência, Licença, Atualização, E-mail, Auditoria) na mesma grade.
+
+### C. Visual "menos cara de IA" (impeccable) no sistema todo
+
+12. **Admitir o que falta:** só a tela inicial recebeu o tratamento; menu lateral, cartões, formulários, tabelas e Configurações continuam no visual antigo.
+13. **Direção visual única** a partir das referências (macOS/Finder, menu lateral em vidro com item ativo em pílula, busca com atalho, perfil na base): definir `DESIGN.md` com a skill `impeccable` (paleta com a cor de destaque editável, tipografia, espaçamento, raios, sombras, movimento).
+14. **Aplicar nos tokens** (`tokens.css`) e nos componentes base (botão, campo, cartão, tabela, diálogo, abas/seções) para valer em todas as telas de uma vez, claro e escuro.
+15. **Menu lateral e topo** novos, depois as telas na ordem: Configurações, cadastros e listas, orçamento e contrato (passo a passo), detalhes.
+16. **Animações:** transições entre páginas, entrada de listas e cartões, menu e painéis; sempre respeitando "reduzir movimento".
+17. **Revisão:** contraste (4,5:1), foco visível, teclado, modo escuro e telas estreitas; capturas antes e depois para o usuário aprovar.
+
+### Ordem sugerida
+
+C-12 a C-14 (base visual) -> B-7 a B-11 (preenchimento, começando por Configurações) -> A (editor de contrato) -> C-15 a C-17 (restante das telas e revisão).
