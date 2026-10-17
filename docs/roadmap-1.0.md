@@ -32,7 +32,15 @@ Anotações de 17/10/2026. Nada aqui foi implementado ainda; é o plano combinad
 4. Configurações.
 5. Revisão geral, modo escuro e acessibilidade; lançar a `1.0.0`.
 
-## Tela inicial (em decisão)
+## Tela inicial (decidido em 17/10/2026)
+
+- **Personalização:** a pessoa liga/desliga blocos e muda a ordem num modo "Personalizar" (sem arrastar/redimensionar livre).
+- **Escopo:** por usuário; o administrador define o padrão para usuários novos.
+- **Catálogo inicial de blocos:** contratos ativos, a vencer em 8 a 30 dias, perto de vencer (já existem) + orçamentos recentes e
+  reservas perto de expirar, gráfico de contratos ativos no tempo, itens em manutenção/indisponíveis, totais do mês.
+- Próximo passo: protótipo da tela com a skill `impeccable`, mostrado ao usuário antes de implementar.
+
+### Ideias originais
 
 - Manter as colunas de contratos (ativos, a vencer em 8 a 30 dias, perto de vencer em 7 dias ou menos).
 - Ocupar a parte de baixo, hoje vazia, com blocos opcionais: orçamentos recentes e reservas perto de expirar,
