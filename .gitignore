@@ -35,5 +35,6 @@ release/
 # segredo das licencas
 .chave-privada.txt
 .chave-privada-atualizacao.txt
+.chave-privada-atualizacao-beta.txt
 .wrangler/
 .dev.vars

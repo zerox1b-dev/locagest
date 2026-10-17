@@ -2,7 +2,9 @@
 //   pnpm --filter @locagest/desktop publicar              ensaio: gera o instalador e a assinatura, sem enviar nada
 //   pnpm --filter @locagest/desktop publicar -- --enviar  também cria a Release no repositório público de downloads
 //
-// Precisa de: a chave privada (apps/desktop/.chave-privada-atualizacao.txt, fora do git) e do `gh` logado numa conta com
+// O canal vem da branch: `desenvolvimento` publica versão BETA (tag v0.1.N-beta, pré-lançamento, assinada com a chave beta);
+// `master` publica a versão estável. Cada canal tem a sua chave de assinatura.
+// Precisa de: a chave privada do canal (apps/desktop/.chave-privada-atualizacao[-beta].txt, fora do git) e do `gh` logado numa conta com
 // acesso ao repositório de downloads. A versão é a do instalador (0.1.<nº de commits>): commite tudo antes.
 import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,15 +12,19 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assinar, sha512DoArquivo } from '../src/atualizacao/assinatura.mjs';
 import { REPOSITORIO_ATUALIZACOES } from '../src/atualizacao/atualizador.mjs';
+import { canalDoBuild } from './canal.mjs';
 
 const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const release = resolve(aqui, 'release');
 const enviar = process.argv.includes('--enviar');
 const repo = `${REPOSITORIO_ATUALIZACOES.owner}/${REPOSITORIO_ATUALIZACOES.repo}`;
-const arquivoChave = process.env.LOCAGEST_CHAVE_ATUALIZACAO_ARQUIVO ?? resolve(aqui, '.chave-privada-atualizacao.txt');
+const canal = canalDoBuild(aqui);
+const beta = canal === 'beta';
+const arquivoChave =
+  process.env.LOCAGEST_CHAVE_ATUALIZACAO_ARQUIVO ?? resolve(aqui, beta ? '.chave-privada-atualizacao-beta.txt' : '.chave-privada-atualizacao.txt');
 
 if (!existsSync(arquivoChave)) {
-  throw new Error(`Chave privada de assinatura não encontrada (${arquivoChave}). Sem ela não dá para publicar atualizações.`);
+  throw new Error(`Chave privada de assinatura do canal ${canal} não encontrada (${arquivoChave}). Sem ela não dá para publicar atualizações.`);
 }
 if (execSync('git status --porcelain', { cwd: aqui, encoding: 'utf8' }).trim() !== '') {
   throw new Error('Há alterações não commitadas: a versão do instalador vem da contagem de commits. Commite e rode de novo.');
@@ -26,9 +32,11 @@ if (execSync('git status --porcelain', { cwd: aqui, encoding: 'utf8' }).trim() !
 
 execSync('node scripts/empacotar.mjs', { cwd: aqui, stdio: 'inherit' });
 
-const latest = readFileSync(resolve(release, 'latest.yml'), 'utf8');
+// O electron-builder nomeia o arquivo pelo canal da versão: latest.yml (estável) ou beta.yml.
+const arquivoCanal = beta ? 'beta.yml' : 'latest.yml';
+const latest = readFileSync(resolve(release, arquivoCanal), 'utf8');
 const versao = /^version:\s*(\S+)/m.exec(latest)?.[1];
-if (!versao) throw new Error('Não achei a versão no latest.yml.');
+if (!versao) throw new Error(`Não achei a versão no ${arquivoCanal}.`);
 const instalador = resolve(release, `LocaGest-Setup-${versao}.exe`);
 if (!existsSync(instalador)) throw new Error(`Instalador não encontrado: ${instalador}`);
 
@@ -56,12 +64,12 @@ execFileSync(
     'release', 'create', tag,
     instalador,
     `${instalador}.blockmap`,
-    resolve(release, 'latest.yml'),
+    resolve(release, arquivoCanal),
     caminhoAssinatura,
     '--repo', repo,
-    '--title', `LocaGest ${versao}`,
+    '--title', beta ? `Beta ${versao}` : `LocaGest ${versao}`,
     '--notes-file', resolve(aqui, 'build/novidades.txt'),
-    '--latest',
+    beta ? '--prerelease' : '--latest',
   ],
   { stdio: 'inherit' },
 );

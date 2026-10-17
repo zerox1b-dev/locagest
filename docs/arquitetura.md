@@ -529,6 +529,11 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   o arquivo e não instala. Assim, quem só tem acesso ao repositório de downloads não consegue entregar um programa adulterado.
   A chave privada (`apps/desktop/.chave-privada-atualizacao.txt`, fora do git) é gerada por `scripts/gerar-chave-atualizacao.mjs`.
   **Se for perdida**, é preciso gerar outra e entregar um instalador novo manualmente (os apps só aceitam a chave embutida neles).
+- **Canais (estável e beta):** a branch define o canal. `master` publica a versão **estável** (tag `v0.1.N`, Release "mais recente", assinada com `.chave-privada-atualizacao.txt`).
+  `desenvolvimento` publica a versão **beta** (versão `0.1.N-beta`, tag `v0.1.N-beta`, título "Beta 0.1.N-beta", Release marcada como pré-lançamento, `beta.yml` no lugar de
+  `latest.yml`, assinada com `.chave-privada-atualizacao-beta.txt`). Cada canal tem o seu par de chaves (`gerar-chave-atualizacao.mjs [--beta]`): o app beta embute a chave
+  pública beta e só aceita atualizações beta; o app estável ignora pré-lançamentos (GitHub `releases/latest`) e só aceita a chave estável. O canal do app vem do sufixo da
+  versão. Fluxo: publicar primeiro o beta a partir de `desenvolvimento`, testar e só então levar para `master` (merge) e publicar a estável.
 - **Publicar:** `pnpm --filter @locagest/desktop publicar` (ensaio: gera o instalador e a assinatura, sem enviar) e
   `... publicar -- --enviar` (cria a Release com o `gh`). Exige árvore commitada (a versão vem da contagem de commits). As notas da
   Release vêm de `build/novidades.txt`.

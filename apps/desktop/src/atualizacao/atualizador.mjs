@@ -38,8 +38,9 @@ function textoDasNovidades(notas) {
  * @param {string} p.chavePublicaBase64
  * @param {(estado: object) => void} p.aoMudar  chamado a cada mudança de estado (a janela recebe)
  * @param {(arquivo: string) => Promise<void>} [p.descartar]  apaga o instalador baixado que foi recusado
+ * @param {boolean} [p.permitirPrerelease]  true no canal beta (as Releases beta são marcadas como pré-lançamento)
  */
-export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, urlDaAssinatura, chavePublicaBase64, aoMudar, descartar }) {
+export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, urlDaAssinatura, chavePublicaBase64, aoMudar, descartar, permitirPrerelease = false }) {
   let estado = estadoInicial(versaoAtual, ativo);
   let temporizador;
   let verificando = false;
@@ -52,7 +53,7 @@ export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, 
   autoUpdater.autoDownload = false;
   // Só passa a instalar ao fechar o app depois que a assinatura for conferida.
   autoUpdater.autoInstallOnAppQuit = false;
-  autoUpdater.allowPrerelease = false;
+  autoUpdater.allowPrerelease = permitirPrerelease;
   autoUpdater.allowDowngrade = false;
 
   autoUpdater.on('update-available', (info) => {

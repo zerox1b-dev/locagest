@@ -9,8 +9,10 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - Conventional Commits em pt-BR (`feat:`, `fix:`, `chore:`, `docs:`), um commit por etapa:
   sempre que alterar algo, já commitar.
 - **Nunca** adicionar `Co-Authored-By` nem qualquer atribuição ao Claude (vale também para PRs).
-- Até o lançamento em produção, tudo vai direto na branch principal (`master`). Quando o
-  usuário avisar que foi para produção, passa a valer fluxo de desenvolvimento (branches).
+- Branches: o trabalho e as versões em teste vão na branch `desenvolvimento`; a `master` recebe (merge)
+  só o que já foi testado e é o que vira versão estável. O instalador sai sempre primeiro como **beta**
+  (publicar a partir de `desenvolvimento`; tag `v0.1.N-beta`, pré-lançamento, chave de assinatura própria);
+  a versão estável é publicada a partir da `master`. Detalhes em `docs/arquitetura.md` §9.
 - Push: HTTPS com o `gh` como credential helper (SSH não funciona no shell do Claude), conta
   `jbug0x`:
   `git -c credential.helper= -c credential.helper='!gh auth git-credential' push https://github.com/jbug0x/locagest.git master`

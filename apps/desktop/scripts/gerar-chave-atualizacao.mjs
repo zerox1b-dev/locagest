@@ -9,10 +9,12 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const destino = process.argv[2] ?? resolve(aqui, '.chave-privada-atualizacao.txt');
+// --beta gera o par do canal de desenvolvimento (versões beta), separado do par das versões estáveis.
+const beta = process.argv.includes('--beta');
+const destino = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? resolve(aqui, beta ? '.chave-privada-atualizacao-beta.txt' : '.chave-privada-atualizacao.txt');
 const { privateKey, publicKey } = generateKeyPairSync('ed25519');
 writeFileSync(destino, privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'), { flag: 'wx' });
 console.log(`Chave privada gravada em ${destino} (não commitar).`);
 console.log('');
-console.log('Chave pública (colar em apps/desktop/src/atualizacao/chave-publica.mjs):');
+console.log('Chave pública (colar em apps/desktop/src/atualizacao/chave-publica.mjs, constante ' + (beta ? 'CHAVE_PUBLICA_BETA_BASE64' : 'CHAVE_PUBLICA_ATUALIZACAO_BASE64') + '):');
 console.log(publicKey.export({ type: 'spki', format: 'der' }).toString('base64'));

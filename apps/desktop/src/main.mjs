@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { criarAtualizador, REPOSITORIO_ATUALIZACOES } from './atualizacao/atualizador.mjs';
-import { CHAVE_PUBLICA_ATUALIZACAO_BASE64 } from './atualizacao/chave-publica.mjs';
+import { chavePublicaDaVersao, ehVersaoBeta } from './atualizacao/chave-publica.mjs';
 import { lerSenhaProvisoria } from './senha-provisoria.mjs';
 import { ativar, desativar, emailDoAdminInicial, estaLicenciado, lerInfo, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
@@ -46,7 +46,8 @@ const atualizador = criarAtualizador({
   autoUpdater: electronUpdater.autoUpdater,
   versaoAtual: app.getVersion(),
   ativo: app.isPackaged || Boolean(URL_ATUALIZACOES_TESTE),
-  chavePublicaBase64: process.env.LOCAGEST_CHAVE_ATUALIZACAO ?? CHAVE_PUBLICA_ATUALIZACAO_BASE64,
+  chavePublicaBase64: process.env.LOCAGEST_CHAVE_ATUALIZACAO ?? chavePublicaDaVersao(app.getVersion()),
+  permitirPrerelease: ehVersaoBeta(app.getVersion()),
   urlDaAssinatura: (versao) =>
     URL_ATUALIZACOES_TESTE
       ? `${URL_ATUALIZACOES_TESTE}/assinatura.json`
