@@ -47,7 +47,9 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   botão **Ativar contrato** ou ao anexar o PDF assinado; só `ativo` gera aviso de vencimento.
 - Cada cliente tem uma pasta com o histórico completo (orçamentos, contratos, anexos).
 - Dados da empresa (logotipo, razão social etc.) são opcionais e preenchidos pelo cliente.
-- Sem backup e sem nuvem: decisão do cliente, tudo local (pode ser revista no futuro).
+- Sem nuvem: tudo local. Backup é **manual**: o administrador baixa e restaura em Configurações > Dados e backup
+  (zip com banco e arquivos); no desktop também escolhe a pasta dos dados, e um só computador por vez abre o mesmo banco.
+  Ajustes só do computador (participar do beta, pasta dos dados) ficam em `%APPDATA%\LocaGest\desktop.json`, não no banco.
 - Produto controlado **por unidade** (com patrimônio) **ou por quantidade**; todo produto tem
   código interno curto gerado pelo sistema (prefixo + número, ex.: `NOT01`), só para controle e
   busca, que **não vai no contrato**. Produto "patrimoniado" exige o patrimônio da empresa por

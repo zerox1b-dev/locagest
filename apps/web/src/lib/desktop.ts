@@ -14,6 +14,8 @@ export interface InfoLicenca {
 export type SituacaoAtualizacao = 'indisponivel' | 'atualizado' | 'verificando' | 'disponivel' | 'baixando' | 'pronta' | 'erro';
 
 export interface EstadoAtualizacao {
+  /** Este computador recebe versões beta (pré-lançamentos). */
+  beta?: boolean;
   estado: SituacaoAtualizacao;
   versaoAtual: string;
   versaoNova: string | null;
@@ -26,11 +28,46 @@ export interface EstadoAtualizacao {
   verificadoEm: string | null;
 }
 
+export interface InfoPastaDados {
+  /** Pasta onde estão o banco e os arquivos. */
+  pasta: string;
+  /** Pasta que o aplicativo usa quando ninguém escolheu outra. */
+  pastaPadrao: string;
+  padrao: boolean;
+  /** Caminho de rede (\\\\servidor\\pasta). */
+  emRede: boolean;
+}
+
+/** O que há numa pasta escolhida para guardar os dados. */
+export interface InspecaoDaPasta {
+  pasta: string;
+  gravavel: boolean;
+  /** Já existe um banco do LocaGest nela. */
+  temBanco: boolean;
+  vazia: boolean;
+  emRede: boolean;
+}
+
 export interface PonteDesktop {
+  aplicativo: {
+    /** Fecha e abre o LocaGest de novo (conclui uma restauração de backup). */
+    reiniciar(): Promise<boolean>;
+  };
+  dados: {
+    info(): Promise<InfoPastaDados | null>;
+    /** Abre a janela do Windows para escolher a pasta; devolve o que há nela, ou null se a pessoa cancelar. */
+    escolherPasta(): Promise<InspecaoDaPasta | null>;
+    inspecionar(pasta: string): Promise<InspecaoDaPasta | null>;
+    /** "copiar" leva os dados atuais para a pasta; "usar" passa a usar o banco que já está nela. Com sucesso, o app reinicia. */
+    aplicar(pedido: { pasta: string; modo: 'copiar' | 'usar' }): Promise<{ ok: true } | { erro: string }>;
+  };
   janela: {
     aplicarTema(modo: 'claro' | 'escuro'): Promise<void>;
   };
   atualizacao: {
+    /** Se este computador participa do beta, e se a versão instalada já é beta. */
+    beta(): Promise<{ participa: boolean; instaladoBeta: boolean } | null>;
+    definirBeta(participar: boolean): Promise<{ participa: boolean; instaladoBeta: boolean } | null>;
     estado(): Promise<EstadoAtualizacao | null>;
     verificar(): Promise<EstadoAtualizacao | null>;
     baixar(): Promise<EstadoAtualizacao | null>;

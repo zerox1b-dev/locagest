@@ -5,6 +5,7 @@ import { useSessao } from '@/lib/sessao';
 import { useTemaDoSistema } from '@/lib/tema';
 import { Aparencia } from '@/paginas/configuracoes/Aparencia';
 import { Atualizacao } from '@/paginas/configuracoes/Atualizacao';
+import { Dados } from '@/paginas/configuracoes/Dados';
 import { Auditoria } from '@/paginas/configuracoes/Auditoria';
 import { EmailRecuperacao } from '@/paginas/configuracoes/EmailRecuperacao';
 import { Empresa } from '@/paginas/configuracoes/Empresa';
@@ -91,6 +92,7 @@ export function App() {
             <Route path="email" element={<EmailRecuperacao />} />
             <Route path="licenca" element={<Licenca />} />
             <Route path="atualizacao" element={<Atualizacao />} />
+            <Route path="dados" element={<Dados />} />
             <Route path="auditoria" element={<Auditoria />} />
           </Route>
         )}

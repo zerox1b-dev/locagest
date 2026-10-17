@@ -1,4 +1,4 @@
-import { Building2, Download, History, KeyRound, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { Building2, Database, Download, History, KeyRound, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 
 export interface Secao {
   para: string;
@@ -32,6 +32,10 @@ export const GRUPOS: GrupoDeSecoes[] = [
   {
     titulo: 'Segurança',
     secoes: [{ para: 'auditoria', rotulo: 'Auditoria', descricao: 'Quem criou ou alterou o quê, e quando', icone: History }],
+  },
+  {
+    titulo: 'Dados',
+    secoes: [{ para: 'dados', rotulo: 'Dados e backup', descricao: 'Backup, restauração e local do banco de dados', icone: Database }],
   },
   {
     titulo: 'Aplicativo',

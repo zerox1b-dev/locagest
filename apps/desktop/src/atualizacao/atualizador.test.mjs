@@ -32,7 +32,7 @@ function montar({ assinaturaDe, ativo = true } = {}) {
     async downloadUpdate() {
       au.emit('download-progress', { percent: 42.4 });
       au.emit('update-downloaded', { version: '0.1.200', downloadedFile: instalador });
-      await new Promise((r) => setTimeout(r, 20));
+      await new Promise((r) => setTimeout(r, 120));
     },
     quitAndInstall(...args) {
       au.chamadas.push(args);
@@ -145,7 +145,7 @@ test('a chave pública é escolhida pela versão baixada (beta e estável têm c
     async checkForUpdates() {},
     async downloadUpdate() {
       au.emit('update-downloaded', { version: '0.1.300-beta', downloadedFile: instalador });
-      await new Promise((r) => setTimeout(r, 20));
+      await new Promise((r) => setTimeout(r, 120));
     },
     quitAndInstall() {},
   });

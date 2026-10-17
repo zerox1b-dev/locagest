@@ -1,11 +1,71 @@
-import { CircleCheck, Download, Loader2, RefreshCw, TriangleAlert } from 'lucide-react';
-import { useState } from 'react';
+import { CircleCheck, Download, FlaskConical, Loader2, RefreshCw, TriangleAlert } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
 import { Carregando } from '@/componentes/Carregando';
 import { Confirmar } from '@/componentes/Confirmar';
 import { useAtualizacao } from '@/lib/atualizacao';
+import { ponteDesktop } from '@/lib/desktop';
 import { formatarDataHora } from '@/lib/formatar';
+
+/** Participar do beta: este computador passa a receber as versões de teste antes do lançamento. */
+function ParticiparDoBeta({ aoMudar }: { aoMudar: () => void }) {
+  const ponte = ponteDesktop()?.atualizacao;
+  const [participa, setParticipa] = useState<boolean | null>(null);
+  const [instaladoBeta, setInstaladoBeta] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+
+  useEffect(() => {
+    void ponte?.beta().then((b) => {
+      if (!b) return;
+      setParticipa(b.participa);
+      setInstaladoBeta(b.instaladoBeta);
+    });
+  }, [ponte]);
+
+  if (!ponte || participa === null) return null;
+
+  async function alternar(valor: boolean) {
+    setSalvando(true);
+    try {
+      const r = await ponte!.definirBeta(valor);
+      if (r) {
+        setParticipa(r.participa);
+        toast.success(r.participa ? 'Você agora recebe as versões beta.' : 'Você voltou a receber só as versões finais.');
+        aoMudar();
+      }
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <FlaskConical className="size-5 text-muted-foreground" aria-hidden />
+          Participar do beta
+        </CardTitle>
+        <CardDescription>
+          Receba as versões de teste antes do lançamento final. Elas trazem novidades primeiro, mas podem ter falhas. Seus dados e configurações são mantidos.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <label className="flex items-center justify-between gap-4 text-sm font-medium">
+          Receber versões beta neste computador
+          <Switch checked={participa} disabled={salvando} onCheckedChange={(v) => void alternar(v)} aria-label="Receber versões beta neste computador" />
+        </label>
+        {instaladoBeta && !participa && (
+          <p className="text-sm text-muted-foreground">
+            A versão instalada é beta. Sem participar, você só recebe uma atualização quando sair a versão final que seja mais nova que esta.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 /** Atualização do LocaGest (só no aplicativo instalado): ver a versão, procurar versão nova e atualizar. */
 export function Atualizacao() {
@@ -124,6 +184,8 @@ export function Atualizacao() {
           </div>
         </CardContent>
       </Card>
+
+      <ParticiparDoBeta aoMudar={() => void verificar()} />
 
       <Confirmar
         aberto={confirmando}

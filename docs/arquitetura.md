@@ -561,3 +561,20 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 - **Front:** `react-grid-layout` (arrastar e redimensionar, só no modo Personalizar; o arranjo é salvo ~0,6 s depois da última mexida) e os gráficos do shadcn/ui
   (`components/ui/chart.tsx`, sobre o Recharts, com as cores do tema). Abaixo de 640 px os blocos empilham em uma coluna e a personalização some.
   Cada bloco responde à própria largura (container queries), então continua legível ao ser redimensionado.
+
+## 11. Dados, backup e ajustes deste computador
+
+- **Backup** (`apps/api/src/modulos/backup`, só administrador): `GET /api/backup` devolve um zip em fluxo com `backup.json` (versão, data e número de migrations),
+  o banco copiado pela API de backup do SQLite (consistente com o sistema em uso) e a pasta `storage` (PDFs, fotos, logotipo). Os arquivos já compactados entram sem recompressão.
+- **Restauração:** `POST /api/backup/restaurar` (corpo = o zip) descompacta em fluxo só o que um backup tem (ignora qualquer caminho fora da pasta), confere o cabeçalho,
+  roda `integrity_check` e recusa banco que não é do LocaGest ou de uma versão mais nova (mais migrations que esta). Se estiver tudo certo, deixa pronto em `restauracao-pendente/`;
+  `DELETE /api/backup/restauracao` cancela. O banco em uso nunca é trocado por baixo: na próxima inicialização, antes de abrir o banco, `aplicarRestauracaoPendente`
+  guarda o que existe em `anteriores/antes-da-restauracao-<data>` (nada é apagado) e coloca o banco e os arquivos do backup no lugar (volta atrás se algo falhar). No desktop, o botão reinicia o app.
+- **Ajustes só deste computador** (`apps/desktop/src/config-local.mjs`, arquivo `%APPDATA%\LocaGest\desktop.json`, fora do banco, que pode ser compartilhado ou trocado):
+  `participarDoBeta` e `pastaDados`.
+- **Participar do beta** (Configurações > Atualização): liga `allowPrerelease` no atualizador. Quem instalou uma versão beta já participa por padrão. A chave de assinatura é escolhida pela
+  versão baixada (`-beta` usa a chave beta). Quem sai do beta fica na versão instalada até a estável passar dela.
+- **Pasta dos dados** (Configurações > Dados e backup, só no desktop): escolhida numa janela do Windows. "Copiar" leva banco, log e arquivos para a pasta nova no próximo início (a antiga fica como cópia);
+  "usar" passa a abrir um banco que já está na pasta. Se a cópia falhar, o app volta à pasta anterior. Caminho de rede (`\servidor\pasta`) abre o SQLite sem WAL (`SQLITE_JOURNAL_MODE=delete`).
+- **Trava de uso:** o app cria `locagest.trava` na pasta dos dados (computador, processo e batida a cada 15 s). Outro computador não abre a mesma pasta enquanto a batida tiver menos de 60 s
+  (mostra quem está usando). A trava é liberada ao fechar. Mesmo assim, vários computadores no mesmo banco por rede não são recomendados: o ideal é um computador com o sistema e os outros acessando pelo navegador.
