@@ -3,7 +3,7 @@ import { DatabaseBackup, Download, FolderOpen, HardDrive, Loader2, RotateCcw, Tr
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { GrupoDeAjustes, LinhaDeAjuste } from '@/componentes/Ajustes';
 import { Confirmar } from '@/componentes/Confirmar';
 import { api } from '@/lib/api';
 import { ponteDesktop, type InfoPastaDados, type InspecaoDaPasta } from '@/lib/desktop';
@@ -40,30 +40,34 @@ function enviarArquivo(arquivo: File, aoProgredir: (percentual: number) => void)
   });
 }
 
-function CartaoDoBackup() {
+function Aviso({ tom = 'info', children }: { tom?: 'info' | 'aviso' | 'erro'; children: React.ReactNode }) {
+  const cor = tom === 'erro' ? 'border-destructive/30 bg-danger-soft' : tom === 'aviso' ? 'border-warning/30 bg-warning-soft' : 'bg-card';
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <DatabaseBackup className="size-5 text-muted-foreground" aria-hidden />
-          Fazer backup
-        </CardTitle>
-        <CardDescription>
-          Baixa um arquivo com todos os cadastros, orçamentos, contratos e os PDFs e fotos guardados. Guarde em um lugar seguro, fora deste computador (pen drive, disco externo ou nuvem da empresa).
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <div role={tom === 'erro' ? 'alert' : 'status'} className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${cor}`}>
+      <TriangleAlert className={`mt-0.5 size-4 shrink-0 ${tom === 'erro' ? 'text-destructive' : tom === 'aviso' ? 'text-warning' : 'text-primary'}`} aria-hidden />
+      <div className="min-w-0 flex-1 space-y-2">{children}</div>
+    </div>
+  );
+}
+
+function Backup() {
+  return (
+    <GrupoDeAjustes titulo="Backup" descricao="O arquivo contém dados pessoais dos clientes (CPF, CNPJ, endereços). Guarde fora deste computador e não envie por e-mail.">
+      <LinhaDeAjuste
+        icone={DatabaseBackup}
+        titulo="Fazer backup"
+        descricao="Todos os cadastros, orçamentos, contratos e os PDFs e fotos guardados, em um arquivo .zip."
+      >
         <Button render={<a href="/api/backup" download />} nativeButton={false} onClick={() => toast.info('O backup está sendo gerado. O download começa em instantes.')}>
           <Download data-icon="inline-start" />
           Baixar backup
         </Button>
-        <p className="text-xs text-muted-foreground">O arquivo contém dados pessoais dos clientes (CPF, CNPJ, endereços). Não envie por e-mail nem deixe em pasta compartilhada.</p>
-      </CardContent>
-    </Card>
+      </LinhaDeAjuste>
+    </GrupoDeAjustes>
   );
 }
 
-function CartaoDeRestauracao() {
+function Restauracao() {
   const cliente = useQueryClient();
   const estado = useEstadoDoBackup();
   const entrada = useRef<HTMLInputElement>(null);
@@ -103,73 +107,63 @@ function CartaoDeRestauracao() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <Upload className="size-5 text-muted-foreground" aria-hidden />
-          Restaurar um backup
-        </CardTitle>
-        <CardDescription>
-          Substitui todos os dados do sistema pelos do arquivo de backup. Os dados de agora ficam guardados numa pasta chamada "anteriores", dentro da pasta dos dados.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {pendente ? (
-          <div role="status" className="space-y-3 rounded-lg border bg-muted/40 p-4">
-            <p className="flex items-start gap-2 text-sm font-medium">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-              Restauração pronta. Ela só vale depois de reiniciar o sistema.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Backup feito em {estado.data?.backupFeitoEm ? formatarDataHora(estado.data.backupFeitoEm) : 'data desconhecida'}
-              {estado.data?.backupDaVersao ? ` (versão ${estado.data.backupDaVersao})` : ''}. Até lá, o sistema continua com os dados de agora.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {ponte ? (
-                <Button onClick={() => void ponte.aplicativo.reiniciar()}>
-                  <RotateCcw data-icon="inline-start" />
-                  Reiniciar e restaurar agora
-                </Button>
-              ) : (
-                <p className="text-sm text-muted-foreground">Reinicie o servidor do LocaGest para concluir.</p>
-              )}
-              <Button variant="outline" onClick={() => void cancelar()}>
-                Cancelar restauração
+    <GrupoDeAjustes titulo="Restaurar" descricao='Substitui todos os dados pelos do backup. Os dados de agora ficam guardados na pasta "anteriores", dentro da pasta dos dados.'>
+      <input
+        ref={entrada}
+        id="arquivo-backup"
+        type="file"
+        accept=".zip,application/zip"
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(e) => {
+          setErro('');
+          setArquivo(e.target.files?.[0] ?? null);
+        }}
+        disabled={enviando || pendente}
+        aria-label="Arquivo de backup (.zip)"
+      />
+      <LinhaDeAjuste icone={Upload} titulo="Restaurar um backup" descricao="Escolha o arquivo .zip gerado pelo LocaGest.">
+        <Button variant="outline" disabled={enviando || pendente} onClick={() => entrada.current?.click()}>
+          <FolderOpen data-icon="inline-start" />
+          Escolher arquivo
+        </Button>
+      </LinhaDeAjuste>
+
+      {enviando && (
+        <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progresso} aria-label="Envio do backup" className="rounded-xl border bg-card px-4 py-3">
+          <div className="h-1 overflow-hidden rounded-full bg-border">
+            <div className="h-full bg-primary transition-[width]" style={{ width: `${progresso}%` }} />
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground tabular-nums">{progresso < 100 ? `Enviando ${progresso}%` : 'Conferindo o arquivo...'}</p>
+        </div>
+      )}
+      {erro && (
+        <Aviso tom="erro">
+          <p>{erro}</p>
+        </Aviso>
+      )}
+      {pendente && (
+        <Aviso tom="aviso">
+          <p className="font-medium">Restauração pronta. Ela só vale depois de reiniciar o sistema.</p>
+          <p className="text-muted-foreground">
+            Backup feito em {estado.data?.backupFeitoEm ? formatarDataHora(estado.data.backupFeitoEm) : 'data desconhecida'}
+            {estado.data?.backupDaVersao ? ` (versão ${estado.data.backupDaVersao})` : ''}. Até lá, o sistema continua com os dados de agora.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {ponte ? (
+              <Button size="sm" onClick={() => void ponte.aplicativo.reiniciar()}>
+                <RotateCcw data-icon="inline-start" />
+                Reiniciar e restaurar agora
               </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <input
-              ref={entrada}
-              id="arquivo-backup"
-              type="file"
-              accept=".zip,application/zip"
-              className="block w-full text-sm file:mr-3 file:rounded-md file:border file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium"
-              onChange={(e) => {
-                setErro('');
-                setArquivo(e.target.files?.[0] ?? null);
-              }}
-              disabled={enviando}
-              aria-label="Arquivo de backup (.zip)"
-            />
-            {enviando && (
-              <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progresso} aria-label="Envio do backup">
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full bg-primary transition-[width]" style={{ width: `${progresso}%` }} />
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground tabular-nums">{progresso < 100 ? `Enviando ${progresso}%` : 'Conferindo o arquivo...'}</p>
-              </div>
+            ) : (
+              <p className="text-muted-foreground">Reinicie o servidor do LocaGest para concluir.</p>
             )}
-            {erro && (
-              <p role="alert" className="flex items-start gap-1.5 text-sm text-destructive">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {erro}
-              </p>
-            )}
+            <Button size="sm" variant="outline" onClick={() => void cancelar()}>
+              Cancelar restauração
+            </Button>
           </div>
-        )}
-      </CardContent>
+        </Aviso>
+      )}
 
       <Confirmar
         aberto={arquivo !== null && !enviando && !pendente}
@@ -182,12 +176,12 @@ function CartaoDeRestauracao() {
           if (entrada.current) entrada.current.value = '';
         }}
       />
-    </Card>
+    </GrupoDeAjustes>
   );
 }
 
 /** Local dos dados (só no aplicativo instalado): ver onde o banco está e mudar para outra pasta. */
-function CartaoDaPasta() {
+function PastaDosDados() {
   const ponte = ponteDesktop();
   const info = useQuery({ queryKey: ['dados-info'], queryFn: () => ponte!.dados.info(), enabled: ponte !== undefined });
   const [escolhida, setEscolhida] = useState<InspecaoDaPasta | null>(null);
@@ -216,92 +210,77 @@ function CartaoDaPasta() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <HardDrive className="size-5 text-muted-foreground" aria-hidden />
-          Local dos dados
-        </CardTitle>
-        <CardDescription>Pasta onde ficam o banco de dados e os arquivos deste computador.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {dados && (
-          <div>
-            <p className="text-sm text-muted-foreground">Pasta atual{dados.padrao ? ' (padrão)' : ''}</p>
-            <p className="font-mono text-sm break-all">{dados.pasta}</p>
-            {dados.emRede && <p className="mt-1 text-xs text-muted-foreground">Pasta em rede: o banco usa um modo mais lento, porém seguro para esse tipo de pasta.</p>}
-          </div>
-        )}
-
+    <GrupoDeAjustes titulo="Local dos dados" descricao="Pasta onde ficam o banco de dados e os arquivos deste computador.">
+      <LinhaDeAjuste
+        icone={HardDrive}
+        titulo={`Pasta atual${dados?.padrao ? ' (padrão)' : ''}`}
+        descricao={dados ? <span className="font-mono break-all">{dados.pasta}</span> : 'Carregando...'}
+      >
         <Button variant="outline" onClick={() => void escolher()} disabled={aplicando}>
           <FolderOpen data-icon="inline-start" />
           Escolher outra pasta
         </Button>
+      </LinhaDeAjuste>
+      {dados?.emRede && (
+        <Aviso>
+          <p>Pasta em rede: o banco usa um modo mais lento, porém seguro para esse tipo de pasta.</p>
+        </Aviso>
+      )}
 
-        {escolhida && (
-          <div className="space-y-3 rounded-lg border bg-muted/40 p-4">
-            <div>
-              <p className="text-sm text-muted-foreground">Pasta escolhida</p>
-              <p className="font-mono text-sm break-all">{escolhida.pasta}</p>
-            </div>
-            {!escolhida.gravavel ? (
-              <p role="alert" className="flex items-start gap-1.5 text-sm text-destructive">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-                Não é possível gravar nesta pasta. Escolha outra ou confira a permissão de acesso.
+      {escolhida && (
+        <Aviso tom={escolhida.gravavel ? 'aviso' : 'erro'}>
+          <p className="text-muted-foreground">Pasta escolhida</p>
+          <p className="font-mono break-all">{escolhida.pasta}</p>
+          {!escolhida.gravavel ? (
+            <p>Não é possível gravar nesta pasta. Escolha outra ou confira a permissão de acesso.</p>
+          ) : (
+            <>
+              <p>
+                O LocaGest só pode estar aberto em UM computador por vez nesta pasta. Se outro computador abrir o mesmo banco ao mesmo tempo, o sistema avisa e não deixa. Para usar em
+                vários computadores, o mais seguro é manter o banco em um só e acessar por ele.
+                {escolhida.emRede && ' Pasta em rede deixa o sistema mais lento e depende da conexão estar sempre disponível.'}
               </p>
-            ) : (
-              <>
-                <p className="flex items-start gap-1.5 text-sm">
-                  <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                  <span>
-                    O LocaGest só pode estar aberto em UM computador por vez nesta pasta. Se outro computador abrir o mesmo banco ao mesmo tempo, o sistema avisa e não deixa; ainda assim,
-                    para usar o sistema em vários computadores, o mais seguro é manter o banco em um só computador e acessar por ele.
-                    {escolhida.emRede && ' Pasta em rede deixa o sistema mais lento e depende da conexão estar sempre disponível.'}
-                  </span>
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {escolhida.temBanco ? (
-                    <Button disabled={aplicando} onClick={() => void aplicar('usar')}>
-                      {aplicando && <Loader2 className="animate-spin" />}
-                      Usar os dados que já estão nesta pasta
-                    </Button>
-                  ) : (
-                    <Button disabled={aplicando} onClick={() => void aplicar('copiar')}>
-                      {aplicando && <Loader2 className="animate-spin" />}
-                      Copiar os dados atuais para esta pasta
-                    </Button>
-                  )}
-                  <Button variant="outline" disabled={aplicando} onClick={() => setEscolhida(null)}>
-                    Cancelar
+              <div className="flex flex-wrap gap-2">
+                {escolhida.temBanco ? (
+                  <Button size="sm" disabled={aplicando} onClick={() => void aplicar('usar')}>
+                    {aplicando && <Loader2 className="animate-spin" />}
+                    Usar os dados que já estão nesta pasta
                   </Button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {escolhida.temBanco
-                    ? 'Esta pasta já tem um banco do LocaGest. Os dados atuais deste computador continuam onde estão, sem apagar nada.'
-                    : 'Os dados atuais são copiados e continuam também na pasta de antes, como segurança. O LocaGest reinicia ao terminar.'}
-                </p>
-              </>
-            )}
-          </div>
-        )}
-        {erro && (
-          <p role="alert" className="flex items-start gap-1.5 text-sm text-destructive">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {erro}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+                ) : (
+                  <Button size="sm" disabled={aplicando} onClick={() => void aplicar('copiar')}>
+                    {aplicando && <Loader2 className="animate-spin" />}
+                    Copiar os dados atuais para esta pasta
+                  </Button>
+                )}
+                <Button size="sm" variant="outline" disabled={aplicando} onClick={() => setEscolhida(null)}>
+                  Cancelar
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {escolhida.temBanco
+                  ? 'Esta pasta já tem um banco do LocaGest. Os dados atuais deste computador continuam onde estão, sem apagar nada.'
+                  : 'Os dados atuais são copiados e continuam também na pasta de antes, como segurança. O LocaGest reinicia ao terminar.'}
+              </p>
+            </>
+          )}
+        </Aviso>
+      )}
+      {erro && (
+        <Aviso tom="erro">
+          <p>{erro}</p>
+        </Aviso>
+      )}
+    </GrupoDeAjustes>
   );
 }
 
 /** Configurações > Dados e backup: backup do banco e dos arquivos, restauração e (no desktop) a pasta onde ficam os dados. */
 export function Dados() {
   return (
-    <div className="max-w-xl space-y-6">
-      <CartaoDoBackup />
-      <CartaoDeRestauracao />
-      <CartaoDaPasta />
+    <div>
+      <Backup />
+      <Restauracao />
+      <PastaDosDados />
     </div>
   );
 }

@@ -9,7 +9,6 @@ import { Dados } from '@/paginas/configuracoes/Dados';
 import { Auditoria } from '@/paginas/configuracoes/Auditoria';
 import { EmailRecuperacao } from '@/paginas/configuracoes/EmailRecuperacao';
 import { Empresa } from '@/paginas/configuracoes/Empresa';
-import { ListaConfiguracoes } from '@/paginas/configuracoes/ListaConfiguracoes';
 import { Licenca } from '@/paginas/configuracoes/Licenca';
 import { LayoutConfiguracoes } from '@/paginas/configuracoes/LayoutConfiguracoes';
 import { Padroes } from '@/paginas/configuracoes/Padroes';
@@ -85,7 +84,7 @@ export function App() {
         {usuario.perfil === 'admin' && <Route path="usuarios" element={<Usuarios />} />}
         {usuario.perfil === 'admin' && (
           <Route path="configuracoes" element={<LayoutConfiguracoes />}>
-            <Route index element={<ListaConfiguracoes />} />
+            <Route index element={<Navigate to="empresa" replace />} />
             <Route path="empresa" element={<Empresa />} />
             <Route path="aparencia" element={<Aparencia />} />
             <Route path="padroes" element={<Padroes />} />

@@ -1,13 +1,11 @@
 import { trocarEmailSchema, type CodigoEnviadoDto, type EmailRecuperacaoDto } from '@locagest/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Mail } from 'lucide-react';
+import { Loader2, Mail, MailCheck, Send } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { FieldError, FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Campo } from '@/componentes/Campo';
+import { GrupoDeAjustes, LinhaDeAjuste } from '@/componentes/Ajustes';
 import { Carregando } from '@/componentes/Carregando';
 import { api, ApiError } from '@/lib/api';
 
@@ -74,85 +72,65 @@ export function EmailRecuperacao() {
   }
 
   return (
-    <Card className="max-w-xl">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <Mail className="size-5 text-muted-foreground" aria-hidden />
-          E-mail de recuperação
-        </CardTitle>
-        <CardDescription>Se você esquecer a senha do administrador, o código de recuperação é enviado para este e-mail.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div>
-          <p className="text-sm text-muted-foreground">E-mail atual</p>
-          <p className="font-medium">{atual.data?.email ?? 'Nenhum e-mail cadastrado'}</p>
-        </div>
-
+    <div>
+      <GrupoDeAjustes titulo="E-mail de recuperação" descricao="Se você esquecer a senha do administrador, o código de recuperação é enviado para este e-mail.">
+        <LinhaDeAjuste icone={Mail} titulo="E-mail atual" descricao={atual.data?.email ?? 'Nenhum e-mail cadastrado'} />
         {!podeTrocar ? (
-          <p className="text-sm text-muted-foreground">A troca do e-mail só está disponível no aplicativo instalado e ativado.</p>
+          <LinhaDeAjuste icone={Send} titulo="Trocar o e-mail" descricao="A troca do e-mail só está disponível no aplicativo instalado e ativado." />
         ) : !enviado ? (
           <form onSubmit={pedirCodigo} noValidate>
-            <FieldGroup>
-              <Campo id="novoEmail" rotulo="Novo e-mail" erro={campos.email} dica="Enviaremos um código de confirmação para este endereço antes de trocar.">
-                <Input
-                  id="novoEmail"
-                  type="email"
-                  autoComplete="email"
-                  value={novoEmail}
-                  onChange={(e) => setNovoEmail(e.target.value)}
-                  aria-invalid={!!campos.email}
-                />
-              </Campo>
-              {erro && <FieldError role="alert">{erro}</FieldError>}
-              <div>
-                <Button type="submit" disabled={enviando}>
-                  {enviando && <Loader2 className="animate-spin" />}
-                  Enviar código de confirmação
-                </Button>
-              </div>
-            </FieldGroup>
+            <LinhaDeAjuste icone={Send} titulo="Trocar o e-mail" htmlFor="novoEmail" descricao="Enviaremos um código de confirmação para o endereço novo antes de trocar." erro={campos.email ?? (erro || undefined)}>
+              <Input id="novoEmail" type="email" autoComplete="email" className="w-72" placeholder="novo@empresa.com.br" value={novoEmail} onChange={(e) => setNovoEmail(e.target.value)} aria-invalid={!!campos.email} />
+              <Button type="submit" disabled={enviando}>
+                {enviando && <Loader2 className="animate-spin" />}
+                Enviar código
+              </Button>
+            </LinhaDeAjuste>
           </form>
         ) : (
           <form onSubmit={confirmar} noValidate>
-            <FieldGroup>
-              <p className="text-sm">
-                Enviamos um código para <strong>{enviado.email}</strong>. Ele vale por {enviado.validadeMinutos} minutos.
-              </p>
-              <Campo id="codigo" rotulo="Código recebido" erro={campos.codigo}>
-                <Input
-                  id="codigo"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  autoFocus
-                  value={codigo}
-                  onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))}
-                  aria-invalid={!!campos.codigo}
-                />
-              </Campo>
-              {erro && <FieldError role="alert">{erro}</FieldError>}
-              <div className="flex flex-wrap gap-2">
-                <Button type="submit" disabled={enviando}>
-                  {enviando && <Loader2 className="animate-spin" />}
-                  Confirmar troca
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={enviando}
-                  onClick={() => {
-                    setEnviado(null);
-                    setErro('');
-                    setCampos({});
-                  }}
-                >
-                  Cancelar
-                </Button>
-              </div>
-            </FieldGroup>
+            <LinhaDeAjuste
+              icone={MailCheck}
+              titulo="Digite o código recebido"
+              htmlFor="codigo"
+              descricao={
+                <>
+                  Enviamos um código para <strong>{enviado.email}</strong>. Ele vale por {enviado.validadeMinutos} minutos.
+                </>
+              }
+              erro={campos.codigo ?? (erro || undefined)}
+            >
+              <Input
+                id="codigo"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                autoFocus
+                className="w-32 text-center font-mono tracking-widest"
+                value={codigo}
+                onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))}
+                aria-invalid={!!campos.codigo}
+              />
+              <Button type="submit" disabled={enviando}>
+                {enviando && <Loader2 className="animate-spin" />}
+                Confirmar troca
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={enviando}
+                onClick={() => {
+                  setEnviado(null);
+                  setErro('');
+                  setCampos({});
+                }}
+              >
+                Cancelar
+              </Button>
+            </LinhaDeAjuste>
           </form>
         )}
-      </CardContent>
-    </Card>
+      </GrupoDeAjustes>
+    </div>
   );
 }

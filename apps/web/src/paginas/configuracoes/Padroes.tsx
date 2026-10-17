@@ -8,15 +8,13 @@ import {
   type PadroesDto,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, RotateCcw } from 'lucide-react';
+import { Bell, CalendarClock, Hash, Loader2, Lock, Percent, RotateCcw, Shield, TrendingUp, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { BarraSalvar } from '@/componentes/BarraSalvar';
-import { Campo } from '@/componentes/Campo';
+import { GrupoDeAjustes, LinhaDeAjuste, UnidadeDoAjuste } from '@/componentes/Ajustes';
 import { Carregando } from '@/componentes/Carregando';
 import { api, ApiError } from '@/lib/api';
 import { teclasDoFormulario } from '@/lib/formulario';
@@ -126,68 +124,38 @@ function Formulario({ salvos }: { salvos: PadroesDto }) {
   }
 
   return (
-    <form onSubmit={enviar} onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending && alterado)} noValidate className="space-y-5">
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Orçamentos e reserva</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup>
-              <Campo id="validade" rotulo="Validade do orçamento" erro={campos.validadeOrcamentoDias}>
-                <Input id="validade" type="number" min={1} max={365} inputMode="numeric" className="max-w-32 tabular-nums" value={f.validadeOrcamentoDias} onChange={(e) => mudar({ validadeOrcamentoDias: e.target.value })} aria-invalid={!!campos.validadeOrcamentoDias} />
-              </Campo>
-              <Campo id="reserva" rotulo="Reserva depois de aprovar" erro={campos.reservaDiasAposAprovar}>
-                <Input id="reserva" type="number" min={1} max={90} inputMode="numeric" className="max-w-32 tabular-nums" value={f.reservaDiasAposAprovar} onChange={(e) => mudar({ reservaDiasAposAprovar: e.target.value })} aria-invalid={!!campos.reservaDiasAposAprovar} />
-              </Campo>
-            </FieldGroup>
-          </CardContent>
-        </Card>
+    <form onSubmit={enviar} onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending && alterado)} noValidate>
+      <GrupoDeAjustes titulo="Orçamentos e reserva">
+        <LinhaDeAjuste icone={CalendarClock} titulo="Validade do orçamento" htmlFor="validade" descricao="Contada da data em que o orçamento é criado" erro={campos.validadeOrcamentoDias}>
+          <Input id="validade" type="number" min={1} max={365} inputMode="numeric" className="w-24 text-right tabular-nums" value={f.validadeOrcamentoDias} onChange={(e) => mudar({ validadeOrcamentoDias: e.target.value })} aria-invalid={!!campos.validadeOrcamentoDias} />
+          <UnidadeDoAjuste>dias</UnidadeDoAjuste>
+        </LinhaDeAjuste>
+        <LinhaDeAjuste icone={Lock} titulo="Reserva depois de aprovar" htmlFor="reserva" descricao="Sem contrato nesse prazo, o estoque é liberado" erro={campos.reservaDiasAposAprovar}>
+          <Input id="reserva" type="number" min={1} max={90} inputMode="numeric" className="w-24 text-right tabular-nums" value={f.reservaDiasAposAprovar} onChange={(e) => mudar({ reservaDiasAposAprovar: e.target.value })} aria-invalid={!!campos.reservaDiasAposAprovar} />
+          <UnidadeDoAjuste>dias</UnidadeDoAjuste>
+        </LinhaDeAjuste>
+      </GrupoDeAjustes>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Contratos: valores sugeridos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup>
-              <div className="grid gap-4 sm:grid-cols-3">
-                <PercentualCampo id="multa" rotulo="Multa por atraso" dica="do contrato" valor={f.multa} erro={campos.multaPercentualBp} aoMudar={(multa) => mudar({ multa })} />
-                <PercentualCampo id="juros" rotulo="Juros de mora" dica="ao mês" valor={f.juros} erro={campos.jurosMoraBp} aoMudar={(juros) => mudar({ juros })} />
-                <PercentualCampo id="caucao" rotulo="Caução" dica="do contrato" valor={f.caucao} erro={campos.caucaoPercentualBp} aoMudar={(caucao) => mudar({ caucao })} />
-              </div>
-            </FieldGroup>
-          </CardContent>
-        </Card>
+      <GrupoDeAjustes titulo="Contratos: valores sugeridos" descricao="Já vêm preenchidos ao criar um contrato e podem ser mudados em cada um.">
+        <PercentualAjuste id="multa" icone={Percent} titulo="Multa por atraso" descricao="Percentual do valor do contrato" valor={f.multa} erro={campos.multaPercentualBp} aoMudar={(multa) => mudar({ multa })} />
+        <PercentualAjuste id="juros" icone={TrendingUp} titulo="Juros de mora" descricao="Ao mês, depois do vencimento" valor={f.juros} erro={campos.jurosMoraBp} aoMudar={(juros) => mudar({ juros })} />
+        <PercentualAjuste id="caucao" icone={Shield} titulo="Caução" descricao="Percentual do valor do contrato" valor={f.caucao} erro={campos.caucaoPercentualBp} aoMudar={(caucao) => mudar({ caucao })} />
+      </GrupoDeAjustes>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Avisos de vencimento</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Campo id="marcos" rotulo="Avisar quando faltar (dias)" erro={campos.marcosAviso} dica="Separados por vírgula. Use 0 para avisar no dia.">
-              <Input id="marcos" inputMode="numeric" autoComplete="off" className="font-mono tabular-nums" value={f.marcos} onChange={(e) => mudar({ marcos: e.target.value })} aria-invalid={!!campos.marcosAviso} />
-            </Campo>
-          </CardContent>
-        </Card>
+      <GrupoDeAjustes titulo="Avisos de vencimento">
+        <LinhaDeAjuste icone={Bell} titulo="Avisar quando faltar (dias)" htmlFor="marcos" descricao="Separados por vírgula. Use 0 para avisar no dia do vencimento." erro={campos.marcosAviso}>
+          <Input id="marcos" inputMode="numeric" autoComplete="off" className="w-56 font-mono tabular-nums" value={f.marcos} onChange={(e) => mudar({ marcos: e.target.value })} aria-invalid={!!campos.marcosAviso} />
+        </LinhaDeAjuste>
+      </GrupoDeAjustes>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Numeração dos documentos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Campo id="prefixo-orcamento" rotulo="Prefixo dos orçamentos" erro={campos.prefixoOrcamento} dica={`Ex.: ${f.prefixoOrcamento || 'ORC'}-2026-0001`}>
-                  <Input id="prefixo-orcamento" maxLength={6} className="font-mono uppercase" value={f.prefixoOrcamento} onChange={(e) => mudar({ prefixoOrcamento: e.target.value.toUpperCase() })} aria-invalid={!!campos.prefixoOrcamento} />
-                </Campo>
-                <Campo id="prefixo-contrato" rotulo="Prefixo dos contratos" erro={campos.prefixoContrato} dica={`Ex.: ${f.prefixoContrato || 'CTR'}-2026-0001`}>
-                  <Input id="prefixo-contrato" maxLength={6} className="font-mono uppercase" value={f.prefixoContrato} onChange={(e) => mudar({ prefixoContrato: e.target.value.toUpperCase() })} aria-invalid={!!campos.prefixoContrato} />
-                </Campo>
-              </div>
-            </FieldGroup>
-          </CardContent>
-        </Card>
-      </div>
+      <GrupoDeAjustes titulo="Numeração dos documentos">
+        <LinhaDeAjuste icone={Hash} titulo="Prefixo dos orçamentos" htmlFor="prefixo-orcamento" descricao={`Exemplo: ${f.prefixoOrcamento || 'ORC'}-2026-0001`} erro={campos.prefixoOrcamento}>
+          <Input id="prefixo-orcamento" maxLength={6} className="w-28 font-mono uppercase" value={f.prefixoOrcamento} onChange={(e) => mudar({ prefixoOrcamento: e.target.value.toUpperCase() })} aria-invalid={!!campos.prefixoOrcamento} />
+        </LinhaDeAjuste>
+        <LinhaDeAjuste icone={Hash} titulo="Prefixo dos contratos" htmlFor="prefixo-contrato" descricao={`Exemplo: ${f.prefixoContrato || 'CTR'}-2026-0001`} erro={campos.prefixoContrato}>
+          <Input id="prefixo-contrato" maxLength={6} className="w-28 font-mono uppercase" value={f.prefixoContrato} onChange={(e) => mudar({ prefixoContrato: e.target.value.toUpperCase() })} aria-invalid={!!campos.prefixoContrato} />
+        </LinhaDeAjuste>
+      </GrupoDeAjustes>
 
       <BarraSalvar erro={erro} alterado={alterado}>
         <Button type="button" variant="outline" disabled={noPadrao} onClick={() => setF(paraForm(PADROES_DE_INSTALACAO))}>
@@ -203,14 +171,11 @@ function Formulario({ salvos }: { salvos: PadroesDto }) {
   );
 }
 
-function PercentualCampo({ id, rotulo, dica, valor, erro, aoMudar }: { id: string; rotulo: string; dica: string; valor: string; erro?: string; aoMudar(v: string): void }) {
+function PercentualAjuste({ id, icone, titulo, descricao, valor, erro, aoMudar }: { id: string; icone: LucideIcon; titulo: string; descricao: string; valor: string; erro?: string; aoMudar(v: string): void }) {
   return (
-    <Campo id={id} rotulo={rotulo} erro={erro}>
-      <div className="relative">
-        <Input id={id} inputMode="decimal" autoComplete="off" className="pr-8 tabular-nums" value={valor} onChange={(e) => aoMudar(e.target.value)} aria-invalid={!!erro} />
-        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-sm text-muted-foreground">%</span>
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">{dica}</p>
-    </Campo>
+    <LinhaDeAjuste icone={icone} titulo={titulo} htmlFor={id} descricao={descricao} erro={erro}>
+      <Input id={id} inputMode="decimal" autoComplete="off" className="w-24 text-right tabular-nums" value={valor} onChange={(e) => aoMudar(e.target.value)} aria-invalid={!!erro} />
+      <UnidadeDoAjuste>%</UnidadeDoAjuste>
+    </LinhaDeAjuste>
   );
 }

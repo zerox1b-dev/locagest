@@ -1,9 +1,9 @@
-import { CircleCheck, Download, FlaskConical, Loader2, RefreshCw, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Download, FlaskConical, Info, Loader2, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
+import { GrupoDeAjustes, LinhaDeAjuste } from '@/componentes/Ajustes';
 import { Carregando } from '@/componentes/Carregando';
 import { Confirmar } from '@/componentes/Confirmar';
 import { useAtualizacao } from '@/lib/atualizacao';
@@ -42,28 +42,20 @@ function ParticiparDoBeta({ aoMudar }: { aoMudar: () => void }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <FlaskConical className="size-5 text-muted-foreground" aria-hidden />
-          Participar do beta
-        </CardTitle>
-        <CardDescription>
-          Receba as versões de teste antes do lançamento final. Elas trazem novidades primeiro, mas podem ter falhas. Seus dados e configurações são mantidos.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <label className="flex items-center justify-between gap-4 text-sm font-medium">
-          Receber versões beta neste computador
-          <Switch checked={participa} disabled={salvando} onCheckedChange={(v) => void alternar(v)} aria-label="Receber versões beta neste computador" />
-        </label>
-        {instaladoBeta && !participa && (
-          <p className="text-sm text-muted-foreground">
-            A versão instalada é beta. Sem participar, você só recebe uma atualização quando sair a versão final que seja mais nova que esta.
-          </p>
-        )}
-      </CardContent>
-    </Card>
+    <GrupoDeAjustes titulo="Versões de teste">
+      <LinhaDeAjuste
+        icone={FlaskConical}
+        titulo="Participar do beta"
+        htmlFor="participar-beta"
+        descricao={
+          instaladoBeta && !participa
+            ? 'A versão instalada é beta. Sem participar, você só recebe uma atualização quando sair uma versão final mais nova que esta.'
+            : 'Receba as versões de teste antes do lançamento final. Elas trazem novidades primeiro, mas podem ter falhas. Seus dados e configurações são mantidos.'
+        }
+      >
+        <Switch id="participar-beta" checked={participa} disabled={salvando} onCheckedChange={(v) => void alternar(v)} aria-label="Receber versões beta neste computador" />
+      </LinhaDeAjuste>
+    </GrupoDeAjustes>
   );
 }
 
@@ -75,12 +67,9 @@ export function Atualizacao() {
 
   if (!atualizacao) {
     return (
-      <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle className="text-lg">Atualização</CardTitle>
-          <CardDescription>As atualizações são feitas pelo aplicativo instalado do LocaGest.</CardDescription>
-        </CardHeader>
-      </Card>
+      <GrupoDeAjustes>
+        <LinhaDeAjuste icone={Download} titulo="As atualizações são feitas pelo aplicativo instalado do LocaGest." />
+      </GrupoDeAjustes>
     );
   }
   const { estado } = atualizacao;
@@ -96,94 +85,78 @@ export function Atualizacao() {
   }
 
   const ocupado = verificando || estado.estado === 'verificando';
+  const situacao =
+    estado.estado === 'indisponivel'
+      ? 'A atualização automática só funciona no aplicativo instalado.'
+      : estado.estado === 'verificando'
+        ? 'Procurando versão nova...'
+        : estado.estado === 'atualizado'
+          ? 'Você está com a versão mais recente.'
+          : estado.versaoNova
+            ? `Versão nova disponível: ${estado.versaoNova}`
+            : undefined;
 
   return (
-    <div className="max-w-xl space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Download className="size-5 text-muted-foreground" aria-hidden />
-            Atualização do LocaGest
-          </CardTitle>
-          <CardDescription>
-            O sistema procura versões novas sozinho. Você escolhe quando baixar e instalar; os cadastros e as configurações são mantidos.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <p className="text-sm text-muted-foreground">Versão instalada</p>
-            <p className="font-medium tabular-nums">{estado.versaoAtual}</p>
+    <div>
+      <GrupoDeAjustes titulo="Versão" descricao="O sistema procura versões novas sozinho. Você escolhe quando baixar e instalar; os cadastros e as configurações são mantidos.">
+        <LinhaDeAjuste
+          icone={estado.estado === 'atualizado' ? CircleCheck : estado.estado === 'verificando' ? Loader2 : Info}
+          titulo={`Versão instalada: ${estado.versaoAtual}`}
+          descricao={
+            <>
+              {situacao}
+              {estado.verificadoEm && <span className="block">Última verificação: {formatarDataHora(estado.verificadoEm)}</span>}
+            </>
+          }
+        >
+          {(estado.estado === 'disponivel' || (estado.estado === 'erro' && estado.versaoNova)) && (
+            <Button onClick={() => void atualizacao.baixar()}>
+              <Download />
+              Baixar atualização
+            </Button>
+          )}
+          {estado.estado === 'baixando' && (
+            <Button disabled>
+              <Loader2 className="animate-spin" />
+              Baixando
+            </Button>
+          )}
+          {estado.estado === 'pronta' && (
+            <Button onClick={() => setConfirmando(true)}>
+              <RefreshCw />
+              Reiniciar e atualizar
+            </Button>
+          )}
+          {estado.estado !== 'indisponivel' && estado.estado !== 'baixando' && estado.estado !== 'pronta' && (
+            <Button variant="outline" disabled={ocupado} onClick={() => void verificar()}>
+              {ocupado ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+              Procurar atualização
+            </Button>
+          )}
+        </LinhaDeAjuste>
+
+        {estado.estado === 'erro' && (
+          <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-danger-soft px-4 py-3 text-sm">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
+            {estado.erro}
           </div>
+        )}
 
-          {estado.estado === 'indisponivel' && (
-            <p className="text-sm text-muted-foreground">A atualização automática só funciona no aplicativo instalado.</p>
-          )}
-
-          {(estado.estado === 'atualizado' || estado.estado === 'verificando') && (
-            <p className="flex items-center gap-1.5 text-sm text-success">
-              {estado.estado === 'verificando' ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <CircleCheck className="size-4" aria-hidden />}
-              {estado.estado === 'verificando' ? 'Procurando versão nova...' : 'Você está com a versão mais recente.'}
-            </p>
-          )}
-
-          {estado.estado === 'erro' && (
-            <p role="alert" className="flex items-start gap-1.5 text-sm text-destructive">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {estado.erro}
-            </p>
-          )}
-
-          {estado.versaoNova && estado.estado !== 'atualizado' && (
-            <div className="rounded-md border bg-muted/40 p-3">
-              <p className="text-sm text-muted-foreground">Versão nova</p>
-              <p className="font-medium tabular-nums">{estado.versaoNova}</p>
-              {estado.novidades && (
-                <>
-                  <p className="mt-3 text-sm text-muted-foreground">Novidades</p>
-                  <p className="text-sm whitespace-pre-line">{estado.novidades}</p>
-                </>
-              )}
-              {estado.estado === 'baixando' && (
-                <div className="mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={estado.progresso} aria-label="Progresso do download">
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full bg-primary transition-[width]" style={{ width: `${estado.progresso}%` }} />
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground tabular-nums">{estado.progresso}%</p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {estado.verificadoEm && <p className="text-xs text-muted-foreground">Última verificação: {formatarDataHora(estado.verificadoEm)}</p>}
-
-          <div className="flex flex-wrap gap-2">
-            {(estado.estado === 'disponivel' || (estado.estado === 'erro' && estado.versaoNova)) && (
-              <Button onClick={() => void atualizacao.baixar()}>
-                <Download />
-                Baixar atualização
-              </Button>
-            )}
+        {estado.versaoNova && estado.estado !== 'atualizado' && (
+          <div className="rounded-xl border bg-card px-4 py-3">
+            <p className="text-sm font-semibold">Novidades da versão {estado.versaoNova}</p>
+            {estado.novidades ? <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{estado.novidades}</p> : <p className="mt-1 text-sm text-muted-foreground">Sem notas para esta versão.</p>}
             {estado.estado === 'baixando' && (
-              <Button disabled>
-                <Loader2 className="animate-spin" />
-                Baixando
-              </Button>
-            )}
-            {estado.estado === 'pronta' && (
-              <Button onClick={() => setConfirmando(true)}>
-                <RefreshCw />
-                Reiniciar e atualizar
-              </Button>
-            )}
-            {estado.estado !== 'indisponivel' && estado.estado !== 'baixando' && estado.estado !== 'pronta' && (
-              <Button variant="outline" disabled={ocupado} onClick={() => void verificar()}>
-                {ocupado ? <Loader2 className="animate-spin" /> : <RefreshCw />}
-                Procurar atualização
-              </Button>
+              <div className="mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={estado.progresso} aria-label="Progresso do download">
+                <div className="h-1 overflow-hidden rounded-full bg-border">
+                  <div className="h-full bg-primary transition-[width]" style={{ width: `${estado.progresso}%` }} />
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground tabular-nums">{estado.progresso}%</p>
+              </div>
             )}
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </GrupoDeAjustes>
 
       <ParticiparDoBeta aoMudar={() => void verificar()} />
 
