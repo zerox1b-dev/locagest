@@ -97,8 +97,8 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 
 - TypeScript estrito. Textos da interface e mensagens de erro em pt-BR.
 - Validar toda entrada no servidor (a validação do front é só conveniência).
-- Interface: Tailwind + shadcn/ui, ícones **Lucide**, fonte Inter hospedada no projeto (sem CDN).
-  **Nunca emoji** em tela, PDF ou mensagem: sempre ícone da biblioteca.
+- Interface: Tailwind + shadcn/ui, ícones **Lucide**. Visual **Nativo Windows** descrito em `DESIGN.md` (fonte do sistema como padrão,
+  Inter hospedada no projeto como substituta e opção, sem CDN). **Nunca emoji** em tela, PDF ou mensagem: sempre ícone da biblioteca.
 - Cores, fonte e arredondamento ficam em tokens centralizados (variáveis CSS num único arquivo),
   nunca valores soltos nos componentes. O cliente edita cor de destaque, fonte e arredondamento
   no painel (Configurações > Aparência), com validação de contraste e botão de restaurar o padrão.
