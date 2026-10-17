@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('locagestDesktop', {
   janela: {
     /** Ajusta a cor dos botões da janela ao tema do sistema ('claro' ou 'escuro'). */
     aplicarTema: (modo) => ipcRenderer.invoke('janela:tema', modo),
+    /** O Windows desta máquina tem o material Mica (fundo translúcido)? */
+    material: () => ipcRenderer.invoke('janela:material'),
   },
   dados: {
     info: () => ipcRenderer.invoke('dados:info'),

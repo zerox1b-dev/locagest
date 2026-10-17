@@ -63,6 +63,8 @@ export interface PonteDesktop {
   };
   janela: {
     aplicarTema(modo: 'claro' | 'escuro'): Promise<void>;
+    /** O Windows desta máquina tem o material Mica (fundo translúcido)? */
+    material(): Promise<boolean>;
   };
   atualizacao: {
     /** Se este computador participa do beta, e se a versão instalada já é beta. */

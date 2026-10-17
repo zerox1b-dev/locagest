@@ -19,6 +19,15 @@
   -webkit-app-region: no-drag;
 }
 
+/* Windows 11 com Mica: o fundo da janela e o menu lateral ficam transparentes e o Windows pinta o material. */
+html.mica {
+  --mica: transparent;
+  --sidebar: transparent;
+}
+html.mica body {
+  background: transparent;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

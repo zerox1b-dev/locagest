@@ -86,6 +86,10 @@ export function Layout() {
   useEffect(() => {
     void ponteDesktop()?.janela?.aplicarTema(modo);
   }, [modo]);
+  // Windows 11: o fundo do menu e da janela passa a ser o material Mica (transparente na tela, o Windows pinta).
+  useEffect(() => {
+    void ponteDesktop()?.janela?.material().then((tem) => document.documentElement.classList.toggle('mica', tem));
+  }, []);
   const [recolhido, setRecolhido] = useState(lerMenuRecolhido);
   const [largura, setLargura] = useState(lerLargura);
   const [redimensionando, setRedimensionando] = useState(false);
@@ -189,33 +193,42 @@ export function Layout() {
     { descricao: 'Mostrar esta ajuda', teclas: ['F1'] },
   ];
 
+  const iniciais = (usuario?.nome ?? '?')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join('');
+
   return (
     <div
       className={cn(
-        'min-h-screen md:grid',
+        'min-h-screen bg-mica md:grid md:h-screen md:overflow-hidden',
         // Sem animação enquanto arrasta, para a barra acompanhar o mouse.
         !redimensionando && 'md:transition-[grid-template-columns] md:duration-200',
         redimensionando && 'select-none',
-        recolhido && 'md:grid-cols-[4rem_1fr]',
+        recolhido && 'md:grid-cols-[3.5rem_1fr]',
       )}
       style={recolhido ? undefined : { gridTemplateColumns: `${largura}px 1fr` }}
     >
-      <aside className="relative bg-sidebar md:flex md:min-h-screen md:flex-col md:overflow-hidden">
+      <aside className="relative flex flex-col bg-sidebar md:h-screen md:overflow-hidden">
+        {/* Desktop: a faixa de cima é a barra de título (32 px), por onde se arrasta a janela. */}
         <div
           className={cn(
-            'flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 px-4 md:pt-5 md:pb-2',
-            desktop && 'arrastar-janela',
-            // Recolhido: logotipo, botão e ícones empilhados e centralizados na coluna estreita.
-            recolhido ? 'md:flex-col md:justify-center md:gap-1 md:px-0' : 'md:px-5',
+            'flex items-center gap-2.5 px-3 pt-3 pb-2 md:pt-4',
+            desktop && 'arrastar-janela md:pt-10',
+            recolhido ? 'md:flex-col md:justify-center md:gap-2 md:px-0' : 'md:px-4',
           )}
         >
-          <Warehouse className="size-5 shrink-0 text-primary" aria-hidden />
-          <span className={cn('text-base font-semibold tracking-tight', recolhido && 'md:sr-only')}>LocaGest</span>
+          <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground" aria-hidden>
+            <Warehouse className="size-3.5" />
+          </span>
+          <span className={cn('text-[0.95rem] font-semibold', recolhido && 'md:sr-only')}>LocaGest</span>
           <SeloBeta className={cn(recolhido && 'md:hidden')} />
           <Button
             variant="ghost"
             size="icon-sm"
-            className={cn('hidden text-muted-foreground md:inline-flex', recolhido ? 'md:ml-0' : 'md:ml-auto')}
+            className={cn('ml-auto hidden text-muted-foreground md:inline-flex', recolhido && 'md:ml-0')}
             onClick={alternarMenu}
             aria-label={recolhido ? 'Expandir o menu' : 'Recolher o menu'}
             aria-expanded={!recolhido}
@@ -224,8 +237,43 @@ export function Layout() {
           >
             {recolhido ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
-          {/* No celular os ícones ficam na mesma linha da logo; no computador, logo abaixo dela. */}
-          <div className={cn('ml-auto flex items-center gap-0.5', recolhido ? 'md:ml-0 md:flex-col' : 'md:-ml-2 md:basis-full')}>
+        </div>
+        <nav id="menu-principal" aria-label="Principal" className="flex gap-0.5 overflow-x-auto px-2 pb-2 md:flex-1 md:flex-col md:overflow-y-auto md:pt-1 md:pb-0">
+          {itens.map(({ para, rotulo, icone: Icone, fim }, i) => (
+            <NavLink
+              key={para}
+              to={para}
+              end={fim}
+              title={`${rotulo} (Alt+${i + 1})`}
+              className={({ isActive }) =>
+                cn(
+                  'relative flex h-9 shrink-0 items-center gap-3 rounded-md px-2.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent',
+                  recolhido && 'md:justify-center md:px-0',
+                  isActive && 'bg-sidebar-accent font-medium [&>svg]:text-primary',
+                )
+              }
+            >
+              <Icone className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <span className={cn(recolhido && 'md:sr-only')}>{rotulo}</span>
+              {altApertado && i < 9 && (
+                <kbd
+                  aria-hidden
+                  className={cn(
+                    // Fora do fluxo, para o texto do item não quebrar de linha quando o número aparece.
+                    'absolute top-1/2 right-2 flex size-5 -translate-y-1/2 items-center justify-center rounded bg-primary font-sans text-xs font-semibold text-primary-foreground tabular-nums',
+                    // Menu recolhido: o número vai para o canto do ícone.
+                    recolhido && 'md:top-1 md:right-1 md:size-4 md:translate-y-0 md:text-[0.65rem]',
+                  )}
+                >
+                  {i + 1}
+                </kbd>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+        {/* Base do menu: ferramentas e a pessoa logada (como o perfil do app Configurações do Windows). */}
+        <div className={cn('flex flex-col gap-1 border-t border-sidebar-border p-2', recolhido && 'md:items-center')}>
+          <div className={cn('flex items-center gap-0.5', recolhido && 'md:flex-col')}>
             <SinoDeAvisos />
             <Button
               variant="ghost"
@@ -249,55 +297,20 @@ export function Layout() {
               <KeyRound />
             </Button>
           </div>
-        </div>
-        <nav id="menu-principal" aria-label="Principal" className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:pt-3 md:pb-0">
-          {itens.map(({ para, rotulo, icone: Icone, fim }, i) => (
-            <NavLink
-              key={para}
-              to={para}
-              end={fim}
-              title={`${rotulo} (Alt+${i + 1})`}
-              className={({ isActive }) =>
-                cn(
-                  'relative flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent',
-                  recolhido && 'md:justify-center md:px-0',
-                  isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
-                )
-              }
-            >
-              <Icone className="size-4 shrink-0" aria-hidden />
-              <span className={cn(recolhido && 'md:sr-only')}>{rotulo}</span>
-              {altApertado && i < 9 && (
-                <kbd
-                  aria-hidden
-                  className={cn(
-                    // Fora do fluxo, para o texto do item não quebrar de linha quando o número aparece.
-                    'absolute top-1/2 right-2 flex size-5 -translate-y-1/2 items-center justify-center rounded bg-primary font-sans text-xs font-semibold text-primary-foreground tabular-nums',
-                    // Menu recolhido: o número vai para o canto do ícone.
-                    recolhido && 'md:top-1 md:right-1 md:size-4 md:translate-y-0 md:text-[0.65rem]',
-                  )}
-                >
-                  {i + 1}
-                </kbd>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-        <div
-          className={cn(
-            'flex items-center gap-2 px-4 py-3 md:mt-auto',
-            recolhido && 'md:flex-col md:px-0',
-          )}
-        >
-          <div className={cn('min-w-0 flex-1 leading-tight', recolhido && 'md:sr-only')}>
-            <p className="truncate text-sm font-medium">{usuario?.nome}</p>
-            <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário'}</p>
+          <div className={cn('flex items-center gap-2.5 rounded-md px-1.5 py-1', recolhido && 'md:flex-col md:px-0')}>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground" aria-hidden>
+              {iniciais}
+            </span>
+            <div className={cn('min-w-0 flex-1 leading-tight', recolhido && 'md:sr-only')}>
+              <p className="truncate text-sm">{usuario?.nome}</p>
+              <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário'}</p>
+            </div>
+            <Button variant="ghost" size="icon" onClick={() => void sair()} aria-label="Sair" title="Sair">
+              <LogOut />
+            </Button>
           </div>
-          <Button variant="ghost" size="icon" onClick={() => void sair()} aria-label="Sair" title="Sair">
-            <LogOut />
-          </Button>
         </div>
-      {!recolhido && (
+        {!recolhido && (
           <div
             role="separator"
             aria-orientation="vertical"
@@ -321,16 +334,19 @@ export function Layout() {
         )}
       </aside>
 
-      <div className="relative flex min-w-0 flex-col">
+      {/* Conteúdo numa superfície própria, com o canto de cima arredondado, sobre o fundo (Mica) do menu. */}
+      <div className="relative flex min-w-0 flex-col md:h-screen md:overflow-hidden">
         {/* Faixa para arrastar a janela, atrás dos botões de minimizar, maximizar e fechar. */}
-        {desktop && <div className="arrastar-janela absolute inset-x-0 top-0 hidden h-9 md:block" aria-hidden />}
-        <main className={cn('flex-1 px-4 py-6 md:px-8 md:py-8', desktop && 'md:pt-12')}>
-          <AvisoAtualizacao />
-          <Outlet />
-        </main>
-        <footer className="min-h-[calc(1.5rem+16.5px)] px-4 py-3 md:px-8">
-          <RodapeVersao linhaUnica className="text-center" />
-        </footer>
+        {desktop && <div className="arrastar-janela absolute inset-x-0 top-0 z-10 hidden h-8 md:block" aria-hidden />}
+        <div className={cn('flex min-h-0 flex-1 flex-col overflow-auto bg-superficie md:rounded-tl-xl md:border-t md:border-l md:border-border', desktop && 'md:mt-8')}>
+          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 md:px-9 md:py-8">
+            <AvisoAtualizacao />
+            <Outlet />
+          </main>
+          <footer className="px-4 py-3 md:px-9">
+            <RodapeVersao linhaUnica className="text-center" />
+          </footer>
+        </div>
       </div>
       <AjudaDeAtalhos aberta={ajuda} aoMudar={setAjuda} atalhos={atalhos} />
     </div>
