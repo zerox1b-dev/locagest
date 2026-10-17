@@ -21,7 +21,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
 import { AvisoAtualizacao } from '@/componentes/AvisoAtualizacao';
-import { RodapeVersao } from '@/componentes/RodapeVersao';
+import { RodapeVersao, SeloBeta } from '@/componentes/RodapeVersao';
 import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
 import { ponteDesktop } from '@/lib/desktop';
 import { escolherModo, useModo } from '@/lib/modo';
@@ -211,6 +211,7 @@ export function Layout() {
         >
           <Warehouse className="size-5 shrink-0 text-primary" aria-hidden />
           <span className={cn('text-base font-semibold tracking-tight', recolhido && 'md:sr-only')}>LocaGest</span>
+          <SeloBeta className={cn(recolhido && 'md:hidden')} />
           <Button
             variant="ghost"
             size="icon-sm"
