@@ -128,7 +128,7 @@ function Assistente({ contrato, orcamento, clienteInicial, dados }: { contrato?:
         {contrato ? contrato.numero : orcamento ? orcamento.numero : 'Contratos'}
       </Link>
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{contrato ? `Contrato ${contrato.numero}` : 'Novo contrato'}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold">{contrato ? `Contrato ${contrato.numero}` : 'Novo contrato'}</h1>
         {contrato && <BadgeStatusContrato status={contrato.status} />}
       </div>
 

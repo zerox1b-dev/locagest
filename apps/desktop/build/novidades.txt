@@ -1,9 +1,8 @@
-- Configurações > Dados e backup: baixe um backup completo e restaure depois; no aplicativo, escolha a pasta onde o banco fica.
+- Visual novo no estilo do Windows 11: menu lateral, botões, campos, tabelas e Configurações redesenhados, com o fundo translúcido (Mica) do Windows.
+- Configurações em duas colunas, com cada ajuste numa linha na largura toda.
+- Configurações > Dados e backup: baixe um backup completo, restaure depois e escolha a pasta do banco.
 - Configurações > Atualização: opção "Participar do beta" para receber versões de teste.
-- Tela inicial nova: blocos que você arrasta, redimensiona e oculta (Personalizar), com gráfico de contratos ativos.
+- Tela inicial nova: blocos que você arrasta, redimensiona e oculta (Personalizar).
 - Atualização automática: o sistema avisa de versão nova e atualiza com um clique.
-- Produtos: seleção de várias unidades para excluir de uma vez.
-- Modelo de contrato: botão direito no texto para inserir campos.
-- Auditoria: busca por texto e 10, 50 ou 100 itens por tela.
 - Ativação por chave de licença, com limite de computadores.
 - "Esqueci a senha" envia o código por e-mail.

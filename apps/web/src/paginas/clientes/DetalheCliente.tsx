@@ -84,7 +84,7 @@ export function DetalheCliente() {
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{c.nome}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold">{c.nome}</h1>
           {c.nomeFantasia && <p className="mt-0.5 text-sm text-muted-foreground">{c.nomeFantasia}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <span>

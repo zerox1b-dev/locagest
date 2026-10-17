@@ -115,7 +115,7 @@ export function ListaProdutos() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Produtos</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold">Produtos</h1>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setCategoriasAbertas(true)}>

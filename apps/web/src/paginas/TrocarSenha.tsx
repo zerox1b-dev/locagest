@@ -109,7 +109,7 @@ export function TrocarSenha({ obrigatoria = false }: { obrigatoria?: boolean }) 
   if (!obrigatoria) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-semibold tracking-tight">Trocar minha senha</h1>
+        <h1 className="mb-6 text-[1.75rem] leading-tight font-semibold">Trocar minha senha</h1>
         {cartao}
       </div>
     );

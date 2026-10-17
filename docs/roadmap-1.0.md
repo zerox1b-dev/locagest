@@ -27,7 +27,7 @@ Anotações de 17/10/2026. Nada aqui foi implementado ainda; é o plano combinad
 ## Ordem de trabalho
 
 1. **Tela inicial** (feito: blocos personalizáveis por usuário com arrastar e redimensionar, gráfico com shadcn/Recharts; ver `arquitetura.md` §10).
-2. Base visual: tokens, menu lateral, cartões, tipografia e animações.
+2. Base visual **Nativo Windows** (feito: tokens, componentes base, menu e janela com Mica, Configurações em cartões de linha; ver `DESIGN.md`). Falta revisar tela a tela (formulários de orçamento e contrato, detalhes, cadastro) e as animações de página.
 3. Telas de cadastro e listagens (composição e alinhamento).
 4. Configurações.
 5. Revisão geral, modo escuro e acessibilidade; lançar a `1.0.0`.

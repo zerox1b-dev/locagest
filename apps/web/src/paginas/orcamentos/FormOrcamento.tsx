@@ -249,7 +249,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
         {editando ? orcamento.numero : 'Orçamentos'}
       </Link>
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{editando ? `Editar ${orcamento.numero}` : 'Novo orçamento'}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold">{editando ? `Editar ${orcamento.numero}` : 'Novo orçamento'}</h1>
         {editando && <BadgeStatus status={orcamento.status} />}
       </div>
 

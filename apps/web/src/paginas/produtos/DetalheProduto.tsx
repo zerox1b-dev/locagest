@@ -82,7 +82,7 @@ export function DetalheProduto() {
         <div className="flex items-center gap-4">
           <FotoProduto produto={p} className="size-16" />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{p.nome}</h1>
+            <h1 className="text-[1.75rem] leading-tight font-semibold">{p.nome}</h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <span className="font-mono">{p.prefixo}</span>
               <span aria-hidden>·</span>

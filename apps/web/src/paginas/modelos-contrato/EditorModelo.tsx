@@ -284,7 +284,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{editando ? 'Editar modelo' : 'Novo modelo'}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold">{editando ? 'Editar modelo' : 'Novo modelo'}</h1>
           {base?.padrao && <Badge variant="outline">Padrão</Badge>}
           {base && <Badge variant="outline" className="tabular-nums">Versão {base.versao}</Badge>}
         </div>

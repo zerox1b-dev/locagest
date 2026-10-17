@@ -28,7 +28,7 @@ export function SeloBeta({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'rounded-sm border border-warning/50 bg-warning-soft px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase leading-none tracking-wide text-foreground',
+        'rounded-sm border border-warning/50 bg-warning-soft px-1.5 py-0.5 text-xs font-medium leading-none text-foreground',
         className,
       )}
       title="Versão de teste (beta)"

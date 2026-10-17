@@ -114,7 +114,7 @@ export function DetalheOrcamento() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight">Orçamento {o.numero}</h1>
+            <h1 className="text-[1.75rem] leading-tight font-semibold">Orçamento {o.numero}</h1>
             <BadgeStatus status={o.status} />
           </div>
           <p className="mt-1.5 text-sm text-muted-foreground">

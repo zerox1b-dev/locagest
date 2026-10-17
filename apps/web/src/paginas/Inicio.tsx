@@ -93,7 +93,7 @@ export function Inicio() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Olá, {primeiroNome}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold">Olá, {primeiroNome}</h1>
         {podePersonalizar && !emEdicao && (
           <Button variant="outline" size="sm" className="ml-auto" onClick={() => setEditando(true)}>
             <LayoutDashboard data-icon="inline-start" />

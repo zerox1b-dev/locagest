@@ -157,7 +157,7 @@ export function DetalheContrato() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight">Contrato {c.numero}</h1>
+            <h1 className="text-[1.75rem] leading-tight font-semibold">Contrato {c.numero}</h1>
             <BadgeStatusContrato status={c.status} />
             {prazo && (
               <span className={cn('text-sm font-medium', prazo.tom === 'perigo' ? 'text-danger' : prazo.tom === 'aviso' ? 'text-warning' : 'text-muted-foreground')}>{prazo.texto}</span>

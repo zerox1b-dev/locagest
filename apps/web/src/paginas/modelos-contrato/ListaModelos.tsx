@@ -76,7 +76,7 @@ export function ListaModelos() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Modelos de contrato</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold">Modelos de contrato</h1>
         </div>
         <Button render={<Link to="/modelos-contrato/novo" />} nativeButton={false}>
           <Plus />

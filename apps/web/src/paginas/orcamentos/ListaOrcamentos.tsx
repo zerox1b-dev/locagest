@@ -83,7 +83,7 @@ export function ListaOrcamentos() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Orçamentos</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold">Orçamentos</h1>
         </div>
         <Button render={<Link to="/orcamentos/novo" />} nativeButton={false}>
           <Plus />

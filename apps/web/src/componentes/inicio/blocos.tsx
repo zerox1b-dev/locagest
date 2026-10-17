@@ -43,7 +43,7 @@ function ColunaDeContratos({ chave, titulo, consulta, vazio, verTodos }: { chave
   return (
     <div className="min-w-0 py-1 @3xl:px-5 @3xl:first:pl-0 @3xl:last:pr-0">
       <h3 className="flex items-baseline gap-2 text-xs font-medium text-muted-foreground">
-        <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">{data?.total ?? '–'}</span>
+        <span className="text-[1.75rem] leading-tight font-semibold text-foreground tabular-nums">{data?.total ?? '–'}</span>
         {titulo}
       </h3>
       <div className="mt-2">

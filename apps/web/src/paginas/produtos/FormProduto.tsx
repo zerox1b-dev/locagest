@@ -192,7 +192,7 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
         <ArrowLeft className="size-4" aria-hidden />
         {editando ? produto.nome : 'Produtos'}
       </Link>
-      <h1 className="mb-6 text-2xl font-semibold tracking-tight">{editando ? 'Editar produto' : 'Novo produto'}</h1>
+      <h1 className="mb-6 text-[1.75rem] leading-tight font-semibold">{editando ? 'Editar produto' : 'Novo produto'}</h1>
 
       <form onSubmit={enviar} onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending)} noValidate className="space-y-5">
         <div className="grid items-start gap-5 xl:grid-cols-2">
