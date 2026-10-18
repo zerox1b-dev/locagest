@@ -2,7 +2,7 @@ import { Keyboard } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 function Tecla({ children }: { children: string }) {
-  return <kbd className="inline-flex min-w-7 items-center justify-center rounded-md border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium">{children}</kbd>;
+  return <kbd className="inline-flex min-w-7 items-center whitespace-nowrap justify-center rounded-md border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium">{children}</kbd>;
 }
 
 export interface AtalhoDaLista {

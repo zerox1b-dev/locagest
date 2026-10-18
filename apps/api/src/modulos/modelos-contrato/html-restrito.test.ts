@@ -173,3 +173,33 @@ describe('modelo padrão convertido para o editor Normal', () => {
     }
   });
 });
+
+describe('modelo padrão no formato do editor Normal', () => {
+  it('vem instalado como HTML, sem problemas, e a instalação antiga em Markdown é convertida uma vez', async () => {
+    const { CORPO_MODELO_PADRAO, CORPO_MODELO_PADRAO_NORMAL, NOME_MODELO_PADRAO } = await import('./modelo-padrao');
+    const { analisarModelo, ehCorpoHtml } = await import('@locagest/shared');
+    const amb = await criarAmbiente();
+    await prepararBaseDeContratos(amb);
+    const lista = () => amb.get('/api/modelos-contrato').then((r) => r.corpo.itens[0]);
+    const padrao = await amb.get(`/api/modelos-contrato/${(await lista()).id}`);
+    expect(padrao.corpo.nome).toBe(NOME_MODELO_PADRAO);
+    expect(ehCorpoHtml(padrao.corpo.corpo)).toBe(true);
+    expect(padrao.corpo.corpo).toBe(CORPO_MODELO_PADRAO_NORMAL);
+    expect(analisarModelo(padrao.corpo.corpo).problemas).toEqual([]);
+
+    // Instalação antiga: texto original em Markdown vira o novo; a versão não muda.
+    const { modelosContrato } = await import('../../db/schema');
+    const { eq } = await import('drizzle-orm');
+    const { garantirModeloPadrao } = await import('./modelo-padrao');
+    amb.app.db.update(modelosContrato).set({ corpo: CORPO_MODELO_PADRAO }).where(eq(modelosContrato.padrao, true)).run();
+    expect(garantirModeloPadrao(amb.app.db)).toBe(false);
+    const depois = await amb.get(`/api/modelos-contrato/${padrao.corpo.id}`);
+    expect(depois.corpo.corpo).toBe(CORPO_MODELO_PADRAO_NORMAL);
+    expect(depois.corpo.versao).toBe(padrao.corpo.versao);
+
+    // Padrão que o cliente editou não é tocado.
+    amb.app.db.update(modelosContrato).set({ corpo: `${CORPO_MODELO_PADRAO}\n\nEditado.` }).where(eq(modelosContrato.padrao, true)).run();
+    garantirModeloPadrao(amb.app.db);
+    expect((await amb.get(`/api/modelos-contrato/${padrao.corpo.id}`)).corpo.corpo).toBe(`${CORPO_MODELO_PADRAO}\n\nEditado.`);
+  });
+});

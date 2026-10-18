@@ -44,6 +44,18 @@ export class ModelosContratoRepositorio {
     return this.db.select({ id: modelosContrato.id }).from(modelosContrato).where(eq(modelosContrato.padrao, true)).get() !== undefined;
   }
 
+  /** Troca o texto do modelo padrão só se ele ainda for exatamente o original (quem editou o padrão não é tocado). */
+  converterCorpoDoPadrao(antigo: string, novo: string): boolean {
+    return (
+      this.db
+        .update(modelosContrato)
+        .set({ corpo: novo })
+        .where(and(eq(modelosContrato.padrao, true), eq(modelosContrato.corpo, antigo)))
+        .returning({ id: modelosContrato.id })
+        .all().length > 0
+    );
+  }
+
   inserir(valores: NovoModeloRow): ModeloContratoRow {
     return this.db.insert(modelosContrato).values(valores).returning().get();
   }

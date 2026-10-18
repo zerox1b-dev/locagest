@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState, type KeyboardEvent as TeclaReact, type PointerEvent as PonteiroReact } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
 import { AvisoAtualizacao } from '@/componentes/AvisoAtualizacao';
@@ -90,7 +90,16 @@ export function Layout() {
   useEffect(() => {
     void ponteDesktop()?.janela?.material().then((tem) => document.documentElement.classList.toggle('mica', tem));
   }, []);
-  const [recolhido, setRecolhido] = useState(lerMenuRecolhido);
+  // A preferência da pessoa (guardada no navegador) vale nas telas normais. Em Configurações o menu abre recolhido, para dar espaço
+  // às duas colunas; dá para expandir ali, e isso vale só enquanto estiver em Configurações (ao sair, volta a preferência).
+  const { pathname } = useLocation();
+  const emConfiguracoes = pathname.startsWith('/configuracoes');
+  const [preferenciaRecolhido, setPreferenciaRecolhido] = useState(lerMenuRecolhido);
+  const [recolhidoNaConfig, setRecolhidoNaConfig] = useState(true);
+  useEffect(() => {
+    if (!emConfiguracoes) setRecolhidoNaConfig(true);
+  }, [emConfiguracoes]);
+  const recolhido = emConfiguracoes ? recolhidoNaConfig : preferenciaRecolhido;
   const [largura, setLargura] = useState(lerLargura);
   const [redimensionando, setRedimensionando] = useState(false);
   const [ajuda, setAjuda] = useState(false);
@@ -135,7 +144,11 @@ export function Layout() {
 
   function alternarMenu() {
     const novo = !recolhido;
-    setRecolhido(novo);
+    if (emConfiguracoes) {
+      setRecolhidoNaConfig(novo);
+      return;
+    }
+    setPreferenciaRecolhido(novo);
     try {
       localStorage.setItem(CHAVE_MENU, novo ? '1' : '0');
     } catch {
@@ -143,14 +156,22 @@ export function Layout() {
     }
   }
 
-  // Atalhos: F1 ou ? (ajuda), B (menu) e Alt+número (ir para a página do menu). As teclas soltas ficam quietas
-  // dentro de campos e com janela aberta; F1 e Alt+número valem sempre.
+  // Atalhos: F1 ou ? (ajuda), Ctrl+B (menu) e Alt+número (ir para a página do menu). O "?" fica quieto dentro de campos e com janela aberta;
+  // Ctrl+B também (no editor de texto do modelo ele é negrito); F1 e Alt+número valem sempre.
   useEffect(() => {
     function aoTeclar(e: KeyboardEvent) {
-      if (e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      if (e.defaultPrevented) return;
       const alvo = e.target as HTMLElement | null;
       const digitando = !!alvo && (alvo.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName));
       const janelaAberta = !!document.querySelector('[role="dialog"], [role="alertdialog"]');
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
+        if (!digitando && !janelaAberta) {
+          e.preventDefault();
+          alternarMenu();
+        }
+        return;
+      }
+      if (e.ctrlKey || e.metaKey) return;
       if (e.key === 'F1') {
         e.preventDefault();
         setAjuda((a) => !a);
@@ -167,7 +188,6 @@ export function Layout() {
       }
       if (e.altKey || digitando || janelaAberta) return;
       if (e.key === '?') setAjuda(true);
-      else if (e.key.toLowerCase() === 'b') alternarMenu();
     }
     window.addEventListener('keydown', aoTeclar);
     return () => window.removeEventListener('keydown', aoTeclar);
@@ -188,8 +208,8 @@ export function Layout() {
   }, []);
 
   const atalhos = [
-    { descricao: 'Recolher ou expandir o menu lateral', teclas: ['B'] },
-    { descricao: 'Ir para a página do menu (1 = Início, 2 = Orçamentos…)', teclas: ['Alt', '1 a ' + itens.length] },
+    { descricao: 'Recolher ou expandir o menu', teclas: ['Ctrl', 'B'] },
+    { descricao: 'Ir para uma página do menu', teclas: ['Alt', `1 a ${itens.length}`] },
     { descricao: 'Mostrar esta ajuda', teclas: ['F1'] },
   ];
 

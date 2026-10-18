@@ -1,4 +1,4 @@
-import { normalizarBusca } from '@locagest/shared';
+import { comMarcaHtml, markdownParaHtml, normalizarBusca } from '@locagest/shared';
 import type { Db } from '../../db/conexao';
 import { ModelosContratoRepositorio } from './repositorio';
 
@@ -127,14 +127,25 @@ E, por estarem de pleno acordo, as partes assinam este contrato em 2 (duas) vias
  * cliente já tenha editado: roda em toda inicialização e só cria quando falta.
  * Devolve true se criou.
  */
+/** O mesmo texto no formato do editor Normal (estilo Word): é o que o modelo padrão passa a ser. */
+export const CORPO_MODELO_PADRAO_NORMAL = comMarcaHtml(markdownParaHtml(CORPO_MODELO_PADRAO));
+
+/**
+ * Instala o modelo padrão (já no formato do editor Normal) e, em instalações antigas, converte o padrão que ainda estiver
+ * com o texto original em Markdown. A conversão gera o mesmo contrato; contratos já gerados guardam o próprio texto e não mudam.
+ * Devolve true só quando instalou o modelo.
+ */
 export function garantirModeloPadrao(db: Db): boolean {
   const repo = new ModelosContratoRepositorio(db);
-  if (repo.existePadrao()) return false;
+  if (repo.existePadrao()) {
+    repo.converterCorpoDoPadrao(CORPO_MODELO_PADRAO, CORPO_MODELO_PADRAO_NORMAL);
+    return false;
+  }
   const agora = new Date().toISOString();
   repo.inserir({
     nome: NOME_MODELO_PADRAO,
     nomeBusca: normalizarBusca(NOME_MODELO_PADRAO),
-    corpo: CORPO_MODELO_PADRAO,
+    corpo: CORPO_MODELO_PADRAO_NORMAL,
     ativo: true,
     padrao: true,
     versao: 1,

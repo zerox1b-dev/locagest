@@ -2,7 +2,7 @@ import { analisarModelo, CAMPOS_MODELO } from '@locagest/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { criarAmbiente, type Ambiente } from '../../testes/ajudas';
 import { contratoDeExemplo } from './exemplo';
-import { CORPO_MODELO_PADRAO, garantirModeloPadrao, NOME_MODELO_PADRAO } from './modelo-padrao';
+import { CORPO_MODELO_PADRAO, CORPO_MODELO_PADRAO_NORMAL, garantirModeloPadrao, NOME_MODELO_PADRAO } from './modelo-padrao';
 import { renderizarCorpo, valoresDoContrato } from './render';
 
 const valores = () => valoresDoContrato(contratoDeExemplo(null, '2026-10-06'));
@@ -214,7 +214,7 @@ describe('API de modelos de contrato', () => {
     const c1 = await amb.enviar('POST', `/api/modelos-contrato/${padrao.id}/duplicar`);
     const c2 = await amb.enviar('POST', `/api/modelos-contrato/${padrao.id}/duplicar`);
     expect(c1.status).toBe(201);
-    expect(c1.corpo).toMatchObject({ nome: `${NOME_MODELO_PADRAO} (cópia)`, padrao: false, ativo: true, versao: 1, corpo: CORPO_MODELO_PADRAO });
+    expect(c1.corpo).toMatchObject({ nome: `${NOME_MODELO_PADRAO} (cópia)`, padrao: false, ativo: true, versao: 1, corpo: CORPO_MODELO_PADRAO_NORMAL });
     expect(c2.corpo.nome).toBe(`${NOME_MODELO_PADRAO} (cópia) 2`);
   });
 
