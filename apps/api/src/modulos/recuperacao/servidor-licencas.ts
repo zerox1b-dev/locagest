@@ -5,9 +5,10 @@ import { ErroNegocio } from '../../erros';
 export interface ServidorLicencas {
   /** E-mail vinculado à licença (completo), ou null se ainda não há. */
   emailAtual(): Promise<string | null>;
-  solicitarRecuperacao(): Promise<{ email: string; validadeMinutos: number }>;
-  /** Lança ErroNegocio se o código estiver errado, expirado ou já usado. */
-  confirmarRecuperacao(codigo: string): Promise<void>;
+  /** Sem `destino`, o código vai para o e-mail da licença; com ele, para o e-mail do usuário que recupera a senha. */
+  solicitarRecuperacao(destino?: string): Promise<{ email: string; validadeMinutos: number }>;
+  /** Lança ErroNegocio se o código estiver errado, expirado ou já usado. Devolve o e-mail para onde o código foi (null em servidor antigo). */
+  confirmarRecuperacao(codigo: string): Promise<string | null>;
   solicitarTrocaEmail(email: string): Promise<{ email: string; validadeMinutos: number }>;
   /** Devolve o e-mail novo, já vinculado à licença. */
   confirmarTrocaEmail(codigo: string): Promise<string>;
@@ -58,12 +59,12 @@ export class ServidorLicencasHttp implements ServidorLicencas {
     return (await this.chamar<{ email: string | null }>('/email/atual', {})).email;
   }
 
-  solicitarRecuperacao() {
-    return this.chamar<{ email: string; validadeMinutos: number }>('/recuperar/solicitar', {});
+  solicitarRecuperacao(destino?: string) {
+    return this.chamar<{ email: string; validadeMinutos: number }>('/recuperar/solicitar', destino ? { email: destino } : {});
   }
 
   async confirmarRecuperacao(codigo: string) {
-    await this.chamar('/recuperar/confirmar', { codigo });
+    return (await this.chamar<{ email?: string }>('/recuperar/confirmar', { codigo })).email ?? null;
   }
 
   solicitarTrocaEmail(email: string) {

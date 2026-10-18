@@ -15,12 +15,15 @@ class ServidorFalso implements ServidorLicencas {
   async emailAtual() {
     return this.email;
   }
-  async solicitarRecuperacao() {
+  ultimoDestino: string | null = null;
+  async solicitarRecuperacao(destino?: string) {
     this.pedidos.push('recuperacao');
+    this.ultimoDestino = destino ?? this.email;
     return { email: 'do***@empresa.com.br', validadeMinutos: 15 };
   }
   async confirmarRecuperacao(codigo: string) {
     if (codigo !== '123456') throw new ErroNegocio('Código incorreto.', 403);
+    return this.ultimoDestino;
   }
   async solicitarTrocaEmail(email: string) {
     this.pedidos.push(`troca:${email}`);
@@ -40,7 +43,8 @@ async function montar(servidor?: ServidorLicencas) {
   const agora = new Date().toISOString();
   const base = { trocarSenha: false, criadoEm: agora, atualizadoEm: agora };
   app.usuariosRepo.criar({ ...base, nome: 'Dono', login: 'dono', perfil: 'admin', email: 'dono@empresa.com.br', senhaHash: await gerarHash('senha-antiga-1') });
-  app.usuariosRepo.criar({ ...base, nome: 'Atendente', login: 'atendente', perfil: 'usuario', senhaHash: await gerarHash('senha-atendente-1') });
+  app.usuariosRepo.criar({ ...base, nome: 'Atendente', login: 'atendente', perfil: 'usuario', email: 'atendente@empresa.com.br', senhaHash: await gerarHash('senha-atendente-1') });
+  app.usuariosRepo.criar({ ...base, nome: 'Sem Email', login: 'sememail', perfil: 'usuario', senhaHash: await gerarHash('senha-sememail-1') });
   const entrar = async (login: string, senha: string) => {
     const r = await app.fastify.inject({ method: 'POST', url: '/api/auth/login', payload: { login, senha } });
     const c = r.cookies.find((x) => x.name === 'locagest_sessao');
@@ -55,7 +59,7 @@ describe('esqueci a senha do administrador', () => {
     const { app } = await montar();
     const disp = await app.fastify.inject({ method: 'GET', url: '/api/auth/recuperacao' });
     expect(disp.json()).toEqual({ disponivel: false });
-    const pedido = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar' });
+    const pedido = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar', payload: { login: 'dono' } });
     expect(pedido.statusCode).toBe(404);
   });
 
@@ -65,11 +69,11 @@ describe('esqueci a senha do administrador', () => {
     const sessaoAntiga = await entrar('dono', 'senha-antiga-1');
 
     expect((await app.fastify.inject({ method: 'GET', url: '/api/auth/recuperacao' })).json()).toEqual({ disponivel: true });
-    const pedido = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar' });
+    const pedido = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar', payload: { login: 'dono' } });
     expect(pedido.statusCode).toBe(200);
     expect(pedido.json().email).toBe('do***@empresa.com.br');
 
-    const ok = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: '123456', novaSenha: 'senha-nova-123' } });
+    const ok = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { login: 'dono', codigo: '123456', novaSenha: 'senha-nova-123' } });
     expect(ok.statusCode).toBe(200);
     expect(ok.json().login).toBe('dono');
 
@@ -82,16 +86,16 @@ describe('esqueci a senha do administrador', () => {
 
   it('código errado não muda a senha', async () => {
     const { app, entrar } = await montar(new ServidorFalso());
-    const r = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: '000000', novaSenha: 'senha-nova-123' } });
+    const r = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { login: 'dono', codigo: '000000', novaSenha: 'senha-nova-123' } });
     expect(r.statusCode).toBe(403);
     expect((await entrar('dono', 'senha-antiga-1')).status).toBe(200);
   });
 
   it('valida o código e a senha nova no servidor', async () => {
     const { app } = await montar(new ServidorFalso());
-    const a = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: 'abc', novaSenha: 'senha-nova-123' } });
+    const a = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { login: 'dono', codigo: 'abc', novaSenha: 'senha-nova-123' } });
     expect(a.statusCode).toBe(400);
-    const b = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: '123456', novaSenha: 'curta' } });
+    const b = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { login: 'dono', codigo: '123456', novaSenha: 'curta' } });
     expect(b.statusCode).toBe(400);
   });
 
@@ -99,8 +103,40 @@ describe('esqueci a senha do administrador', () => {
     const { app, entrar } = await montar(new ServidorFalso());
     for (let i = 0; i < 5; i++) await entrar('dono', 'errada-errada');
     expect((await entrar('dono', 'senha-antiga-1')).status).toBe(429);
-    await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { codigo: '123456', novaSenha: 'senha-nova-123' } });
+    await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar', payload: { login: 'dono' } });
+    await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { login: 'dono', codigo: '123456', novaSenha: 'senha-nova-123' } });
     expect((await entrar('dono', 'senha-nova-123')).status).toBe(200);
+  });
+});
+
+describe('esqueci a senha de um usuário comum', () => {
+  it('o código vai para o e-mail dele e troca só a senha dele', async () => {
+    const servidor = new ServidorFalso();
+    const { app, entrar } = await montar(servidor);
+    const p = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar', payload: { login: 'atendente' } });
+    expect(p.statusCode).toBe(200);
+    expect(servidor.ultimoDestino).toBe('atendente@empresa.com.br');
+    const ok = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { login: 'atendente', codigo: '123456', novaSenha: 'senha-nova-123' } });
+    expect(ok.json().login).toBe('atendente');
+    expect((await entrar('atendente', 'senha-nova-123')).status).toBe(200);
+    expect((await entrar('dono', 'senha-antiga-1')).status).toBe(200);
+  });
+
+  it('código pedido para outro usuário não vale', async () => {
+    const servidor = new ServidorFalso();
+    const { app, entrar } = await montar(servidor);
+    await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar', payload: { login: 'dono' } });
+    const r = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/confirmar', payload: { login: 'atendente', codigo: '123456', novaSenha: 'senha-nova-123' } });
+    expect(r.statusCode).toBe(403);
+    expect((await entrar('atendente', 'senha-atendente-1')).status).toBe(200);
+  });
+
+  it('login inexistente, inativo ou sem e-mail recebe a mesma recusa', async () => {
+    const { app } = await montar(new ServidorFalso());
+    for (const login of ['nao-existe', 'sememail']) {
+      const r = await app.fastify.inject({ method: 'POST', url: '/api/auth/recuperar/solicitar', payload: { login } });
+      expect(r.statusCode).toBe(400);
+    }
   });
 });
 
@@ -150,10 +186,10 @@ describe('trocar o e-mail de recuperação', () => {
     // Ainda não confirmou: o e-mail continua o antigo.
     expect((await app.fastify.inject({ method: 'GET', url: '/api/configuracoes/email', cookies: admin })).json().email).toBe('dono@empresa.com.br');
 
-    const errado = await app.fastify.inject({ method: 'POST', url: '/api/configuracoes/email/confirmar', cookies: admin, payload: { codigo: '000000' } });
+    const errado = await app.fastify.inject({ method: 'POST', url: '/api/configuracoes/email/confirmar', cookies: admin, payload: { login: 'dono', codigo: '000000' } });
     expect(errado.statusCode).toBe(403);
 
-    const ok = await app.fastify.inject({ method: 'POST', url: '/api/configuracoes/email/confirmar', cookies: admin, payload: { codigo: '123456' } });
+    const ok = await app.fastify.inject({ method: 'POST', url: '/api/configuracoes/email/confirmar', cookies: admin, payload: { login: 'dono', codigo: '123456' } });
     expect(ok.json()).toEqual({ email: 'novo@empresa.com.br' });
     expect((await app.fastify.inject({ method: 'GET', url: '/api/configuracoes/email', cookies: admin })).json().email).toBe('novo@empresa.com.br');
   });

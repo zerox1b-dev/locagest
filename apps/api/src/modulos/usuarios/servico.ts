@@ -45,6 +45,7 @@ export class UsuariosServico {
       nome: entrada.nome,
       login: entrada.login,
       perfil: entrada.perfil,
+      email: entrada.email,
       senhaHash: await gerarHash(entrada.senhaProvisoria),
       trocarSenha: true,
       criadoEm: agora,
@@ -69,6 +70,7 @@ export class UsuariosServico {
     const atualizado = this.repo.atualizar(id, {
       nome: entrada.nome,
       perfil: entrada.perfil,
+      email: entrada.email,
       ativo: entrada.ativo,
     });
     if (!atualizado) throw naoEncontrado('Usuário');

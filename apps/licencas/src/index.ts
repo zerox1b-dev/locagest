@@ -239,15 +239,19 @@ async function recuperarSolicitar(corpo: Record<string, unknown>, env: Env): Pro
   const licenca = await autenticarInstalacao(env, corpo.token);
   if (licenca instanceof Response) return licenca;
   if (!licenca.email) return erro(409, 'SEM_EMAIL', 'Esta licença não tem e-mail vinculado. Fale com o suporte.');
-  const falha = await enviarCodigo(env, licenca, 'recuperacao', licenca.email);
-  return falha ?? json({ email: mascararEmail(licenca.email), validadeMinutos: VALIDADE_CODIGO_MINUTOS });
+  // O app pode pedir o código para o e-mail de um usuário (cadastrado no sistema); sem isso, vai para o e-mail da licença.
+  const pedido = typeof corpo.email === 'string' ? corpo.email.trim().toLowerCase() : '';
+  if (pedido && !emailValido(pedido)) return erro(400, 'REQUISICAO_INVALIDA', 'E-mail inválido.');
+  const destino = pedido || licenca.email;
+  const falha = await enviarCodigo(env, licenca, 'recuperacao', destino);
+  return falha ?? json({ email: mascararEmail(destino), validadeMinutos: VALIDADE_CODIGO_MINUTOS });
 }
 
 async function recuperarConfirmar(corpo: Record<string, unknown>, env: Env): Promise<Response> {
   const licenca = await autenticarInstalacao(env, corpo.token);
   if (licenca instanceof Response) return licenca;
   const r = await conferirCodigo(env, licenca.id, 'recuperacao', corpo.codigo);
-  return r instanceof Response ? r : json({ ok: true });
+  return r instanceof Response ? r : json({ ok: true, email: r });
 }
 
 /** E-mail vinculado à licença (a fonte da verdade); quem pede é uma instalação ativada, com o token. */

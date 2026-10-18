@@ -1,4 +1,4 @@
-import { confirmarCodigoSchema, recuperarSenhaSchema, trocarEmailSchema } from '@locagest/shared';
+import { confirmarCodigoSchema, recuperarSenhaSchema, solicitarRecuperacaoSchema, trocarEmailSchema } from '@locagest/shared';
 import type { FastifyInstance } from 'fastify';
 import { validar } from '../../validacao';
 import type { RecuperacaoServico } from './servico';
@@ -11,7 +11,7 @@ import type { RecuperacaoServico } from './servico';
 export function rotasRecuperacao(app: FastifyInstance, servico: RecuperacaoServico): void {
   app.get('/api/auth/recuperacao', async () => ({ disponivel: servico.disponivel }));
 
-  app.post('/api/auth/recuperar/solicitar', async () => servico.solicitar());
+  app.post('/api/auth/recuperar/solicitar', async (req) => servico.solicitar(validar(solicitarRecuperacaoSchema, req.body)));
 
   app.post('/api/auth/recuperar/confirmar', async (req) => {
     const entrada = validar(recuperarSenhaSchema, req.body);

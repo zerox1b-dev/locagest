@@ -180,6 +180,7 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
   const qc = useQueryClient();
   const [nome, setNome] = useState('');
   const [login, setLogin] = useState('');
+  const [email, setEmail] = useState('');
   const [perfil, setPerfil] = useState<Perfil>('usuario');
   const [senhaProvisoria, setSenhaProvisoria] = useState('');
   const envio = useEnvio(aoFechar);
@@ -198,6 +199,7 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
   function reiniciar() {
     setNome('');
     setLogin('');
+    setEmail('');
     setPerfil('usuario');
     setSenhaProvisoria('');
     envio.limpar();
@@ -205,7 +207,7 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    const r = criarUsuarioSchema.safeParse({ nome, login, perfil, senhaProvisoria });
+    const r = criarUsuarioSchema.safeParse({ nome, login, email, perfil, senhaProvisoria });
     if (!r.success) {
       envio.setCampos(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
       return;
@@ -235,6 +237,9 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
             </Campo>
             <Campo id="novo-login" rotulo="Login" erro={envio.campos.login}>
               <Input id="novo-login" autoCapitalize="none" value={login} onChange={(e) => setLogin(e.target.value)} aria-invalid={!!envio.campos.login} />
+            </Campo>
+            <Campo id="novo-email" rotulo="E-mail (opcional)" erro={envio.campos.email} dica="Recebe o código se a pessoa esquecer a senha.">
+              <Input id="novo-email" type="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!envio.campos.email} />
             </Campo>
             <Campo id="novo-perfil" rotulo="Perfil">
               <SeletorPerfil id="novo-perfil" valor={perfil} aoMudar={setPerfil} />
@@ -280,6 +285,7 @@ function ConteudoEditar({ usuario, aoFechar }: { usuario: UsuarioDto; aoFechar: 
   const qc = useQueryClient();
   const { usuario: eu } = useSessao();
   const [nome, setNome] = useState(usuario.nome);
+  const [email, setEmail] = useState(usuario.email ?? '');
   const [perfil, setPerfil] = useState<Perfil>(usuario.perfil);
   const [ativo, setAtivo] = useState(usuario.ativo);
   const envio = useEnvio(aoFechar);
@@ -297,7 +303,7 @@ function ConteudoEditar({ usuario, aoFechar }: { usuario: UsuarioDto; aoFechar: 
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    const r = editarUsuarioSchema.safeParse({ nome, perfil, ativo });
+    const r = editarUsuarioSchema.safeParse({ nome, email, perfil, ativo });
     if (!r.success) {
       envio.setCampos(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
       return;
@@ -316,6 +322,9 @@ function ConteudoEditar({ usuario, aoFechar }: { usuario: UsuarioDto; aoFechar: 
         <FieldGroup>
           <Campo id="ed-nome" rotulo="Nome" erro={envio.campos.nome}>
             <Input id="ed-nome" autoFocus value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={!!envio.campos.nome} />
+          </Campo>
+          <Campo id="ed-email" rotulo="E-mail (opcional)" erro={envio.campos.email} dica="Recebe o código se a pessoa esquecer a senha.">
+            <Input id="ed-email" type="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!envio.campos.email} />
           </Campo>
           <Campo id="ed-perfil" rotulo="Perfil">
             <SeletorPerfil id="ed-perfil" valor={perfil} aoMudar={setPerfil} />

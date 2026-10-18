@@ -1,4 +1,4 @@
-import type { CodigoEnviadoDto, ConfirmarCodigoInput, EmailRecuperacaoDto, RecuperarSenhaInput, TrocarEmailInput } from '@locagest/shared';
+import type { CodigoEnviadoDto, ConfirmarCodigoInput, EmailRecuperacaoDto, RecuperarSenhaInput, SolicitarRecuperacaoInput, TrocarEmailInput } from '@locagest/shared';
 import { ErroNegocio } from '../../erros';
 import { gerarHash } from '../auth/senha';
 import type { SessoesRepositorio } from '../auth/sessoes';
@@ -27,25 +27,40 @@ export class RecuperacaoServico {
     return this.servidor;
   }
 
-  /** Pede o código de recuperação; ele vai para o e-mail vinculado à licença. */
-  solicitar(): Promise<CodigoEnviadoDto> {
-    return this.exigirServidor().solicitarRecuperacao();
+  /**
+   * Usuário ativo e e-mail para onde vai o código. O e-mail é o cadastrado no usuário; o administrador principal sem
+   * e-mail próprio usa o da licença (destino indefinido). Mensagem igual para login inexistente e usuário sem e-mail.
+   */
+  private alvo(login: string) {
+    const usuario = this.usuarios.porLogin(login);
+    const ehAdminPrincipal = usuario !== undefined && usuario.id === this.usuarios.primeiroAdminAtivo()?.id;
+    if (!usuario || !usuario.ativo || (!usuario.email && !ehAdminPrincipal)) {
+      throw new ErroNegocio('Não foi possível enviar o código para este login. Confira o login ou peça a um administrador que cadastre o seu e-mail.', 400);
+    }
+    return { usuario, destino: usuario.email ?? undefined };
   }
 
-  /** Com o código certo, define a senha nova do administrador principal e encerra as sessões dele. */
+  /** Pede o código de recuperação; ele vai para o e-mail cadastrado do usuário. */
+  solicitar(entrada: SolicitarRecuperacaoInput): Promise<CodigoEnviadoDto> {
+    const servidor = this.exigirServidor();
+    return servidor.solicitarRecuperacao(this.alvo(entrada.login).destino);
+  }
+
+  /** Com o código certo (enviado ao e-mail do usuário), define a senha nova dele e encerra as sessões dele. */
   async recuperar(entrada: RecuperarSenhaInput): Promise<{ login: string }> {
     const servidor = this.exigirServidor();
-    const admin = this.usuarios.primeiroAdminAtivo();
-    if (!admin) throw new ErroNegocio('Não há administrador ativo para recuperar.', 409);
-    await servidor.confirmarRecuperacao(entrada.codigo);
-    this.usuarios.atualizar(admin.id, {
+    const { usuario, destino } = this.alvo(entrada.login);
+    const enviadoPara = await servidor.confirmarRecuperacao(entrada.codigo);
+    // O código tem de ter ido para o e-mail deste usuário (a licença é uma só, e vários usuários pedem códigos).
+    if (destino && enviadoPara !== destino) throw new ErroNegocio('Este código foi enviado para outro e-mail. Peça um novo código para este login.', 403);
+    this.usuarios.atualizar(usuario.id, {
       senhaHash: await gerarHash(entrada.novaSenha),
       trocarSenha: false,
       tentativasFalhas: 0,
       bloqueadoAte: null,
     });
-    this.sessoes.encerrarTodasDoUsuario(admin.id);
-    return { login: admin.login };
+    this.sessoes.encerrarTodasDoUsuario(usuario.id);
+    return { login: usuario.login };
   }
 
   /**

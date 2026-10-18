@@ -32,6 +32,9 @@ export const emailSchema = z
   .max(254, 'O e-mail é longo demais.')
   .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Informe um e-mail válido.');
 
+/** E-mail opcional do usuário (formulário): vazio vira nulo. */
+const emailOpcional = z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? null : v), emailSchema.nullable()).default(null);
+
 export const loginSchema = z.object({
   login: z.string().trim().toLowerCase().min(1, 'Informe o login.'),
   senha: z.string().min(1, 'Informe a senha.'),
@@ -48,6 +51,7 @@ export const criarUsuarioSchema = z.object({
   nome,
   login,
   perfil: z.enum(PERFIS),
+  email: emailOpcional,
   senhaProvisoria: senha,
 });
 export type CriarUsuarioInput = z.infer<typeof criarUsuarioSchema>;
@@ -55,6 +59,7 @@ export type CriarUsuarioInput = z.infer<typeof criarUsuarioSchema>;
 export const editarUsuarioSchema = z.object({
   nome,
   perfil: z.enum(PERFIS),
+  email: emailOpcional,
   ativo: z.boolean(),
 });
 export type EditarUsuarioInput = z.infer<typeof editarUsuarioSchema>;
@@ -91,8 +96,16 @@ const codigoDeConfirmacao = z
   .trim()
   .regex(/^\d{6}$/, 'Informe o código de 6 dígitos enviado por e-mail.');
 
-/** Recuperar a senha do administrador com o código recebido no e-mail vinculado à licença. */
-export const recuperarSenhaSchema = z.object({ codigo: codigoDeConfirmacao, novaSenha: senha });
+/** Pedir o código de recuperação: vai para o e-mail cadastrado do usuário. */
+export const solicitarRecuperacaoSchema = z.object({ login: z.string().trim().toLowerCase().min(1, 'Informe o login.') });
+export type SolicitarRecuperacaoInput = z.infer<typeof solicitarRecuperacaoSchema>;
+
+/** Recuperar a senha de um usuário com o código recebido no e-mail dele. */
+export const recuperarSenhaSchema = z.object({
+  login: z.string().trim().toLowerCase().min(1, 'Informe o login.'),
+  codigo: codigoDeConfirmacao,
+  novaSenha: senha,
+});
 export type RecuperarSenhaInput = z.infer<typeof recuperarSenhaSchema>;
 
 export const trocarEmailSchema = z.object({ email: emailSchema });

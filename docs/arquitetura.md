@@ -491,6 +491,10 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   Na primeira ativação da chave, o e-mail é enviado ao servidor e **vincula-se à chave** (as ativações seguintes não o alteram; `licencas.email`).
   "Esqueci a senha" (tela de login, só no desktop ativado): o app usa o token da licença para pedir um código de 6 dígitos ao Worker, que o envia por e-mail
   (Resend) ao e-mail vinculado; com o código certo, a API redefine a senha do administrador principal e encerra as sessões dele.
+  **Qualquer usuário** recupera a própria senha: a tela pede o login e o código vai para o `usuarios.email` dele (cadastrado pelo administrador em Usuários);
+  o Worker aceita um `email` de destino no `/recuperar/solicitar` e devolve o destino no `/recuperar/confirmar`, e a API só troca a senha se o código foi para o e-mail
+  daquele usuário. O administrador principal sem e-mail próprio usa o da licença. Login inexistente, inativo ou sem e-mail recebe a mesma recusa.
+  **O Worker precisa de novo deploy** (`apps/licencas`) para valer; sem ele, só o administrador sem e-mail próprio continua recuperando.
   Códigos valem 15 minutos, uso único, 5 tentativas cada e no máximo 5 pedidos por hora por licença; só o hash do código fica no banco (`codigos`).
 - **Trocar o e-mail** (Configurações > E-mail de recuperação): o código de confirmação vai para o endereço **novo**, a troca só vale depois de digitá-lo,
   e o e-mail atual recebe um aviso. A cópia local fica em `usuarios.email` (administrador principal); a fonte da verdade é o servidor.
