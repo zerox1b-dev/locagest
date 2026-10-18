@@ -141,3 +141,16 @@ html.mica body {
   background: color-mix(in oklab, var(--destructive) 16%, transparent);
   text-decoration: underline wavy var(--destructive);
 }
+
+/* Listas de seleção nativas (<select>): a lista que se abre usa as cores do tema, senão no modo escuro fica branca com letra clara. */
+select {
+  color-scheme: light dark;
+}
+.dark select {
+  color-scheme: dark;
+}
+select option,
+select optgroup {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+}
