@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ehCorpoHtml, semMarcaHtml, textoPlanoDoHtml } from './formato-corpo';
 import { paginacaoSchema } from './paginacao';
 
 /**
@@ -94,7 +95,8 @@ const PADRAO_CAMPO = /\{\{([^{}]*)\}\}/g;
 
 /** Confere campos desconhecidos, chaves mal fechadas e blocos `{{#se}}` sem fechar. */
 export function analisarModelo(corpo: string): AnaliseModelo {
-  const texto = corpo.replace(/\r\n?/g, '\n');
+  // No formato HTML do editor Normal, a análise vê o texto puro (uma linha por parágrafo).
+  const texto = (ehCorpoHtml(corpo) ? textoPlanoDoHtml(semMarcaHtml(corpo)) : corpo).replace(/\r\n?/g, '\n');
   const problemas: ProblemaModelo[] = [];
   const usados = new Set<string>();
   let seAberto: { linha: number; campo: string } | null = null;

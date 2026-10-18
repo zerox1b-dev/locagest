@@ -18,3 +18,4 @@ export * from './configuracoes';
 export * from './empresa';
 export * from './auditoria';
 export * from './inicio';
+export * from './formato-corpo';
