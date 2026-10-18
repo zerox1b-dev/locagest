@@ -5,4 +5,4 @@
 - Configurações > Atualização: "Participar do beta" para receber versões de teste; ao sair, o sistema oferece a última versão final.
 - Tela inicial nova: blocos que você arrasta, redimensiona e oculta (Personalizar).
 - Ativação por chave de licença, com limite de computadores.
-- "Esqueci a senha" envia o código por e-mail, para qualquer usuário (e-mail cadastrado em Usuários).
+- "Esqueci a senha" envia o código por e-mail a qualquer usuário.
