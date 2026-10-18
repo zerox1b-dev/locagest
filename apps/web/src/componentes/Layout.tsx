@@ -19,6 +19,7 @@ import {
 import { useEffect, useState, type KeyboardEvent as TeclaReact, type PointerEvent as PonteiroReact } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Confirmar } from '@/componentes/Confirmar';
 import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
 import { AvisoAtualizacao } from '@/componentes/AvisoAtualizacao';
 import { RodapeVersao, SeloBeta } from '@/componentes/RodapeVersao';
@@ -103,6 +104,7 @@ export function Layout() {
   const [largura, setLargura] = useState(lerLargura);
   const [redimensionando, setRedimensionando] = useState(false);
   const [ajuda, setAjuda] = useState(false);
+  const [confirmandoSaida, setConfirmandoSaida] = useState(false);
   // Enquanto o Alt está apertado, o menu mostra o número do atalho (Alt + número) de cada item.
   const [altApertado, setAltApertado] = useState(false);
   const navegar = useNavigate();
@@ -325,7 +327,7 @@ export function Layout() {
               <p className="truncate text-sm">{usuario?.nome}</p>
               <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário'}</p>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => void sair()} aria-label="Sair" title="Sair">
+            <Button variant="ghost" size="icon" onClick={() => setConfirmandoSaida(true)} aria-label="Sair" title="Sair">
               <LogOut />
             </Button>
           </div>
@@ -368,6 +370,18 @@ export function Layout() {
           </footer>
         </div>
       </div>
+      <Confirmar
+        aberto={confirmandoSaida}
+        titulo="Sair do LocaGest?"
+        descricao="Você vai precisar entrar de novo com o seu login e a senha. O que estiver sem salvar nesta tela será perdido."
+        rotuloConfirmar="Sair"
+        tom="normal"
+        aoConfirmar={() => {
+          setConfirmandoSaida(false);
+          void sair();
+        }}
+        aoFechar={() => setConfirmandoSaida(false)}
+      />
       <AjudaDeAtalhos aberta={ajuda} aoMudar={setAjuda} atalhos={atalhos} />
     </div>
   );
