@@ -508,10 +508,11 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 - A versão aparece na tela de login e no rodapé de todas as telas ("LocaGest versão X", "Desenvolvido por
   zerox1b"), vinda de `GET /api/versao` (pública).
-- No instalador desktop a versão é `maior.menor.compilação`: `maior.menor` vem de
-  `apps/desktop/package.json` (hoje 0.1) e `compilação` é a quantidade de commits (`git rev-list --count HEAD`).
-  Cada alteração commitada gera, portanto, uma versão nova, e o Windows trata o instalador como atualização.
-  Para mudar o `maior.menor`, edite a versão do `apps/desktop/package.json`.
+- No instalador desktop a versão segue o padrão semântico (`scripts/versao.mjs`): a base `M.m.p` é a `version` do `apps/desktop/package.json` (hoje 1.0.0).
+  A **beta** é `M.m.p-beta.N` (1.0.0-beta.1, 1.0.0-beta.2, ...), com N = a próxima depois das betas dessa base já publicadas (conta as tags `v<base>-beta.N` do repositório de downloads);
+  a **final** é a própria base (1.0.0). Correções depois do lançamento: edite o `package.json` para 1.0.1, 1.0.2... A numeração antiga (`0.1.N`) é anterior a qualquer 1.x.
+- **Mudança de banco muda a linha de versão.** Quando uma versão precisar de migration nova, ela sobe a base (por exemplo 1.1.0) e as betas dela são `1.1.0-beta.N`; essa linha não oferece
+  retorno automático para a anterior depois que o banco mudou. Enquanto não houver migration nova, betas e finais da mesma linha são intercambiáveis.
 - Fora do desktop (`pnpm dev`) a versão mostrada é a do `package.json` da raiz com o sufixo `-dev`;
   a variável `APP_VERSION` sobrescreve.
 
@@ -529,8 +530,8 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   o arquivo e não instala. Assim, quem só tem acesso ao repositório de downloads não consegue entregar um programa adulterado.
   A chave privada (`apps/desktop/.chave-privada-atualizacao.txt`, fora do git) é gerada por `scripts/gerar-chave-atualizacao.mjs`.
   **Se for perdida**, é preciso gerar outra e entregar um instalador novo manualmente (os apps só aceitam a chave embutida neles).
-- **Canais (estável e beta):** a branch define o canal. `master` publica a versão **estável** (tag `v0.1.N`, Release "mais recente", assinada com `.chave-privada-atualizacao.txt`).
-  `desenvolvimento` publica a versão **beta** (versão `0.1.N-beta`, tag `v0.1.N-beta`, título "Beta 0.1.N-beta", Release marcada como pré-lançamento, `beta.yml` no lugar de
+- **Canais (estável e beta):** a branch define o canal. `master` publica a versão **estável** (versão `1.0.0`, tag `v1.0.0`, Release "mais recente", assinada com `.chave-privada-atualizacao.txt`).
+  `desenvolvimento` publica a versão **beta** (versão `1.0.0-beta.N`, tag `v1.0.0-beta.N`, título "Beta 1.0.0-beta.N", Release marcada como pré-lançamento, `beta.yml` no lugar de
   `latest.yml`, assinada com `.chave-privada-atualizacao-beta.txt`). Cada canal tem o seu par de chaves (`gerar-chave-atualizacao.mjs [--beta]`): o app beta embute a chave
   pública beta e só aceita atualizações beta; o app estável ignora pré-lançamentos (GitHub `releases/latest`) e só aceita a chave estável. O canal do app vem do sufixo da
   versão. Fluxo: publicar primeiro o beta a partir de `desenvolvimento`, testar e só então levar para `master` (merge) e publicar a estável.

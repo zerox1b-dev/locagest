@@ -8,19 +8,19 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPOSITORIO_ATUALIZACOES } from '../src/atualizacao/atualizador.mjs';
 import { canalDoBuild } from './canal.mjs';
+import { resolverVersao } from './versao.mjs';
 
 const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const preparo = resolve(aqui, 'preparo');
 const release = resolve(aqui, 'release');
 const pkg = JSON.parse(readFileSync(resolve(aqui, 'package.json'), 'utf8'));
 
-// Cada alteração commitada é uma nova versão: maior.menor vêm do package.json (0.1) e o último número é a
-// quantidade de commits. Assim o instalador sempre sobe de número e o Windows trata como atualização.
-const compilacao = execSync('git rev-list --count HEAD', { cwd: aqui, encoding: 'utf8' }).trim();
-// No canal beta (branch desenvolvimento) a versão leva o sufixo -beta (0.1.140-beta): é pré-lançamento e nunca vira "mais recente" para quem usa a versão estável.
+// Versão no padrão semântico: a base (1.0.0) vem do package.json; na branch desenvolvimento sai como beta (1.0.0-beta.N, com N
+// contado pelas betas já publicadas) e na master como a versão final (1.0.0). Ver scripts/versao.mjs.
 const canal = canalDoBuild(aqui);
-const versao = `${pkg.version.split('.').slice(0, 2).join('.')}.${compilacao}${canal === 'beta' ? '-beta' : ''}`;
+const { versao, consultou } = resolverVersao({ pacote: pkg.version, canal, repo: `${REPOSITORIO_ATUALIZACOES.owner}/${REPOSITORIO_ATUALIZACOES.repo}` });
 console.log(`Versão do instalador: ${versao} (canal ${canal})`);
+if (process.env.LOCAGEST_EXIGE_CONSULTA === '1' && !consultou) throw new Error('Não foi possível consultar as releases para numerar a beta.');
 
 execSync('node scripts/build.mjs', { cwd: aqui, stdio: 'inherit' });
 

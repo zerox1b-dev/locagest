@@ -11,7 +11,7 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - **Nunca** adicionar `Co-Authored-By` nem qualquer atribuição ao Claude (vale também para PRs).
 - Branches: o trabalho e as versões em teste vão na branch `desenvolvimento`; a `master` recebe (merge)
   só o que já foi testado e é o que vira versão estável. O instalador sai sempre primeiro como **beta**
-  (publicar a partir de `desenvolvimento`; tag `v0.1.N-beta`, pré-lançamento, chave de assinatura própria);
+  (publicar a partir de `desenvolvimento`; versão `1.0.0-beta.N`, tag `v1.0.0-beta.N`, pré-lançamento, chave de assinatura própria);
   a versão estável é publicada a partir da `master`. Detalhes em `docs/arquitetura.md` §9.
 - Push: HTTPS com o `gh` como credential helper (SSH não funciona no shell do Claude), conta
   `jbug0x`:

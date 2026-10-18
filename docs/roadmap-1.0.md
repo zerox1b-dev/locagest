@@ -5,8 +5,8 @@ Anotações de 17/10/2026. Nada aqui foi implementado ainda; é o plano combinad
 ## Versionamento
 
 - As betas passam a ser `1.0.0-beta.1`, `1.0.0-beta.2`, ... até a estável `1.0.0`. Correções depois do lançamento: `1.0.1`, `1.0.2`.
-- Hoje o número vem da contagem de commits (`0.1.N`); o `empacotar.mjs` e o `publicar.mjs` precisam ser adaptados
-  (versão-base no `package.json`; `N` da beta = quantidade de betas já publicadas dessa base).
+- **Feito:** a base (`1.0.0`) fica no `apps/desktop/package.json` e o `N` da beta é o próximo depois das betas já publicadas (`scripts/versao.mjs`).
+- Mudança de banco (migration nova) só sai numa linha de versão nova (ex.: 1.1.0), fora da beta da linha anterior; ver `arquitetura.md` (Versão do sistema).
 - O selo BETA do menu lateral continua valendo enquanto a versão tiver `-beta`.
 
 ## Objetivo visual

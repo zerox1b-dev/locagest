@@ -1,7 +1,7 @@
 {
   "name": "@locagest/desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "LocaGest - aplicativo desktop (Electron)",
   "main": "dist/main.mjs",
   "type": "module",
@@ -10,7 +10,7 @@
     "dev": "node scripts/build.mjs && electron .",
     "empacotar": "node scripts/empacotar.mjs",
     "publicar": "node scripts/publicar.mjs",
-    "test": "node --test \"src/**/*.test.mjs\"",
+    "test": "node --test \"src/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
     "typecheck": "echo \"sem TypeScript no desktop ainda\""
   },
   "devDependencies": {

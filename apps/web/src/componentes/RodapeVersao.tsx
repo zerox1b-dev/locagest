@@ -16,7 +16,7 @@ function useVersao() {
   });
 }
 
-/** Versões de teste do desktop levam o sufixo -beta (ex.: 0.1.130-beta). */
+/** Versões de teste do desktop levam o sufixo -beta (ex.: 1.0.0-beta.3). */
 export function useEhBeta() {
   const { data } = useVersao();
   return Boolean(data && /-beta(.|$)/.test(data.versao));

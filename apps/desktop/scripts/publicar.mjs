@@ -2,7 +2,7 @@
 //   pnpm --filter @locagest/desktop publicar              ensaio: gera o instalador e a assinatura, sem enviar nada
 //   pnpm --filter @locagest/desktop publicar -- --enviar  também cria a Release no repositório público de downloads
 //
-// O canal vem da branch: `desenvolvimento` publica versão BETA (tag v0.1.N-beta, pré-lançamento, assinada com a chave beta);
+// O canal vem da branch: `desenvolvimento` publica versão BETA (tag v1.0.0-beta.N, pré-lançamento, assinada com a chave beta);
 // `master` publica a versão estável. Cada canal tem a sua chave de assinatura.
 // Precisa de: a chave privada do canal (apps/desktop/.chave-privada-atualizacao[-beta].txt, fora do git) e do `gh` logado numa conta com
 // acesso ao repositório de downloads. A versão é a do instalador (0.1.<nº de commits>): commite tudo antes.
@@ -27,10 +27,11 @@ if (!existsSync(arquivoChave)) {
   throw new Error(`Chave privada de assinatura do canal ${canal} não encontrada (${arquivoChave}). Sem ela não dá para publicar atualizações.`);
 }
 if (execSync('git status --porcelain', { cwd: aqui, encoding: 'utf8' }).trim() !== '') {
-  throw new Error('Há alterações não commitadas: a versão do instalador vem da contagem de commits. Commite e rode de novo.');
+  throw new Error('Há alterações não commitadas. Commite antes de publicar, para o instalador sair do que está no repositório.');
 }
 
-execSync('node scripts/empacotar.mjs', { cwd: aqui, stdio: 'inherit' });
+// Publicar de verdade exige consultar as releases para numerar a beta (sem isso o número poderia repetir).
+execSync('node scripts/empacotar.mjs', { cwd: aqui, stdio: 'inherit', env: { ...process.env, ...(enviar ? { LOCAGEST_EXIGE_CONSULTA: '1' } : {}) } });
 
 // O electron-builder nomeia o arquivo pelo canal da versão: latest.yml (estável) ou beta.yml.
 const arquivoCanal = beta ? 'beta.yml' : 'latest.yml';
