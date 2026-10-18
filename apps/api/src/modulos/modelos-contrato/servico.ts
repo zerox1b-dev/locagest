@@ -17,6 +17,7 @@ import { montarHtmlContrato } from '../../pdf/contrato-html';
 import type { GeradorPdf } from '../../pdf/gerador';
 import { hojeIso, relogioDoSistema, type Relogio } from '../sistema/relogio';
 import { contratoDeExemplo } from './exemplo';
+import { normalizarCorpoDoModelo } from './html-restrito';
 import { renderizarCorpo, valoresDoContrato } from './render';
 import { ModelosContratoRepositorio } from './repositorio';
 
@@ -69,7 +70,7 @@ export class ModelosContratoServico {
       return repo.inserir({
         nome: entrada.nome,
         nomeBusca: normalizarBusca(entrada.nome),
-        corpo: entrada.corpo,
+        corpo: normalizarCorpoDoModelo(entrada.corpo),
         ativo: entrada.ativo,
         padrao: false,
         versao: 1,
@@ -87,12 +88,14 @@ export class ModelosContratoServico {
       const atual = repo.porId(id);
       if (!atual) throw naoEncontrado('Modelo');
       this.garantirNomeLivre(repo, entrada.nome, id);
+      // HTML do editor Normal é limpo aqui (lista fechada de tags e estilos) antes de ser gravado.
+      const corpo = normalizarCorpoDoModelo(entrada.corpo);
       repo.atualizar(id, {
         nome: entrada.nome,
         nomeBusca: normalizarBusca(entrada.nome),
-        corpo: entrada.corpo,
+        corpo,
         ativo: entrada.ativo,
-        versao: entrada.corpo === atual.corpo ? atual.versao : atual.versao + 1,
+        versao: corpo === atual.corpo ? atual.versao : atual.versao + 1,
         atualizadoEm: new Date().toISOString(),
       });
     });

@@ -9,6 +9,26 @@
 
 export const MARCA_HTML = '<!--locagest:html-->';
 
+/** Famílias de fonte oferecidas no editor (nomes genéricos, para o PDF sair parecido em qualquer computador). */
+export const FAMILIAS_DE_FONTE = [
+  { chave: 'sem-serifa', rotulo: 'Sem serifa', css: 'Arial, Helvetica, sans-serif' },
+  { chave: 'serifada', rotulo: 'Serifada', css: 'Georgia, Times New Roman, serif' },
+  { chave: 'monoespacada', rotulo: 'Monoespaçada', css: 'Courier New, monospace' },
+] as const;
+
+/** Tamanhos de letra oferecidos (pt). O texto sem tamanho usa o do contrato (10 pt). */
+export const TAMANHOS_DE_FONTE_PT = [9, 10, 11, 12, 14, 16, 18, 20, 24] as const;
+
+/** Cores do texto oferecidas no editor (qualquer #rrggbb é aceito, estas são as sugeridas). */
+export const CORES_DO_TEXTO = [
+  { rotulo: 'Preto', hex: '#1f2937' },
+  { rotulo: 'Cinza', hex: '#6b7280' },
+  { rotulo: 'Azul', hex: '#1d4ed8' },
+  { rotulo: 'Verde', hex: '#15803d' },
+  { rotulo: 'Vermelho', hex: '#b91c1c' },
+  { rotulo: 'Laranja', hex: '#c2410c' },
+] as const;
+
 export const ehCorpoHtml = (corpo: string): boolean => corpo.trimStart().startsWith(MARCA_HTML);
 
 /** O HTML do corpo, sem a marca de formato (Markdown volta como está). */

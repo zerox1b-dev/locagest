@@ -2,15 +2,18 @@ import {
   campoDoModelo,
   dataPorExtenso,
   diferencaEmDias,
+  ehCorpoHtml,
   formatarCnpj,
   formatarCpf,
   formatarDataIso,
   formatarReais,
   formatarTelefone,
+  semMarcaHtml,
   valorPorExtenso,
   type TipoCliente,
 } from '@locagest/shared';
 import { escapar, type DadosEmpresaPdf } from '../../pdf/comum';
+import { sanitizarCorpoHtml } from './html-restrito';
 
 export interface ItemContrato {
   /** Nome do equipamento. */
@@ -197,7 +200,8 @@ const BLOCO = /^\s*\{\{\s*(tabela_itens|assinaturas)\s*\}\}\s*$/;
  * verdade confere `analisarModelo` antes.
  */
 export function renderizarCorpo(corpo: string, valores: ValoresRender): string {
-  let texto = corpo.replace(/\r\n?/g, '\n').replace(MARCA, '');
+  if (ehCorpoHtml(corpo)) return renderizarCorpoHtml(semMarcaHtml(corpo), valores);
+  let texto =corpo.replace(/\r\n?/g, '\n').replace(MARCA, '');
   const preenchido = (chave: string) => ou(valores.campos[chave]) !== '';
 
   // {{#se campo}} ... {{/se}}: some se o campo está vazio. As quebras de linha ao redor das marcas
@@ -269,4 +273,34 @@ export function renderizarCorpo(corpo: string, valores: ValoresRender): string {
   fecharParagrafo();
   fecharLista();
   return saida.join('\n');
+}
+
+/**
+ * Texto no formato HTML restrito (editor Normal): limpa de novo (nunca confia no que está gravado), resolve `{{#se campo}}` ... `{{/se}}`
+ * (marcas em parágrafo próprio ou no meio do texto), troca os blocos prontos e, por último, os campos. Os valores entram escapados
+ * e só no fim, então um nome de cliente com `<b>` ou `{{contrato.numero}}` aparece como texto e nunca vira marcação.
+ */
+export function renderizarCorpoHtml(htmlGravado: string, valores: ValoresRender): string {
+  let html = sanitizarCorpoHtml(htmlGravado);
+  const preenchido = (chave: string) => ou(valores.campos[chave]) !== '';
+
+  // Formatação no meio de um campo (negrito só em parte do nome) não pode partir o campo: tira as etiquetas de dentro das chaves.
+  html = html.replace(/\{\{[^{}]{0,200}\}\}/g, (m) => m.replace(/<[^>]*>/g, ''));
+
+  const parte = (chave: string, interior: string) => (preenchido(chave) ? interior : '');
+  // Marcas cada uma no seu parágrafo: some o trecho inteiro, com os parágrafos das marcas.
+  html = html.replace(
+    /<p[^>]*>\s*\{\{\s*#se\s+([\w.]+)\s*\}\}\s*<\/p>([\s\S]*?)<p[^>]*>\s*\{\{\s*\/se\s*\}\}\s*<\/p>/g,
+    (_m, chave: string, interior: string) => parte(chave, interior),
+  );
+  // Marcas no meio de um parágrafo.
+  html = html.replace(/\{\{\s*#se\s+([\w.]+)\s*\}\}([\s\S]*?)\{\{\s*\/se\s*\}\}/g, (_m, chave: string, interior: string) => parte(chave, interior));
+
+  html = html.replace(/<p[^>]*>\s*\{\{\s*(tabela_itens|assinaturas)\s*\}\}\s*<\/p>/g, (_m, bloco: string) => valores.blocos[bloco as keyof ValoresRender['blocos']]);
+
+  return html.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, chave: string) => {
+    const campo = campoDoModelo(chave);
+    if (!campo || campo.bloco) return m;
+    return escapar(valores.campos[chave] ?? '').replace(/\n/g, '<br>');
+  });
 }

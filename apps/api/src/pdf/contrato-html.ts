@@ -34,7 +34,7 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
     body { max-width: 794px; margin: 0 auto; padding: 48px 53px; background: #fff; }
     html { background: #e5e7eb; }
   }
-  p, h1, h2, ul { margin: 0; }
+  p, h1, h2, h3, ul, ol { margin: 0; }
   .empresa { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 2px solid var(--destaque); }
   .empresa img { max-height: 48px; max-width: 140px; object-fit: contain; }
   .empresa .nome { font-weight: 700; font-size: 11pt; }
@@ -42,8 +42,12 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
   h1 { font-size: 13pt; text-align: center; text-transform: uppercase; letter-spacing: 0.02em; margin: 6px 0 16px; }
   h2 { font-size: 10pt; text-transform: uppercase; margin: 16px 0 6px; break-after: avoid; color: var(--destaque); }
   p { text-align: justify; margin-bottom: 7px; hyphens: manual; }
-  ul { margin: 0 0 7px 18px; padding: 0; }
+  h3 { font-size: 10pt; margin: 12px 0 4px; break-after: avoid; }
+  ul, ol { margin: 0 0 7px 18px; padding: 0; }
   li { text-align: justify; margin-bottom: 2px; }
+  /* Texto escrito no editor Normal: cada item de lista traz um parágrafo, que não deve ganhar espaço extra. */
+  li > p { margin: 0; text-align: inherit; }
+  p:empty::after { content: '\\00a0'; }
   table.itens { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9pt; }
   table.itens th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.04em; color: var(--suave); border-bottom: 1px solid var(--texto); padding: 5px 6px; }
   table.itens td { padding: 5px 6px; border-bottom: 1px solid var(--linha); vertical-align: top; }
