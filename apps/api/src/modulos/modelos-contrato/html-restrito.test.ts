@@ -13,6 +13,15 @@ describe('limpeza do HTML restrito', () => {
     expect(sanitizarCorpoHtml(html)).toBe(html);
   });
 
+  it('aceita a família de fonte como o navegador escreve (com aspas) e grava sem aspas', () => {
+    const doNavegador = '<p style="text-align: center;"><span style="font-family: Georgia, &quot;Times New Roman&quot;, serif; font-size: 14pt;">x</span></p>';
+    const limpo = sanitizarCorpoHtml(doNavegador);
+    expect(limpo).toBe('<p style="text-align:center"><span style="font-family:Georgia, Times New Roman, serif; font-size:14pt">x</span></p>');
+    expect(sanitizarCorpoHtml(limpo)).toBe(limpo);
+    const mono = sanitizarCorpoHtml('<span style="font-family: &quot;Courier New&quot;, monospace">m</span>');
+    expect(mono).toBe('<span style="font-family:Courier New, monospace">m</span>');
+  });
+
   it('é idempotente', () => {
     const sujo = '<p onclick="x()" style="color: red; text-align: center">oi<script>alert(1)</script></p>';
     const uma = sanitizarCorpoHtml(sujo);
@@ -141,5 +150,26 @@ describe('API dos modelos com HTML restrito', () => {
     await amb.enviar('PUT', `/api/modelos-contrato/${modelo.corpo.id}`, { nome: 'Modelo HTML', corpo: comMarcaHtml('<p>outro texto</p>'), ativo: true });
     const de = await amb.get(`/api/contratos/${id}`);
     expect(de.status).toBe(200);
+  });
+});
+
+describe('modelo padrão convertido para o editor Normal', () => {
+  it('gera o mesmo texto do contrato que o Markdown original (com e sem caução, com e sem empresa)', async () => {
+    const { CORPO_MODELO_PADRAO } = await import('./modelo-padrao');
+    const texto = (html: string) =>
+      html
+        .replace(/<table class="itens">[\s\S]*?<\/table>/g, '[tabela]')
+        .replace(/<div class="assinaturas">[\s\S]*?<\/div>\s*<\/div>/g, '[assinaturas]')
+        .replace(/<br\s*\/?>/g, ' ')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const convertido = comMarcaHtml(markdownParaHtml(CORPO_MODELO_PADRAO));
+    for (const ajuste of [(_v: ReturnType<typeof valoresDoContrato>) => {}, (v: ReturnType<typeof valoresDoContrato>) => { v.campos['contrato.caucao'] = ''; v.campos['contrato.observacoes'] = ''; v.campos['contrato.condicoes_extras'] = ''; }]) {
+      const v = valoresDoContrato(contratoDeExemplo(null, '2026-10-06'));
+      ajuste(v);
+      expect(texto(renderizarCorpo(convertido, v))).toBe(texto(renderizarCorpo(CORPO_MODELO_PADRAO, v)));
+    }
   });
 });

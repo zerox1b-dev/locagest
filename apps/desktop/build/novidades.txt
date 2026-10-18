@@ -1,3 +1,4 @@
+- Editor de modelo de contrato novo: modo Normal (estilo Word, com fonte, tamanho, cor, alinhamento e listas) ou Markdown, e pré-visualização só quando você pedir.
 - Visual novo no estilo do Windows 11: menu lateral, botões, campos, tabelas e Configurações redesenhados, com o fundo translúcido (Mica) do Windows.
 - Configurações em duas colunas, com cada ajuste numa linha na largura toda.
 - Configurações > Dados e backup: baixe um backup completo, restaure depois e escolha a pasta do banco.

@@ -1,19 +1,24 @@
 import {
   analisarModelo,
   campoDoModelo,
+  comMarcaHtml,
+  ehCorpoHtml,
+  htmlParaMarkdown,
+  markdownParaHtml,
   salvarModeloSchema,
+  semMarcaHtml,
   type ModeloContratoDto,
   type PreviaModeloDto,
 } from '@locagest/shared';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bold, CircleCheck, Copy, Eye, EyeOff, FileDown, Heading1, Heading2, List, Loader2, Trash2, TriangleAlert } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Bold, CircleCheck, Copy, Eye, FileDown, Heading1, Heading2, List, Loader2, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FieldError, FieldGroup } from '@/components/ui/field';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -22,32 +27,29 @@ import { BarraSalvar } from '@/componentes/BarraSalvar';
 import { Campo } from '@/componentes/Campo';
 import { Carregando } from '@/componentes/Carregando';
 import { Confirmar } from '@/componentes/Confirmar';
+import { EditorDocumento, type ManipuladorDoEditor } from '@/componentes/modelos-contrato/EditorDocumento';
 import { MenuCampos, type ModoInsercao } from '@/componentes/modelos-contrato/MenuCampos';
 import { MenuContextoEditor } from '@/componentes/modelos-contrato/MenuContextoEditor';
 import { api, ApiError } from '@/lib/api';
-import {
-  alternarPrefixoDeLinha,
-  envolverSelecao,
-  inserirBloco,
-  inserirNoCursor,
-  limitesDaLinha,
-  type Edicao,
-} from '@/lib/editor-modelo';
+import { alternarPrefixoDeLinha, envolverSelecao, inserirBloco, inserirNoCursor, limitesDaLinha, type Edicao } from '@/lib/editor-modelo';
 import { teclasDoFormulario } from '@/lib/formulario';
 import { plural } from '@/lib/formatar';
-import { useAtraso } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 
-const CHAVE_PREVIA = 'locagest.modelo-previa-oculta';
+type Modo = 'normal' | 'markdown';
 
-/** A escolha (ocultar a pré-visualização) fica neste navegador; sem armazenamento, ela aparece. */
-function lerPreviaVisivel(): boolean {
+const CHAVE_MODO = 'locagest.modelo-modo';
+
+/** Modo em que um modelo novo abre: o último escolhido neste navegador (padrão: Normal). */
+function lerModoPreferido(): Modo {
   try {
-    return localStorage.getItem(CHAVE_PREVIA) !== '1';
+    return localStorage.getItem(CHAVE_MODO) === 'markdown' ? 'markdown' : 'normal';
   } catch {
-    return true;
+    return 'normal';
   }
 }
+
+const HTML_VAZIO = /^(<p><\/p>|<p>\s*<br\s*\/?>\s*<\/p>)?$/;
 
 export function EditorModelo() {
   const { id } = useParams();
@@ -72,24 +74,27 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
 
   const [nome, setNome] = useState(modelo?.nome ?? '');
   const [corpo, setCorpo] = useState(modelo?.corpo ?? '');
+  // Modelo já gravado abre no modo em que foi escrito; modelo novo, no modo preferido.
+  const [modo, setModo] = useState<Modo>(() => (modelo ? (ehCorpoHtml(modelo.corpo) ? 'normal' : 'markdown') : lerModoPreferido()));
   const [ativo, setAtivo] = useState(modelo?.ativo ?? true);
   const [campos, setCampos] = useState<Record<string, string>>({});
   const [erro, setErro] = useState('');
   const [confirmarExclusao, setConfirmarExclusao] = useState(false);
   const [gerandoPdf, setGerandoPdf] = useState(false);
-  const [mostrarPrevia, setMostrarPrevia] = useState(lerPreviaVisivel);
+  const [trocaComPerdas, setTrocaComPerdas] = useState<{ markdown: string; perdas: string[] } | null>(null);
 
-  function alternarPrevia() {
-    const novo = !mostrarPrevia;
-    setMostrarPrevia(novo);
-    try {
-      localStorage.setItem(CHAVE_PREVIA, novo ? '0' : '1');
-    } catch {
-      // Sem armazenamento: vale só até recarregar a página.
-    }
-  }
+  // Pré-visualização só quando pedida: guarda o texto do momento do clique e o servidor monta o documento (o mesmo que vira PDF).
+  const [previaAberta, setPreviaAberta] = useState(false);
+  const [corpoDaPrevia, setCorpoDaPrevia] = useState('');
+  const previa = useQuery({
+    queryKey: ['previa-modelo', corpoDaPrevia],
+    queryFn: () => api<PreviaModeloDto>('/modelos-contrato/previa', { corpo: { corpo: corpoDaPrevia } }),
+    enabled: previaAberta && corpoDaPrevia.trim() !== '',
+    staleTime: Infinity,
+  });
 
   const area = useRef<HTMLTextAreaElement>(null);
+  const editorDocumento = useRef<ManipuladorDoEditor>(null);
   const [menuContexto, setMenuContexto] = useState<{ x: number; y: number } | null>(null);
   const selecaoPendente = useRef<[number, number] | null>(null);
   // Posição de rolagem da caixa de texto e da página antes da edição, para a inserção não tirar o usuário do lugar.
@@ -126,16 +131,47 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
     return () => window.removeEventListener('beforeunload', aviso);
   }, [alterado]);
 
-  // A prévia é o documento completo que o servidor monta (o mesmo que vira PDF).
-  const corpoAtrasado = useAtraso(corpo, 600);
-  const previa = useQuery({
-    queryKey: ['previa-modelo', corpoAtrasado],
-    queryFn: () => api<PreviaModeloDto>('/modelos-contrato/previa', { corpo: { corpo: corpoAtrasado } }),
-    // Oculta, a prévia nem é pedida ao servidor.
-    enabled: mostrarPrevia && corpoAtrasado.trim() !== '',
-    placeholderData: keepPreviousData,
-    staleTime: Infinity,
-  });
+  function escolherModo(novo: Modo) {
+    if (novo === modo) return;
+    if (novo === 'normal') {
+      // Markdown -> Normal: o texto vira HTML do editor, sem perder nada.
+      setCorpo(corpo.trim() === '' ? '' : comMarcaHtml(ehCorpoHtml(corpo) ? semMarcaHtml(corpo) : markdownParaHtml(corpo)));
+    } else if (corpo.trim() !== '') {
+      const r = htmlParaMarkdown(semMarcaHtml(corpo));
+      if (r.perdas.length > 0) {
+        setTrocaComPerdas(r);
+        return;
+      }
+      setCorpo(r.markdown);
+    }
+    setModo(novo);
+    try {
+      localStorage.setItem(CHAVE_MODO, novo);
+    } catch {
+      // Sem armazenamento: vale só nesta tela.
+    }
+  }
+
+  function confirmarTrocaParaMarkdown() {
+    if (!trocaComPerdas) return;
+    setCorpo(trocaComPerdas.markdown);
+    setModo('markdown');
+    setTrocaComPerdas(null);
+    try {
+      localStorage.setItem(CHAVE_MODO, 'markdown');
+    } catch {
+      // Sem armazenamento: vale só nesta tela.
+    }
+  }
+
+  function aoMudarEditorNormal(html: string) {
+    setCorpo(HTML_VAZIO.test(html.trim()) ? '' : comMarcaHtml(html));
+  }
+
+  function abrirPrevia() {
+    setCorpoDaPrevia(corpo);
+    setPreviaAberta(true);
+  }
 
   function aplicar(e: Edicao) {
     selecaoPendente.current = [e.inicio, e.fim];
@@ -147,10 +183,10 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
     return el ? [el.selectionStart, el.selectionEnd] : [corpo.length, corpo.length];
   };
 
-  function inserirCampo(chave: string, modo: ModoInsercao) {
+  function inserirCampo(chave: string, modoInsercao: ModoInsercao) {
     const [ini, fim] = selecao();
     if (campoDoModelo(chave)?.bloco) return aplicar(inserirBloco(corpo, ini, fim, `{{${chave}}}`));
-    if (modo === 'condicional') {
+    if (modoInsercao === 'condicional') {
       return aplicar(inserirBloco(corpo, ini, fim, `{{#se ${chave}}}\nTexto que só aparece se houver valor: {{${chave}}}\n{{/se}}`));
     }
     aplicar(inserirNoCursor(corpo, ini, fim, `{{${chave}}}`));
@@ -173,6 +209,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
   }
 
   function irParaLinha(linha: number) {
+    if (modo === 'normal') return editorDocumento.current?.irParaLinha(linha);
     const [ini, fim] = limitesDaLinha(corpo, linha);
     const el = area.current;
     if (!el) return;
@@ -289,6 +326,10 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
           {base && <Badge variant="outline" className="tabular-nums">Versão {base.versao}</Badge>}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" disabled={corpo.trim() === ''} onClick={abrirPrevia}>
+            <Eye />
+            Pré-visualizar
+          </Button>
           <Button type="button" variant="outline" disabled={gerandoPdf || corpo.trim() === ''} onClick={() => void gerarPdfDeTeste()}>
             {gerandoPdf ? <Loader2 className="animate-spin" /> : <FileDown />}
             PDF de teste
@@ -308,166 +349,140 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
         </div>
       </div>
 
-      <form
-        onSubmit={enviar}
-        onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending && (!editando || alterado))}
-        noValidate
-        className="space-y-5"
-      >
-        <div className={cn('grid items-start gap-5', mostrarPrevia && 'xl:grid-cols-2')}>
-          <Card className="overflow-visible">
-            <CardHeader>
-              <CardTitle>Texto do modelo</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <FieldGroup>
-                <div className="grid items-end gap-4 sm:grid-cols-[1fr_auto]">
-                  <Campo id="nome" rotulo="Nome do modelo" erro={campos.nome}>
-                    <Input id="nome" autoFocus={!editando} value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={!!campos.nome} />
-                  </Campo>
-                  <div className="flex h-8 items-center gap-2">
-                    <Switch id="ativo" checked={ativo} onCheckedChange={setAtivo} />
-                    <Label htmlFor="ativo" className="text-sm font-medium">
-                      Ativo
-                    </Label>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-1.5 bg-card py-1.5" role="toolbar" aria-label="Formatação do texto">
-                    <MenuCampos aoEscolher={inserirCampo} />
-                    <span className="mx-1 h-5 w-px bg-border" aria-hidden />
-                    <Button type="button" variant="ghost" size="icon" aria-label="Título do documento" title="Título do documento" onClick={() => formatar(() => alternarPrefixoDeLinha(corpo, ...selecao(), '# '))}>
-                      <Heading1 />
-                    </Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label="Título de cláusula" title="Título de cláusula" onClick={() => formatar(() => alternarPrefixoDeLinha(corpo, ...selecao(), '## '))}>
-                      <Heading2 />
-                    </Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label="Lista" title="Lista" onClick={() => formatar(() => alternarPrefixoDeLinha(corpo, ...selecao(), '- '))}>
-                      <List />
-                    </Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label="Negrito" title="Negrito" onClick={() => formatar(() => envolverSelecao(corpo, ...selecao(), '**', 'texto'))}>
-                      <Bold />
-                    </Button>
-                    {!mostrarPrevia && (
-                      <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={alternarPrevia}>
-                        <Eye />
-                        Mostrar pré-visualização
-                      </Button>
-                    )}
-                  </div>
-                  <Textarea
-                    ref={area}
-                    id="corpo"
-                    aria-label="Texto do modelo"
-                    aria-invalid={!!campos.corpo}
-                    rows={26}
-                    spellCheck
-                    className="min-h-[28rem] resize-y font-mono text-[13px] leading-relaxed"
-                    value={corpo}
-                    onChange={(e) => setCorpo(e.target.value)}
-                    onContextMenu={(e) => {
-                      // Shift + botão direito mantém o menu normal do navegador.
-                      if (e.shiftKey) return;
-                      e.preventDefault();
-                      setMenuContexto({ x: e.clientX, y: e.clientY });
-                    }}
-                  />
-                  {menuContexto && (
-                    <MenuContextoEditor
-                      x={menuContexto.x}
-                      y={menuContexto.y}
-                      aoEscolherCampo={inserirCampo}
-                      aoEditar={(acao) => void editarTexto(acao)}
-                      aoFechar={() => setMenuContexto(null)}
-                    />
-                  )}
-                  {campos.corpo && <FieldError>{campos.corpo}</FieldError>}
-                </div>
-
-                <div aria-live="polite">
-                  {problemas.length === 0 ? (
-                    <p className="flex items-center gap-1.5 text-sm text-success">
-                      <CircleCheck className="size-4" aria-hidden />
-                      Nenhum problema encontrado no texto.
-                    </p>
-                  ) : (
-                    <div className="rounded-md border border-warning/40 bg-warning-soft p-3">
-                      <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-warning">
-                        <TriangleAlert className="size-4" aria-hidden />
-                        {plural(problemas.length, 'aviso', 'avisos')} no texto
-                      </p>
-                      <ul className="space-y-1 text-sm">
-                        {problemas.map((p, i) => (
-                          <li key={`${p.linha}-${i}`}>
-                            <button type="button" className="text-left hover:underline focus-visible:underline focus-visible:outline-none" onClick={() => irParaLinha(p.linha)}>
-                              <span className="font-medium tabular-nums">Linha {p.linha}:</span> {p.mensagem}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                <details className="rounded-md border px-3 py-2 text-sm">
-                  <summary className="cursor-pointer font-medium">Como escrever o modelo</summary>
-                  <ul className="mt-2 space-y-1 text-muted-foreground">
-                    <li>
-                      <code className="font-mono"># Título</code> no início de uma linha: título do documento, centralizado.
-                    </li>
-                    <li>
-                      <code className="font-mono">## Cláusula 1ª</code>: título de cláusula.
-                    </li>
-                    <li>
-                      <code className="font-mono">- item</code>: lista. <code className="font-mono">**texto**</code>: negrito.
-                    </li>
-                    <li>Uma linha em branco separa os parágrafos.</li>
-                    <li>
-                      Use o botão <strong>Inserir campo</strong> (ou clique com o botão direito no texto, perto de onde quer o campo) para colocar dados do cliente, da empresa e do contrato. Os blocos prontos (tabela de equipamentos e assinaturas) ficam sozinhos em uma linha.
-                    </li>
-                    <li>
-                      <code className="font-mono">{'{{#se contrato.caucao}}'} ... {'{{/se}}'}</code>: o trecho só aparece quando o campo tem valor.
-                    </li>
-                  </ul>
-                </details>
-              </FieldGroup>
-            </CardContent>
-          </Card>
-
-          {mostrarPrevia && (
-            <Card className="xl:sticky xl:top-4">
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between gap-2">
-                  <span className="flex items-baseline gap-2">
-                    Pré-visualização
-                    <span className="text-xs font-normal text-muted-foreground">Dados fictícios</span>
-                  </span>
-                  <Button type="button" variant="ghost" size="sm" onClick={alternarPrevia}>
-                    <EyeOff />
-                    Ocultar
-                  </Button>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {corpo.trim() === '' ? (
-                  <p className="py-16 text-center text-sm text-muted-foreground">Escreva o texto do modelo para ver como o contrato fica.</p>
-                ) : previa.isPending ? (
-                  <Carregando />
-                ) : previa.error ? (
-                  <p role="alert" className="text-sm text-destructive">{previa.error.message}</p>
-                ) : (
-                  <iframe
-                    title="Pré-visualização do contrato"
-                    sandbox=""
-                    srcDoc={previa.data.html}
-                    className="h-[70vh] w-full rounded-md border bg-muted"
-                  />
+      <form onSubmit={enviar} onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending && (!editando || alterado))} noValidate className="space-y-4">
+        <div className="grid items-end gap-4 sm:grid-cols-[1fr_auto_auto]">
+          <Campo id="nome" rotulo="Nome do modelo" erro={campos.nome}>
+            <Input id="nome" autoFocus={!editando} value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={!!campos.nome} />
+          </Campo>
+          <div className="flex h-8 items-center gap-2">
+            <Switch id="ativo" checked={ativo} onCheckedChange={setAtivo} />
+            <Label htmlFor="ativo" className="text-sm">
+              Ativo
+            </Label>
+          </div>
+          <div className="inline-flex h-8 rounded-lg border bg-accent p-0.5" role="group" aria-label="Modo de edição">
+            {(['normal', 'markdown'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={modo === m}
+                onClick={() => escolherModo(m)}
+                className={cn(
+                  'rounded-md px-3 text-sm transition-colors outline-none focus-visible:outline-2 focus-visible:outline-ring',
+                  modo === m ? 'bg-card font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground',
                 )}
-              </CardContent>
-            </Card>
+              >
+                {m === 'normal' ? 'Normal' : 'Markdown'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {modo === 'normal' ? (
+          <EditorDocumento ref={editorDocumento} html={ehCorpoHtml(corpo) ? semMarcaHtml(corpo) : ''} aoMudar={aoMudarEditorNormal} />
+        ) : (
+          <div className="rounded-xl border bg-card p-3">
+            <div className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-1.5 bg-card py-1" role="toolbar" aria-label="Formatação do texto">
+              <MenuCampos aoEscolher={inserirCampo} />
+              <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+              <Button type="button" variant="ghost" size="icon" aria-label="Título do documento" title="Título do documento" onClick={() => formatar(() => alternarPrefixoDeLinha(corpo, ...selecao(), '# '))}>
+                <Heading1 />
+              </Button>
+              <Button type="button" variant="ghost" size="icon" aria-label="Título de cláusula" title="Título de cláusula" onClick={() => formatar(() => alternarPrefixoDeLinha(corpo, ...selecao(), '## '))}>
+                <Heading2 />
+              </Button>
+              <Button type="button" variant="ghost" size="icon" aria-label="Lista" title="Lista" onClick={() => formatar(() => alternarPrefixoDeLinha(corpo, ...selecao(), '- '))}>
+                <List />
+              </Button>
+              <Button type="button" variant="ghost" size="icon" aria-label="Negrito" title="Negrito" onClick={() => formatar(() => envolverSelecao(corpo, ...selecao(), '**', 'texto'))}>
+                <Bold />
+              </Button>
+            </div>
+            <Textarea
+              ref={area}
+              id="corpo"
+              aria-label="Texto do modelo"
+              aria-invalid={!!campos.corpo}
+              rows={26}
+              spellCheck
+              className="min-h-[28rem] resize-y font-mono text-[13px] leading-relaxed"
+              value={corpo}
+              onChange={(e) => setCorpo(e.target.value)}
+              onContextMenu={(e) => {
+                // Shift + botão direito mantém o menu normal do navegador.
+                if (e.shiftKey) return;
+                e.preventDefault();
+                setMenuContexto({ x: e.clientX, y: e.clientY });
+              }}
+            />
+            {menuContexto && (
+              <MenuContextoEditor x={menuContexto.x} y={menuContexto.y} aoEscolherCampo={inserirCampo} aoEditar={(acao) => void editarTexto(acao)} aoFechar={() => setMenuContexto(null)} />
+            )}
+          </div>
+        )}
+        {campos.corpo && <FieldError>{campos.corpo}</FieldError>}
+
+        <div aria-live="polite">
+          {problemas.length === 0 ? (
+            <p className="flex items-center gap-1.5 text-sm text-success">
+              <CircleCheck className="size-4" aria-hidden />
+              Nenhum problema encontrado no texto.
+            </p>
+          ) : (
+            <div className="rounded-xl border border-warning/40 bg-warning-soft p-3">
+              <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-warning">
+                <TriangleAlert className="size-4" aria-hidden />
+                {plural(problemas.length, 'aviso', 'avisos')} no texto
+              </p>
+              <ul className="space-y-1 text-sm">
+                {problemas.map((p, i) => (
+                  <li key={`${p.linha}-${i}`}>
+                    <button type="button" className="text-left hover:underline focus-visible:underline focus-visible:outline-none" onClick={() => irParaLinha(p.linha)}>
+                      <span className="font-medium tabular-nums">Linha {p.linha}:</span> {p.mensagem}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
+
+        <details className="rounded-xl border bg-card px-4 py-2.5 text-sm">
+          <summary className="cursor-pointer font-medium">Como escrever o modelo</summary>
+          {modo === 'normal' ? (
+            <ul className="mt-2 space-y-1 text-muted-foreground">
+              <li>Escreva como num editor de texto: use a barra para título, negrito, itálico, sublinhado, alinhamento, fonte, tamanho, cor e listas.</li>
+              <li>
+                Use o botão <strong>Inserir campo</strong> (ou o botão direito no texto) para colocar dados do cliente, da empresa e do contrato. Os campos aparecem em azul; um nome que não existe aparece em vermelho.
+              </li>
+              <li>Os blocos prontos (tabela de equipamentos e assinaturas) ficam sozinhos em um parágrafo.</li>
+              <li>
+                Para um trecho que só aparece quando o campo tem valor, escolha <strong>Só se preenchido</strong> ao inserir o campo.
+              </li>
+              <li>Para ver como o contrato fica, use <strong>Pré-visualizar</strong> (dados fictícios).</li>
+            </ul>
+          ) : (
+            <ul className="mt-2 space-y-1 text-muted-foreground">
+              <li>
+                <code className="font-mono"># Título</code> no início de uma linha: título do documento, centralizado.
+              </li>
+              <li>
+                <code className="font-mono">## Cláusula 1ª</code>: título de cláusula.
+              </li>
+              <li>
+                <code className="font-mono">- item</code>: lista. <code className="font-mono">**texto**</code>: negrito.
+              </li>
+              <li>Uma linha em branco separa os parágrafos.</li>
+              <li>
+                Use o botão <strong>Inserir campo</strong> (ou clique com o botão direito no texto) para colocar dados do cliente, da empresa e do contrato. Os blocos prontos ficam sozinhos em uma linha.
+              </li>
+              <li>
+                <code className="font-mono">{'{{#se contrato.caucao}}'} ... {'{{/se}}'}</code>: o trecho só aparece quando o campo tem valor.
+              </li>
+              <li>O modo Markdown não guarda fonte, tamanho, cor nem alinhamento. Para isso, troque para o modo Normal.</li>
+            </ul>
+          )}
+        </details>
 
         <BarraSalvar erro={erro} alterado={alterado}>
           <Button type="button" variant="outline" render={<Link to="/modelos-contrato" />} nativeButton={false}>
@@ -479,6 +494,42 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
           </Button>
         </BarraSalvar>
       </form>
+
+      <Dialog open={previaAberta} onOpenChange={setPreviaAberta}>
+        <DialogContent className="max-h-[94vh] w-[min(62rem,calc(100vw-2rem))] max-w-none gap-3 sm:max-w-none">
+          <DialogHeader>
+            <DialogTitle className="flex items-baseline gap-2">
+              Pré-visualização
+              <span className="text-xs font-normal text-muted-foreground">Dados fictícios, como o PDF de teste</span>
+            </DialogTitle>
+          </DialogHeader>
+          {previa.isPending ? (
+            <Carregando />
+          ) : previa.error ? (
+            <p role="alert" className="text-sm text-destructive">{previa.error.message}</p>
+          ) : (
+            <iframe title="Pré-visualização do contrato" sandbox="" srcDoc={previa.data.html} className="h-[72vh] w-full rounded-lg border bg-muted" />
+          )}
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={gerandoPdf} onClick={() => void gerarPdfDeTeste()}>
+              {gerandoPdf ? <Loader2 className="animate-spin" /> : <FileDown />}
+              Baixar PDF de teste
+            </Button>
+            <Button type="button" onClick={() => setPreviaAberta(false)}>
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Confirmar
+        aberto={trocaComPerdas !== null}
+        titulo="Trocar para o modo Markdown?"
+        descricao={`O Markdown não guarda: ${trocaComPerdas?.perdas.join('; ') ?? ''}. Essa formatação será perdida no texto. Você pode voltar ao modo Normal, mas ela não volta sozinha.`}
+        rotuloConfirmar="Trocar e perder a formatação"
+        aoConfirmar={confirmarTrocaParaMarkdown}
+        aoFechar={() => setTrocaComPerdas(null)}
+      />
 
       <Confirmar
         aberto={confirmarExclusao}

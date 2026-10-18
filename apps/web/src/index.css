@@ -81,3 +81,63 @@ html.mica body {
     transition: none;
   }
 }
+
+/* Editor "Normal" do modelo de contrato: o texto se parece com o contrato impresso (título centralizado, cláusulas, justificado). */
+.editor-documento {
+  min-height: 28rem;
+  padding: 1.5rem 2rem 2rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  outline: none;
+}
+.editor-documento p {
+  margin: 0 0 0.5rem;
+  text-align: justify;
+  min-height: 1.6em;
+}
+.editor-documento h1 {
+  margin: 0.4rem 0 1rem;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.editor-documento h2 {
+  margin: 1rem 0 0.4rem;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.editor-documento h3 {
+  margin: 0.75rem 0 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.editor-documento ul,
+.editor-documento ol {
+  margin: 0 0 0.5rem 1.25rem;
+  padding: 0;
+}
+.editor-documento ul {
+  list-style: disc;
+}
+.editor-documento ol {
+  list-style: decimal;
+}
+.editor-documento li p {
+  margin: 0;
+}
+.campo-modelo {
+  text-transform: none;
+  border-radius: 3px;
+  padding: 0 2px;
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+}
+.campo-modelo-erro {
+  text-transform: none;
+  border-radius: 3px;
+  padding: 0 2px;
+  background: color-mix(in oklab, var(--destructive) 16%, transparent);
+  text-decoration: underline wavy var(--destructive);
+}

@@ -579,3 +579,16 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   "usar" passa a abrir um banco que já está na pasta. Se a cópia falhar, o app volta à pasta anterior. Caminho de rede (`\servidor\pasta`) abre o SQLite sem WAL (`SQLITE_JOURNAL_MODE=delete`).
 - **Trava de uso:** o app cria `locagest.trava` na pasta dos dados (computador, processo e batida a cada 15 s). Outro computador não abre a mesma pasta enquanto a batida tiver menos de 60 s
   (mostra quem está usando). A trava é liberada ao fechar. Mesmo assim, vários computadores no mesmo banco por rede não são recomendados: o ideal é um computador com o sistema e os outros acessando pelo navegador.
+
+## 12. Texto dos modelos de contrato (Markdown e HTML restrito)
+
+- **Dois formatos, no próprio texto.** O texto de um modelo (`modelos_contrato.corpo`) e o retrato guardado em cada contrato (`contratos.corpo_retrato`) são Markdown (como sempre) ou **HTML restrito**,
+  que começa com a marca `<!--locagest:html-->`. Sem a marca é Markdown. Não há coluna nem migration: modelos e contratos antigos continuam valendo sem conversão, e um contrato guarda o texto no formato em que foi gerado.
+- **Editor com dois modos** (Configurações > Modelos de contrato): **Normal** (Tiptap, estilo Word: estilo do parágrafo, fonte, tamanho, cor, negrito, itálico, sublinhado, alinhamento, listas, campos destacados)
+  e **Markdown** (caixa de texto, como antes). Um modelo abre no modo em que foi escrito; trocar de modo converte o texto (Markdown para Normal não perde nada; Normal para Markdown descarta fonte, cor, tamanho, alinhamento,
+  itálico, sublinhado e listas numeradas e avisa antes). Salvar grava no formato do modo atual. A **pré-visualização** não é mais ao vivo: o botão "Pré-visualizar" abre o documento (dados fictícios, igual ao PDF) e o "PDF de teste" baixa o PDF.
+- **Lista fechada** (`apps/api/src/modulos/modelos-contrato/html-restrito.ts`, `sanitize-html`): tags `p, h1-h3, strong, em, u, br, ul, ol, li, span`; estilos só `text-align` (esquerda, centro, direita, justificado),
+  `color` (#rrggbb), `font-size` (9 a 24 pt, lista fixa) e `font-family` (três famílias genéricas, sem aspas). Scripts, eventos, links, imagens, iframes e qualquer outro estilo são descartados ao salvar **e** de novo ao gerar o PDF.
+- **Campos** continuam sendo o texto `{{campo}}`; no HTML as marcas `{{#se campo}}`, `{{/se}}`, `{{tabela_itens}}` e `{{assinaturas}}` ficam em parágrafos próprios (ou no meio do texto, no caso do `#se`). Os valores entram escapados e só no fim
+  da renderização, então um nome de cliente com `<b>` ou `{{outro.campo}}` aparece como texto. A análise de problemas (`analisarModelo`) lê o texto puro do HTML, uma linha por parágrafo.
+- Código: conversões e marca em `packages/shared/src/formato-corpo.ts`; renderização em `render.ts` (`renderizarCorpo` escolhe o formato); editor em `apps/web/src/componentes/modelos-contrato/EditorDocumento.tsx`.

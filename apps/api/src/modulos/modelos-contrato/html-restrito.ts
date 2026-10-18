@@ -49,7 +49,10 @@ function conferirEstilos(html: string): string {
 
 /** HTML limpo, sem a marca de formato. Idempotente: limpar de novo não muda nada. */
 export function sanitizarCorpoHtml(html: string): string {
-  return conferirEstilos(sanitizeHtml(html, OPCOES)).trim();
+  // O navegador escreve famílias com mais de uma palavra entre aspas (font-family: Georgia, &quot;Times New Roman&quot;, serif).
+  // As famílias permitidas valem sem aspas, e as aspas (que quebrariam a leitura do estilo) saem antes da limpeza.
+  const semAspasNosEstilos = html.replace(/ style="([^"]*)"/g, (_m, estilo: string) => ` style="${estilo.replace(/&quot;|&#34;|&#39;|&apos;|'/g, '')}"`);
+  return conferirEstilos(sanitizeHtml(semAspasNosEstilos, OPCOES)).trim();
 }
 
 /** Guarda o texto do modelo: HTML é limpo e leva a marca de formato; Markdown segue como está. */

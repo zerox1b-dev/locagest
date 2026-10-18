@@ -47,7 +47,9 @@ Anotações de 17/10/2026. Nada aqui foi implementado ainda; é o plano combinad
   gráfico de contratos ativos ao longo do tempo, itens em manutenção/indisponíveis, totais do mês.
 - Ideia do usuário: a tela inicial ser **personalizável** (cada pessoa escolhe o que quer ver).
 
-## Lista de tarefas (pedida em 17/10/2026, nada iniciado)
+## Lista de tarefas (pedida em 17/10/2026)
+
+> **A (editor de contrato) feito:** HTML restrito, dois modos (Normal e Markdown) e pré-visualização sob demanda; ver `arquitetura.md` §12.
 
 Cada etapa abaixo é feita e publicada como beta separada, depois de aprovada pelo usuário. Antes de tocar numa tela, mostrar o protótipo (skill `impeccable`).
 
