@@ -4,6 +4,5 @@
 - Configurações > Dados e backup: baixe um backup completo, restaure depois e escolha a pasta do banco.
 - Configurações > Atualização: "Participar do beta" para receber versões de teste; ao sair, o sistema oferece a última versão final.
 - Tela inicial nova: blocos que você arrasta, redimensiona e oculta (Personalizar).
-- Atualização automática: o sistema avisa de versão nova e atualiza com um clique.
 - Ativação por chave de licença, com limite de computadores.
 - "Esqueci a senha" envia o código por e-mail.
