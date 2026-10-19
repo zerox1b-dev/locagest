@@ -67,6 +67,24 @@ describe('criar e numerar', () => {
     expect((await criar()).numero).toBe('ORC-2026-0002');
   });
 
+  it('aceita locação de 1 dia só (retirada e devolução no mesmo dia)', async () => {
+    const o = await criar({ inicioPrevisto: '2026-11-01', fimPrevisto: '2026-11-01', itens: [{ produtoId: andaime, quantidade: 1, periodos: [diaria(1)] }] });
+    expect(o.totalCentavos).toBe(15_000);
+  });
+
+  it('cobra quinzena, meia diária e hora junto com os demais períodos', async () => {
+    const periodos = [
+      { periodo: 'quinzenal', quantidade: 1, valorUnitarioCentavos: 80_000 },
+      { periodo: 'diaria', quantidade: 2, valorUnitarioCentavos: 15_000 },
+      { periodo: 'meia_diaria', quantidade: 1, valorUnitarioCentavos: 9_000 },
+      { periodo: 'hora', quantidade: 3, valorUnitarioCentavos: 2_000 },
+    ];
+    const o = await criar({ itens: [{ produtoId: andaime, quantidade: 2, periodos }] });
+    // 2 × (800,00 + 2 × 150,00 + 90,00 + 3 × 20,00) = 2 × 1.250,00
+    expect(o.totalCentavos).toBe(250_000);
+    expect(o.itens[0].periodos.map((p: { periodo: string }) => p.periodo)).toEqual(['quinzenal', 'diaria', 'meia_diaria', 'hora']);
+  });
+
   it('a numeração reinicia a cada ano', async () => {
     await criar();
     amb.definirHoje('2027-01-05');
@@ -83,7 +101,7 @@ describe('criar e numerar', () => {
   });
 
   it('valida a entrada no servidor', async () => {
-    const invertido = await amb.enviar('POST', '/api/orcamentos', entrada({ fimPrevisto: '2026-11-01' }));
+    const invertido = await amb.enviar('POST', '/api/orcamentos', entrada({ fimPrevisto: '2026-10-31' }));
     expect(invertido.status).toBe(400);
     expect(invertido.corpo.campos.fimPrevisto).toBeDefined();
     const repetido = await amb.enviar('POST', '/api/orcamentos', entrada({ itens: [{ produtoId: andaime, quantidade: 1, periodos: [] }, { produtoId: andaime, quantidade: 1, periodos: [] }] }));

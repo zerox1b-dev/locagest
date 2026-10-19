@@ -114,8 +114,9 @@ describe('salvarContratoSchema', () => {
     expect(r.itens[0]!.unidadeIds).toEqual([]);
   });
 
-  it('exige o fim depois do início e produtos sem repetir', () => {
-    expect(salvarContratoSchema.safeParse({ ...base, vencimentoEm: '2026-11-01' }).success).toBe(false);
+  it('aceita o mesmo dia, recusa o fim antes do início e produtos repetidos', () => {
+    expect(salvarContratoSchema.safeParse({ ...base, vencimentoEm: base.inicioEm }).success).toBe(true);
+    expect(salvarContratoSchema.safeParse({ ...base, vencimentoEm: '2026-10-01' }).success).toBe(false);
     expect(salvarContratoSchema.safeParse({ ...base, itens: [base.itens[0], base.itens[0]] }).success).toBe(false);
   });
 

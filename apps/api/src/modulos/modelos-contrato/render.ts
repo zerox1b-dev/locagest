@@ -1,7 +1,7 @@
 import {
   campoDoModelo,
   dataPorExtenso,
-  diferencaEmDias,
+  diasCobrados,
   ehCorpoHtml,
   formatarCnpj,
   formatarCpf,
@@ -99,7 +99,7 @@ export function valoresDoContrato(d: DadosContrato): ValoresRender {
   const c = d.cliente;
   const e = d.empresa;
   const documento = c.tipo === 'PF' ? formatarCpf(c.documento) : formatarCnpj(c.documento);
-  const dias = diferencaEmDias(d.inicio, d.fim);
+  const dias = diasCobrados(d.inicio, d.fim);
 
   const campos: Record<string, string> = {
     'cliente.nome': c.nome,

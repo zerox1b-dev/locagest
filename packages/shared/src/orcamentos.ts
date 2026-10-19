@@ -72,12 +72,12 @@ export const itemOrcamentoSchema = z
     produtoId: z.number().int().positive(),
     quantidade: z.number('Informe a quantidade.').int('A quantidade precisa ser inteira.').min(1, 'A quantidade precisa ser ao menos 1.').max(100_000),
     descontoCentavos: centavos().default(0),
-    periodos: z.array(periodoDoItemSchema).max(3),
+    periodos: z.array(periodoDoItemSchema).max(PERIODOS.length),
   })
   .superRefine((item, ctx) => {
     const usados = item.periodos.map((p) => p.periodo);
     if (new Set(usados).size !== usados.length) {
-      ctx.addIssue({ code: 'custom', path: ['periodos'], message: 'Cada período (diária, semanal, mensal) só pode aparecer uma vez.' });
+      ctx.addIssue({ code: 'custom', path: ['periodos'], message: 'Cada período só pode aparecer uma vez.' });
     }
   });
 export type ItemOrcamentoInput = z.output<typeof itemOrcamentoSchema>;
@@ -98,8 +98,8 @@ export const salvarOrcamentoSchema = z
     itens: z.array(itemOrcamentoSchema).max(200, 'Use no máximo 200 itens.'),
   })
   .superRefine((o, ctx) => {
-    if (dataValida(o.inicioPrevisto) && dataValida(o.fimPrevisto) && diferencaEmDias(o.inicioPrevisto, o.fimPrevisto) < 1) {
-      ctx.addIssue({ code: 'custom', path: ['fimPrevisto'], message: 'A data final precisa ser depois da inicial.' });
+    if (dataValida(o.inicioPrevisto) && dataValida(o.fimPrevisto) && diferencaEmDias(o.inicioPrevisto, o.fimPrevisto) < 0) {
+      ctx.addIssue({ code: 'custom', path: ['fimPrevisto'], message: 'A data final não pode ser antes da inicial.' });
     }
     const produtos = o.itens.map((i) => i.produtoId);
     if (new Set(produtos).size !== produtos.length) {

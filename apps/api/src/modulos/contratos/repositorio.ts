@@ -1,6 +1,7 @@
 import {
   normalizarBusca,
   normalizarDocumento,
+  PERIODOS,
   somarDias,
   type Controle,
   type EstadoUnidade,
@@ -192,14 +193,13 @@ export class ContratosRepositorio {
     const periodos = new Map<number, PeriodoDoItem[]>();
     const unidadesPorItem = new Map<number, UnidadeGravada[]>();
     if (itemIds.length > 0) {
-      const ordem = { mensal: 0, semanal: 1, diaria: 2 } as const;
-      for (const l of this.db.select().from(contratoItemPeriodos).where(inArray(contratoItemPeriodos.itemId, itemIds)).all()) {
+            for (const l of this.db.select().from(contratoItemPeriodos).where(inArray(contratoItemPeriodos.itemId, itemIds)).all()) {
         periodos.set(l.itemId, [
           ...(periodos.get(l.itemId) ?? []),
           { periodo: l.periodo, quantidade: l.quantidade, valorUnitarioCentavos: l.valorUnitarioCentavos },
         ]);
       }
-      for (const lista of periodos.values()) lista.sort((a, b) => ordem[a.periodo] - ordem[b.periodo]);
+      for (const lista of periodos.values()) lista.sort((a, b) => PERIODOS.indexOf(a.periodo) - PERIODOS.indexOf(b.periodo));
 
       const linhasUnidades = this.db
         .select({

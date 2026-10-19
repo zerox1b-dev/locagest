@@ -1,5 +1,8 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
+/** Mesma lista de PERIODOS do pacote shared (repetida aqui para o drizzle-kit ler o schema sem o workspace). */
+const PERIODOS = ['mensal', 'quinzenal', 'semanal', 'diaria', 'meia_diaria', 'hora'] as const;
+
 export const usuarios = sqliteTable('usuarios', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   nome: text('nome').notNull(),
@@ -72,7 +75,7 @@ export const produtoPrecos = sqliteTable(
     produtoId: integer('produto_id')
       .notNull()
       .references(() => produtos.id, { onDelete: 'cascade' }),
-    periodo: text('periodo', { enum: ['diaria', 'semanal', 'mensal'] }).notNull(),
+    periodo: text('periodo', { enum: PERIODOS }).notNull(),
     valorCentavos: integer('valor_centavos').notNull(),
   },
   (t) => [uniqueIndex('produto_precos_unico').on(t.produtoId, t.periodo)],
@@ -260,7 +263,7 @@ export const orcamentoItemPeriodos = sqliteTable(
     itemId: integer('item_id')
       .notNull()
       .references(() => orcamentoItens.id, { onDelete: 'cascade' }),
-    periodo: text('periodo', { enum: ['diaria', 'semanal', 'mensal'] }).notNull(),
+    periodo: text('periodo', { enum: PERIODOS }).notNull(),
     quantidade: integer('quantidade').notNull(),
     valorUnitarioCentavos: integer('valor_unitario_centavos').notNull(),
   },
@@ -398,7 +401,7 @@ export const contratoItemPeriodos = sqliteTable(
     itemId: integer('item_id')
       .notNull()
       .references(() => contratoItens.id, { onDelete: 'cascade' }),
-    periodo: text('periodo', { enum: ['diaria', 'semanal', 'mensal'] }).notNull(),
+    periodo: text('periodo', { enum: PERIODOS }).notNull(),
     quantidade: integer('quantidade').notNull(),
     valorUnitarioCentavos: integer('valor_unitario_centavos').notNull(),
   },

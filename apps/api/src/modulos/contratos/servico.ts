@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import {
   analisarModelo,
   comporPeriodo,
+  TEXTO_PERIODOS,
   descreverCaucao,
   descreverJuros,
   descreverMulta,
@@ -491,7 +492,7 @@ export class ContratosServico {
 
   private validarPeriodo(inicio: string, fim: string): void {
     if (!comporPeriodo(inicio, fim)) {
-      throw new ErroNegocio('A data final precisa ser depois da inicial.', 400, { fim: 'A data final precisa ser depois da inicial.' });
+      throw new ErroNegocio('A data final não pode ser antes da inicial.', 400, { fim: 'A data final não pode ser antes da inicial.' });
     }
   }
 
@@ -617,7 +618,7 @@ export class ContratosServico {
     if (itens.length === 0) faltas.push('Adicione ao menos um equipamento.');
     for (const item of itens) {
       const usados = item.periodos.filter((p) => p.quantidade > 0);
-      if (usados.length === 0) faltas.push(`${item.produtoNome}: defina os períodos cobrados (mensal, semanal ou diária).`);
+      if (usados.length === 0) faltas.push(`${item.produtoNome}: defina os períodos cobrados (${TEXTO_PERIODOS}).`);
       else if (usados.some((p) => p.valorUnitarioCentavos <= 0)) faltas.push(`${item.produtoNome}: informe o valor de cada período cobrado.`);
       if (item.controle === 'unidade' && item.unidades.length !== item.quantidade) {
         faltas.push(`${item.produtoNome}: escolha ${item.quantidade} unidade${item.quantidade === 1 ? '' : 's'} (${item.unidades.length} escolhida${item.unidades.length === 1 ? '' : 's'}).`);

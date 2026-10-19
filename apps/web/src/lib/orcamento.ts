@@ -10,7 +10,7 @@ export interface ItemForm {
   prefixo: string;
   quantidade: number;
   descontoCentavos: number | null;
-  /** Automático: a composição acompanha as datas. Manual: a pessoa define quantos meses, semanas e dias cobrar. */
+  /** Automático: a composição acompanha as datas. Manual: a pessoa define quantos meses, quinzenas, semanas, dias, meias diárias e horas cobrar. */
   automatico: boolean;
   composicao: ComposicaoForm;
   disponivel: number;
@@ -19,29 +19,34 @@ export interface ItemForm {
   unidades?: UnidadeLivreDto[];
 }
 
-/** Composição sugerida pelo calendário: meses de calendário, semanas de 7 dias e dias avulsos. */
+/** Composição sugerida pelo calendário: meses de 30 dias, quinzenas, semanas e dias avulsos (meia diária e hora só no manual). */
 export function composicaoAutomatica(inicio: string, fim: string): Record<Periodo, number> {
   const c = inicio && fim ? comporPeriodo(inicio, fim) : null;
-  return { mensal: c?.meses ?? 0, semanal: c?.semanas ?? 0, diaria: c?.dias ?? 0 };
+  return {
+    mensal: c?.meses ?? 0,
+    quinzenal: c?.quinzenas ?? 0,
+    semanal: c?.semanas ?? 0,
+    diaria: c?.dias ?? 0,
+    meia_diaria: 0,
+    hora: 0,
+  };
+}
+
+/** Verdadeiro quando as quantidades são exatamente as que o calendário sugere. */
+export function composicaoEhAutomatica(composicao: ComposicaoForm, inicio: string, fim: string): boolean {
+  const auto = composicaoAutomatica(inicio, fim);
+  return PERIODOS.every((p) => composicao[p].quantidade === auto[p]);
 }
 
 /** A tabela de preços do produto é copiada para o item e pode ser editada ali, só para este orçamento. */
 export function composicaoInicial(precos: Precos, inicio: string, fim: string): ComposicaoForm {
   const q = composicaoAutomatica(inicio, fim);
-  return {
-    mensal: { quantidade: q.mensal, valor: precos.mensal },
-    semanal: { quantidade: q.semanal, valor: precos.semanal },
-    diaria: { quantidade: q.diaria, valor: precos.diaria },
-  };
+  return Object.fromEntries(PERIODOS.map((p) => [p, { quantidade: q[p], valor: precos[p] }])) as ComposicaoForm;
 }
 
 export function recalcularQuantidades(composicao: ComposicaoForm, inicio: string, fim: string): ComposicaoForm {
   const q = composicaoAutomatica(inicio, fim);
-  return {
-    mensal: { ...composicao.mensal, quantidade: q.mensal },
-    semanal: { ...composicao.semanal, quantidade: q.semanal },
-    diaria: { ...composicao.diaria, quantidade: q.diaria },
-  };
+  return Object.fromEntries(PERIODOS.map((p) => [p, { ...composicao[p], quantidade: q[p] }])) as ComposicaoForm;
 }
 
 /** Períodos que viram linha no orçamento: só os que têm quantidade. */
@@ -55,11 +60,7 @@ export function periodosParaEnvio(composicao: ComposicaoForm): PeriodoDoItem[] {
 }
 
 export function composicaoDePeriodos(periodos: PeriodoDoItem[]): ComposicaoForm {
-  const base: ComposicaoForm = {
-    mensal: { quantidade: 0, valor: null },
-    semanal: { quantidade: 0, valor: null },
-    diaria: { quantidade: 0, valor: null },
-  };
+  const base = Object.fromEntries(PERIODOS.map((p) => [p, { quantidade: 0, valor: null }])) as ComposicaoForm;
   for (const p of periodos) base[p.periodo] = { quantidade: p.quantidade, valor: p.valorUnitarioCentavos };
   return base;
 }

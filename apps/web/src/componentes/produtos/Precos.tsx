@@ -1,6 +1,4 @@
-import { formatarReais, PERIODOS, type Precos as PrecosDto } from '@locagest/shared';
-
-const SUFIXO = { diaria: 'dia', semanal: 'semana', mensal: 'mês' } as const;
+import { formatarReais, NOME_PERIODO, PERIODOS, type Precos as PrecosDto } from '@locagest/shared';
 
 /** Preços definidos, um por linha ("R$ 150,00/dia"). */
 export function PrecosTexto({ precos }: { precos: PrecosDto }) {
@@ -11,7 +9,7 @@ export function PrecosTexto({ precos }: { precos: PrecosDto }) {
       {definidos.map((p) => (
         <span key={p}>
           {formatarReais(precos[p]!)}
-          <span className="text-muted-foreground">/{SUFIXO[p]}</span>
+          <span className="text-muted-foreground">/{NOME_PERIODO[p][0]}</span>
         </span>
       ))}
     </span>

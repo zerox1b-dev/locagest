@@ -131,7 +131,7 @@ describe('criar e numerar', () => {
   });
 
   it('valida a entrada', async () => {
-    expect((await amb.enviar('POST', '/api/contratos', { ...dados(), vencimentoEm: '2026-11-01' })).status).toBe(400);
+    expect((await amb.enviar('POST', '/api/contratos', { ...dados(), vencimentoEm: '2026-10-31' })).status).toBe(400);
     expect((await amb.enviar('POST', '/api/contratos', dados({ clienteId: 9999 }))).status).toBe(400);
     const sobra = await amb.enviar('POST', '/api/contratos', dados({ itens: [{ produtoId: andaime, quantidade: 11, periodos: [diaria(15)] }] }));
     expect(sobra.status).toBe(409);

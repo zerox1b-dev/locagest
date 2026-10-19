@@ -1,5 +1,6 @@
 import {
   codigoDaUnidade,
+  montarPrecos,
   normalizarBusca,
   sugerirPrefixo,
   type AjusteDto,
@@ -412,11 +413,7 @@ export class ProdutosServico {
 
     return linhas.map(({ produto: p, categoriaNome }) => {
       const preco = precos.get(p.id) ?? {};
-      const precosDto: Precos = {
-        diaria: preco.diaria ?? null,
-        semanal: preco.semanal ?? null,
-        mensal: preco.mensal ?? null,
-      };
+      const precosDto: Precos = montarPrecos(preco);
       let estoque;
       if (p.controle === 'unidade') {
         const c = unidadesPorProduto.get(p.id) ?? SEM_UNIDADES;

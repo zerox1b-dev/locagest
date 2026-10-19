@@ -2,7 +2,7 @@ import {
   descreverCaucao,
   descreverJuros,
   descreverMulta,
-  diferencaEmDias,
+  diasCobrados,
   formatarDataIso,
   formatarDocumento,
   formatarReais,
@@ -130,7 +130,7 @@ export function DetalheContrato() {
     );
   }
 
-  const dias = diferencaEmDias(c.inicioEm, c.vencimentoEm);
+  const dias = diasCobrados(c.inicioEm, c.vencimentoEm);
   const prazo = prazoDoContrato(c);
   const rascunho = c.status === 'rascunho';
   const gerado = c.status === 'gerado';

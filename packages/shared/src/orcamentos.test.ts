@@ -46,8 +46,9 @@ describe('salvarOrcamentoSchema', () => {
     expect(r.itens[0]!.descontoCentavos).toBe(0);
   });
 
-  it('exige data final depois da inicial e datas reais', () => {
-    expect(salvarOrcamentoSchema.safeParse({ ...base, fimPrevisto: '2026-11-01' }).success).toBe(false);
+  it('aceita o mesmo dia (1 diária), recusa data final antes da inicial e exige datas reais', () => {
+    expect(salvarOrcamentoSchema.safeParse({ ...base, fimPrevisto: base.inicioPrevisto }).success).toBe(true);
+    expect(salvarOrcamentoSchema.safeParse({ ...base, fimPrevisto: '2026-10-01' }).success).toBe(false);
     expect(salvarOrcamentoSchema.safeParse({ ...base, inicioPrevisto: '2026-02-30' }).success).toBe(false);
   });
 

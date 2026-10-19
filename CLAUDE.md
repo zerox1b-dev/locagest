@@ -58,8 +58,10 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   ser excluído, mas pode ser editado normalmente.
 - Prazo da reserva ao aprovar: 7 dias corridos, editável em Configurações; sem contrato nesse
   prazo, a reserva é liberada.
-- Período sempre pelo calendário (data inicial e final), podendo misturar mensal, semanal e
-  diária; há modo **automático** e **manual**, e a tabela de preços é editável por item.
+- Período sempre pelo calendário (data inicial e final), podendo misturar mensal (30 dias fixos),
+  quinzenal (15), semanal, diária, meia diária e hora; mesmo dia de retirada e devolução vale 1 diária.
+  Há modo **automático** (só mensal a diária) e **manual** (meia diária e hora, só cobrança, sem
+  horário), e a tabela de preços é editável por item.
 - CNPJ: preenchimento automático via API pública; CPF: digitação manual com validação de dígitos.
 
 ## Licença (desktop)

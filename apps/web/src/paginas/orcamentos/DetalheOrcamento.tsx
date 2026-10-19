@@ -1,5 +1,5 @@
 import {
-  diferencaEmDias,
+  diasCobrados,
   formatarDocumento,
   formatarDataIso,
   formatarReais,
@@ -96,7 +96,7 @@ export function DetalheOrcamento() {
     );
   }
 
-  const dias = diferencaEmDias(o.inicioPrevisto, o.fimPrevisto);
+  const dias = diasCobrados(o.inicioPrevisto, o.fimPrevisto);
   const temPdf = o.documentos.length > 0;
   const podeEditar = o.status === 'rascunho' || o.status === 'gerado' || o.status === 'expirado';
   const podeGerar = o.status === 'rascunho' || o.status === 'gerado';

@@ -63,7 +63,7 @@ revisto).
 - **Excluir**: existe a opção de excluir equipamento, mas **não** quando ele está vinculado a
   orçamento ou contrato; nesse caso só dá para dar baixa, para não quebrar documentos antigos.
   Equipamento vinculado pode ser **editado normalmente**; o que não pode é ser excluído.
-- **Preços por período** (diária, semanal, mensal) opcionais, definidos no cadastro: são a
+- **Preços por período** (hora, meia diária, diária, semanal, quinzenal, mensal) opcionais, definidos no cadastro: são a
   **tabela base** do equipamento. Ao montar orçamento ou contrato, a tabela é copiada para o
   item e pode ser **editada ali**, só para aquele documento (não altera o cadastro).
 - Produto inativo não aparece em orçamento novo, mas mantém histórico.
@@ -88,13 +88,14 @@ revisto).
   **calendário** ("de tal dia até tal dia"), observações.
 - Itens: produto e **quantidade** (o orçamento não escolhe unidade nem patrimônio; isso fica
   para o contrato), **composição
-  do período** com seus valores e desconto opcional. O período pode **misturar** mensal,
-  semanal e diária (ex.: 45 dias = 1 mês + 2 semanas + 1 dia). Dois modos:
+  do período** com seus valores e desconto opcional. O período pode **misturar** mensal (30 dias),
+  quinzenal (15), semanal, diária, meia diária e hora (ex.: 45 dias = 1 mês + 1 quinzena). Dois modos:
   - **Período automático** (botão): o sistema divide o intervalo do calendário em meses de
-    calendário (30 ou 31 dias, conforme o mês), semanas de 7 dias e dias avulsos, e calcula o
-    valor com a tabela de preços do item.
-  - **Manual**: o usuário escolhe quantos meses, semanas e dias cobrar, partindo dos valores
-    da tabela base.
+    30 dias, quinzenas de 15, semanas de 7 e dias avulsos, e calcula o valor com a tabela de
+    preços do item. Retirar e devolver no mesmo dia vale 1 diária.
+  - **Manual**: o usuário escolhe quantos meses, quinzenas, semanas, dias, **meias diárias** e **horas** cobrar,
+    partindo dos valores da tabela base (meia diária e hora só existem no modo manual; a hora é só
+    cobrança: quantidade de horas × valor da hora, sem horário nem efeito no estoque).
   Nos dois modos a tabela de preços do item é **editável** antes de gerar.
 - **Disponibilidade na hora**: ao adicionar um produto o sistema mostra quantos estão livres
   no período escolhido e não deixa passar da disponibilidade.
@@ -213,7 +214,7 @@ revisto).
   está em orçamentos `aprovado` com **reserva ativa** (dentro dos dias de reserva da aprovação),
   desde que o período se sobreponha.
 - **Período** sempre segue o calendário: escolhido por data inicial e final, e dividido em
-  meses de calendário, semanas de 7 dias e dias avulsos (ver `arquitetura.md`).
+  meses de 30 dias, quinzenas de 15, semanas de 7 e dias avulsos (ver `arquitetura.md`).
 - Orçamento `rascunho` ou `gerado` não segura nada: só mostra a disponibilidade do momento.
 - Numeração sequencial e legível: `ORC-2026-0001`, `CTR-2026-0001`, reiniciando por ano.
 - PDF gerado é **imutável**: gerar de novo cria nova versão e mantém a anterior.

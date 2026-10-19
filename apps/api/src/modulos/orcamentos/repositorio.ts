@@ -1,4 +1,4 @@
-import { normalizarBusca, normalizarDocumento, type Controle, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
+import { normalizarBusca, normalizarDocumento, PERIODOS, type Controle, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
 import { and, asc, count, desc, eq, gte, inArray, lt, ne, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
 import {
@@ -140,14 +140,13 @@ export class OrcamentosRepositorio {
         .from(orcamentoItemPeriodos)
         .where(inArray(orcamentoItemPeriodos.itemId, itens.map((i) => i.id)))
         .all();
-      const ordem = { mensal: 0, semanal: 1, diaria: 2 } as const;
-      for (const l of linhas) {
+            for (const l of linhas) {
         periodos.set(l.itemId, [
           ...(periodos.get(l.itemId) ?? []),
           { periodo: l.periodo, quantidade: l.quantidade, valorUnitarioCentavos: l.valorUnitarioCentavos },
         ]);
       }
-      for (const lista of periodos.values()) lista.sort((a, b) => ordem[a.periodo] - ordem[b.periodo]);
+      for (const lista of periodos.values()) lista.sort((a, b) => PERIODOS.indexOf(a.periodo) - PERIODOS.indexOf(b.periodo));
     }
 
     for (const i of itens) {

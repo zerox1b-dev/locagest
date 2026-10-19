@@ -1,4 +1,4 @@
-import { formatarReais, PERIODOS, ROTULO_PERIODO, totalDoItem, valorPorUnidade, type Periodo } from '@locagest/shared';
+import { formatarReais, NOME_PERIODO, PERIODOS, PERIODOS_AUTOMATICOS, ROTULO_PERIODO, totalDoItem, valorPorUnidade, type Periodo } from '@locagest/shared';
 import { Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -20,8 +20,6 @@ interface Props {
   /** Conteúdo extra logo abaixo da quantidade (no contrato, a escolha das unidades). */
   extra?: ReactNode;
 }
-
-const UNIDADE: Record<Periodo, [string, string]> = { mensal: ['mês', 'meses'], semanal: ['semana', 'semanas'], diaria: ['dia', 'dias'] };
 
 /** Um produto no orçamento: quantidade, composição do período (automática ou manual), preços e desconto. */
 export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover, extra }: Props) {
@@ -107,7 +105,7 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover, extra
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {PERIODOS.map((p) => {
+                {(item.automatico ? PERIODOS_AUTOMATICOS : PERIODOS).map((p) => {
                   const c = item.composicao[p];
                   const subtotal = c.quantidade * (c.valor && Number.isFinite(c.valor) ? c.valor : 0);
                   return (
@@ -116,7 +114,7 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover, extra
                       <td className="px-3 py-2 whitespace-nowrap">
                         {item.automatico ? (
                           <span className="tabular-nums">
-                            {c.quantidade} {UNIDADE[p][c.quantidade === 1 ? 0 : 1]}
+                            {c.quantidade} {NOME_PERIODO[p][c.quantidade === 1 ? 0 : 1]}
                           </span>
                         ) : (
                           <Input

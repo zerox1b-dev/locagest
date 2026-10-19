@@ -2,7 +2,7 @@ import {
   descreverCaucao,
   descreverJuros,
   descreverMulta,
-  diferencaEmDias,
+  diasCobrados,
   formatarDataIso,
   formatarDocumento,
   formatarReais,
@@ -38,7 +38,7 @@ export function PassoRevisao({ contrato: c, irParaPasso }: Props) {
   const navegar = useNavigate();
   const qc = useQueryClient();
   const pronto = c.pendencias.length === 0;
-  const dias = diferencaEmDias(c.inicioEm, c.vencimentoEm);
+  const dias = diasCobrados(c.inicioEm, c.vencimentoEm);
 
   const previa = useQuery({
     queryKey: ['previa-contrato', c.id, c.atualizadoEm],
@@ -107,7 +107,7 @@ export function PassoRevisao({ contrato: c, irParaPasso }: Props) {
                     {formatarDataIso(c.inicioEm)} a {formatarDataIso(c.vencimentoEm)}
                   </span>
                   <span className="block text-xs font-normal text-muted-foreground">
-                    {dias} {dias === 1 ? 'dia' : 'dias'} (o dia da devolução não é cobrado)
+                    {dias} {dias === 1 ? 'dia' : 'dias'}{c.inicioEm === c.vencimentoEm ? '' : ' (o dia da devolução não é cobrado)'}
                   </span>
                 </Linha>
                 <Linha rotulo="Modelo">{c.modelo?.nome ?? '—'}</Linha>

@@ -144,7 +144,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   imutável depois da primeira unidade), categoria_id, nome, descricao, foto_caminho,
   controle (`unidade` | `quantidade`), **patrimoniado** (booleano, só em `unidade`),
   quantidade_total (usado só em `quantidade`), ativo.
-- **produto_precos**: id, produto_id, periodo (`diaria` | `semanal` | `mensal`), valor_centavos.
+- **produto_precos**: id, produto_id, periodo (`hora` | `meia_diaria` | `diaria` | `semanal` | `quinzenal` | `mensal`), valor_centavos.
 - **unidades**: id, produto_id, codigo (prefixo + sequencial, ex.: `NOT01`, único), patrimonio
   (obrigatório quando o produto é `patrimoniado`, opcional caso contrário; único quando
   preenchido), estado (`ativo` | `manutencao` | `baixa`), observacoes.
@@ -178,7 +178,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   é escolhido no calendário.
 - **orcamento_itens**: id, orcamento_id, produto_id, quantidade, desconto_centavos. O preço fica
   na **composição do período**, em **orcamento_item_periodos** (item_id, periodo
-  `diaria` | `semanal` | `mensal`, quantidade_periodos, valor_unitario_centavos): por exemplo,
+  `hora` | `meia_diaria` | `diaria` | `semanal` | `quinzenal` | `mensal`, quantidade_periodos, valor_unitario_centavos): por exemplo,
   1 mensal + 2 semanais + 1 diária, com a tabela de preços já editada para aquele item (copiada
   de `produto_precos`, sem alterar o cadastro). Total do item = quantidade × soma(quantidade_periodos
   × valor_unitario) − desconto. O orçamento guarda só produto e quantidade: **não há unidade
@@ -398,11 +398,14 @@ Função pura em `packages/shared`, usada pelo front (para mostrar) e pela API (
    15 diárias). No contrato, `vencimento_em` é essa data final. A checagem de disponibilidade
    continua bloqueando o dia da devolução (sobreposição inclusiva), porque o equipamento
    precisa ser conferido ao voltar.
-2. **Meses**: quantos meses de calendário cabem a partir da data inicial (de 5/1 a 5/2 é 1 mês
-   de 31 dias; de 5/2 a 5/3 é 1 mês de 28 dias).
-3. O que sobra vira **semanas** de 7 dias, e o resto vira **diárias**.
-4. Exemplo: 45 dias a partir de 1/4 = 1 mensal (30) + 2 semanais (14) + 1 diária.
-5. O resultado é só uma sugestão: no modo manual o usuário monta a composição à mão e, nos dois
+2. **Meses**: o mês vale sempre **30 dias** (não segue o calendário): total ÷ 30.
+3. O que sobra vira **quinzenas** de 15 dias, depois **semanas** de 7 dias, e o resto vira **diárias**.
+4. Exemplo: 45 dias a partir de 1/4 = 1 mensal (30) + 1 quinzenal (15).
+5. **Mesma data inicial e final = 1 diária** (retirada e devolução no mesmo dia).
+   `diasCobrados` (shared) dá o total de dias cobrados.
+6. **Meia diária e hora** não entram na sugestão automática, só no modo manual. A hora é
+   só cobrança (quantidade de horas × valor da hora), sem horário e sem efeito no estoque.
+7. O resultado é só uma sugestão: no modo manual o usuário monta a composição à mão e, nos dois
    modos, edita os preços do item antes de gerar.
 
 ## 4. Avisos de vencimento (como funciona)

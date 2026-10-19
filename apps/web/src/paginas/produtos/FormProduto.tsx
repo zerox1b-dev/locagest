@@ -65,7 +65,7 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
   const [patrimoniado, setPatrimoniado] = useState(produto?.patrimoniado ?? false);
   const [quantidade, setQuantidade] = useState(String(produto?.quantidadeTotal ?? 0));
   const [precos, setPrecos] = useState<Record<Periodo, number | null>>(
-    produto?.precos ?? { diaria: null, semanal: null, mensal: null },
+    produto?.precos ?? (Object.fromEntries(PERIODOS.map((p) => [p, null])) as Record<Periodo, number | null>),
   );
   const [ativo, setAtivo] = useState(produto?.ativo ?? true);
   const [foto, setFoto] = useState<File | null>(null);

@@ -54,31 +54,47 @@ export function somarMeses(iso: string, meses: number): string {
   return new Date(Date.UTC(ano, mes, Math.min(dia, ultimoDia))).toISOString().slice(0, 10);
 }
 
+/** Dias que o mês vale na cobrança: fixo, sem olhar o calendário. */
+export const DIAS_NO_MES = 30;
+/** Dias que a quinzena vale na cobrança. */
+export const DIAS_NA_QUINZENA = 15;
+/** Dias que a semana vale na cobrança. */
+export const DIAS_NA_SEMANA = 7;
+
 export interface ComposicaoPeriodo {
   totalDias: number;
   meses: number;
+  quinzenas: number;
   semanas: number;
   dias: number;
 }
 
 /**
- * Divide o intervalo em meses de calendário (30 ou 31 dias, conforme o mês), semanas de 7 dias
- * e dias avulsos. É só uma sugestão: no modo manual a pessoa monta a composição à mão.
- * Os meses são sempre contados a partir da data inicial (não de mês em mês), para não "derivar"
- * quando o início cai no dia 29, 30 ou 31.
+ * Dias cobrados entre as datas: a devolução não conta, mas retirar e devolver no mesmo dia vale 1 diária.
+ * Devolve 0 se a data final for anterior à inicial ou alguma data for inválida.
+ */
+export function diasCobrados(inicio: string, fim: string): number {
+  if (!dataValida(inicio) || !dataValida(fim)) return 0;
+  const d = diferencaEmDias(inicio, fim);
+  return d < 0 ? 0 : Math.max(d, 1);
+}
+
+/**
+ * Divide o intervalo em meses de 30 dias, quinzenas de 15, semanas de 7 e dias avulsos.
+ * É só uma sugestão: no modo manual a pessoa monta a composição à mão (e só lá entram meia diária e hora).
+ * Mesma data inicial e final = 1 diária.
  *
- * Devolve null se a data final não for depois da inicial.
+ * Devolve null se a data final for anterior à inicial.
  */
 export function comporPeriodo(inicio: string, fim: string): ComposicaoPeriodo | null {
-  if (!dataValida(inicio) || !dataValida(fim)) return null;
-  const totalDias = diferencaEmDias(inicio, fim);
+  const totalDias = diasCobrados(inicio, fim);
   if (totalDias < 1) return null;
 
-  let meses = 0;
-  while (somarMeses(inicio, meses + 1) <= fim) meses++;
-
-  const restante = diferencaEmDias(somarMeses(inicio, meses), fim);
-  return { totalDias, meses, semanas: Math.floor(restante / 7), dias: restante % 7 };
+  const meses = Math.floor(totalDias / DIAS_NO_MES);
+  let resto = totalDias % DIAS_NO_MES;
+  const quinzenas = Math.floor(resto / DIAS_NA_QUINZENA);
+  resto %= DIAS_NA_QUINZENA;
+  return { totalDias, meses, quinzenas, semanas: Math.floor(resto / DIAS_NA_SEMANA), dias: resto % DIAS_NA_SEMANA };
 }
 
 /** Datas se sobrepõem (inclusive nas pontas): o dia da devolução também fica bloqueado. */

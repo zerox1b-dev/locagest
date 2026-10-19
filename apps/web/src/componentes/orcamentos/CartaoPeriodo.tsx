@@ -13,7 +13,7 @@ interface Props {
 
 const plural = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;
 
-/** Período de locação escolhido no calendário, com a divisão em meses, semanas e dias. */
+/** Período de locação escolhido no calendário, com a divisão em meses, quinzenas, semanas e dias. */
 export function CartaoPeriodo({ inicio, fim, aoMudar, minimo, erro }: Props) {
   const composicao = inicio !== '' && fim !== '' ? comporPeriodo(inicio, fim) : null;
   return (
@@ -31,6 +31,7 @@ export function CartaoPeriodo({ inicio, fim, aoMudar, minimo, erro }: Props) {
             {' = '}
             {[
               composicao.meses > 0 && plural(composicao.meses, 'mês', 'meses'),
+              composicao.quinzenas > 0 && plural(composicao.quinzenas, 'quinzena', 'quinzenas'),
               composicao.semanas > 0 && plural(composicao.semanas, 'semana', 'semanas'),
               composicao.dias > 0 && plural(composicao.dias, 'dia', 'dias'),
             ]

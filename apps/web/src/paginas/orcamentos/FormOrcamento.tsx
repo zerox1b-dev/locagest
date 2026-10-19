@@ -31,7 +31,7 @@ import { EscolherCliente } from '@/componentes/orcamentos/EscolherCliente';
 import { EscolherProduto } from '@/componentes/orcamentos/EscolherProduto';
 import { api, ApiError } from '@/lib/api';
 import {
-  composicaoAutomatica,
+  composicaoEhAutomatica,
   composicaoDePeriodos,
   composicaoInicial,
   periodosParaEnvio,
@@ -91,7 +91,6 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
   const [itens, setItens] = useState<ItemForm[]>(() =>
     (orcamento?.itens ?? []).map((i) => {
       const composicao = composicaoDePeriodos(i.periodos);
-      const auto = composicaoAutomatica(orcamento!.inicioPrevisto, orcamento!.fimPrevisto);
       return {
         chave: proximaChave.current++,
         produtoId: i.produtoId,
@@ -100,7 +99,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
         quantidade: i.quantidade,
         descontoCentavos: i.descontoCentavos > 0 ? i.descontoCentavos : null,
         // Se a composição salva é a que o calendário sugere, volta no modo automático.
-        automatico: composicao.mensal.quantidade === auto.mensal && composicao.semanal.quantidade === auto.semanal && composicao.diaria.quantidade === auto.diaria,
+        automatico: composicaoEhAutomatica(composicao, orcamento!.inicioPrevisto, orcamento!.fimPrevisto),
         composicao,
         disponivel: i.quantidade,
       };

@@ -87,20 +87,25 @@ export function SeletorPeriodo({ id, inicio, fim, aoMudar, minimo, invalido }: P
           mode="range"
           locale={ptBR}
           numberOfMonths={2}
-          min={2}
           selected={selecionado}
           defaultMonth={inicio ? deIso(inicio) : undefined}
           disabled={minimo ? { before: deIso(minimo) } : undefined}
-          onSelect={(r) => {
-            setParcial(r);
-            // Só fecha quando as duas datas foram escolhidas.
-            if (r?.from && r.to && r.from.getTime() !== r.to.getTime()) {
-              aoMudar(paraIso(r.from), paraIso(r.to));
-              setAberto(false);
-              setParcial(undefined);
+          // A escolha é controlada aqui: o segundo clique no mesmo dia vale locação de 1 dia só.
+          onSelect={() => {}}
+          onDayClick={(dia) => {
+            if (!parcial?.from || parcial.to) {
+              setParcial({ from: dia, to: undefined });
+              return;
             }
+            const [de, ate] = dia < parcial.from ? [dia, parcial.from] : [parcial.from, dia];
+            aoMudar(paraIso(de), paraIso(ate));
+            setAberto(false);
+            setParcial(undefined);
           }}
         />
+        <p className="border-t px-3 py-2 text-xs text-muted-foreground">
+          {parcial?.from ? 'Agora escolha o dia da devolução. Clique de novo no mesmo dia para alugar por 1 dia.' : 'Escolha o dia da retirada e depois o da devolução.'}
+        </p>
       </PopoverContent>
     </Popover>
   );

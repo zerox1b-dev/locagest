@@ -42,7 +42,7 @@ describe('produtos', () => {
   it('cria produto por unidade com preços opcionais', async () => {
     const p = await criarProduto(produtoUnidade());
     expect(p.prefixo).toBe('NOT');
-    expect(p.precos).toEqual({ diaria: 15000, semanal: null, mensal: 300000 });
+    expect(p.precos).toEqual({ mensal: 300000, quinzenal: null, semanal: null, diaria: 15000, meia_diaria: null, hora: null });
     expect(p.estoque).toEqual({ total: 0, ativas: 0, manutencao: 0, baixa: 0 });
     expect(p.prefixoTravado).toBe(false);
   });
@@ -96,7 +96,7 @@ describe('produtos', () => {
   it('o preço pode ser removido ao editar', async () => {
     const p = await criarProduto(produtoUnidade());
     const r = await amb.enviar('PUT', `/api/produtos/${p.id}`, produtoUnidade({ precos: { diaria: 20000 } }));
-    expect(r.corpo.precos).toEqual({ diaria: 20000, semanal: null, mensal: null });
+    expect(r.corpo.precos).toEqual({ mensal: null, quinzenal: null, semanal: null, diaria: 20000, meia_diaria: null, hora: null });
   });
 });
 

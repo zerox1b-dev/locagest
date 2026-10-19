@@ -7,7 +7,7 @@ import type { DocumentoGeradoDto, PeriodoDoItem } from './orcamentos';
 import { periodoDoItemSchema } from './orcamentos';
 import { paginacaoSchema } from './paginacao';
 import { dataValida, diferencaEmDias } from './periodo';
-import type { Controle, EstadoUnidade } from './produtos';
+import { PERIODOS, type Controle, type EstadoUnidade } from './produtos';
 
 export const STATUS_CONTRATO = ['rascunho', 'gerado', 'ativo', 'encerrado', 'cancelado'] as const;
 export type StatusContrato = (typeof STATUS_CONTRATO)[number];
@@ -182,14 +182,14 @@ export const itemContratoSchema = z
     produtoId: z.number().int().positive(),
     quantidade: z.number('Informe a quantidade.').int('A quantidade precisa ser inteira.').min(1, 'A quantidade precisa ser ao menos 1.').max(100_000),
     descontoCentavos: centavos.default(0),
-    periodos: z.array(periodoDoItemSchema).max(3),
+    periodos: z.array(periodoDoItemSchema).max(PERIODOS.length),
     /** Unidades escolhidas (só produtos por unidade); precisam fechar com a quantidade para gerar o PDF. */
     unidadeIds: z.array(z.number().int().positive()).max(1000).default([]),
   })
   .superRefine((item, ctx) => {
     const usados = item.periodos.map((p) => p.periodo);
     if (new Set(usados).size !== usados.length) {
-      ctx.addIssue({ code: 'custom', path: ['periodos'], message: 'Cada período (diária, semanal, mensal) só pode aparecer uma vez.' });
+      ctx.addIssue({ code: 'custom', path: ['periodos'], message: 'Cada período só pode aparecer uma vez.' });
     }
     if (new Set(item.unidadeIds).size !== item.unidadeIds.length) {
       ctx.addIssue({ code: 'custom', path: ['unidadeIds'], message: 'Há uma unidade repetida.' });
@@ -208,8 +208,8 @@ export const salvarContratoSchema = z
     itens: z.array(itemContratoSchema).max(200, 'Use no máximo 200 itens.'),
   })
   .superRefine((c, ctx) => {
-    if (dataValida(c.inicioEm) && dataValida(c.vencimentoEm) && diferencaEmDias(c.inicioEm, c.vencimentoEm) < 1) {
-      ctx.addIssue({ code: 'custom', path: ['vencimentoEm'], message: 'A data final precisa ser depois da inicial.' });
+    if (dataValida(c.inicioEm) && dataValida(c.vencimentoEm) && diferencaEmDias(c.inicioEm, c.vencimentoEm) < 0) {
+      ctx.addIssue({ code: 'custom', path: ['vencimentoEm'], message: 'A data final não pode ser antes da inicial.' });
     }
     const produtos = c.itens.map((i) => i.produtoId);
     if (new Set(produtos).size !== produtos.length) {

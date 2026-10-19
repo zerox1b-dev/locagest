@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import {
   comporPeriodo,
+  TEXTO_PERIODOS,
   formatarDataIso,
+  montarPrecos,
   somarDias,
   subtotalDoItem,
   totaisDoOrcamento,
@@ -127,7 +129,7 @@ export class OrcamentosServico {
           controle: p.controle,
           temFoto: p.fotoCaminho !== null,
           atualizadoEm: p.atualizadoEm,
-          precos: { diaria: preco.diaria ?? null, semanal: preco.semanal ?? null, mensal: preco.mensal ?? null },
+          precos: montarPrecos(preco),
           disponivel: d?.disponivel ?? 0,
           emEstoque: d?.emEstoque ?? 0,
         };
@@ -361,7 +363,7 @@ export class OrcamentosServico {
 
   private validarPeriodo(inicio: string, fim: string): void {
     if (!comporPeriodo(inicio, fim)) {
-      throw new ErroNegocio('A data final precisa ser depois da inicial.', 400, { fim: 'A data final precisa ser depois da inicial.' });
+      throw new ErroNegocio('A data final não pode ser antes da inicial.', 400, { fim: 'A data final não pode ser antes da inicial.' });
     }
   }
 
@@ -426,7 +428,7 @@ export class OrcamentosServico {
     for (const item of itens) {
       const usados = item.periodos.filter((p) => p.quantidade > 0);
       if (usados.length === 0) {
-        throw new ErroNegocio(`${item.produtoNome}: defina os períodos cobrados (mensal, semanal ou diária).`, 409);
+        throw new ErroNegocio(`${item.produtoNome}: defina os períodos cobrados (${TEXTO_PERIODOS}).`, 409);
       }
       if (usados.some((p) => p.valorUnitarioCentavos <= 0)) {
         throw new ErroNegocio(`${item.produtoNome}: informe o valor de cada período cobrado.`, 409);

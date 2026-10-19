@@ -1,10 +1,11 @@
 import {
-  diferencaEmDias,
+  diasCobrados,
   formatarCnpj,
   formatarCpf,
   formatarDataIso,
   formatarReais,
   formatarTelefone,
+  NOME_PERIODO,
   ROTULO_PERIODO,
   subtotalDoItem,
   totalDoItem,
@@ -44,13 +45,11 @@ export interface DadosOrcamentoPdf {
   fonte?: ChaveFonte;
 }
 
-const NOME_PERIODO_PLURAL = { mensal: ['mês', 'meses'], semanal: ['semana', 'semanas'], diaria: ['dia', 'dias'] } as const;
-
 function descreverComposicao(item: ItemOrcamentoDto): string {
   return item.periodos
     .filter((p) => p.quantidade > 0)
     .map((p) => {
-      const [singular, plural] = NOME_PERIODO_PLURAL[p.periodo];
+      const [singular, plural] = NOME_PERIODO[p.periodo];
       return `${p.quantidade} ${p.quantidade === 1 ? singular : plural} × ${formatarReais(p.valorUnitarioCentavos)} (${ROTULO_PERIODO[p.periodo].toLowerCase()})`;
     })
     .join('<br>');
@@ -61,7 +60,7 @@ const dataHora = (d: Date) =>
 
 export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
   const destaque = corValida(d.corDestaque);
-  const dias = diferencaEmDias(d.inicioPrevisto, d.fimPrevisto);
+  const dias = diasCobrados(d.inicioPrevisto, d.fimPrevisto);
   const e = d.empresa;
   const empresaPreenchida = e && (e.razaoSocial || e.cnpj || e.endereco || e.telefone || e.email || e.logotipo);
   const documento = d.cliente.tipo === 'PF' ? formatarCpf(d.cliente.documento) : formatarCnpj(d.cliente.documento);
@@ -157,7 +156,7 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
     <div class="bloco">
       <h2>Período de locação</h2>
       <p class="forte">${formatarDataIso(d.inicioPrevisto)} a ${formatarDataIso(d.fimPrevisto)}</p>
-      <p class="suave">${dias} ${dias === 1 ? 'dia' : 'dias'} de locação (o dia da devolução não é cobrado)</p>
+      <p class="suave">${dias} ${dias === 1 ? 'dia' : 'dias'} de locação${d.inicioPrevisto === d.fimPrevisto ? '' : ' (o dia da devolução não é cobrado)'}</p>
     </div>
   </div>
 

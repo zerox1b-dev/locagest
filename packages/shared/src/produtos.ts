@@ -5,13 +5,29 @@ import { PREFIXO_REGEX } from './prefixo';
 export const CONTROLES = ['unidade', 'quantidade'] as const;
 export type Controle = (typeof CONTROLES)[number];
 
-export const PERIODOS = ['diaria', 'semanal', 'mensal'] as const;
+/** Do maior para o menor: é a ordem de exibição e de soma dos períodos. */
+export const PERIODOS = ['mensal', 'quinzenal', 'semanal', 'diaria', 'meia_diaria', 'hora'] as const;
 export type Periodo = (typeof PERIODOS)[number];
 export const ROTULO_PERIODO: Record<Periodo, string> = {
-  diaria: 'Diária',
-  semanal: 'Semanal',
   mensal: 'Mensal',
+  quinzenal: 'Quinzenal',
+  semanal: 'Semanal',
+  diaria: 'Diária',
+  meia_diaria: 'Meia diária',
+  hora: 'Hora',
 };
+/** Sufixo do preço ("R$ 10,00 / hora") e nome do período no singular e no plural. */
+export const NOME_PERIODO: Record<Periodo, [string, string]> = {
+  mensal: ['mês', 'meses'],
+  quinzenal: ['quinzena', 'quinzenas'],
+  semanal: ['semana', 'semanas'],
+  diaria: ['dia', 'dias'],
+  meia_diaria: ['meia diária', 'meias diárias'],
+  hora: ['hora', 'horas'],
+};
+/** Períodos que o modo automático sugere; meia diária e hora só entram no modo manual. */
+export const PERIODOS_AUTOMATICOS = ['mensal', 'quinzenal', 'semanal', 'diaria'] as const satisfies readonly Periodo[];
+export const TEXTO_PERIODOS = 'mensal, quinzenal, semanal, diária, meia diária ou hora';
 
 export const ESTADOS_UNIDADE = ['ativo', 'manutencao', 'baixa'] as const;
 export type EstadoUnidade = (typeof ESTADOS_UNIDADE)[number];
@@ -56,10 +72,14 @@ const centavos = z
   .positive('O valor precisa ser maior que zero.')
   .max(100_000_000_00, 'O valor é alto demais.');
 
+const precoOpcional = centavos.nullish().transform((v) => v ?? null);
 export const precosSchema = z.object({
-  diaria: centavos.nullish().transform((v) => v ?? null),
-  semanal: centavos.nullish().transform((v) => v ?? null),
-  mensal: centavos.nullish().transform((v) => v ?? null),
+  mensal: precoOpcional,
+  quinzenal: precoOpcional,
+  semanal: precoOpcional,
+  diaria: precoOpcional,
+  meia_diaria: precoOpcional,
+  hora: precoOpcional,
 });
 export type PrecosInput = z.infer<typeof precosSchema>;
 export type Precos = Record<Periodo, number | null>;
@@ -239,4 +259,9 @@ export interface AjusteDto {
   observacoes: string | null;
   criadoPor: string;
   criadoEm: string;
+}
+
+/** Completa a tabela de preços com null nos períodos sem valor. */
+export function montarPrecos(definidos: Partial<Record<Periodo, number>>): Precos {
+  return Object.fromEntries(PERIODOS.map((p) => [p, definidos[p] ?? null])) as Precos;
 }

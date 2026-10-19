@@ -29,7 +29,7 @@ import { EscolherProduto } from '@/componentes/orcamentos/EscolherProduto';
 import { SeletorUnidades } from '@/componentes/contratos/SeletorUnidades';
 import { api, ApiError } from '@/lib/api';
 import {
-  composicaoAutomatica,
+  composicaoEhAutomatica,
   composicaoDePeriodos,
   composicaoInicial,
   periodosParaEnvio,
@@ -66,7 +66,6 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
     const itensDeOrigem: (ItemContratoDto | ItemOrcamentoDto)[] = origem?.itens ?? [];
     return itensDeOrigem.map((i) => {
       const composicao = composicaoDePeriodos(i.periodos);
-      const auto = composicaoAutomatica(ini, vence);
       return {
         chave: proximaChave.current++,
         produtoId: i.produtoId,
@@ -75,7 +74,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
         quantidade: i.quantidade,
         descontoCentavos: i.descontoCentavos > 0 ? i.descontoCentavos : null,
         // Se a composição salva é a que o calendário sugere, volta no modo automático.
-        automatico: composicao.mensal.quantidade === auto.mensal && composicao.semanal.quantidade === auto.semanal && composicao.diaria.quantidade === auto.diaria,
+        automatico: composicaoEhAutomatica(composicao, ini, vence),
         composicao,
         disponivel: i.quantidade,
         controle: i.controle,
