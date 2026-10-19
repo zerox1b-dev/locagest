@@ -1,4 +1,5 @@
 import {
+  nomeComMarca,
   comporPeriodo,
   formatarReais,
   salvarContratoSchema,
@@ -130,7 +131,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
       {
         chave: proximaChave.current++,
         produtoId: p.id,
-        nome: p.nome,
+        nome: nomeComMarca(p.nome, p.marca),
         prefixo: p.prefixo,
         quantidade: 1,
         descontoCentavos: null,

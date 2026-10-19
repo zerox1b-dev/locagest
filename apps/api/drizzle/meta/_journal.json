@@ -71,6 +71,13 @@
       "when": 1792178892857,
       "tag": "0009_email_usuario",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1792445782380,
+      "tag": "0010_marca_produto",
+      "breakpoints": true
     }
   ]
 }

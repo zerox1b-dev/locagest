@@ -1,4 +1,5 @@
 import {
+  nomeComMarca,
   normalizarBusca,
   normalizarDocumento,
   PERIODOS,
@@ -177,6 +178,7 @@ export class ContratosRepositorio {
         contratoId: contratoItens.contratoId,
         produtoId: contratoItens.produtoId,
         produtoNome: produtos.nome,
+        marca: produtos.marca,
         produtoPrefixo: produtos.prefixo,
         controle: produtos.controle,
         patrimoniado: produtos.patrimoniado,
@@ -193,7 +195,7 @@ export class ContratosRepositorio {
     const periodos = new Map<number, PeriodoDoItem[]>();
     const unidadesPorItem = new Map<number, UnidadeGravada[]>();
     if (itemIds.length > 0) {
-            for (const l of this.db.select().from(contratoItemPeriodos).where(inArray(contratoItemPeriodos.itemId, itemIds)).all()) {
+      for (const l of this.db.select().from(contratoItemPeriodos).where(inArray(contratoItemPeriodos.itemId, itemIds)).all()) {
         periodos.set(l.itemId, [
           ...(periodos.get(l.itemId) ?? []),
           { periodo: l.periodo, quantidade: l.quantidade, valorUnitarioCentavos: l.valorUnitarioCentavos },
@@ -218,10 +220,10 @@ export class ContratosRepositorio {
     }
 
     for (const i of itens) {
-      const { contratoId, ...resto } = i;
+      const { contratoId, marca, ...resto } = i;
       mapa.set(contratoId, [
         ...(mapa.get(contratoId) ?? []),
-        { ...resto, periodos: periodos.get(i.id) ?? [], unidades: unidadesPorItem.get(i.id) ?? [] },
+        { ...resto, produtoNome: nomeComMarca(resto.produtoNome, marca), periodos: periodos.get(i.id) ?? [], unidades: unidadesPorItem.get(i.id) ?? [] },
       ]);
     }
     return mapa;

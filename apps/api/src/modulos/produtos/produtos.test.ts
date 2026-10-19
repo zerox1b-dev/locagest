@@ -237,6 +237,18 @@ describe('listagem', () => {
     expect((await amb.get('/api/produtos?situacao=todos')).corpo.total).toBe(3);
   });
 
+  it('guarda a marca (opcional), que entra na busca sem acento', async () => {
+    const com = await criarProduto(produtoUnidade({ nome: 'Furadeira', prefixo: 'FUR', marca: 'Bosch Profissional' }));
+    expect(com.marca).toBe('Bosch Profissional');
+    const sem = await criarProduto(produtoUnidade({ nome: 'Serra', prefixo: 'SER' }));
+    expect(sem.marca).toBeNull();
+    const achados = (await amb.get('/api/produtos?busca=profissional')).corpo.itens.map((p: { prefixo: string }) => p.prefixo);
+    expect(achados).toEqual(['FUR']);
+    const editado = await amb.enviar('PUT', `/api/produtos/${com.id}`, produtoUnidade({ nome: 'Furadeira', prefixo: 'FUR', marca: '' }));
+    expect(editado.corpo.marca).toBeNull();
+    expect((await amb.get('/api/produtos?busca=profissional')).corpo.itens).toHaveLength(0);
+  });
+
   it('busca por nome sem acento, por prefixo e por código de unidade', async () => {
     expect((await amb.get('/api/produtos?busca=maquina')).corpo.itens[0].prefixo).toBe('MAQ');
     expect((await amb.get('/api/produtos?busca=NOT')).corpo.itens[0].nome).toBe('Notebook');

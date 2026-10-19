@@ -52,6 +52,10 @@ export const produtos = sqliteTable(
     nome: text('nome').notNull(),
     /** Nome em minúsculas e sem acentos, para busca e ordenação. */
     nomeBusca: text('nome_busca').notNull(),
+    /** Marca do fabricante (opcional); entra no nome do item nos orçamentos e contratos. */
+    marca: text('marca'),
+    /** Marca em minúsculas e sem acentos, para busca. */
+    marcaBusca: text('marca_busca'),
     descricao: text('descricao'),
     observacoes: text('observacoes'),
     fotoCaminho: text('foto_caminho'),

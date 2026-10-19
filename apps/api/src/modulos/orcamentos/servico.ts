@@ -125,6 +125,7 @@ export class OrcamentosServico {
           id: p.id,
           nome: p.nome,
           prefixo: p.prefixo,
+          marca: p.marca,
           categoriaNome,
           controle: p.controle,
           temFoto: p.fotoCaminho !== null,

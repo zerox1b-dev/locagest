@@ -92,6 +92,7 @@ export class ProdutosRepositorio {
       filtros.push(
         or(
           contem(produtos.nomeBusca, termo),
+          contem(produtos.marcaBusca, termo),
           comecaCom(sql`lower(${produtos.prefixo})`, termo),
           exists(unidadesDoProduto),
         )!,

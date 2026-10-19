@@ -67,6 +67,13 @@ describe('criar e numerar', () => {
     expect((await criar()).numero).toBe('ORC-2026-0002');
   });
 
+  it('o item mostra o nome do produto com a marca', async () => {
+    const r = await amb.enviar('POST', '/api/produtos', { nome: 'Furadeira', prefixo: 'FUR', controle: 'quantidade', quantidadeTotal: 3, marca: 'Makita', precos: {} });
+    expect(r.status).toBe(201);
+    const o = await criar({ itens: [{ produtoId: r.corpo.id, quantidade: 1, periodos: [diaria(2)] }] });
+    expect(o.itens[0].produtoNome).toBe('Furadeira - Makita');
+  });
+
   it('aceita locação de 1 dia só (retirada e devolução no mesmo dia)', async () => {
     const o = await criar({ inicioPrevisto: '2026-11-01', fimPrevisto: '2026-11-01', itens: [{ produtoId: andaime, quantidade: 1, periodos: [diaria(1)] }] });
     expect(o.totalCentavos).toBe(15_000);

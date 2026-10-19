@@ -1,4 +1,5 @@
 import {
+  nomeComMarca,
   comporPeriodo,
   formatarDataIso,
   formatarReais,
@@ -143,7 +144,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
       {
         chave: proximaChave.current++,
         produtoId: p.id,
-        nome: p.nome,
+        nome: nomeComMarca(p.nome, p.marca),
         prefixo: p.prefixo,
         quantidade: 1,
         descontoCentavos: null,

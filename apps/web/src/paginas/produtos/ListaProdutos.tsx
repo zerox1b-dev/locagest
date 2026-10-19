@@ -197,6 +197,7 @@ export function ListaProdutos() {
                           <Link to={`/produtos/${p.id}`} className="font-medium hover:underline focus-visible:underline focus-visible:outline-none">
                             {p.nome}
                           </Link>
+                          {p.marca && <p className="text-xs text-muted-foreground">{p.marca}</p>}
                           <p className="text-xs text-muted-foreground sm:hidden">{p.prefixo}</p>
                           {!p.ativo && (
                             <Badge variant="secondary" className="mt-1">

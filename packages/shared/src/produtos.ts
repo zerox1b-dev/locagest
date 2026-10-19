@@ -93,6 +93,7 @@ const prefixo = z
 const camposProduto = {
   nome: z.string().trim().min(2, 'Informe o nome do produto.').max(120, 'O nome é longo demais.'),
   categoriaId: z.number().int().positive().nullish().transform((v) => v ?? null),
+  marca: textoOpcional(60, 'A marca é longa demais.'),
   descricao: textoOpcional(1000, 'A descrição é longa demais.'),
   observacoes: textoOpcional(2000, 'As observações são longas demais.'),
   prefixo,
@@ -151,6 +152,7 @@ export interface ProdutoDto {
   nome: string;
   categoriaId: number | null;
   categoriaNome: string | null;
+  marca: string | null;
   descricao: string | null;
   observacoes: string | null;
   controle: Controle;
@@ -265,3 +267,6 @@ export interface AjusteDto {
 export function montarPrecos(definidos: Partial<Record<Periodo, number>>): Precos {
   return Object.fromEntries(PERIODOS.map((p) => [p, definidos[p] ?? null])) as Precos;
 }
+
+/** Nome do produto com a marca ao lado, quando existe ("Furadeira de impacto - Makita"). */
+export const nomeComMarca = (nome: string, marca: string | null | undefined) => (marca ? `${nome} - ${marca}` : nome);

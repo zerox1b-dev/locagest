@@ -77,6 +77,7 @@ export function EscolherProduto({ aberto, aoFechar, inicio, fim, ignorarOrcament
                     <p className="truncate text-sm font-medium">{p.nome}</p>
                     <p className="text-xs text-muted-foreground">
                       <span className="font-mono">{p.prefixo}</span>
+                      {p.marca ? ` · ${p.marca}` : ''}
                       {p.categoriaNome ? ` · ${p.categoriaNome}` : ''}
                     </p>
                   </div>

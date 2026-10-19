@@ -1,4 +1,4 @@
-import { normalizarBusca, normalizarDocumento, PERIODOS, type Controle, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
+import { nomeComMarca, normalizarBusca, normalizarDocumento, PERIODOS, type Controle, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
 import { and, asc, count, desc, eq, gte, inArray, lt, ne, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
 import {
@@ -122,6 +122,7 @@ export class OrcamentosRepositorio {
         orcamentoId: orcamentoItens.orcamentoId,
         produtoId: orcamentoItens.produtoId,
         produtoNome: produtos.nome,
+        marca: produtos.marca,
         produtoPrefixo: produtos.prefixo,
         controle: produtos.controle,
         quantidade: orcamentoItens.quantidade,
@@ -140,7 +141,7 @@ export class OrcamentosRepositorio {
         .from(orcamentoItemPeriodos)
         .where(inArray(orcamentoItemPeriodos.itemId, itens.map((i) => i.id)))
         .all();
-            for (const l of linhas) {
+      for (const l of linhas) {
         periodos.set(l.itemId, [
           ...(periodos.get(l.itemId) ?? []),
           { periodo: l.periodo, quantidade: l.quantidade, valorUnitarioCentavos: l.valorUnitarioCentavos },
@@ -150,8 +151,11 @@ export class OrcamentosRepositorio {
     }
 
     for (const i of itens) {
-      const { orcamentoId, ...resto } = i;
-      mapa.set(orcamentoId, [...(mapa.get(orcamentoId) ?? []), { ...resto, periodos: periodos.get(i.id) ?? [] }]);
+      const { orcamentoId, marca, ...resto } = i;
+      mapa.set(orcamentoId, [
+        ...(mapa.get(orcamentoId) ?? []),
+        { ...resto, produtoNome: nomeComMarca(resto.produtoNome, marca), periodos: periodos.get(i.id) ?? [] },
+      ]);
     }
     return mapa;
   }

@@ -87,6 +87,12 @@ export function DetalheProduto() {
               <span className="font-mono">{p.prefixo}</span>
               <span aria-hidden>·</span>
               <span>{p.categoriaNome ?? 'Sem categoria'}</span>
+              {p.marca && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>{p.marca}</span>
+                </>
+              )}
               {p.patrimoniado && <Badge variant="outline">Patrimoniado</Badge>}
               {!p.ativo && <Badge variant="secondary">Inativo</Badge>}
             </div>

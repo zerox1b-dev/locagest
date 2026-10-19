@@ -57,6 +57,7 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
 
   const [nome, setNome] = useState(produto?.nome ?? '');
   const [categoria, setCategoria] = useState(produto?.categoriaId ? String(produto.categoriaId) : SEM_CATEGORIA);
+  const [marca, setMarca] = useState(produto?.marca ?? '');
   const [descricao, setDescricao] = useState(produto?.descricao ?? '');
   const [observacoes, setObservacoes] = useState(produto?.observacoes ?? '');
   const [prefixo, setPrefixo] = useState(produto?.prefixo ?? '');
@@ -103,6 +104,7 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
 
   const montarCorpo = () => ({
     nome,
+    marca,
     categoriaId: categoria === SEM_CATEGORIA ? null : Number(categoria),
     descricao,
     observacoes,
@@ -205,6 +207,9 @@ function Formulario({ produto }: { produto?: ProdutoDto }) {
                 <FieldGroup>
                   <Campo id="nome" rotulo="Nome" erro={campos.nome}>
                     <Input id="nome" autoFocus={!editando} value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={!!campos.nome} />
+                  </Campo>
+                  <Campo id="marca" rotulo="Marca (opcional)" erro={campos.marca}>
+                    <Input id="marca" value={marca} maxLength={60} onChange={(e) => setMarca(e.target.value)} aria-invalid={!!campos.marca} />
                   </Campo>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Campo id="categoria" rotulo="Categoria" erro={campos.categoriaId}>
