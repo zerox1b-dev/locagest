@@ -540,6 +540,14 @@ describe('editar, excluir e cancelar', () => {
     expect(amb.gerador.ultimoHtml).toContain('data:image/png;base64,'); // o logotipo do cabeçalho continua
   });
 
+  it('meia diária no contrato: guarda o período e ele sai no texto da retirada', async () => {
+    const meia = { periodo: 'meia_diaria', quantidade: 1, valorUnitarioCentavos: 9_000 };
+    const c = await criar({ inicioEm: '2026-11-01', vencimentoEm: '2026-11-01', meiaDiariaDe: '09:00', meiaDiariaAte: '15:00', itens: [{ produtoId: andaime, quantidade: 1, periodos: [meia] }] });
+    expect(c).toMatchObject({ meiaDiariaDe: '09:00', meiaDiariaAte: '15:00' });
+    const ruim = await amb.enviar('POST', '/api/contratos', dados({ meiaDiariaDe: '09:00', meiaDiariaAte: '15:00' }));
+    expect(ruim.status).toBe(400); // período de vários dias não aceita meia diária
+  });
+
   it('mudar as condições também reabre o contrato gerado', async () => {
     const c = await gerado();
     const r = await amb.enviar('PUT', `/api/contratos/${c.id}/condicoes`, condicoes({ caucaoCentavos: 20_000 }));

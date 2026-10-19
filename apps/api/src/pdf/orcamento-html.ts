@@ -8,6 +8,7 @@ import {
   NOME_PERIODO,
   ROTULO_PERIODO,
   subtotalDoItem,
+  textoDaMeiaDiaria,
   totalDoItem,
   type ChaveFonte,
   type ItemOrcamentoDto,
@@ -24,6 +25,9 @@ export interface DadosOrcamentoPdf {
   validadeAte: string;
   inicioPrevisto: string;
   fimPrevisto: string;
+  /** Meia diária (locação de um dia): período dentro das 24 horas. */
+  meiaDiariaDe: string | null;
+  meiaDiariaAte: string | null;
   observacoes: string | null;
   itens: ItemOrcamentoDto[];
   subtotalCentavos: number;
@@ -156,7 +160,7 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
     <div class="bloco">
       <h2>Período de locação</h2>
       <p class="forte">${formatarDataIso(d.inicioPrevisto)} a ${formatarDataIso(d.fimPrevisto)}</p>
-      <p class="suave">${dias} ${dias === 1 ? 'dia' : 'dias'} de locação${d.inicioPrevisto === d.fimPrevisto ? '' : ' (o dia da devolução não é cobrado)'}</p>
+      <p class="suave">${d.meiaDiariaDe && d.meiaDiariaAte ? `Meia diária ${textoDaMeiaDiaria(d.meiaDiariaDe, d.meiaDiariaAte)}` : `${dias} ${dias === 1 ? 'dia' : 'dias'} de locação${d.inicioPrevisto === d.fimPrevisto ? '' : ' (o dia da devolução não é cobrado)'}`}</p>
     </div>
   </div>
 

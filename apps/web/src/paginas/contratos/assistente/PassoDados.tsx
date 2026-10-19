@@ -24,7 +24,7 @@ import { BarraSalvar } from '@/componentes/BarraSalvar';
 import { CampoDinheiro } from '@/componentes/CampoDinheiro';
 import { CartaoCliente } from '@/componentes/orcamentos/CartaoCliente';
 import { CartaoItem } from '@/componentes/orcamentos/CartaoItem';
-import { CartaoPeriodo } from '@/componentes/orcamentos/CartaoPeriodo';
+import { CartaoPeriodo, type MeiaDiaria } from '@/componentes/orcamentos/CartaoPeriodo';
 import { EscolherCliente } from '@/componentes/orcamentos/EscolherCliente';
 import { EscolherProduto } from '@/componentes/orcamentos/EscolherProduto';
 import { SeletorUnidades } from '@/componentes/contratos/SeletorUnidades';
@@ -58,6 +58,8 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
   const [cliente, setCliente] = useState<ClienteResumoDto | null>(contrato?.cliente ?? orcamento?.cliente ?? clienteInicial);
   const [inicio, setInicio] = useState(contrato?.inicioEm ?? orcamento?.inicioPrevisto ?? '');
   const [fim, setFim] = useState(contrato?.vencimentoEm ?? orcamento?.fimPrevisto ?? '');
+  const origemMeia = contrato ?? orcamento;
+  const [meia, setMeia] = useState<MeiaDiaria | null>(origemMeia?.meiaDiariaDe && origemMeia.meiaDiariaAte ? { de: origemMeia.meiaDiariaDe, ate: origemMeia.meiaDiariaAte } : null);
   const descontoInicial = contrato?.descontoCentavos ?? orcamento?.descontoCentavos ?? 0;
   const [desconto, setDesconto] = useState<number | null>(descontoInicial > 0 ? descontoInicial : null);
   const [itens, setItens] = useState<ItemForm[]>(() => {
@@ -75,7 +77,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
         quantidade: i.quantidade,
         descontoCentavos: i.descontoCentavos > 0 ? i.descontoCentavos : null,
         // Se a composição salva é a que o calendário sugere, volta no modo automático.
-        automatico: composicaoEhAutomatica(composicao, ini, vence),
+        automatico: composicaoEhAutomatica(composicao, ini, vence, !!(origem?.meiaDiariaDe)),
         composicao,
         disponivel: i.quantidade,
         controle: i.controle,
@@ -105,10 +107,18 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
   const itensComDisponibilidade = itens.map((i) => ({ ...i, disponivel: disp.data?.[i.produtoId] ?? i.disponivel }));
 
   function mudarPeriodo(novoInicio: string, novoFim: string) {
+    // A meia diária só existe em locação de um dia: mudando para vários dias, ela sai.
+    const novaMeia = novoInicio === novoFim ? meia : null;
     setInicio(novoInicio);
     setFim(novoFim);
-    setItens((lista) => lista.map((i) => (i.automatico ? { ...i, composicao: recalcularQuantidades(i.composicao, novoInicio, novoFim) } : i)));
+    setMeia(novaMeia);
+    setItens((lista) => lista.map((i) => (i.automatico ? { ...i, composicao: recalcularQuantidades(i.composicao, novoInicio, novoFim, novaMeia !== null) } : i)));
     setErros({});
+  }
+
+  function mudarMeia(nova: MeiaDiaria | null) {
+    setMeia(nova);
+    setItens((lista) => lista.map((i) => (i.automatico ? { ...i, composicao: recalcularQuantidades(i.composicao, inicio, fim, nova !== null) } : i)));
   }
 
   function mudarItem(chave: number, mudancas: Partial<ItemForm>) {
@@ -136,7 +146,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
         quantidade: 1,
         descontoCentavos: null,
         automatico: true,
-        composicao: composicaoInicial(p.precos, inicio, fim),
+        composicao: composicaoInicial(p.precos, inicio, fim, meia !== null),
         disponivel: p.disponivel,
         controle: p.controle,
         unidades: [],
@@ -150,6 +160,8 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
     orcamentoId: orcamentoDeOrigemId ?? null,
     inicioEm: inicio,
     vencimentoEm: fim,
+    meiaDiariaDe: meia?.de ?? null,
+    meiaDiariaAte: meia?.ate ?? null,
     descontoCentavos: desconto ?? 0,
     itens: itensComDisponibilidade.map((i) => ({
       produtoId: i.produtoId,
@@ -241,7 +253,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
         <div className="min-w-0 space-y-5">
           <div className="grid gap-5 lg:grid-cols-2">
             <CartaoCliente cliente={cliente} erro={erros.clienteId} aoEscolher={() => setEscolhendoCliente(true)} />
-            <CartaoPeriodo inicio={inicio} fim={fim} aoMudar={mudarPeriodo} minimo={hoje} erro={erros.vencimentoEm ?? erros.inicioEm} />
+            <CartaoPeriodo inicio={inicio} fim={fim} aoMudar={mudarPeriodo} minimo={hoje} erro={erros.vencimentoEm ?? erros.inicioEm} meia={meia} aoMudarMeia={mudarMeia} erroMeia={erros.meiaDiariaDe} />
           </div>
 
           <section aria-labelledby="titulo-itens">
@@ -272,6 +284,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
                     item={item}
                     inicio={inicio}
                     fim={fim}
+                    meiaDiaria={meia !== null}
                     erros={errosDoItem(idx)}
                     aoMudar={(m) => mudarItem(item.chave, m)}
                     aoRemover={() => setItens((l) => l.filter((x) => x.chave !== item.chave))}

@@ -113,6 +113,13 @@
       "when": 1792447285746,
       "tag": "0015_remove_entrega",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1792447430351,
+      "tag": "0016_meia_diaria",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,8 @@ import {
   DIAS_NO_MES,
   dataValida,
   diasCobrados,
+  erroDaMeiaDiaria,
+  textoDaMeiaDiaria,
   diferencaEmDias,
   formatarDataIso,
   periodosSeSobrepoem,
@@ -103,6 +105,20 @@ describe('comporPeriodo', () => {
   it('recusa período inválido ou invertido', () => {
     expect(comporPeriodo('2026-04-10', '2026-04-01')).toBeNull();
     expect(comporPeriodo('2026-02-30', '2026-04-01')).toBeNull();
+  });
+});
+
+describe('meia diária', () => {
+  it('só vale em locação de um dia, com horas cheias e fim depois do início', () => {
+    expect(erroDaMeiaDiaria('2026-04-01', '2026-04-01', null, null)).toBeNull();
+    expect(erroDaMeiaDiaria('2026-04-01', '2026-04-01', '08:00', '14:00')).toBeNull();
+    expect(erroDaMeiaDiaria('2026-04-01', '2026-04-01', '18:00', '24:00')).toBeNull();
+    expect(erroDaMeiaDiaria('2026-04-01', '2026-04-02', '08:00', '14:00')).toContain('um dia');
+    expect(erroDaMeiaDiaria('2026-04-01', '2026-04-01', '08:00', null)).toContain('início e o fim');
+    expect(erroDaMeiaDiaria('2026-04-01', '2026-04-01', '08:30', '14:00')).toContain('horas cheias');
+    expect(erroDaMeiaDiaria('2026-04-01', '2026-04-01', '14:00', '08:00')).toContain('depois do início');
+    expect(erroDaMeiaDiaria('2026-04-01', '2026-04-01', '08:00', '08:00')).toContain('depois do início');
+    expect(textoDaMeiaDiaria('08:00', '14:00')).toBe('das 08:00 às 14:00');
   });
 });
 

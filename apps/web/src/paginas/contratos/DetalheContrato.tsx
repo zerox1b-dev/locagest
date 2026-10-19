@@ -3,6 +3,7 @@ import {
   descreverJuros,
   descreverMulta,
   contratoPodeArquivar,
+  textoDaMeiaDiaria,
   diasCobrados,
   formatarDataIso,
   formatarDocumento,
@@ -182,7 +183,7 @@ export function DetalheContrato() {
             </Link>
             {' · '}
             <span className="tabular-nums">
-              {formatarDataIso(c.inicioEm)} a {formatarDataIso(c.vencimentoEm)} ({dias} {dias === 1 ? 'dia' : 'dias'})
+              {formatarDataIso(c.inicioEm)} a {formatarDataIso(c.vencimentoEm)} ({c.meiaDiariaDe && c.meiaDiariaAte ? `meia diária ${textoDaMeiaDiaria(c.meiaDiariaDe, c.meiaDiariaAte)}` : `${dias} ${dias === 1 ? 'dia' : 'dias'}`})
             </span>
           </p>
         </div>

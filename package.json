@@ -1,7 +1,7 @@
 {
   "name": "locagest",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Sistema interno de gestão de locação",
   "packageManager": "pnpm@12.8.1",
   "engines": {

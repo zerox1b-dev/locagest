@@ -27,7 +27,7 @@ import { SeletorData } from '@/componentes/SeletorData';
 import { BadgeStatus } from '@/componentes/orcamentos/BadgeStatus';
 import { CartaoCliente } from '@/componentes/orcamentos/CartaoCliente';
 import { CartaoItem } from '@/componentes/orcamentos/CartaoItem';
-import { CartaoPeriodo } from '@/componentes/orcamentos/CartaoPeriodo';
+import { CartaoPeriodo, type MeiaDiaria } from '@/componentes/orcamentos/CartaoPeriodo';
 import { EscolherCliente } from '@/componentes/orcamentos/EscolherCliente';
 import { EscolherProduto } from '@/componentes/orcamentos/EscolherProduto';
 import { api, ApiError } from '@/lib/api';
@@ -87,6 +87,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
   const [validadeAte, setValidadeAte] = useState(orcamento?.validadeAte ?? padroes.validadeAte);
   const [inicio, setInicio] = useState(orcamento?.inicioPrevisto ?? '');
   const [fim, setFim] = useState(orcamento?.fimPrevisto ?? '');
+  const [meia, setMeia] = useState<MeiaDiaria | null>(orcamento?.meiaDiariaDe && orcamento.meiaDiariaAte ? { de: orcamento.meiaDiariaDe, ate: orcamento.meiaDiariaAte } : null);
   const [observacoes, setObservacoes] = useState(orcamento?.observacoes ?? '');
   const [desconto, setDesconto] = useState<number | null>(orcamento && orcamento.descontoCentavos > 0 ? orcamento.descontoCentavos : null);
   const [itens, setItens] = useState<ItemForm[]>(() =>
@@ -100,7 +101,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
         quantidade: i.quantidade,
         descontoCentavos: i.descontoCentavos > 0 ? i.descontoCentavos : null,
         // Se a composição salva é a que o calendário sugere, volta no modo automático.
-        automatico: composicaoEhAutomatica(composicao, orcamento!.inicioPrevisto, orcamento!.fimPrevisto),
+        automatico: composicaoEhAutomatica(composicao, orcamento!.inicioPrevisto, orcamento!.fimPrevisto, !!orcamento!.meiaDiariaDe),
         composicao,
         disponivel: i.quantidade,
       };
@@ -127,12 +128,20 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
   const itensComDisponibilidade = itens.map((i) => ({ ...i, disponivel: disp.data?.[i.produtoId] ?? i.disponivel }));
 
   function mudarPeriodo(novoInicio: string, novoFim: string) {
+    // A meia diária só existe em locação de um dia: mudando para vários dias, ela sai.
+    const novaMeia = novoInicio === novoFim ? meia : null;
     setInicio(novoInicio);
     setFim(novoFim);
+    setMeia(novaMeia);
     setItens((lista) =>
-      lista.map((i) => (i.automatico ? { ...i, composicao: recalcularQuantidades(i.composicao, novoInicio, novoFim) } : i)),
+      lista.map((i) => (i.automatico ? { ...i, composicao: recalcularQuantidades(i.composicao, novoInicio, novoFim, novaMeia !== null) } : i)),
     );
     setErros({});
+  }
+
+  function mudarMeia(nova: MeiaDiaria | null) {
+    setMeia(nova);
+    setItens((lista) => lista.map((i) => (i.automatico ? { ...i, composicao: recalcularQuantidades(i.composicao, inicio, fim, nova !== null) } : i)));
   }
 
   const mudarItem = (chave: number, mudancas: Partial<ItemForm>) =>
@@ -149,7 +158,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
         quantidade: 1,
         descontoCentavos: null,
         automatico: true,
-        composicao: composicaoInicial(p.precos, inicio, fim),
+        composicao: composicaoInicial(p.precos, inicio, fim, meia !== null),
         disponivel: p.disponivel,
       },
     ]);
@@ -161,6 +170,8 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
     validadeAte,
     inicioPrevisto: inicio,
     fimPrevisto: fim,
+    meiaDiariaDe: meia?.de ?? null,
+    meiaDiariaAte: meia?.ate ?? null,
     observacoes,
     descontoCentavos: desconto ?? 0,
     itens: itensComDisponibilidade.map((i) => ({
@@ -264,7 +275,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
         <div className="min-w-0 space-y-5">
           <div className="grid gap-5 lg:grid-cols-2">
             <CartaoCliente cliente={cliente} erro={erros.clienteId} aoEscolher={() => setEscolhendoCliente(true)} />
-            <CartaoPeriodo inicio={inicio} fim={fim} aoMudar={mudarPeriodo} minimo={padroes.hoje} erro={erros.fimPrevisto ?? erros.inicioPrevisto} />
+            <CartaoPeriodo inicio={inicio} fim={fim} aoMudar={mudarPeriodo} minimo={padroes.hoje} erro={erros.fimPrevisto ?? erros.inicioPrevisto} meia={meia} aoMudarMeia={mudarMeia} erroMeia={erros.meiaDiariaDe} />
           </div>
 
           <section aria-labelledby="titulo-itens">
@@ -295,6 +306,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
                     item={item}
                     inicio={inicio}
                     fim={fim}
+                    meiaDiaria={meia !== null}
                     erros={errosDoItem(idx)}
                     aoMudar={(m) => mudarItem(item.chave, m)}
                     aoRemover={() => setItens((l) => l.filter((x) => x.chave !== item.chave))}

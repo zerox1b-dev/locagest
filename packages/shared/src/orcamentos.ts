@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { ClienteResumoDto } from './clientes';
 import type { StatusContrato } from './contratos';
 import { paginacaoSchema } from './paginacao';
-import { dataValida, diferencaEmDias } from './periodo';
+import { dataValida, diferencaEmDias, erroDaMeiaDiaria } from './periodo';
 import { PERIODOS, type Controle, type Periodo } from './produtos';
 
 export const STATUS_ORCAMENTO = ['rascunho', 'gerado', 'aprovado', 'recusado', 'expirado'] as const;
@@ -94,6 +94,9 @@ export const salvarOrcamentoSchema = z
       .max(2000, 'As observações são longas demais.')
       .nullish()
       .transform((v) => (v ? v : null)),
+    /** Meia diária (só em locação de um dia): período escolhido dentro das 24 horas. */
+    meiaDiariaDe: z.string().nullish().transform((v) => v ?? null),
+    meiaDiariaAte: z.string().nullish().transform((v) => v ?? null),
     descontoCentavos: centavos().default(0),
     itens: z.array(itemOrcamentoSchema).max(200, 'Use no máximo 200 itens.'),
   })
@@ -101,6 +104,8 @@ export const salvarOrcamentoSchema = z
     if (dataValida(o.inicioPrevisto) && dataValida(o.fimPrevisto) && diferencaEmDias(o.inicioPrevisto, o.fimPrevisto) < 0) {
       ctx.addIssue({ code: 'custom', path: ['fimPrevisto'], message: 'A data final não pode ser antes da inicial.' });
     }
+    const erroMeia = erroDaMeiaDiaria(o.inicioPrevisto, o.fimPrevisto, o.meiaDiariaDe, o.meiaDiariaAte);
+    if (erroMeia) ctx.addIssue({ code: 'custom', path: ['meiaDiariaDe'], message: erroMeia });
     const produtos = o.itens.map((i) => i.produtoId);
     if (new Set(produtos).size !== produtos.length) {
       ctx.addIssue({ code: 'custom', path: ['itens'], message: 'Cada produto aparece uma vez só; ajuste a quantidade.' });
@@ -188,6 +193,9 @@ export const orcamentoPodeArquivar = (status: StatusOrcamento, temContrato: bool
   status === 'recusado' || status === 'expirado' || (status === 'aprovado' && temContrato);
 
 export interface OrcamentoDto extends OrcamentoResumoDto {
+  /** Meia diária (locação de um dia): período dentro das 24 horas, de hora em hora. */
+  meiaDiariaDe: string | null;
+  meiaDiariaAte: string | null;
   cliente: ClienteResumoDto;
   observacoes: string | null;
   subtotalCentavos: number;

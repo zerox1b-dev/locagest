@@ -404,9 +404,13 @@ Função pura em `packages/shared`, usada pelo front (para mostrar) e pela API (
 4. Exemplo: 45 dias a partir de 1/4 = 1 mensal (30) + 1 quinzenal (15).
 5. **Mesma data inicial e final = 1 diária** (retirada e devolução no mesmo dia).
    `diasCobrados` (shared) dá o total de dias cobrados.
-6. **Meia diária e hora** não entram na sugestão automática, só no modo manual. A hora é
+6. **Meia diária e hora** não entram na sugestão automática de vários dias, só no modo manual. A hora é
    só cobrança (quantidade de horas × valor da hora), sem horário e sem efeito no estoque.
-7. O resultado é só uma sugestão: no modo manual o usuário monta a composição à mão e, nos dois
+7. **Meia diária em locação de 1 dia:** quando início e fim são o mesmo dia, a tela oferece "Meia diária" e a
+   pessoa escolhe o período dentro das 24 horas, de hora em hora (`meia_diaria_de` / `meia_diaria_ate`, no orçamento
+   e no contrato; `erroDaMeiaDiaria` valida). O modo automático passa a cobrar 1 meia diária no lugar da diária.
+   O período aparece no PDF do orçamento, no detalhe e em `contrato.retirada`; não muda o estoque (que é por dia).
+8. O resultado é só uma sugestão: no modo manual o usuário monta a composição à mão e, nos dois
    modos, edita os preços do item antes de gerar.
 
 ## 4. Avisos de vencimento (como funciona)

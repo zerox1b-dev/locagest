@@ -5,6 +5,7 @@ import {
   formatarReais,
   orcamentoPodeArquivar,
   ROTULO_PERIODO,
+  textoDaMeiaDiaria,
   type OrcamentoDto,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -134,7 +135,7 @@ export function DetalheOrcamento() {
             </Link>
             {' · '}
             <span className="tabular-nums">
-              {formatarDataIso(o.inicioPrevisto)} a {formatarDataIso(o.fimPrevisto)} ({dias} {dias === 1 ? 'dia' : 'dias'})
+              {formatarDataIso(o.inicioPrevisto)} a {formatarDataIso(o.fimPrevisto)} ({o.meiaDiariaDe && o.meiaDiariaAte ? `meia diária ${textoDaMeiaDiaria(o.meiaDiariaDe, o.meiaDiariaAte)}` : `${dias} ${dias === 1 ? 'dia' : 'dias'}`})
             </span>
           </p>
         </div>

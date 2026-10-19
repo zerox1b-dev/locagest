@@ -65,7 +65,8 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - Período sempre pelo calendário (data inicial e final), podendo misturar mensal (30 dias fixos),
   quinzenal (15), semanal, diária, meia diária e hora; mesmo dia de retirada e devolução vale 1 diária.
   Há modo **automático** (só mensal a diária) e **manual** (meia diária e hora, só cobrança, sem
-  horário), e a tabela de preços é editável por item.
+  horário), e a tabela de preços é editável por item. Em locação de 1 dia dá para marcar **meia diária** e escolher
+  o período (de hora em hora) dentro das 24 horas; ele vai no orçamento e no contrato.
 - CNPJ: preenchimento automático via API pública; CPF: digitação manual com validação de dígitos.
 
 ## Licença (desktop)

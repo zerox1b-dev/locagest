@@ -17,12 +17,14 @@ interface Props {
   erros: Record<string, string>;
   aoMudar(mudancas: Partial<ItemForm>): void;
   aoRemover(): void;
+  /** Locação de um dia com meia diária: o modo automático cobra 1 meia diária. */
+  meiaDiaria?: boolean;
   /** Conteúdo extra logo abaixo da quantidade (no contrato, a escolha das unidades). */
   extra?: ReactNode;
 }
 
 /** Um produto no orçamento: quantidade, composição do período (automática ou manual), preços e desconto. */
-export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover, extra }: Props) {
+export function CartaoItem({ item, inicio, fim, meiaDiaria = false, erros, aoMudar, aoRemover, extra }: Props) {
   const periodos = periodosParaEnvio(item.composicao);
   const desconto = item.descontoCentavos ?? 0;
   const total = totalDoItem({ quantidade: item.quantidade, descontoCentavos: Number.isFinite(desconto) ? desconto : 0, periodos });
@@ -36,7 +38,7 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover, extra
 
   function alternarAutomatico(automatico: boolean) {
     if (!automatico) return aoMudar({ automatico });
-    const q = composicaoAutomatica(inicio, fim);
+    const q = composicaoAutomatica(inicio, fim, meiaDiaria);
     aoMudar({
       automatico,
       composicao: Object.fromEntries(
@@ -105,7 +107,7 @@ export function CartaoItem({ item, inicio, fim, erros, aoMudar, aoRemover, extra
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {(item.automatico ? PERIODOS_AUTOMATICOS : PERIODOS).map((p) => {
+                {PERIODOS.filter((p) => !item.automatico || (PERIODOS_AUTOMATICOS as readonly Periodo[]).includes(p) || item.composicao[p].quantidade > 0).map((p) => {
                   const c = item.composicao[p];
                   const subtotal = c.quantidade * (c.valor && Number.isFinite(c.valor) ? c.valor : 0);
                   return (

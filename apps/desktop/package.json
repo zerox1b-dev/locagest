@@ -1,7 +1,7 @@
 {
   "name": "@locagest/desktop",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "LocaGest - aplicativo desktop (Electron)",
   "main": "dist/main.mjs",
   "type": "module",

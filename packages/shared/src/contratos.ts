@@ -6,7 +6,7 @@ import { formatarReais } from './dinheiro';
 import type { DocumentoGeradoDto, PeriodoDoItem } from './orcamentos';
 import { periodoDoItemSchema } from './orcamentos';
 import { paginacaoSchema } from './paginacao';
-import { dataValida, diferencaEmDias } from './periodo';
+import { dataValida, diferencaEmDias, erroDaMeiaDiaria, HORAS_DO_DIA } from './periodo';
 import { PERIODOS, type Controle, type EstadoUnidade } from './produtos';
 
 export const STATUS_CONTRATO = ['rascunho', 'gerado', 'ativo', 'encerrado', 'cancelado'] as const;
@@ -54,7 +54,7 @@ export const percentualDoValor = (centavos: number, bp: number) => Math.round((c
 // ---------- Condições (multa, juros, caução) ----------
 
 /** Horas cheias para a retirada do material ("00:00" a "23:00"): o horário é sempre de hora em hora. */
-export const HORAS_RETIRADA = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+export const HORAS_RETIRADA = HORAS_DO_DIA;
 
 export interface CondicoesContrato {
   /** Hora combinada para retirar o material, de hora em hora ("09:00"); vazio = não informada. */
@@ -215,6 +215,9 @@ export const salvarContratoSchema = z
     orcamentoId: z.number().int().positive().nullish().transform((v) => v ?? null),
     inicioEm: data,
     vencimentoEm: data,
+    /** Meia diária (só em locação de um dia): período escolhido dentro das 24 horas. */
+    meiaDiariaDe: z.string().nullish().transform((v) => v ?? null),
+    meiaDiariaAte: z.string().nullish().transform((v) => v ?? null),
     descontoCentavos: centavos.default(0),
     itens: z.array(itemContratoSchema).max(200, 'Use no máximo 200 itens.'),
   })
@@ -222,6 +225,8 @@ export const salvarContratoSchema = z
     if (dataValida(c.inicioEm) && dataValida(c.vencimentoEm) && diferencaEmDias(c.inicioEm, c.vencimentoEm) < 0) {
       ctx.addIssue({ code: 'custom', path: ['vencimentoEm'], message: 'A data final não pode ser antes da inicial.' });
     }
+    const erroMeia = erroDaMeiaDiaria(c.inicioEm, c.vencimentoEm, c.meiaDiariaDe, c.meiaDiariaAte);
+    if (erroMeia) ctx.addIssue({ code: 'custom', path: ['meiaDiariaDe'], message: erroMeia });
     const produtos = c.itens.map((i) => i.produtoId);
     if (new Set(produtos).size !== produtos.length) {
       ctx.addIssue({ code: 'custom', path: ['itens'], message: 'Cada produto aparece uma vez só; ajuste a quantidade.' });
@@ -360,6 +365,9 @@ export interface ContratoResumoDto {
 export const contratoPodeArquivar = (status: StatusContrato) => status === 'encerrado' || status === 'cancelado';
 
 export interface ContratoDto extends ContratoResumoDto {
+  /** Meia diária (locação de um dia): período dentro das 24 horas, de hora em hora. */
+  meiaDiariaDe: string | null;
+  meiaDiariaAte: string | null;
   cliente: ClienteResumoDto;
   orcamento: { id: number; numero: string } | null;
   modelo: { id: number; nome: string; versao: number } | null;

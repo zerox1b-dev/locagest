@@ -108,6 +108,26 @@ describe('criar e numerar', () => {
     expect(editar.corpo.erro).toContain('arquivado');
   });
 
+  it('meia diária: só em locação de um dia, guarda o período e mostra no PDF', async () => {
+    const dia = { inicioPrevisto: '2026-11-01', fimPrevisto: '2026-11-01' };
+    const meia = { periodo: 'meia_diaria', quantidade: 1, valorUnitarioCentavos: 9_000 };
+    const itens = [{ produtoId: andaime, quantidade: 1, periodos: [meia] }];
+
+    const o = await criar({ ...dia, meiaDiariaDe: '08:00', meiaDiariaAte: '14:00', itens });
+    expect(o).toMatchObject({ meiaDiariaDe: '08:00', meiaDiariaAte: '14:00', totalCentavos: 9_000 });
+    await gerar(o.id);
+    expect(amb.gerador.ultimoHtml).toContain('Meia diária das 08:00 às 14:00');
+
+    const varios = await amb.enviar('POST', '/api/orcamentos', entrada({ meiaDiariaDe: '08:00', meiaDiariaAte: '14:00', itens }));
+    expect(varios.status).toBe(400);
+    expect(varios.corpo.campos.meiaDiariaDe).toContain('um dia');
+    const invertida = await amb.enviar('POST', '/api/orcamentos', entrada({ ...dia, meiaDiariaDe: '14:00', meiaDiariaAte: '08:00', itens }));
+    expect(invertida.status).toBe(400);
+
+    const sem = await criar({ ...dia, itens });
+    expect(sem).toMatchObject({ meiaDiariaDe: null, meiaDiariaAte: null });
+  });
+
   it('aceita locação de 1 dia só (retirada e devolução no mesmo dia)', async () => {
     const o = await criar({ inicioPrevisto: '2026-11-01', fimPrevisto: '2026-11-01', itens: [{ produtoId: andaime, quantidade: 1, periodos: [diaria(1)] }] });
     expect(o.totalCentavos).toBe(15_000);

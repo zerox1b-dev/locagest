@@ -143,6 +143,8 @@ export class ContratosServico {
         status: 'rascunho',
         inicioEm: entrada.inicioEm,
         vencimentoEm: entrada.vencimentoEm,
+        meiaDiariaDe: entrada.meiaDiariaDe,
+        meiaDiariaAte: entrada.meiaDiariaAte,
         ...totais,
         criadoPor: usuarioId,
         criadoEm: agora,
@@ -164,6 +166,8 @@ export class ContratosServico {
         clienteId: entrada.clienteId,
         inicioEm: entrada.inicioEm,
         vencimentoEm: entrada.vencimentoEm,
+        meiaDiariaDe: entrada.meiaDiariaDe,
+        meiaDiariaAte: entrada.meiaDiariaAte,
         ...totais,
         ...this.reabrir(),
       });
@@ -729,6 +733,8 @@ export class ContratosServico {
       emitidoEm: c.geradoEm ? hojeIso(() => new Date(c.geradoEm!)) : this.hoje(),
       inicio: c.inicioEm,
       fim: c.vencimentoEm,
+      meiaDiariaDe: c.meiaDiariaDe,
+      meiaDiariaAte: c.meiaDiariaAte,
       totalCentavos: c.totalCentavos,
       descontoGeralCentavos: c.descontoCentavos,
       multaAtraso: descreverMulta(c.multaAtrasoTipo, c.multaAtrasoValor),
@@ -807,6 +813,8 @@ export class ContratosServico {
     };
     return {
       ...this.resumo(c, cliente.nome, c.orcamentoId === null ? null : (repo.numeroDoOrcamento(c.orcamentoId) ?? null), hoje),
+      meiaDiariaDe: c.meiaDiariaDe,
+      meiaDiariaAte: c.meiaDiariaAte,
       cliente: {
         id: cliente.id,
         tipo: cliente.tipo,

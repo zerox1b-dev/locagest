@@ -106,3 +106,24 @@ export function formatarDataIso(iso: string): string {
   const m = REGEX_DATA.exec(iso);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
+
+/** Horas cheias do dia ("00:00" a "23:00"): horários de retirada e da meia diária são sempre de hora em hora. */
+export const HORAS_DO_DIA = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+/** Hora em que a meia diária termina: as do dia depois da primeira, até a meia-noite ("24:00"). */
+export const HORAS_FIM_MEIA_DIARIA = [...HORAS_DO_DIA.slice(1), '24:00'];
+
+/**
+ * Meia diária é uma locação de um dia só em que se escolhe o período dentro das 24 horas ("08:00" às "14:00").
+ * Devolve a mensagem de erro, ou null quando está tudo certo (inclusive quando não há meia diária).
+ */
+export function erroDaMeiaDiaria(inicio: string, fim: string, de: string | null, ate: string | null): string | null {
+  if (de === null && ate === null) return null;
+  if (de === null || ate === null) return 'Informe o início e o fim da meia diária.';
+  if (inicio !== fim) return 'A meia diária vale só para locação de um dia (mesma data inicial e final).';
+  if (!HORAS_DO_DIA.includes(de) || !HORAS_FIM_MEIA_DIARIA.includes(ate)) return 'Escolha horas cheias (de hora em hora).';
+  if (ate <= de) return 'O fim da meia diária precisa ser depois do início.';
+  return null;
+}
+
+/** "das 08:00 às 14:00". */
+export const textoDaMeiaDiaria = (de: string, ate: string) => `das ${de} às ${ate}`;

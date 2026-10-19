@@ -221,6 +221,9 @@ export const orcamentos = sqliteTable(
     validadeAte: text('validade_ate').notNull(),
     inicioPrevisto: text('inicio_previsto').notNull(),
     fimPrevisto: text('fim_previsto').notNull(),
+    /** Meia diária (locação de um dia): período dentro das 24 horas ("08:00" a "14:00"). */
+    meiaDiariaDe: text('meia_diaria_de'),
+    meiaDiariaAte: text('meia_diaria_ate'),
     observacoes: text('observacoes'),
     subtotalCentavos: integer('subtotal_centavos').notNull().default(0),
     descontoCentavos: integer('desconto_centavos').notNull().default(0),
@@ -347,6 +350,9 @@ export const contratos = sqliteTable(
     /** Datas em texto ISO "AAAA-MM-DD". O vencimento é o dia da devolução. */
     inicioEm: text('inicio_em').notNull(),
     vencimentoEm: text('vencimento_em').notNull(),
+    /** Meia diária (locação de um dia): período dentro das 24 horas ("08:00" a "14:00"). */
+    meiaDiariaDe: text('meia_diaria_de'),
+    meiaDiariaAte: text('meia_diaria_ate'),
     subtotalCentavos: integer('subtotal_centavos').notNull().default(0),
     descontoCentavos: integer('desconto_centavos').notNull().default(0),
     totalCentavos: integer('total_centavos').notNull().default(0),

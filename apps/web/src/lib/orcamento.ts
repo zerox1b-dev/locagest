@@ -20,7 +20,9 @@ export interface ItemForm {
 }
 
 /** Composição sugerida pelo calendário: meses de 30 dias, quinzenas, semanas e dias avulsos (meia diária e hora só no manual). */
-export function composicaoAutomatica(inicio: string, fim: string): Record<Periodo, number> {
+export function composicaoAutomatica(inicio: string, fim: string, meiaDiaria = false): Record<Periodo, number> {
+  // Locação de um dia com meia diária: no lugar da diária, 1 meia diária.
+  if (meiaDiaria && inicio !== '' && inicio === fim) return { mensal: 0, quinzenal: 0, semanal: 0, diaria: 0, meia_diaria: 1, hora: 0 };
   const c = inicio && fim ? comporPeriodo(inicio, fim) : null;
   return {
     mensal: c?.meses ?? 0,
@@ -33,19 +35,19 @@ export function composicaoAutomatica(inicio: string, fim: string): Record<Period
 }
 
 /** Verdadeiro quando as quantidades são exatamente as que o calendário sugere. */
-export function composicaoEhAutomatica(composicao: ComposicaoForm, inicio: string, fim: string): boolean {
-  const auto = composicaoAutomatica(inicio, fim);
+export function composicaoEhAutomatica(composicao: ComposicaoForm, inicio: string, fim: string, meiaDiaria = false): boolean {
+  const auto = composicaoAutomatica(inicio, fim, meiaDiaria);
   return PERIODOS.every((p) => composicao[p].quantidade === auto[p]);
 }
 
 /** A tabela de preços do produto é copiada para o item e pode ser editada ali, só para este orçamento. */
-export function composicaoInicial(precos: Precos, inicio: string, fim: string): ComposicaoForm {
-  const q = composicaoAutomatica(inicio, fim);
+export function composicaoInicial(precos: Precos, inicio: string, fim: string, meiaDiaria = false): ComposicaoForm {
+  const q = composicaoAutomatica(inicio, fim, meiaDiaria);
   return Object.fromEntries(PERIODOS.map((p) => [p, { quantidade: q[p], valor: precos[p] }])) as ComposicaoForm;
 }
 
-export function recalcularQuantidades(composicao: ComposicaoForm, inicio: string, fim: string): ComposicaoForm {
-  const q = composicaoAutomatica(inicio, fim);
+export function recalcularQuantidades(composicao: ComposicaoForm, inicio: string, fim: string, meiaDiaria = false): ComposicaoForm {
+  const q = composicaoAutomatica(inicio, fim, meiaDiaria);
   return Object.fromEntries(PERIODOS.map((p) => [p, { ...composicao[p], quantidade: q[p] }])) as ComposicaoForm;
 }
 

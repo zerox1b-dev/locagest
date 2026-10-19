@@ -2,6 +2,7 @@ import {
   campoDoModelo,
   dataPorExtenso,
   diasCobrados,
+  textoDaMeiaDiaria,
   ehCorpoHtml,
   formatarCnpj,
   formatarCpf,
@@ -32,6 +33,9 @@ export interface DadosContrato {
   emitidoEm: string;
   inicio: string;
   fim: string;
+  /** Meia diária (locação de um dia): período dentro das 24 horas; vazio = locação normal. */
+  meiaDiariaDe?: string | null;
+  meiaDiariaAte?: string | null;
   totalCentavos: number;
   /** Desconto geral do contrato, já abatido no total (aparece na tabela de equipamentos). */
   descontoGeralCentavos?: number;
@@ -127,7 +131,12 @@ export function valoresDoContrato(d: DadosContrato): ValoresRender {
     'contrato.data_inicio': formatarDataIso(d.inicio),
     'contrato.data_fim': formatarDataIso(d.fim),
     'contrato.hora_retirada': ou(d.retiradaHora),
-    'contrato.retirada': d.retiradaHora ? `${formatarDataIso(d.inicio)} às ${d.retiradaHora}` : formatarDataIso(d.inicio),
+    'contrato.retirada':
+      d.meiaDiariaDe && d.meiaDiariaAte
+        ? `${formatarDataIso(d.inicio)}, meia diária ${textoDaMeiaDiaria(d.meiaDiariaDe, d.meiaDiariaAte)}`
+        : d.retiradaHora
+          ? `${formatarDataIso(d.inicio)} às ${d.retiradaHora}`
+          : formatarDataIso(d.inicio),
     'contrato.prazo': `${dias} ${dias === 1 ? 'dia' : 'dias'}`,
     'contrato.valor_total': formatarReais(d.totalCentavos),
     'contrato.valor_total_extenso': valorPorExtenso(d.totalCentavos),
