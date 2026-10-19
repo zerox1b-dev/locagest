@@ -37,6 +37,7 @@ import {
   composicaoInicial,
   periodosParaEnvio,
   recalcularQuantidades,
+  textoDoPeriodo,
   type ItemForm,
 } from '@/lib/orcamento';
 
@@ -324,6 +325,12 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
             </CardHeader>
             <CardContent className="space-y-4">
               <dl className="space-y-2 text-sm">
+                {textoDoPeriodo(inicio, fim, meia) && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">Período</dt>
+                    <dd className="text-right tabular-nums">{textoDoPeriodo(inicio, fim, meia)}</dd>
+                  </div>
+                )}
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">Subtotal</dt>
                   <dd className="tabular-nums">{formatarReais(totais.subtotalCentavos)}</dd>

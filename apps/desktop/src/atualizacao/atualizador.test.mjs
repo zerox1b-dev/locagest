@@ -21,7 +21,7 @@ beforeEach(() => {
 afterEach(() => rmSync(pasta, { recursive: true, force: true }));
 
 /** electron-updater falso: `checkForUpdates` e `downloadUpdate` disparam os eventos que o de verdade dispararia. */
-function montar({ assinaturaDe, ativo = true } = {}) {
+function montar({ assinaturaDe, ativo = true, aoDescobrir } = {}) {
   const instalador = join(pasta, 'LocaGest-Setup-0.1.200.exe');
   writeFileSync(instalador, 'conteudo do instalador');
   const au = Object.assign(new EventEmitter(), {
@@ -48,6 +48,7 @@ function montar({ assinaturaDe, ativo = true } = {}) {
     urlDaAssinatura: (v) => `https://exemplo/${v}/assinatura.json`,
     buscarJson: async () => (assinaturaDe ? assinaturaDe(await sha512DoArquivo(instalador)) : null),
     aoMudar: (e) => estados.push(e.estado),
+    aoDescobrir,
     descartar: async (arquivo) => descartados.push(arquivo),
   });
   return { au, atualizador, estados, descartados };
@@ -70,6 +71,15 @@ test('avisa da versão nova, baixa, confere a assinatura e só então instala', 
 
   assert.equal(atualizador.instalar(), true);
   assert.deepEqual(au.chamadas, [[true, true]]);
+});
+
+test('avisa o sistema uma vez só por versão nova, mesmo procurando de novo', async () => {
+  const avisos = [];
+  const { atualizador } = montar({ aoDescobrir: (a) => avisos.push(a) });
+  await atualizador.verificar();
+  await atualizador.verificar();
+  await atualizador.verificar({ manual: true });
+  assert.deepEqual(avisos, [{ versao: '0.1.200', novidades: '- Novidade um' }]);
 });
 
 test('recusa e descarta o instalador sem assinatura, com assinatura de outra chave ou de outro arquivo', async () => {

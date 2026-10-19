@@ -1,4 +1,4 @@
-import { comporPeriodo, PERIODOS, type Controle, type Periodo, type PeriodoDoItem, type Precos, type UnidadeLivreDto } from '@locagest/shared';
+import { comporPeriodo, PERIODOS, textoDaMeiaDiaria, type Controle, type Periodo, type PeriodoDoItem, type Precos, type UnidadeLivreDto } from '@locagest/shared';
 
 /** Quantidade de cada período e o valor unitário (em centavos; null = ainda sem preço). */
 export type ComposicaoForm = Record<Periodo, { quantidade: number; valor: number | null }>;
@@ -65,4 +65,20 @@ export function composicaoDePeriodos(periodos: PeriodoDoItem[]): ComposicaoForm 
   const base = Object.fromEntries(PERIODOS.map((p) => [p, { quantidade: 0, valor: null }])) as ComposicaoForm;
   for (const p of periodos) base[p.periodo] = { quantidade: p.quantidade, valor: p.valorUnitarioCentavos };
   return base;
+}
+
+const plural = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;
+
+/** Texto do período para o Resumo: "15 dias = 2 semanas + 1 dia", ou "1 meia diária, das 08:00 às 14:00". Vazio sem datas válidas. */
+export function textoDoPeriodo(inicio: string, fim: string, meia: { de: string; ate: string } | null): string | null {
+  if (meia && inicio !== '' && inicio === fim) return `1 meia diária, ${textoDaMeiaDiaria(meia.de, meia.ate)}`;
+  const c = inicio !== '' && fim !== '' ? comporPeriodo(inicio, fim) : null;
+  if (!c) return null;
+  const partes = [
+    c.meses > 0 && plural(c.meses, 'mês', 'meses'),
+    c.quinzenas > 0 && plural(c.quinzenas, 'quinzena', 'quinzenas'),
+    c.semanas > 0 && plural(c.semanas, 'semana', 'semanas'),
+    c.dias > 0 && plural(c.dias, 'dia', 'dias'),
+  ].filter(Boolean);
+  return `${plural(c.totalDias, 'dia', 'dias')} = ${partes.join(' + ')}`;
 }

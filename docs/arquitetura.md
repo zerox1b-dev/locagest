@@ -533,7 +533,7 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 - **Onde ficam as versões:** repositório público `jbug0x/locagest-releases`, só com Releases (instalador `.exe`, `.blockmap`,
   `latest.yml` e `assinatura.json`), sem código. Cada Release é a tag `v<versão>` (a mesma versão do instalador).
 - **Cliente:** `electron-updater` (provedor `github`), controlado por `apps/desktop/src/atualizacao/atualizador.mjs`. Só roda no app
-  instalado (`app.isPackaged`). Procura 30 s depois de abrir e a cada 6 h; nunca baixa sozinho (`autoDownload` desligado): a pessoa
+  instalado (`app.isPackaged`). Procura 10 s depois de abrir e a cada 15 min; ao achar versão nova avisa na faixa do sistema e com um aviso do Windows (uma vez por versão); nunca baixa sozinho (`autoDownload` desligado): a pessoa
   clica em **Baixar atualização** (faixa no topo do sistema ou Configurações > Atualização) e depois em **Reiniciar e atualizar**
   (instalação silenciosa, o app reabre sozinho). Se ela não reiniciar, a versão baixada é instalada ao fechar o app.
 - **Assinatura (chave nossa):** cada versão leva um `assinatura.json` `{ versao, sha512, assinatura }` (Ed25519 sobre

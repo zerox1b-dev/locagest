@@ -8,8 +8,9 @@ import { ehMaisAntiga } from './versoes.mjs';
 /** Onde ficam as versões publicadas (repositório público só com os instaladores). */
 export const REPOSITORIO_ATUALIZACOES = { owner: 'jbug0x', repo: 'locagest-releases' };
 
-const INTERVALO_VERIFICACAO_MS = 6 * 60 * 60 * 1000;
-const ESPERA_PRIMEIRA_VERIFICACAO_MS = 30 * 1000;
+// Procura de 15 em 15 minutos: uma versão nova aparece (faixa no topo e aviso do Windows) pouco depois de sair.
+export const INTERVALO_VERIFICACAO_MS = 15 * 60 * 1000;
+export const ESPERA_PRIMEIRA_VERIFICACAO_MS = 10 * 1000;
 
 /** Estados que a tela mostra: inativo, verificando, atualizado, disponivel, baixando, pronta, erro. */
 const estadoInicial = (versaoAtual, disponivel, beta) => ({
@@ -44,11 +45,14 @@ function textoDasNovidades(notas) {
  * @param {(estado: object) => void} p.aoMudar  chamado a cada mudança de estado (a janela recebe)
  * @param {(arquivo: string) => Promise<void>} [p.descartar]  apaga o instalador baixado que foi recusado
  * @param {boolean} [p.permitirPrerelease]  true no canal beta (as Releases beta são marcadas como pré-lançamento)
+ * @param {(aviso: { versao: string; novidades: string | null }) => void} [p.aoDescobrir]  chamado uma vez por versão nova encontrada (aviso do sistema)
  */
-export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, urlDaAssinatura, chavePublicaBase64, aoMudar, descartar, permitirPrerelease = false }) {
+export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, urlDaAssinatura, chavePublicaBase64, aoMudar, descartar, aoDescobrir, permitirPrerelease = false }) {
   let estado = estadoInicial(versaoAtual, ativo, permitirPrerelease);
   let temporizador;
   let verificando = false;
+  /** Versão que já gerou aviso: a procura periódica não repete o aviso da mesma versão. */
+  let versaoAvisada = null;
 
   const definir = (mudancas) => {
     estado = { ...estado, ...mudancas };
@@ -67,6 +71,10 @@ export function criarAtualizador({ autoUpdater, versaoAtual, ativo, buscarJson, 
 
   autoUpdater.on('update-available', (info) => {
     definir({ estado: 'disponivel', rebaixa: ehMaisAntiga(info.version, versaoAtual), versaoNova: info.version, novidades: textoDasNovidades(info.releaseNotes), progresso: 0, erro: null });
+    if (versaoAvisada !== info.version) {
+      versaoAvisada = info.version;
+      aoDescobrir?.({ versao: info.version, novidades: estado.novidades });
+    }
   });
   autoUpdater.on('update-not-available', () => {
     definir({ estado: 'atualizado', rebaixa: false, versaoNova: null, novidades: null, erro: null });

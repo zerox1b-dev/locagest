@@ -1,8 +1,9 @@
-- Locação de 1 dia: dá para marcar meia diária e escolher o período (das 08:00 às 14:00, por exemplo) dentro das 24 horas, no orçamento e no contrato.
+- Avisos de atualização mais rápidos: o sistema procura versão nova a cada 15 minutos e avisa também pelo Windows.
+- No orçamento e no contrato, o texto do período (ex.: 15 dias = 2 semanas + 1 dia) agora fica no Resumo.
+- Locação de 1 dia: dá para marcar meia diária e escolher o período (das 08:00 às 14:00, por exemplo).
 - Novos períodos de cobrança: quinzena, meia diária e hora. O mês passa a valer 30 dias e dá para alugar por 1 dia só.
 - Marca no cadastro do produto, que aparece no orçamento e no contrato.
 - Contrato com o horário da retirada do material, de hora em hora.
 - Arquivar e desarquivar orçamentos e contratos, com a lista Arquivados.
 - Logotipo da empresa como marca d'água no contrato (Configurações > Empresa).
-- Início: o card de contratos a vencer agora mostra os que vencem em até 15 dias.
-- Editor de modelo de contrato novo e visual no estilo do Windows 11.
+- Início: o card de contratos a vencer mostra os que vencem em até 15 dias.

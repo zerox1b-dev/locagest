@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, safeStorage, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, Notification, safeStorage, shell } from 'electron';
 import { release } from 'node:os';
 import electronUpdater from 'electron-updater';
 import { rm } from 'node:fs/promises';
@@ -71,6 +71,18 @@ const atualizador = criarAtualizador({
   descartar: (arquivo) => rm(arquivo, { force: true }),
   aoMudar: (estado) => {
     if (janela && !janela.isDestroyed()) janela.webContents.send('atualizacao:mudou', estado);
+  },
+  // Aviso do Windows assim que uma versão nova é encontrada; clicar traz o sistema para a frente (a faixa no topo tem o botão de baixar).
+  aoDescobrir: ({ versao }) => {
+    if (!Notification.isSupported()) return;
+    const aviso = new Notification({ title: 'Nova versão do LocaGest', body: `A versão ${versao} está disponível. Abra o sistema para atualizar.` });
+    aviso.on('click', () => {
+      if (!janela || janela.isDestroyed()) return;
+      if (janela.isMinimized()) janela.restore();
+      janela.show();
+      janela.focus();
+    });
+    aviso.show();
   },
 });
 if (URL_ATUALIZACOES_TESTE) {

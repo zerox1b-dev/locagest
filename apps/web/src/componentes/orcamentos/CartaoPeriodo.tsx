@@ -1,4 +1,4 @@
-import { comporPeriodo, HORAS_DO_DIA, HORAS_FIM_MEIA_DIARIA } from '@locagest/shared';
+import { HORAS_DO_DIA, HORAS_FIM_MEIA_DIARIA } from '@locagest/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -27,12 +27,9 @@ const OPCOES_DE: OpcaoSeletor<string>[] = HORAS_DO_DIA.slice(0, 23).map((h) => (
 const OPCOES_ATE: OpcaoSeletor<string>[] = HORAS_FIM_MEIA_DIARIA.map((h) => ({ value: h, label: h }));
 const MEIA_PADRAO: MeiaDiaria = { de: '08:00', ate: '14:00' };
 
-const plural = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;
-
-/** Período de locação escolhido no calendário, com a divisão em meses, quinzenas, semanas e dias. */
+/** Período de locação escolhido no calendário (a divisão em meses, semanas e dias aparece no Resumo ao lado). */
 export function CartaoPeriodo({ inicio, fim, aoMudar, minimo, erro, meia, aoMudarMeia, erroMeia }: Props) {
   const umDia = inicio !== '' && inicio === fim;
-  const composicao = inicio !== '' && fim !== '' ? comporPeriodo(inicio, fim) : null;
   return (
     <Card>
       <CardHeader>
@@ -62,21 +59,6 @@ export function CartaoPeriodo({ inicio, fim, aoMudar, minimo, erro, meia, aoMuda
             )}
           </div>
         )}
-        {composicao && !(umDia && meia) && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            {plural(composicao.totalDias, 'dia', 'dias')}
-            {' = '}
-            {[
-              composicao.meses > 0 && plural(composicao.meses, 'mês', 'meses'),
-              composicao.quinzenas > 0 && plural(composicao.quinzenas, 'quinzena', 'quinzenas'),
-              composicao.semanas > 0 && plural(composicao.semanas, 'semana', 'semanas'),
-              composicao.dias > 0 && plural(composicao.dias, 'dia', 'dias'),
-            ]
-              .filter(Boolean)
-              .join(' + ')}
-          </p>
-        )}
-        {umDia && meia && <p className="mt-2 text-xs text-muted-foreground">1 meia diária, das {meia.de} às {meia.ate}</p>}
       </CardContent>
     </Card>
   );
