@@ -196,7 +196,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   `pdf_assinado`), encerrado_em, cancelado_em. Pode existir sem orçamento (`orcamento_id` nulo). A
   reserva de estoque vale desde `gerado`. **Condições**, preenchidas antes de gerar:
   multa_atraso_tipo (`percentual` | `valor`) e multa_atraso_valor (pontos-base se percentual,
-  centavos se valor), juros_mora_bp (pontos-base ao mês), caucao_centavos, caucao_condicoes,
+  centavos se valor), juros_mora_bp (pontos-base ao mês), caucao_centavos, caucao_condicoes, **retirada_hora** (hora cheia combinada para a retirada do material, "09:00"; variáveis `contrato.hora_retirada` e `contrato.retirada`),
   condicoes_extras e condicoes_definidas_em (quando foram revisadas no passo a passo).
   **Pontos-base**: 50% = 5000, 1,5% = 150 (sem ponto flutuante no banco).
 - **contrato_itens**: id, contrato_id, produto_id, quantidade, desconto_centavos, posicao, + a

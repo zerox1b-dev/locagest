@@ -3,6 +3,7 @@ import {
   descreverCaucao,
   descreverJuros,
   descreverMulta,
+  HORAS_RETIRADA,
   formatarReais,
   percentualDoValor,
   formatarPercentualBp,
@@ -32,6 +33,11 @@ interface Props {
   aoSalvar(): void;
 }
 
+const HORAS: OpcaoSeletor<string>[] = [
+  { value: 'nenhuma', label: 'Não informar' },
+  ...HORAS_RETIRADA.map((h) => ({ value: h, label: h })),
+];
+
 const TIPOS_MULTA: OpcaoSeletor<CondicoesForm['multaTipo']>[] = [
   { value: 'percentual', label: 'Percentual do valor do contrato' },
   { value: 'valor', label: 'Valor fixo em reais' },
@@ -53,10 +59,16 @@ export function PassoCondicoes({ contrato, padroes, valor, aoMudar, erros, salva
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
           <CardHeader>
-            <CardTitle>Multa, juros e caução</CardTitle>
+            <CardTitle>Retirada, multa, juros e caução</CardTitle>
           </CardHeader>
           <CardContent>
             <FieldGroup>
+              <Campo id="retirada-hora" rotulo="Horário da retirada do material (de hora em hora)" erro={erros.retiradaHora}>
+                <div className="max-w-48">
+                  <Seletor id="retirada-hora" valor={valor.retiradaHora} opcoes={HORAS} aoMudar={(retiradaHora) => mudar({ retiradaHora })} />
+                </div>
+              </Campo>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <Campo id="multa-tipo" rotulo="Multa por atraso na devolução" erro={erros.multaTipo}>
                   <Seletor id="multa-tipo" valor={valor.multaTipo} opcoes={TIPOS_MULTA} aoMudar={(multaTipo) => mudar({ multaTipo })} />

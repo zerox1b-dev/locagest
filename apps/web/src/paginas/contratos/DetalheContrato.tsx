@@ -145,7 +145,7 @@ export function DetalheContrato() {
   const multa = descreverMulta(c.condicoes.multaTipo, c.condicoes.multaValor);
   const juros = descreverJuros(c.condicoes.jurosMoraBp);
   const caucao = descreverCaucao(c.condicoes.caucaoCentavos);
-  const temCondicoes = multa || juros || caucao || c.condicoes.caucaoCondicoes || c.condicoes.condicoesExtras || c.condicoes.observacoes;
+  const temCondicoes = c.condicoes.retiradaHora || multa || juros || caucao || c.condicoes.caucaoCondicoes || c.condicoes.condicoesExtras || c.condicoes.observacoes;
 
   return (
     <div>
@@ -372,6 +372,7 @@ export function DetalheContrato() {
               </CardHeader>
               <CardContent>
                 <dl className="divide-y">
+                  {c.condicoes.retiradaHora && <Linha rotulo="Retirada do material">{formatarDataIso(c.inicioEm)} às {c.condicoes.retiradaHora}</Linha>}
                   {multa && <Linha rotulo="Multa por atraso">{multa}</Linha>}
                   {juros && <Linha rotulo="Juros de mora">{juros}</Linha>}
                   {caucao && <Linha rotulo="Caução">{caucao}</Linha>}

@@ -77,6 +77,7 @@ describe('condicoesPadrao', () => {
 describe('condicoesContratoSchema', () => {
   it('normaliza campos vazios para nulo', () => {
     expect(condicoesContratoSchema.parse({})).toEqual({
+      retiradaHora: null,
       multaTipo: null,
       multaValor: null,
       jurosMoraBp: null,

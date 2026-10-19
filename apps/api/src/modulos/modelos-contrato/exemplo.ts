@@ -26,6 +26,7 @@ export function contratoDeExemplo(empresa: DadosEmpresaPdf | null, hoje: string)
     multaAtraso: '50% do valor do contrato',
     jurosMora: '2% ao mês',
     caucao: 'R$ 1.440,00 (mil quatrocentos e quarenta reais)',
+    retiradaHora: '09:00',
     caucaoCondicoes: 'devolvida em até 5 dias úteis após a vistoria dos equipamentos',
     condicoesExtras: 'Entrega e retirada dos equipamentos por conta do locatário.',
     observacoes: 'Retirar os equipamentos na loja matriz.',

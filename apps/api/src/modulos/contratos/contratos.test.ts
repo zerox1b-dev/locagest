@@ -513,6 +513,17 @@ describe('editar, excluir e cancelar', () => {
     expect(r.corpo.pendencias).toEqual([]);
   });
 
+  it('guarda a hora da retirada (só hora cheia) e ela vai para o texto do contrato', async () => {
+    const c = await criar();
+    const ruim = await amb.enviar('PUT', `/api/contratos/${c.id}/condicoes`, condicoes({ retiradaHora: '09:30' }));
+    expect(ruim.status).toBe(400);
+    const r = await amb.enviar('PUT', `/api/contratos/${c.id}/condicoes`, condicoes({ retiradaHora: '09:00' }));
+    expect(r.status, JSON.stringify(r.corpo)).toBe(200);
+    expect(r.corpo.condicoes.retiradaHora).toBe('09:00');
+    await amb.enviar('PUT', `/api/contratos/${c.id}/condicoes`, condicoes({ retiradaHora: null }));
+    expect((await amb.get(`/api/contratos/${c.id}`)).corpo.condicoes.retiradaHora).toBeNull();
+  });
+
   it('mudar as condições também reabre o contrato gerado', async () => {
     const c = await gerado();
     const r = await amb.enviar('PUT', `/api/contratos/${c.id}/condicoes`, condicoes({ caucaoCentavos: 20_000 }));

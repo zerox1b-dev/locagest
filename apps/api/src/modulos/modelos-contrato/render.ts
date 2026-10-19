@@ -40,6 +40,8 @@ export interface DadosContrato {
   jurosMora: string | null;
   caucao: string | null;
   caucaoCondicoes: string | null;
+  /** Hora da retirada do material ("09:00"); vazio = não informada. */
+  retiradaHora?: string | null;
   condicoesExtras: string | null;
   observacoes: string | null;
   cliente: {
@@ -124,6 +126,8 @@ export function valoresDoContrato(d: DadosContrato): ValoresRender {
     'contrato.data_emissao_extenso': dataPorExtenso(d.emitidoEm),
     'contrato.data_inicio': formatarDataIso(d.inicio),
     'contrato.data_fim': formatarDataIso(d.fim),
+    'contrato.hora_retirada': ou(d.retiradaHora),
+    'contrato.retirada': d.retiradaHora ? `${formatarDataIso(d.inicio)} às ${d.retiradaHora}` : formatarDataIso(d.inicio),
     'contrato.prazo': `${dias} ${dias === 1 ? 'dia' : 'dias'}`,
     'contrato.valor_total': formatarReais(d.totalCentavos),
     'contrato.valor_total_extenso': valorPorExtenso(d.totalCentavos),

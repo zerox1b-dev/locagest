@@ -60,6 +60,8 @@ export const CAMPOS_MODELO: readonly CampoModelo[] = [
   { chave: 'contrato.data_emissao_extenso', rotulo: 'Data de emissão por extenso', grupo: 'Contrato', exemplo: '6 de outubro de 2026' },
   { chave: 'contrato.data_inicio', rotulo: 'Data de início da locação', grupo: 'Contrato', exemplo: '01/11/2026' },
   { chave: 'contrato.data_fim', rotulo: 'Data de devolução (vencimento)', grupo: 'Contrato', exemplo: '16/11/2026' },
+  { chave: 'contrato.hora_retirada', rotulo: 'Hora da retirada do material', grupo: 'Contrato', exemplo: '09:00' },
+  { chave: 'contrato.retirada', rotulo: 'Data e hora da retirada', grupo: 'Contrato', exemplo: '01/11/2026 às 09:00' },
   { chave: 'contrato.prazo', rotulo: 'Prazo em dias', grupo: 'Contrato', exemplo: '15 dias' },
   { chave: 'contrato.valor_total', rotulo: 'Valor total', grupo: 'Contrato', exemplo: 'R$ 4.800,00' },
   { chave: 'contrato.valor_total_extenso', rotulo: 'Valor total por extenso', grupo: 'Contrato', exemplo: 'quatro mil e oitocentos reais' },

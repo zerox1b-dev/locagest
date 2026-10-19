@@ -357,6 +357,8 @@ export const contratos = sqliteTable(
     jurosMoraBp: integer('juros_mora_bp'),
     caucaoCentavos: integer('caucao_centavos'),
     caucaoCondicoes: text('caucao_condicoes'),
+    /** Hora combinada para retirar o material, de hora em hora ("09:00"). */
+    retiradaHora: text('retirada_hora'),
     condicoesExtras: text('condicoes_extras'),
     observacoes: text('observacoes'),
     /** Quando as condições foram revisadas e salvas no passo a passo (vazio: ainda valem os padrões sugeridos). */

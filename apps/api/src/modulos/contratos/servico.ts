@@ -189,6 +189,7 @@ export class ContratosServico {
         jurosMoraBp: c.jurosMoraBp,
         caucaoCentavos: c.caucaoCentavos,
         caucaoCondicoes: c.caucaoCondicoes,
+        retiradaHora: c.retiradaHora,
         condicoesExtras: c.condicoesExtras,
         observacoes: c.observacoes,
         condicoesDefinidasEm: this.agoraIso(),
@@ -713,6 +714,7 @@ export class ContratosServico {
       jurosMora: descreverJuros(c.jurosMoraBp),
       caucao: descreverCaucao(c.caucaoCentavos),
       caucaoCondicoes: c.caucaoCondicoes,
+      retiradaHora: c.retiradaHora,
       condicoesExtras: c.condicoesExtras,
       observacoes: c.observacoes,
       cliente: {
@@ -772,6 +774,7 @@ export class ContratosServico {
       }));
     const modelo = c.modeloId === null ? null : new ModelosContratoRepositorio(this.db).porId(c.modeloId);
     const condicoes: CondicoesContrato = {
+      retiradaHora: c.retiradaHora,
       multaTipo: c.multaAtrasoTipo,
       multaValor: c.multaAtrasoValor,
       jurosMoraBp: c.jurosMoraBp,

@@ -85,6 +85,13 @@
       "when": 1792445995867,
       "tag": "0011_entrega_orcamento",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1792446102046,
+      "tag": "0012_retirada_contrato",
+      "breakpoints": true
     }
   ]
 }

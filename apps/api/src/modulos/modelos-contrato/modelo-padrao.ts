@@ -25,7 +25,7 @@ Pelo presente instrumento particular, de um lado {{empresa.qualificacao}}, dorav
 
 ## Cláusula 2ª – Do prazo
 
-2.1. A locação terá início em **{{contrato.data_inicio}}** e término em **{{contrato.data_fim}}**, pelo prazo de {{contrato.prazo}}, data em que os equipamentos deverão ser devolvidos à LOCADORA.
+2.1. A locação terá início, com a retirada dos equipamentos, em **{{contrato.retirada}}** e término em **{{contrato.data_fim}}**, pelo prazo de {{contrato.prazo}}, data em que os equipamentos deverão ser devolvidos à LOCADORA.
 
 2.2. A prorrogação da locação depende de acordo prévio e por escrito entre as partes, mantidas as condições deste contrato, salvo ajuste em contrário.
 

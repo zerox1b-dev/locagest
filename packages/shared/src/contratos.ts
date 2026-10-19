@@ -53,7 +53,12 @@ export const percentualDoValor = (centavos: number, bp: number) => Math.round((c
 
 // ---------- Condições (multa, juros, caução) ----------
 
+/** Horas cheias para a retirada do material ("00:00" a "23:00"): o horário é sempre de hora em hora. */
+export const HORAS_RETIRADA = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+
 export interface CondicoesContrato {
+  /** Hora combinada para retirar o material, de hora em hora ("09:00"); vazio = não informada. */
+  retiradaHora: string | null;
   multaTipo: MultaTipo | null;
   /** Percentual: pontos-base (50% = 5000). Valor: centavos. */
   multaValor: number | null;
@@ -89,6 +94,7 @@ export interface PadroesCondicoes {
 /** Condições sugeridas para um contrato, calculadas sobre o total dele. */
 export function condicoesPadrao(padroes: PadroesCondicoes, totalCentavos: number): CondicoesContrato {
   return {
+    retiradaHora: null,
     multaTipo: padroes.multaPercentualBp > 0 ? 'percentual' : null,
     multaValor: padroes.multaPercentualBp > 0 ? padroes.multaPercentualBp : null,
     jurosMoraBp: padroes.jurosMoraBp > 0 ? padroes.jurosMoraBp : null,
@@ -115,6 +121,11 @@ const centavos = z
 
 export const condicoesContratoSchema = z
   .object({
+    retiradaHora: z
+      .string()
+      .refine((h) => HORAS_RETIRADA.includes(h), 'Escolha uma hora cheia (de hora em hora).')
+      .nullish()
+      .transform((v) => v ?? null),
     multaTipo: z.enum(MULTA_TIPOS).nullish().transform((v) => v ?? null),
     multaValor: centavos.nullish().transform((v) => v ?? null),
     jurosMoraBp: z

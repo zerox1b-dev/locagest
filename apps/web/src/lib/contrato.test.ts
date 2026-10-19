@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { condicoesParaForm, formParaCondicoes, prazoDoContrato, type CondicoesForm } from './contrato';
 
 const vazio: CondicoesForm = {
+  retiradaHora: 'nenhuma',
   multaTipo: 'nenhuma',
   multaPercentual: '',
   multaValor: null,
@@ -14,14 +15,14 @@ const vazio: CondicoesForm = {
 
 describe('condições do contrato na tela', () => {
   it('converte as condições da API para o formulário e de volta, sem perder nada', () => {
-    const api = { multaTipo: 'percentual' as const, multaValor: 250, jurosMoraBp: 150, caucaoCentavos: 144_000, caucaoCondicoes: 'em 5 dias', condicoesExtras: 'x', observacoes: 'y' };
+    const api = { retiradaHora: '09:00', multaTipo: 'percentual' as const, multaValor: 250, jurosMoraBp: 150, caucaoCentavos: 144_000, caucaoCondicoes: 'em 5 dias', condicoesExtras: 'x', observacoes: 'y' };
     const form = condicoesParaForm(api);
-    expect(form).toMatchObject({ multaTipo: 'percentual', multaPercentual: '2,5', juros: '1,5', caucao: 144_000 });
+    expect(form).toMatchObject({ retiradaHora: '09:00', multaTipo: 'percentual', multaPercentual: '2,5', juros: '1,5', caucao: 144_000 });
     expect(formParaCondicoes(form)).toEqual({ erros: {}, condicoes: api });
   });
 
   it('multa em reais usa o valor em centavos', () => {
-    const form = condicoesParaForm({ multaTipo: 'valor', multaValor: 50_000, jurosMoraBp: null, caucaoCentavos: null, caucaoCondicoes: null, condicoesExtras: null, observacoes: null });
+    const form = condicoesParaForm({ retiradaHora: null, multaTipo: 'valor', multaValor: 50_000, jurosMoraBp: null, caucaoCentavos: null, caucaoCondicoes: null, condicoesExtras: null, observacoes: null });
     expect(form).toMatchObject({ multaTipo: 'valor', multaValor: 50_000, multaPercentual: '' });
     expect(formParaCondicoes(form).condicoes).toMatchObject({ multaTipo: 'valor', multaValor: 50_000 });
   });
@@ -29,7 +30,7 @@ describe('condições do contrato na tela', () => {
   it('sem multa, sem juros e textos em branco viram nulo', () => {
     expect(formParaCondicoes({ ...vazio, caucaoCondicoes: '  ', observacoes: '\n' })).toEqual({
       erros: {},
-      condicoes: { multaTipo: null, multaValor: null, jurosMoraBp: null, caucaoCentavos: null, caucaoCondicoes: null, condicoesExtras: null, observacoes: null },
+      condicoes: { retiradaHora: null, multaTipo: null, multaValor: null, jurosMoraBp: null, caucaoCentavos: null, caucaoCondicoes: null, condicoesExtras: null, observacoes: null },
     });
   });
 

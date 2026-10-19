@@ -39,7 +39,7 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   estoque; a reserva acontece ao **aprovar** (7 dias corridos). O orçamento tem só produto e
   quantidade, sem unidade nem patrimônio. No contrato, a reserva acontece ao gerar o PDF, e o
   contrato pode ser criado direto, sem orçamento.
-- Multa, atraso e caução são definidos **antes** de gerar o contrato (passo a passo: modelo →
+- Multa, atraso, caução e o **horário da retirada** do material (hora cheia, opcional) são definidos **antes** de gerar o contrato (passo a passo: modelo →
   condições → revisão → PDF). O modelo é escolhido nesse momento; vem um padrão de
   equipamentos de obra instalado.
 - PDF assinado é anexo opcional; sempre manter a versão sem assinatura e a assinada, sem

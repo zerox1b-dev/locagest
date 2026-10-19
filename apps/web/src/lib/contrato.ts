@@ -11,6 +11,8 @@ import {
 
 /** Condições como a tela as edita: percentuais em texto ("1,5") e valores em centavos. */
 export interface CondicoesForm {
+  /** "nenhuma" ou uma hora cheia ("09:00"). */
+  retiradaHora: string;
   multaTipo: MultaTipo | 'nenhuma';
   multaPercentual: string;
   multaValor: number | null;
@@ -23,6 +25,7 @@ export interface CondicoesForm {
 
 export function condicoesParaForm(c: CondicoesContrato): CondicoesForm {
   return {
+    retiradaHora: c.retiradaHora ?? 'nenhuma',
     multaTipo: c.multaTipo ?? 'nenhuma',
     multaPercentual: c.multaTipo === 'percentual' && c.multaValor ? bpParaCampo(c.multaValor) : '',
     multaValor: c.multaTipo === 'valor' ? c.multaValor : null,
@@ -55,6 +58,7 @@ export function formParaCondicoes(f: CondicoesForm): { condicoes: CondicoesContr
   return {
     erros,
     condicoes: {
+      retiradaHora: f.retiradaHora === 'nenhuma' ? null : f.retiradaHora,
       multaTipo: f.multaTipo === 'nenhuma' ? null : f.multaTipo,
       multaValor,
       jurosMoraBp,

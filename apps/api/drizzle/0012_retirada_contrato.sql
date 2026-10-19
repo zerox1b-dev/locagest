@@ -1,0 +1,1 @@
+ALTER TABLE `contratos` ADD `retirada_hora` text;
