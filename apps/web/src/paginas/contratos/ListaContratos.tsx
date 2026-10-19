@@ -26,7 +26,7 @@ const POR_PAGINA = 20;
 const TODOS = 'todos';
 const VENCIDOS = 'vencidos';
 const A_VENCER = 'a_vencer';
-const JANELA_A_VENCER = 30;
+const JANELA_A_VENCER = 15;
 const PERTO_DE_VENCER = 'perto_de_vencer';
 const JANELA_PERTO_DE_VENCER = 7;
 

@@ -106,6 +106,13 @@
       "when": 1792446475817,
       "tag": "0014_marca_dagua",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1792447285746,
+      "tag": "0015_remove_entrega",
+      "breakpoints": true
     }
   ]
 }

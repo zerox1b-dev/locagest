@@ -74,16 +74,6 @@ describe('criar e numerar', () => {
     expect(o.itens[0].produtoNome).toBe('Furadeira - Makita');
   });
 
-  it('soma a entrega ao total, fora do subtotal, e ignora valor sem entrega', async () => {
-    const com = await criar({ temEntrega: true, entregaCentavos: 12_000, entregaEndereco: 'Obra da Rua A, 10', itens: [{ produtoId: andaime, quantidade: 1, periodos: [diaria(2)] }] });
-    // 2 × 150,00 = 300,00 + 120,00 de entrega
-    expect(com).toMatchObject({ subtotalCentavos: 30_000, totalCentavos: 42_000, temEntrega: true, entregaCentavos: 12_000, entregaEndereco: 'Obra da Rua A, 10' });
-    const sem = await criar({ temEntrega: false, entregaCentavos: 9_999, entregaEndereco: 'ignorado', itens: [{ produtoId: andaime, quantidade: 1, periodos: [diaria(2)] }] });
-    expect(sem).toMatchObject({ totalCentavos: 30_000, temEntrega: false, entregaCentavos: 0, entregaEndereco: null });
-    const gratis = await criar({ temEntrega: true, entregaCentavos: 0, itens: [{ produtoId: andaime, quantidade: 1, periodos: [diaria(2)] }] });
-    expect(gratis).toMatchObject({ totalCentavos: 30_000, temEntrega: true, entregaCentavos: 0 });
-  });
-
   it('arquiva só orçamento em estado final, tira da lista normal e permite desarquivar', async () => {
     const o = await criar();
     expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/arquivar`)).status).toBe(409); // rascunho

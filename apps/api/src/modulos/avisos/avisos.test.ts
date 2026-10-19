@@ -256,7 +256,7 @@ describe('painel "contratos a vencer"', () => {
     expect((await amb.get('/api/contratos?venceEmDias=400')).status).toBe(400);
   });
 
-  it('"a vencer" (8 a 30 dias) não repete o que já está em "perto de vencer" (7 dias ou menos)', async () => {
+  it('"a vencer" (8 a 15 dias) não repete o que já está em "perto de vencer" (7 dias ou menos)', async () => {
     // Hoje é 2026-10-06: 7 dias = 10-13, 30 dias = 11-05.
     const vencido = await em('2026-10-02');
     const seteDias = await em('2026-10-13');

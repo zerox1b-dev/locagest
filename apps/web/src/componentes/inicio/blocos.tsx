@@ -30,7 +30,7 @@ const LinkDoBloco = ({ para, children }: { para: string; children: ReactNode }) 
 // ---- Contratos ------------------------------------------------------------------------------
 
 const QUANTOS = 8;
-const JANELA_A_VENCER = 30;
+const JANELA_A_VENCER = 15;
 const JANELA_PERTO_DE_VENCER = 7;
 
 function ColunaDeContratos({ chave, titulo, consulta, vazio, verTodos }: { chave: string; titulo: string; consulta: string; vazio: string; verTodos: string }) {
@@ -96,7 +96,7 @@ function BlocoContratos() {
         <ColunaDeContratos chave="ativos" titulo="ativos agora" consulta="status=ativo" vazio="Nenhum contrato ativo" verTodos="/contratos?situacao=ativo" />
         <ColunaDeContratos
           chave="a-vencer"
-          titulo={`vencem em ${JANELA_PERTO_DE_VENCER + 1} a ${JANELA_A_VENCER} dias`}
+          titulo={`vencem em ${JANELA_A_VENCER} dias`}
           consulta={`venceEmDias=${JANELA_A_VENCER}&venceDepoisDeDias=${JANELA_PERTO_DE_VENCER}`}
           vazio={`Nenhum contrato vence entre ${JANELA_PERTO_DE_VENCER + 1} e ${JANELA_A_VENCER} dias`}
           verTodos="/contratos?situacao=a_vencer"

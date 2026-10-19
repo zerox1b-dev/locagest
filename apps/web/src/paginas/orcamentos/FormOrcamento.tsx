@@ -17,9 +17,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { BarraSalvar } from '@/componentes/BarraSalvar';
 import { Campo } from '@/componentes/Campo';
@@ -90,9 +88,6 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
   const [inicio, setInicio] = useState(orcamento?.inicioPrevisto ?? '');
   const [fim, setFim] = useState(orcamento?.fimPrevisto ?? '');
   const [observacoes, setObservacoes] = useState(orcamento?.observacoes ?? '');
-  const [temEntrega, setTemEntrega] = useState(orcamento?.temEntrega ?? false);
-  const [entrega, setEntrega] = useState<number | null>(orcamento && orcamento.entregaCentavos > 0 ? orcamento.entregaCentavos : null);
-  const [entregaEndereco, setEntregaEndereco] = useState(orcamento?.entregaEndereco ?? '');
   const [desconto, setDesconto] = useState<number | null>(orcamento && orcamento.descontoCentavos > 0 ? orcamento.descontoCentavos : null);
   const [itens, setItens] = useState<ItemForm[]>(() =>
     (orcamento?.itens ?? []).map((i) => {
@@ -168,9 +163,6 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
     fimPrevisto: fim,
     observacoes,
     descontoCentavos: desconto ?? 0,
-    temEntrega,
-    entregaCentavos: temEntrega ? (entrega ?? 0) : 0,
-    entregaEndereco: temEntrega ? entregaEndereco : null,
     itens: itensComDisponibilidade.map((i) => ({
       produtoId: i.produtoId,
       quantidade: i.quantidade,
@@ -186,7 +178,6 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
       periodos: periodosParaEnvio(i.composicao).map((p) => ({ ...p, valorUnitarioCentavos: Number.isFinite(p.valorUnitarioCentavos) ? p.valorUnitarioCentavos : 0 })),
     })),
     Number.isFinite(desconto ?? 0) ? (desconto ?? 0) : 0,
-    temEntrega && Number.isFinite(entrega ?? 0) ? (entrega ?? 0) : 0,
   );
 
   const salvar = useMutation({
@@ -336,38 +327,6 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
                   </dd>
                 </div>
                 {erros.descontoCentavos && <FieldError>{erros.descontoCentavos}</FieldError>}
-                <div className="flex items-center justify-between gap-4">
-                  <dt>
-                    <Label htmlFor="tem-entrega" className="font-normal text-muted-foreground">
-                      Tem entrega
-                    </Label>
-                  </dt>
-                  <dd>
-                    <Switch id="tem-entrega" checked={temEntrega} onCheckedChange={setTemEntrega} />
-                  </dd>
-                </div>
-                {temEntrega && (
-                  <>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt>
-                        <Label htmlFor="valor-entrega" className="font-normal text-muted-foreground">
-                          Valor da entrega
-                        </Label>
-                      </dt>
-                      <dd className="w-32">
-                        <CampoDinheiro id="valor-entrega" valor={entrega} aoMudar={setEntrega} invalido={!!erros.entregaCentavos} />
-                      </dd>
-                    </div>
-                    {erros.entregaCentavos && <FieldError>{erros.entregaCentavos}</FieldError>}
-                    <div className="space-y-1.5">
-                      <Label htmlFor="local-entrega" className="font-normal text-muted-foreground">
-                        Local da entrega (opcional)
-                      </Label>
-                      <Input id="local-entrega" value={entregaEndereco} maxLength={300} onChange={(e) => setEntregaEndereco(e.target.value)} aria-invalid={!!erros.entregaEndereco} />
-                      {erros.entregaEndereco && <FieldError>{erros.entregaEndereco}</FieldError>}
-                    </div>
-                  </>
-                )}
                 <div className="flex items-baseline justify-between gap-4 border-t pt-3">
                   <dt className="font-medium">Total</dt>
                   <dd className="text-2xl font-semibold tabular-nums">{formatarReais(totais.totalCentavos)}</dd>
@@ -383,7 +342,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
               </Campo>
 
               <Campo id="observacoes" rotulo="Observações" erro={erros.observacoes}>
-                <Textarea id="observacoes" rows={3} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Pagamento, condições..." />
+                <Textarea id="observacoes" rows={3} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Entrega, pagamento, condições..." />
               </Campo>
 
               {erro && (

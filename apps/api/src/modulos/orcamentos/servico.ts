@@ -248,9 +248,6 @@ export class OrcamentosServico {
       itens: dto.itens,
       subtotalCentavos: o.subtotalCentavos,
       descontoCentavos: o.descontoCentavos,
-      temEntrega: o.temEntrega,
-      entregaCentavos: o.entregaCentavos,
-      entregaEndereco: o.entregaEndereco,
       totalCentavos: o.totalCentavos,
       cliente: {
         tipo: dto.cliente.tipo,
@@ -424,10 +421,7 @@ export class OrcamentosServico {
       throw new ErroNegocio(Object.values(problemas)[0]!, 400, problemas);
     }
 
-    const entrega = entrada.temEntrega
-      ? { temEntrega: true, entregaCentavos: entrada.entregaCentavos, entregaEndereco: entrada.entregaEndereco }
-      : { temEntrega: false, entregaCentavos: 0, entregaEndereco: null };
-    const totais = { ...totaisDoOrcamento(entrada.itens, entrada.descontoCentavos, entrega.entregaCentavos), ...entrega };
+    const totais = totaisDoOrcamento(entrada.itens, entrada.descontoCentavos);
     if (entrada.descontoCentavos > totais.subtotalCentavos) {
       throw new ErroNegocio('O desconto passa do valor do orçamento.', 400, { descontoCentavos: 'O desconto passa do valor do orçamento.' });
     }
@@ -564,9 +558,6 @@ export class OrcamentosServico {
       observacoes: o.observacoes,
       subtotalCentavos: o.subtotalCentavos,
       descontoCentavos: o.descontoCentavos,
-      temEntrega: o.temEntrega,
-      entregaCentavos: o.entregaCentavos,
-      entregaEndereco: o.entregaEndereco,
       itens,
       documentos,
       aprovadoEm: o.aprovadoEm,

@@ -224,10 +224,6 @@ export const orcamentos = sqliteTable(
     observacoes: text('observacoes'),
     subtotalCentavos: integer('subtotal_centavos').notNull().default(0),
     descontoCentavos: integer('desconto_centavos').notNull().default(0),
-    /** Entrega: quando existe, o valor (pode ser 0 = sem cobrança) entra no total e o local vai no PDF. */
-    temEntrega: integer('tem_entrega', { mode: 'boolean' }).notNull().default(false),
-    entregaCentavos: integer('entrega_centavos').notNull().default(0),
-    entregaEndereco: text('entrega_endereco'),
     totalCentavos: integer('total_centavos').notNull().default(0),
     criadoPor: integer('criado_por')
       .notNull()

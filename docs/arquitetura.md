@@ -169,9 +169,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 - **orcamentos**: id, numero (`ORC-2026-0001`), cliente_id, status (`rascunho` | `gerado` |
   `aprovado` | `recusado` | `expirado`), validade_ate, inicio_previsto, fim_previsto,
   observacoes, **arquivado_em** (arquivar só oculta da lista normal, sem mudar o status; só orçamento
-  recusado, expirado ou aprovado que já virou contrato), subtotal_centavos, desconto_centavos, **tem_entrega**, **entrega_centavos**,
-  **entrega_endereco** (a entrega soma no total, fora do subtotal; só no orçamento, não vai para o
-  contrato), total_centavos, criado_por,
+  recusado, expirado ou aprovado que já virou contrato), subtotal_centavos, desconto_centavos, total_centavos, criado_por,
   **aprovado_em**, **reserva_aprovacao_ate** (aprovado_em + dias configurados, padrão 7
   corridos) e **reserva_liberada_em** (liberação manual). Gerar o orçamento **não reserva**; a
   reserva só existe após a aprovação: está ativa quando `status = 'aprovado'`,
@@ -436,7 +434,7 @@ Implementado na etapa 7 (`modulos/avisos`).
    página inicial (`GET /api/contratos?venceEmDias=30`, ativos que vencem na janela ou já venceram, mais urgente
    primeiro), com faixas de cor: vencido e no dia em vermelho, até 7 dias em âmbar, o resto neutro. A tela inicial tem três
    colunas sem repetição: **ativos**, **perto de vencer** (`venceEmDias=7`, inclui os vencidos sem encerrar) e **a vencer**
-   (`venceEmDias=30&venceDepoisDeDias=7`, de 8 a 30 dias); o contrato que entra na faixa de 7 dias sai da de 30.
+   (`venceEmDias=15&venceDepoisDeDias=7`, de 8 a 15 dias); o contrato que entra na faixa de 7 dias sai da de 15.
 8. A tela para o administrador editar os marcos entra na etapa 8 (Configurações); a regra e a chave já existem.
 
 ## 5. Geração de PDF
@@ -558,7 +556,7 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 ## 10. Tela inicial (blocos personalizáveis)
 
-- **Blocos** (chave em `@locagest/shared`, `inicio.ts`): `contratos` (ativos, 8 a 30 dias e até 7 dias, com as mesmas consultas de antes),
+- **Blocos** (chave em `@locagest/shared`, `inicio.ts`): `contratos` (ativos, 8 a 15 dias e até 7 dias, com as mesmas consultas de antes),
   `resumo` (valor contratado no mês, orçamentos aprovados, em aberto e reservas a expirar, com variação sobre o mês anterior),
   `grafico` (contratos ativos no fim de cada um dos últimos 12 meses), `estoque` (disponível, locado, reservado e em manutenção hoje),
   `orcamentos` (5 mais recentes, com o prazo da reserva dos aprovados) e `manutencao` (unidades e produtos por quantidade fora de circulação).
