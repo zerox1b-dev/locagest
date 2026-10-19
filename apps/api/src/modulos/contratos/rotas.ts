@@ -66,6 +66,8 @@ export function rotasContratos(app: FastifyInstance, servico: ContratosServico, 
 
   app.post('/api/contratos/:id/gerar-pdf', async (req) => servico.gerarPdf(validar(idSchema, req.params).id, req.usuario!.id));
   app.post('/api/contratos/:id/ativar', async (req) => servico.ativar(validar(idSchema, req.params).id));
+  app.post('/api/contratos/:id/arquivar', async (req) => servico.arquivar(validar(idSchema, req.params).id));
+  app.post('/api/contratos/:id/desarquivar', async (req) => servico.desarquivar(validar(idSchema, req.params).id));
   app.post('/api/contratos/:id/cancelar', async (req) => servico.cancelar(validar(idSchema, req.params).id));
 
   app.post('/api/contratos/:id/encerrar', async (req) => {

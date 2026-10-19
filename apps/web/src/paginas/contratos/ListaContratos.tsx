@@ -30,6 +30,11 @@ const JANELA_A_VENCER = 30;
 const PERTO_DE_VENCER = 'perto_de_vencer';
 const JANELA_PERTO_DE_VENCER = 7;
 
+const OPCOES_ARQUIVO: OpcaoSeletor<string>[] = [
+  { value: 'ativos', label: 'Não arquivados' },
+  { value: 'arquivados', label: 'Arquivados' },
+];
+
 const OPCOES_SITUACAO: OpcaoSeletor<string>[] = [
   { value: TODOS, label: 'Todas as situações' },
   ...STATUS_CONTRATO.map((s) => ({ value: s, label: ROTULO_STATUS_CONTRATO[s] })),
@@ -49,6 +54,7 @@ export function ListaContratos() {
   const navegar = useNavigate();
 
   const situacao = params.get('situacao') ?? TODOS;
+  const arquivo = params.get('arquivo') === 'arquivados' ? 'arquivados' : 'ativos';
   const pagina = Math.max(1, Number(params.get('pagina')) || 1);
 
   // A busca pode ser um CPF: fica só na memória da tela, fora do endereço e do histórico do navegador.
@@ -94,6 +100,7 @@ export function ListaContratos() {
     consulta.set('ordem', 'vencimento');
     consulta.set('direcao', 'asc');
   } else if (situacao !== TODOS) consulta.set('status', situacao);
+  if (arquivo === 'arquivados') consulta.set('arquivo', arquivo);
 
   const { data, isPending, isPlaceholderData, error } = useQuery({
     queryKey: ['contratos', consulta.toString()],
@@ -101,7 +108,7 @@ export function ListaContratos() {
     placeholderData: keepPreviousData,
   });
 
-  const filtrando = busca !== '' || situacao !== TODOS;
+  const filtrando = busca !== '' || situacao !== TODOS || arquivo === 'arquivados';
 
   return (
     <div>
@@ -115,7 +122,7 @@ export function ListaContratos() {
         </Button>
       </div>
 
-      <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_14rem]">
+      <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_14rem_11rem]">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
@@ -128,6 +135,7 @@ export function ListaContratos() {
           />
         </div>
         <Seletor valor={situacao} opcoes={OPCOES_SITUACAO} aoMudar={(v) => atualizar({ situacao: v === TODOS ? null : v })} />
+        <Seletor valor={arquivo} opcoes={OPCOES_ARQUIVO} aoMudar={(v) => atualizar({ arquivo: v === 'ativos' ? null : v })} />
       </div>
 
       {isPending ? (

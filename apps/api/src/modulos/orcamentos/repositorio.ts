@@ -1,5 +1,5 @@
 import { nomeComMarca, normalizarBusca, normalizarDocumento, PERIODOS, type Controle, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
-import { and, asc, count, desc, eq, gte, inArray, lt, ne, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
 import {
   clientes,
@@ -165,6 +165,7 @@ export class OrcamentosRepositorio {
   private filtros(p: ListarOrcamentosParams, hoje: string): SQL | undefined {
     const filtros: SQL[] = [];
     if (p.clienteId !== undefined) filtros.push(eq(orcamentos.clienteId, p.clienteId));
+    filtros.push(p.arquivo === 'arquivados' ? isNotNull(orcamentos.arquivadoEm) : isNull(orcamentos.arquivadoEm));
     // "Expirado" é o gerado com validade vencida (ou já marcado como expirado).
     if (p.status === 'expirado') {
       filtros.push(or(eq(orcamentos.status, 'expirado'), and(eq(orcamentos.status, 'gerado'), lt(orcamentos.validadeAte, hoje)))!);

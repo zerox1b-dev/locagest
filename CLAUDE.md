@@ -45,6 +45,9 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - PDF assinado é anexo opcional; sempre manter a versão sem assinatura e a assinada, sem
   sobrescrever nada (nova versão a cada geração/anexo). Contrato `gerado` vira `ativo` pelo
   botão **Ativar contrato** ou ao anexar o PDF assinado; só `ativo` gera aviso de vencimento.
+- Orçamentos e contratos podem ser **arquivados** (somem da lista normal e ficam em "Arquivados", com desarquivar) além de
+  excluídos: orçamento só em estado final (recusado, expirado ou aprovado já convertido) e contrato só encerrado ou cancelado.
+  Arquivar não muda o status nem apaga nada.
 - Cada cliente tem uma pasta com o histórico completo (orçamentos, contratos, anexos).
 - Dados da empresa (logotipo, razão social etc.) são opcionais e preenchidos pelo cliente.
 - Sem nuvem: tudo local. Backup é **manual**: o administrador baixa e restaura em Configurações > Dados e backup

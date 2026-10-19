@@ -46,6 +46,8 @@ export const REGRAS: Regra[] = [
   },
   orcamento('POST', '/api/orcamentos/:id/aprovar', 'aprovou', (n) => `Orçamento ${n} aprovado (estoque reservado)`),
   orcamento('POST', '/api/orcamentos/:id/recusar', 'recusou', (n) => `Orçamento ${n} recusado`),
+  orcamento('POST', '/api/orcamentos/:id/arquivar', 'arquivou', (n) => `Orçamento ${n} arquivado`),
+  orcamento('POST', '/api/orcamentos/:id/desarquivar', 'desarquivou', (n) => `Orçamento ${n} desarquivado`),
   orcamento('POST', '/api/orcamentos/:id/liberar-reserva', 'liberou a reserva', (n) => `Reserva do orçamento ${n} liberada`),
 
   contrato('POST', '/api/contratos', 'criou', (n) => `Contrato ${n} criado`),
@@ -64,6 +66,8 @@ export const REGRAS: Regra[] = [
   contrato('POST', '/api/contratos/:id/ativar', 'ativou', (n) => `Contrato ${n} ativado`),
   contrato('PUT', '/api/contratos/:id/assinado', 'anexou o PDF assinado', (n) => `Contrato ${n}: PDF assinado anexado`),
   contrato('POST', '/api/contratos/:id/encerrar', 'encerrou', (n) => `Contrato ${n} encerrado (equipamentos devolvidos)`),
+  contrato('POST', '/api/contratos/:id/arquivar', 'arquivou', (n) => `Contrato ${n} arquivado`),
+  contrato('POST', '/api/contratos/:id/desarquivar', 'desarquivou', (n) => `Contrato ${n} desarquivado`),
   contrato('POST', '/api/contratos/:id/cancelar', 'cancelou', (n) => `Contrato ${n} cancelado`),
   contrato('POST', '/api/contratos/:id/renovar', 'renovou', (n) => `Contrato ${n} renovado`),
 

@@ -168,7 +168,8 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 ### Comercial
 - **orcamentos**: id, numero (`ORC-2026-0001`), cliente_id, status (`rascunho` | `gerado` |
   `aprovado` | `recusado` | `expirado`), validade_ate, inicio_previsto, fim_previsto,
-  observacoes, subtotal_centavos, desconto_centavos, **tem_entrega**, **entrega_centavos**,
+  observacoes, **arquivado_em** (arquivar só oculta da lista normal, sem mudar o status; só orçamento
+  recusado, expirado ou aprovado que já virou contrato), subtotal_centavos, desconto_centavos, **tem_entrega**, **entrega_centavos**,
   **entrega_endereco** (a entrega soma no total, fora do subtotal; só no orçamento, não vai para o
   contrato), total_centavos, criado_por,
   **aprovado_em**, **reserva_aprovacao_ate** (aprovado_em + dias configurados, padrão 7
@@ -196,7 +197,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   `pdf_assinado`), encerrado_em, cancelado_em. Pode existir sem orçamento (`orcamento_id` nulo). A
   reserva de estoque vale desde `gerado`. **Condições**, preenchidas antes de gerar:
   multa_atraso_tipo (`percentual` | `valor`) e multa_atraso_valor (pontos-base se percentual,
-  centavos se valor), juros_mora_bp (pontos-base ao mês), caucao_centavos, caucao_condicoes, **retirada_hora** (hora cheia combinada para a retirada do material, "09:00"; variáveis `contrato.hora_retirada` e `contrato.retirada`),
+  centavos se valor), juros_mora_bp (pontos-base ao mês), caucao_centavos, caucao_condicoes, **arquivado_em** (só contrato encerrado ou cancelado), **retirada_hora** (hora cheia combinada para a retirada do material, "09:00"; variáveis `contrato.hora_retirada` e `contrato.retirada`),
   condicoes_extras e condicoes_definidas_em (quando foram revisadas no passo a passo).
   **Pontos-base**: 50% = 5000, 1,5% = 150 (sem ponto flutuante no banco).
 - **contrato_itens**: id, contrato_id, produto_id, quantidade, desconto_centavos, posicao, + a

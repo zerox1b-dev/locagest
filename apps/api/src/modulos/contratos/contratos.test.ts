@@ -550,6 +550,30 @@ describe('editar, excluir e cancelar', () => {
     expect((await amb.enviar('DELETE', `/api/contratos/${g.id}`)).status).toBe(409);
   });
 
+  it('arquiva só contrato encerrado ou cancelado, tira da lista normal e permite desarquivar', async () => {
+    const g = await gerado();
+    expect((await amb.enviar('POST', `/api/contratos/${g.id}/arquivar`)).status).toBe(409); // gerado
+    const a = await ativo();
+    const recusado = await amb.enviar('POST', `/api/contratos/${a.id}/arquivar`);
+    expect(recusado.status).toBe(409); // ativo segue gerando aviso de vencimento
+    expect(recusado.corpo.erro).toContain('ativo');
+
+    await amb.enviar('POST', `/api/contratos/${g.id}/cancelar`);
+    const r = await amb.enviar('POST', `/api/contratos/${g.id}/arquivar`);
+    expect(r.status, JSON.stringify(r.corpo)).toBe(200);
+    expect(r.corpo).toMatchObject({ status: 'cancelado' });
+    expect(r.corpo.arquivadoEm).toBeTruthy();
+    expect((await amb.enviar('POST', `/api/contratos/${g.id}/arquivar`)).status).toBe(409);
+
+    const ids = async (arquivo: string) => (await amb.get(`/api/contratos?arquivo=${arquivo}`)).corpo.itens.map((i: { id: number }) => i.id);
+    expect(await ids('ativos')).not.toContain(g.id);
+    expect(await ids('arquivados')).toEqual([g.id]);
+
+    const volta = await amb.enviar('POST', `/api/contratos/${g.id}/desarquivar`);
+    expect(volta.corpo.arquivadoEm).toBeNull();
+    expect(await ids('ativos')).toContain(g.id);
+  });
+
   it('cancelar libera o estoque e não vale para encerrado', async () => {
     const c = await gerado();
     expect(await disponivel(andaime)).toBe(8);

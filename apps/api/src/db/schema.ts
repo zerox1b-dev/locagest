@@ -235,6 +235,8 @@ export const orcamentos = sqliteTable(
     reservaAprovacaoAte: text('reserva_aprovacao_ate'),
     /** Liberação manual da reserva antes do prazo. */
     reservaLiberadaEm: text('reserva_liberada_em'),
+    /** Arquivado: some da lista normal, sem mudar o status nem apagar nada. */
+    arquivadoEm: text('arquivado_em'),
     criadoEm: text('criado_em').notNull(),
     atualizadoEm: text('atualizado_em').notNull(),
   },
@@ -363,6 +365,8 @@ export const contratos = sqliteTable(
     observacoes: text('observacoes'),
     /** Quando as condições foram revisadas e salvas no passo a passo (vazio: ainda valem os padrões sugeridos). */
     condicoesDefinidasEm: text('condicoes_definidas_em'),
+    /** Arquivado: some da lista normal, sem mudar o status nem apagar nada. */
+    arquivadoEm: text('arquivado_em'),
     /** Quando o passo "Cliente e testemunhas" foi confirmado (vazio: ainda não passou por ele). */
     testemunhasDefinidasEm: text('testemunhas_definidas_em'),
     criadoPor: integer('criado_por')

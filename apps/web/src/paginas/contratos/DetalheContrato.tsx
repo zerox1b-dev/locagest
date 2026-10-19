@@ -2,6 +2,7 @@ import {
   descreverCaucao,
   descreverJuros,
   descreverMulta,
+  contratoPodeArquivar,
   diasCobrados,
   formatarDataIso,
   formatarDocumento,
@@ -11,10 +12,11 @@ import {
   type DocumentoContratoDto,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Download, FilePlus2, FileText, Info, Loader2, Pencil, PlayCircle, RefreshCw, Repeat2, Trash2, TriangleAlert, XCircle } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, CheckCircle2, Download, FilePlus2, FileText, Info, Loader2, Pencil, PlayCircle, RefreshCw, Repeat2, Trash2, TriangleAlert, XCircle } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -64,11 +66,19 @@ export function DetalheContrato() {
   });
 
   const transicao = useMutation({
-    mutationFn: (a: 'ativar' | 'cancelar') => api<ContratoDto>(`/contratos/${id}/${a}`, { metodo: 'POST', corpo: {} }),
+    mutationFn: (a: 'ativar' | 'cancelar' | 'arquivar' | 'desarquivar') => api<ContratoDto>(`/contratos/${id}/${a}`, { metodo: 'POST', corpo: {} }),
     onSuccess: (r, a) => {
       depoisDeMudar(r);
       setAcao(null);
-      toast.success(a === 'ativar' ? 'Contrato ativado. Ele agora gera avisos de vencimento.' : 'Contrato cancelado. O estoque foi liberado.');
+      toast.success(
+        a === 'ativar'
+          ? 'Contrato ativado. Ele agora gera avisos de vencimento.'
+          : a === 'cancelar'
+            ? 'Contrato cancelado. O estoque foi liberado.'
+            : a === 'arquivar'
+              ? 'Contrato arquivado. Ele fica na lista de arquivados.'
+              : 'Contrato desarquivado.',
+      );
     },
     onError: (e) => {
       setAcao(null);
@@ -140,6 +150,8 @@ export function DetalheContrato() {
   const podeExcluir = rascunho && !temPdf;
   const podeCancelar = (rascunho && temPdf) || gerado || ativo;
   const podeAnexar = gerado || ativo || c.status === 'encerrado';
+  const arquivado = c.arquivadoEm !== null;
+  const podeArquivar = !arquivado && contratoPodeArquivar(c.status);
   const ocupado = gerar.isPending || transicao.isPending || anexar.isPending;
 
   const multa = descreverMulta(c.condicoes.multaTipo, c.condicoes.multaValor);
@@ -159,6 +171,7 @@ export function DetalheContrato() {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-[1.75rem] leading-tight font-semibold">Contrato {c.numero}</h1>
             <BadgeStatusContrato status={c.status} />
+            {arquivado && <Badge variant="secondary">Arquivado</Badge>}
             {prazo && (
               <span className={cn('text-sm font-medium', prazo.tom === 'perigo' ? 'text-danger' : prazo.tom === 'aviso' ? 'text-warning' : 'text-muted-foreground')}>{prazo.texto}</span>
             )}
@@ -179,6 +192,18 @@ export function DetalheContrato() {
             <Button variant="danger" disabled={ocupado} onClick={() => setAcao('excluir')}>
               <Trash2 />
               Excluir rascunho
+            </Button>
+          )}
+          {podeArquivar && (
+            <Button variant="outline" disabled={ocupado} onClick={() => transicao.mutate('arquivar')}>
+              <Archive />
+              Arquivar
+            </Button>
+          )}
+          {arquivado && (
+            <Button variant="outline" disabled={ocupado} onClick={() => transicao.mutate('desarquivar')}>
+              <ArchiveRestore />
+              Desarquivar
             </Button>
           )}
           {podeCancelar && (

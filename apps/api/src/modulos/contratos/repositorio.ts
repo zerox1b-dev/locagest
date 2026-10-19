@@ -10,7 +10,7 @@ import {
   type ListarContratosParams,
   type PeriodoDoItem,
 } from '@locagest/shared';
-import { and, asc, count, desc, eq, gt, inArray, lt, lte, ne, notInArray, or, sql, sum, type SQL, type SQLWrapper } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, ne, notInArray, or, sql, sum, type SQL, type SQLWrapper } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
 import {
   clientes,
@@ -240,6 +240,7 @@ export class ContratosRepositorio {
       filtros.push(and(eq(contratos.status, 'ativo'), gt(contratos.vencimentoEm, somarDias(hoje, p.venceDepoisDeDias)))!);
     }
     if (p.clienteId !== undefined) filtros.push(eq(contratos.clienteId, p.clienteId));
+    filtros.push(p.arquivo === 'arquivados' ? isNotNull(contratos.arquivadoEm) : isNull(contratos.arquivadoEm));
     if (p.status) filtros.push(eq(contratos.status, p.status));
     if (p.vencidos) filtros.push(and(eq(contratos.status, 'ativo'), lt(contratos.vencimentoEm, hoje))!);
     if (p.busca) {

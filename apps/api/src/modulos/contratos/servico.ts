@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import {
   analisarModelo,
   comporPeriodo,
+  contratoPodeArquivar,
   TEXTO_PERIODOS,
   descreverCaucao,
   descreverJuros,
@@ -436,6 +437,26 @@ export class ContratosServico {
     return this.obter(id);
   }
 
+  /** Arquivar só some da lista normal: o contrato (encerrado ou cancelado) fica guardado e pode voltar. */
+  arquivar(id: number): Promise<ContratoDto> {
+    const c = this.repo.porId(id);
+    if (!c) throw naoEncontrado('Contrato');
+    if (c.arquivadoEm) throw new ErroNegocio('Este contrato já está arquivado.', 409);
+    if (!contratoPodeArquivar(c.status)) {
+      throw new ErroNegocio('Só dá para arquivar contrato encerrado ou cancelado. Contrato ativo segue gerando aviso de vencimento.', 409);
+    }
+    this.repo.atualizar(id, { arquivadoEm: this.agoraIso() });
+    return this.obter(id);
+  }
+
+  desarquivar(id: number): Promise<ContratoDto> {
+    const c = this.repo.porId(id);
+    if (!c) throw naoEncontrado('Contrato');
+    if (!c.arquivadoEm) throw new ErroNegocio('Este contrato não está arquivado.', 409);
+    this.repo.atualizar(id, { arquivadoEm: null });
+    return this.obter(id);
+  }
+
   /** Renovação: novo vencimento no mesmo contrato, com o histórico guardado. */
   renovar(id: number, entrada: RenovarContratoInput, usuarioId: number): Promise<ContratoDto> {
     this.db.transaction((tx) => {
@@ -753,6 +774,7 @@ export class ContratosServico {
       diasParaVencer: c.status === 'ativo' ? diferencaEmDias(hoje, c.vencimentoEm) : null,
       orcamentoNumero,
       criadoEm: c.criadoEm,
+      arquivadoEm: c.arquivadoEm,
     };
   }
 

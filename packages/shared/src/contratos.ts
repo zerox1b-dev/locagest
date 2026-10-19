@@ -244,6 +244,8 @@ export const listarContratosSchema = paginacaoSchema.extend({
   /** Ativos que vencem **depois** de N dias a partir de hoje (não inclui os vencidos). Com `venceEmDias`, forma uma faixa: de N+1 a M dias. */
   venceDepoisDeDias: z.coerce.number().int().min(0).max(365).optional(),
   clienteId: z.coerce.number().int().positive().optional(),
+  /** Arquivados saem da lista normal; essa opção mostra só eles. */
+  arquivo: z.enum(['ativos', 'arquivados']).default('ativos'),
   ordem: z.enum(['recentes', 'numero', 'vencimento']).default('recentes'),
   direcao: z.enum(['asc', 'desc']).default('desc'),
 });
@@ -350,7 +352,12 @@ export interface ContratoResumoDto {
   diasParaVencer: number | null;
   orcamentoNumero: string | null;
   criadoEm: string;
+  /** Quando foi arquivado (some da lista normal; não muda o status). */
+  arquivadoEm: string | null;
 }
+
+/** Contrato só é arquivado depois de encerrado ou cancelado; ativo continua gerando aviso de vencimento. */
+export const contratoPodeArquivar = (status: StatusContrato) => status === 'encerrado' || status === 'cancelado';
 
 export interface ContratoDto extends ContratoResumoDto {
   cliente: ClienteResumoDto;

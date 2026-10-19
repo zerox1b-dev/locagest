@@ -3,14 +3,16 @@ import {
   formatarDocumento,
   formatarDataIso,
   formatarReais,
+  orcamentoPodeArquivar,
   ROTULO_PERIODO,
   type OrcamentoDto,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Download, FileText, Info, LockKeyholeOpen, Loader2, Pencil, RefreshCw, ScrollText, Trash2, XCircle, FileSignature } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, CheckCircle2, Download, FileText, Info, LockKeyholeOpen, Loader2, Pencil, RefreshCw, ScrollText, Trash2, XCircle, FileSignature } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -21,9 +23,17 @@ import { BadgeStatus } from '@/componentes/orcamentos/BadgeStatus';
 import { api, ApiError } from '@/lib/api';
 import { formatarData, formatarDataHora } from '@/lib/formatar';
 
-type Acao = 'aprovar' | 'recusar' | 'liberar' | 'excluir';
+type Acao = 'aprovar' | 'recusar' | 'liberar' | 'arquivar' | 'desarquivar' | 'excluir';
 
 const mensagemDeErro = (e: unknown) => (e instanceof ApiError ? e.message : 'Não foi possível concluir. Tente novamente.');
+
+const MENSAGEM_DA_ACAO: Record<Exclude<Acao, 'excluir'>, string> = {
+  aprovar: 'Orçamento aprovado. O estoque está reservado.',
+  recusar: 'Orçamento recusado.',
+  liberar: 'Reserva liberada.',
+  arquivar: 'Orçamento arquivado. Ele fica na lista de arquivados.',
+  desarquivar: 'Orçamento desarquivado.',
+};
 
 export function DetalheOrcamento() {
   const { id } = useParams();
@@ -59,9 +69,7 @@ export function DetalheOrcamento() {
     onSuccess: (_r, acao) => {
       depoisDeMudar();
       setConfirmando(null);
-      toast.success(
-        acao === 'aprovar' ? 'Orçamento aprovado. O estoque está reservado.' : acao === 'recusar' ? 'Orçamento recusado.' : 'Reserva liberada.',
-      );
+      toast.success(MENSAGEM_DA_ACAO[acao as Exclude<Acao, 'excluir'>]);
     },
     onError: (e) => {
       setConfirmando(null);
@@ -98,9 +106,11 @@ export function DetalheOrcamento() {
 
   const dias = diasCobrados(o.inicioPrevisto, o.fimPrevisto);
   const temPdf = o.documentos.length > 0;
-  const podeEditar = o.status === 'rascunho' || o.status === 'gerado' || o.status === 'expirado';
-  const podeGerar = o.status === 'rascunho' || o.status === 'gerado';
-  const podeRecusar = o.status === 'gerado' || o.status === 'aprovado' || o.status === 'expirado';
+  const arquivado = o.arquivadoEm !== null;
+  const podeEditar = !arquivado && (o.status === 'rascunho' || o.status === 'gerado' || o.status === 'expirado');
+  const podeGerar = !arquivado && (o.status === 'rascunho' || o.status === 'gerado');
+  const podeRecusar = !arquivado && (o.status === 'gerado' || o.status === 'aprovado' || o.status === 'expirado');
+  const podeArquivar = !arquivado && orcamentoPodeArquivar(o.status, o.contrato !== null);
   const podeExcluir = o.status === 'rascunho' && !temPdf;
   const ocupado = gerar.isPending || transicao.isPending;
 
@@ -116,6 +126,7 @@ export function DetalheOrcamento() {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-[1.75rem] leading-tight font-semibold">Orçamento {o.numero}</h1>
             <BadgeStatus status={o.status} />
+            {arquivado && <Badge variant="secondary">Arquivado</Badge>}
           </div>
           <p className="mt-1.5 text-sm text-muted-foreground">
             <Link to={`/clientes/${o.cliente.id}`} className="font-medium text-foreground hover:underline">
@@ -133,6 +144,18 @@ export function DetalheOrcamento() {
             <Button variant="danger" disabled={ocupado} onClick={() => setConfirmando('excluir')}>
               <Trash2 />
               Excluir rascunho
+            </Button>
+          )}
+          {podeArquivar && (
+            <Button variant="outline" disabled={ocupado} onClick={() => transicao.mutate('arquivar')}>
+              <Archive />
+              Arquivar
+            </Button>
+          )}
+          {arquivado && (
+            <Button variant="outline" disabled={ocupado} onClick={() => transicao.mutate('desarquivar')}>
+              <ArchiveRestore />
+              Desarquivar
             </Button>
           )}
           {podeRecusar && (

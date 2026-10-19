@@ -57,6 +57,8 @@ export function rotasOrcamentos(app: FastifyInstance, servico: OrcamentosServico
   );
   app.post('/api/orcamentos/:id/aprovar', async (req) => servico.aprovar(validar(idSchema, req.params).id));
   app.post('/api/orcamentos/:id/recusar', async (req) => servico.recusar(validar(idSchema, req.params).id));
+  app.post('/api/orcamentos/:id/arquivar', async (req) => servico.arquivar(validar(idSchema, req.params).id));
+  app.post('/api/orcamentos/:id/desarquivar', async (req) => servico.desarquivar(validar(idSchema, req.params).id));
   app.post('/api/orcamentos/:id/liberar-reserva', async (req) =>
     servico.liberarReserva(validar(idSchema, req.params).id),
   );

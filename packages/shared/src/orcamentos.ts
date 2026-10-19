@@ -124,6 +124,8 @@ export const listarOrcamentosSchema = paginacaoSchema.extend({
   busca: z.string().trim().max(80).optional(),
   status: z.enum(STATUS_ORCAMENTO).optional(),
   clienteId: z.coerce.number().int().positive().optional(),
+  /** Arquivados saem da lista normal; essa opção mostra só eles. */
+  arquivo: z.enum(['ativos', 'arquivados']).default('ativos'),
   ordem: z.enum(['recentes', 'numero', 'validade']).default('recentes'),
   direcao: z.enum(['asc', 'desc']).default('desc'),
 });
@@ -189,7 +191,13 @@ export interface OrcamentoResumoDto {
   totalCentavos: number;
   criadoEm: string;
   reserva: ReservaDto;
+  /** Quando foi arquivado (some da lista normal; não muda o status). */
+  arquivadoEm: string | null;
 }
+
+/** Orçamento só é arquivado em estado final: recusado, expirado ou aprovado que já virou contrato. */
+export const orcamentoPodeArquivar = (status: StatusOrcamento, temContrato: boolean) =>
+  status === 'recusado' || status === 'expirado' || (status === 'aprovado' && temContrato);
 
 export interface OrcamentoDto extends OrcamentoResumoDto {
   cliente: ClienteResumoDto;

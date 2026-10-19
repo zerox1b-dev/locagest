@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
   comporPeriodo,
+  orcamentoPodeArquivar,
   TEXTO_PERIODOS,
   formatarDataIso,
   montarPrecos,
@@ -186,6 +187,7 @@ export class OrcamentosServico {
       const repo = new OrcamentosRepositorio(tx);
       const atual = repo.porId(id);
       if (!atual) throw naoEncontrado('Orçamento');
+      this.naoArquivado(atual);
       const situacao = this.statusDe(atual, this.hoje());
       if (!ESTADOS_EDITAVEIS.includes(situacao)) {
         throw new ErroNegocio(
@@ -227,6 +229,7 @@ export class OrcamentosServico {
     const hoje = this.hoje();
     const o = this.repo.porId(id);
     if (!o) throw naoEncontrado('Orçamento');
+    this.naoArquivado(o);
     if (o.status !== 'rascunho' && o.status !== 'gerado') {
       throw new ErroNegocio('Só dá para gerar o PDF de orçamento em rascunho ou já gerado.', 409);
     }
@@ -317,6 +320,7 @@ export class OrcamentosServico {
       const repo = new OrcamentosRepositorio(tx);
       const o = repo.porId(id);
       if (!o) throw naoEncontrado('Orçamento');
+      this.naoArquivado(o);
       const hoje = this.hoje();
       const situacao = this.statusDe(o, hoje);
       if (situacao === 'aprovado') throw new ErroNegocio('Este orçamento já está aprovado.', 409);
@@ -352,6 +356,32 @@ export class OrcamentosServico {
     }
     repo.atualizar(id, { status: 'recusado' });
     return this.obter(id);
+  }
+
+  /** Arquivar só some da lista normal: o orçamento fica guardado e pode voltar (desarquivar). */
+  arquivar(id: number): OrcamentoDto {
+    const o = this.repo.porId(id);
+    if (!o) throw naoEncontrado('Orçamento');
+    if (o.arquivadoEm) throw new ErroNegocio('Este orçamento já está arquivado.', 409);
+    const comContrato = this.repo.contratoDoOrcamento(o.id) !== null;
+    if (!orcamentoPodeArquivar(this.statusDe(o, this.hoje()), comContrato)) {
+      throw new ErroNegocio('Só dá para arquivar orçamento recusado, expirado ou aprovado que já virou contrato.', 409);
+    }
+    this.repo.atualizar(id, { arquivadoEm: this.agoraIso() });
+    return this.obter(id);
+  }
+
+  desarquivar(id: number): OrcamentoDto {
+    const o = this.repo.porId(id);
+    if (!o) throw naoEncontrado('Orçamento');
+    if (!o.arquivadoEm) throw new ErroNegocio('Este orçamento não está arquivado.', 409);
+    this.repo.atualizar(id, { arquivadoEm: null });
+    return this.obter(id);
+  }
+
+  /** Arquivado fica parado: para mexer nele, desarquive antes. */
+  private naoArquivado(o: OrcamentoRow): void {
+    if (o.arquivadoEm) throw new ErroNegocio('Este orçamento está arquivado. Desarquive antes de mexer nele.', 409);
   }
 
   liberarReserva(id: number): OrcamentoDto {
@@ -497,6 +527,7 @@ export class OrcamentosServico {
       totalCentavos: o.totalCentavos,
       criadoEm: o.criadoEm,
       reserva: this.reserva(o, hoje),
+      arquivadoEm: o.arquivadoEm,
     };
   }
 

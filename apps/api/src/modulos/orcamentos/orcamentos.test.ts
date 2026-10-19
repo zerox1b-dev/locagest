@@ -84,6 +84,40 @@ describe('criar e numerar', () => {
     expect(gratis).toMatchObject({ totalCentavos: 30_000, temEntrega: true, entregaCentavos: 0 });
   });
 
+  it('arquiva só orçamento em estado final, tira da lista normal e permite desarquivar', async () => {
+    const o = await criar();
+    expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/arquivar`)).status).toBe(409); // rascunho
+    await gerar(o.id);
+    expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/arquivar`)).status).toBe(409); // gerado
+    expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/recusar`)).status).toBe(200);
+
+    const arquivado = await amb.enviar('POST', `/api/orcamentos/${o.id}/arquivar`);
+    expect(arquivado.status, JSON.stringify(arquivado.corpo)).toBe(200);
+    expect(arquivado.corpo.arquivadoEm).toBeTruthy();
+    expect(arquivado.corpo.status).toBe('recusado'); // o status não muda
+    expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/arquivar`)).status).toBe(409); // já arquivado
+
+    const ids = async (arquivo: string) => (await amb.get(`/api/orcamentos?arquivo=${arquivo}`)).corpo.itens.map((i: { id: number }) => i.id);
+    expect(await ids('ativos')).not.toContain(o.id);
+    expect(await ids('arquivados')).toEqual([o.id]);
+    expect((await amb.get(`/api/orcamentos/${o.id}`)).status).toBe(200); // continua acessível pelo número/link
+
+    const volta = await amb.enviar('POST', `/api/orcamentos/${o.id}/desarquivar`);
+    expect(volta.corpo.arquivadoEm).toBeNull();
+    expect(await ids('ativos')).toContain(o.id);
+    expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/desarquivar`)).status).toBe(409);
+  });
+
+  it('orçamento arquivado não é editado nem aprovado até desarquivar', async () => {
+    const o = await criar();
+    await gerar(o.id);
+    await amb.enviar('POST', `/api/orcamentos/${o.id}/recusar`);
+    await amb.enviar('POST', `/api/orcamentos/${o.id}/arquivar`);
+    const editar = await amb.enviar('PUT', `/api/orcamentos/${o.id}`, entrada());
+    expect(editar.status).toBe(409);
+    expect(editar.corpo.erro).toContain('arquivado');
+  });
+
   it('aceita locação de 1 dia só (retirada e devolução no mesmo dia)', async () => {
     const o = await criar({ inicioPrevisto: '2026-11-01', fimPrevisto: '2026-11-01', itens: [{ produtoId: andaime, quantidade: 1, periodos: [diaria(1)] }] });
     expect(o.totalCentavos).toBe(15_000);
