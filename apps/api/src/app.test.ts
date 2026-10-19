@@ -183,6 +183,6 @@ describe('versão do sistema', () => {
     const comVersao = criarApp(db, { sessaoHoras: 1 }, { armazenamento: new ArmazenamentoEmMemoria(), gerador: new GeradorPdfFalso(), versao: '0.1.42' });
     const res = await comVersao.fastify.inject({ method: 'GET', url: '/api/versao' });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ versao: '0.1.42', empresa: 'zerox1b' });
+    expect(res.json()).toEqual({ versao: '0.1.42', empresa: 'Nidus Soluções Digitais' });
   });
 });
