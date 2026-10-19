@@ -49,7 +49,8 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   excluídos: orçamento só em estado final (recusado, expirado ou aprovado já convertido) e contrato só encerrado ou cancelado.
   Arquivar não muda o status nem apaga nada.
 - Cada cliente tem uma pasta com o histórico completo (orçamentos, contratos, anexos).
-- Dados da empresa (logotipo, razão social etc.) são opcionais e preenchidos pelo cliente.
+- Dados da empresa (logotipo, razão social etc.) são opcionais e preenchidos pelo cliente. O logotipo também sai como
+  marca d'água esmaecida no contrato em PDF (opção em Configurações > Empresa, ligada por padrão).
 - Sem nuvem: tudo local. Backup é **manual**: o administrador baixa e restaura em Configurações > Dados e backup
   (zip com banco e arquivos); no desktop também escolhe a pasta dos dados, e um só computador por vez abre o mesmo banco.
   Ajustes só do computador (participar do beta, pasta dos dados) ficam em `%APPDATA%\LocaGest\desktop.json`, não no banco.

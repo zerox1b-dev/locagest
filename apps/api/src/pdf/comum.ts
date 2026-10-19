@@ -51,6 +51,8 @@ export interface DadosEmpresaPdf {
   email: string | null;
   /** Logotipo já como data URI (data:image/png;base64,...). */
   logotipo: string | null;
+  /** Logotipo como marca d'água de fundo no contrato (precisa de logotipo). */
+  logotipoMarcaDagua: boolean;
   rodape: string | null;
 }
 
@@ -71,6 +73,7 @@ export async function carregarEmpresaPdf(db: Db, armazenamento: Armazenamento): 
     telefone: e.telefone ? formatarTelefone(e.telefone) : null,
     email: e.email,
     logotipo,
+    logotipoMarcaDagua: e.logotipoMarcaDagua,
     rodape: e.rodape,
   };
 }

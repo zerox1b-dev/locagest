@@ -15,6 +15,8 @@ export const salvarEmpresaSchema = z.object({
   telefone: telefoneOpcional,
   email: emailOpcional,
   rodape: textoOpcional(300, 'O rodapé é longo demais.'),
+  /** Mostra o logotipo esmaecido ao fundo de todas as páginas do contrato (só se houver logotipo). */
+  logotipoMarcaDagua: z.boolean().default(true),
 });
 export type SalvarEmpresaInput = z.output<typeof salvarEmpresaSchema>;
 
@@ -28,6 +30,7 @@ export interface EmpresaDto {
   email: string | null;
   rodape: string | null;
   temLogotipo: boolean;
+  logotipoMarcaDagua: boolean;
   /** A razão social já foi preenchida (sinal de que o cliente completou os dados). */
   preenchida: boolean;
   atualizadoEm: string | null;

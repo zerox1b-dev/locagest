@@ -62,11 +62,13 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
   .assinaturas .papel { font-weight: 700; font-size: 9pt; letter-spacing: 0.04em; }
   .assinaturas .assina { font-size: 9pt; min-height: 54px; padding-top: 22px; }
   .assinaturas .suave { color: var(--suave); }
+  .marca-logo { position: fixed; top: 50%; left: 50%; width: 62%; max-height: 62%; object-fit: contain; transform: translate(-50%, -50%); opacity: 0.07; pointer-events: none; z-index: 0; }
   .marca { position: fixed; top: 38%; left: 0; right: 0; text-align: center; transform: rotate(-28deg); font-size: 46pt; font-weight: 800; color: rgba(31, 41, 55, 0.07); letter-spacing: 0.05em; pointer-events: none; z-index: 10; line-height: 1.1; }
   .marca small { display: block; font-size: 18pt; letter-spacing: 0.1em; }
 </style>
 </head>
 <body>
+  ${e?.logotipo && e.logotipoMarcaDagua ? `<img class="marca-logo" src="${escapar(e.logotipo)}" alt="">` : ''}
   ${d.marca ? `<div class="marca">${escapar(d.marca.titulo)}${d.marca.subtitulo ? `<small>${escapar(d.marca.subtitulo)}</small>` : ''}</div>` : ''}
   ${
     empresaPreenchida

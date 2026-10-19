@@ -36,6 +36,7 @@ export class EmpresaServico {
       email: e?.email ?? null,
       rodape: e?.rodape ?? null,
       temLogotipo: !!e?.logotipoCaminho,
+      logotipoMarcaDagua: e?.logotipoMarcaDagua ?? true,
       preenchida: !!e?.razaoSocial,
       atualizadoEm: e?.atualizadoEm ?? null,
     };

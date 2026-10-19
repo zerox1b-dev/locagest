@@ -196,6 +196,8 @@ export const empresa = sqliteTable('empresa', {
   telefone: text('telefone'),
   email: text('email'),
   logotipoCaminho: text('logotipo_caminho'),
+  /** Logotipo como marca d'água de fundo nos contratos em PDF. */
+  logotipoMarcaDagua: integer('logotipo_marca_dagua', { mode: 'boolean' }).notNull().default(true),
   rodape: text('rodape'),
   atualizadoEm: text('atualizado_em').notNull(),
 });

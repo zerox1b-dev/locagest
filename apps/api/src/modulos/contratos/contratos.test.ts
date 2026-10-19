@@ -524,6 +524,22 @@ describe('editar, excluir e cancelar', () => {
     expect((await amb.get(`/api/contratos/${c.id}`)).corpo.condicoes.retiradaHora).toBeNull();
   });
 
+  it('o logotipo da empresa vira marca d\'água do contrato, a menos que seja desligado', async () => {
+    const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 7)]);
+    const sem = await gerado();
+    expect(amb.gerador.ultimoHtml).not.toContain('marca-logo"'); // sem logotipo, nada de marca d'água
+
+    const up = await amb.app.fastify.inject({ method: 'PUT', url: '/api/empresa/logotipo', cookies: amb.cookies, headers: { 'content-type': 'image/png' }, payload: PNG });
+    expect(up.statusCode).toBe(200);
+    expect((await gerarPdf(sem.id)).status).toBe(200);
+    expect(amb.gerador.ultimoHtml).toContain('<img class="marca-logo" src="data:image/png;base64,');
+
+    expect((await amb.enviar('PUT', '/api/empresa', { logotipoMarcaDagua: false })).corpo.logotipoMarcaDagua).toBe(false);
+    expect((await gerarPdf(sem.id)).status).toBe(200);
+    expect(amb.gerador.ultimoHtml).not.toContain('<img class="marca-logo"');
+    expect(amb.gerador.ultimoHtml).toContain('data:image/png;base64,'); // o logotipo do cabeçalho continua
+  });
+
   it('mudar as condições também reabre o contrato gerado', async () => {
     const c = await gerado();
     const r = await amb.enviar('PUT', `/api/contratos/${c.id}/condicoes`, condicoes({ caucaoCentavos: 20_000 }));

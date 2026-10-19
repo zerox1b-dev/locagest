@@ -212,7 +212,7 @@ describe('aparência', () => {
 describe('dados da empresa', () => {
   it('a instalação vem crua', async () => {
     const r = await amb.get('/api/empresa');
-    expect(r.corpo).toEqual({ razaoSocial: null, cnpj: null, endereco: null, telefone: null, email: null, rodape: null, temLogotipo: false, preenchida: false, atualizadoEm: null });
+    expect(r.corpo).toEqual({ razaoSocial: null, cnpj: null, endereco: null, telefone: null, email: null, rodape: null, temLogotipo: false, logotipoMarcaDagua: true, preenchida: false, atualizadoEm: null });
   });
 
   it('salva e normaliza os campos; tudo é opcional', async () => {

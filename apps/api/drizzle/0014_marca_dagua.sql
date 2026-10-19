@@ -1,0 +1,1 @@
+ALTER TABLE `empresa` ADD `logotipo_marca_dagua` integer DEFAULT true NOT NULL;

@@ -15,6 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { BarraSalvar } from '@/componentes/BarraSalvar';
 import { Campo } from '@/componentes/Campo';
@@ -46,6 +48,7 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
   const [email, setEmail] = useState(empresa.email ?? '');
   const [endereco, setEndereco] = useState(empresa.endereco ?? '');
   const [rodape, setRodape] = useState(empresa.rodape ?? '');
+  const [marcaDagua, setMarcaDagua] = useState(empresa.logotipoMarcaDagua);
   const [campos, setCampos] = useState<Record<string, string>>({});
   const [erro, setErro] = useState('');
   const [versaoDoLogotipo, setVersaoDoLogotipo] = useState(empresa.atualizadoEm ?? '');
@@ -86,14 +89,15 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cnpjValido, docNormalizado]);
 
-  const corpo = () => ({ razaoSocial, cnpj, telefone, email, endereco, rodape });
+  const corpo = () => ({ razaoSocial, cnpj, telefone, email, endereco, rodape, logotipoMarcaDagua: marcaDagua });
   const alterado =
     razaoSocial !== (base.razaoSocial ?? '') ||
     cnpj !== (base.cnpj ? mascararDocumentoDigitado('PJ', base.cnpj) : '') ||
     telefone !== (base.telefone ? mascararTelefoneDigitado(base.telefone) : '') ||
     email !== (base.email ?? '') ||
     endereco !== (base.endereco ?? '') ||
-    rodape !== (base.rodape ?? '');
+    rodape !== (base.rodape ?? '') ||
+    marcaDagua !== base.logotipoMarcaDagua;
 
   const salvar = useMutation({
     mutationFn: () => api<EmpresaDto>('/empresa', { metodo: 'PUT', corpo: corpo() }),
@@ -241,6 +245,14 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
                 e.target.value = '';
               }}
             />
+            {base.temLogotipo && (
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="marca-dagua" className="font-normal">
+                  Usar como marca d'água nos contratos
+                </Label>
+                <Switch id="marca-dagua" checked={marcaDagua} onCheckedChange={setMarcaDagua} />
+              </div>
+            )}
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" disabled={logotipo.isPending} onClick={() => entradaLogotipo.current?.click()}>
                 {logotipo.isPending ? <Loader2 className="animate-spin" /> : <ImagePlus />}

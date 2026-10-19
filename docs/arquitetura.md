@@ -362,7 +362,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   (`percentual`), juros 2% ao mês, caução 30% do valor do contrato. A caução padrão é um
   percentual; ao preencher as condições o sistema converte em `caucao_centavos`.
 - **empresa**: registro único, **todos os campos opcionais** (razao_social, cnpj, endereço,
-  telefone, e-mail, logotipo_caminho, rodapé). Vem vazio na instalação.
+  telefone, e-mail, logotipo_caminho, logotipo_marca_dagua [logotipo como marca d'água nos contratos em PDF], rodapé). Vem vazio na instalação.
 - **auditoria**: id, usuario_id, entidade, entidade_id, acao, resumo, em.
 
 ### Disponibilidade (consulta central)

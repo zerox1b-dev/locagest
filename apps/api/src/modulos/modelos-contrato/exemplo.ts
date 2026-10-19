@@ -9,6 +9,7 @@ export const EMPRESA_EXEMPLO: DadosEmpresaPdf = {
   telefone: '(41) 3222-0000',
   email: 'contato@locadoramodelo.com.br',
   logotipo: null,
+  logotipoMarcaDagua: false,
   rodape: null,
 };
 
