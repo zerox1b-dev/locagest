@@ -45,10 +45,13 @@ export interface TotaisOrcamento {
   totalCentavos: number;
 }
 
-/** Subtotal = soma dos itens (já com o desconto de cada um); o desconto do orçamento sai do subtotal. */
-export function totaisDoOrcamento(itens: ItemParaCalculo[], descontoCentavos: number): TotaisOrcamento {
+/**
+ * Subtotal = soma dos itens (já com o desconto de cada um); o desconto do orçamento sai do subtotal
+ * e a entrega (só no orçamento) entra no total, fora do subtotal.
+ */
+export function totaisDoOrcamento(itens: ItemParaCalculo[], descontoCentavos: number, entregaCentavos = 0): TotaisOrcamento {
   const subtotalCentavos = itens.reduce((soma, i) => soma + totalDoItem(i), 0);
-  return { subtotalCentavos, descontoCentavos, totalCentavos: subtotalCentavos - descontoCentavos };
+  return { subtotalCentavos, descontoCentavos, totalCentavos: subtotalCentavos - descontoCentavos + entregaCentavos };
 }
 
 // ---------- Entrada ----------
@@ -95,6 +98,15 @@ export const salvarOrcamentoSchema = z
       .nullish()
       .transform((v) => (v ? v : null)),
     descontoCentavos: centavos().default(0),
+    /** Entrega (se houver): valor cobrado e local. Sem entrega, o valor e o local são ignorados. */
+    temEntrega: z.boolean().default(false),
+    entregaCentavos: centavos().default(0),
+    entregaEndereco: z
+      .string()
+      .trim()
+      .max(300, 'O local da entrega é longo demais.')
+      .nullish()
+      .transform((v) => (v ? v : null)),
     itens: z.array(itemOrcamentoSchema).max(200, 'Use no máximo 200 itens.'),
   })
   .superRefine((o, ctx) => {
@@ -184,6 +196,10 @@ export interface OrcamentoDto extends OrcamentoResumoDto {
   observacoes: string | null;
   subtotalCentavos: number;
   descontoCentavos: number;
+  /** Entrega somada ao total; sem entrega, 0 e sem local. */
+  temEntrega: boolean;
+  entregaCentavos: number;
+  entregaEndereco: string | null;
   itens: ItemOrcamentoDto[];
   documentos: DocumentoGeradoDto[];
   aprovadoEm: string | null;

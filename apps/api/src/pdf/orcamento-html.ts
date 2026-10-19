@@ -28,6 +28,9 @@ export interface DadosOrcamentoPdf {
   itens: ItemOrcamentoDto[];
   subtotalCentavos: number;
   descontoCentavos: number;
+  temEntrega: boolean;
+  entregaCentavos: number;
+  entregaEndereco: string | null;
   totalCentavos: number;
   cliente: {
     tipo: TipoCliente;
@@ -176,8 +179,11 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
   <div class="totais">
     <div class="linha"><span>Subtotal</span><span>${formatarReais(d.subtotalCentavos)}</span></div>
     ${d.descontoCentavos > 0 ? `<div class="linha"><span>Desconto</span><span>−${formatarReais(d.descontoCentavos)}</span></div>` : ''}
+    ${d.temEntrega ? `<div class="linha"><span>Entrega</span><span>${d.entregaCentavos > 0 ? `+${formatarReais(d.entregaCentavos)}` : 'sem cobrança'}</span></div>` : ''}
     <div class="linha total"><span>Total</span><span>${formatarReais(d.totalCentavos)}</span></div>
   </div>
+
+  ${d.temEntrega && d.entregaEndereco ? `<div class="obs"><h2>Local de entrega</h2><p>${escapar(d.entregaEndereco)}</p></div>` : ''}
 
   ${d.observacoes ? `<div class="obs"><h2>Observações</h2><p>${escapar(d.observacoes)}</p></div>` : ''}
 

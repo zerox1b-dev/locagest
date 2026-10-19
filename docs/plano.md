@@ -88,7 +88,7 @@ revisto).
   **calendário** ("de tal dia até tal dia"), observações.
 - Itens: produto e **quantidade** (o orçamento não escolhe unidade nem patrimônio; isso fica
   para o contrato), **composição
-  do período** com seus valores e desconto opcional. O período pode **misturar** mensal (30 dias),
+  do período** com seus valores, desconto opcional e **entrega** opcional (valor e local, somados ao total). O período pode **misturar** mensal (30 dias),
   quinzenal (15), semanal, diária, meia diária e hora (ex.: 45 dias = 1 mês + 1 quinzena). Dois modos:
   - **Período automático** (botão): o sistema divide o intervalo do calendário em meses de
     30 dias, quinzenas de 15, semanas de 7 e dias avulsos, e calcula o valor com a tabela de

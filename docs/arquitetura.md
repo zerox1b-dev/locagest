@@ -141,7 +141,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 ### Cadastros
 - **categorias**: id, nome.
 - **produtos**: id, codigo (prefixo curto, ex.: `NOT`, único, sugerido a partir do nome e
-  imutável depois da primeira unidade), categoria_id, nome, descricao, foto_caminho,
+  imutável depois da primeira unidade), categoria_id, nome, **marca** (opcional; aparece no nome do item em orçamentos e contratos e entra na busca), descricao, foto_caminho,
   controle (`unidade` | `quantidade`), **patrimoniado** (booleano, só em `unidade`),
   quantidade_total (usado só em `quantidade`), ativo.
 - **produto_precos**: id, produto_id, periodo (`hora` | `meia_diaria` | `diaria` | `semanal` | `quinzenal` | `mensal`), valor_centavos.
@@ -168,7 +168,9 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 ### Comercial
 - **orcamentos**: id, numero (`ORC-2026-0001`), cliente_id, status (`rascunho` | `gerado` |
   `aprovado` | `recusado` | `expirado`), validade_ate, inicio_previsto, fim_previsto,
-  observacoes, subtotal_centavos, desconto_centavos, total_centavos, criado_por,
+  observacoes, subtotal_centavos, desconto_centavos, **tem_entrega**, **entrega_centavos**,
+  **entrega_endereco** (a entrega soma no total, fora do subtotal; só no orçamento, não vai para o
+  contrato), total_centavos, criado_por,
   **aprovado_em**, **reserva_aprovacao_ate** (aprovado_em + dias configurados, padrão 7
   corridos) e **reserva_liberada_em** (liberação manual). Gerar o orçamento **não reserva**; a
   reserva só existe após a aprovação: está ativa quando `status = 'aprovado'`,
