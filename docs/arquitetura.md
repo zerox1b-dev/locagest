@@ -543,6 +543,15 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   A janela (940×640) tem duas colunas: à esquerda o painel azul da marca (wordmark que se desenha e três destaques do sistema), à direita a trilha de progresso
   (Boas-vindas, Administrador, Chave de acesso; só os passos que valem naquela abertura) e o passo atual, com transição e um selo animado em "Tudo pronto".
   Rodando do código-fonte (sem o argumento `--exigir-licenca`) as boas-vindas só criam o administrador: não há passo da chave.
+  **Terminando de configurar:** depois da chave (ou de criar o administrador, no modo sem licença) a janela mostra "Terminando de configurar", com barra de progresso e a etapa atual
+  (banco, sistema, entrando) enquanto o main cria o banco e sobe a API; fica no mínimo 3 s (`PREPARANDO_MIN_MS`) e só fecha com o sistema visível.
+  **Login automático:** o main guarda o login e a senha do administrador recém-criado só na memória (`credenciaisIniciais`), entra na API (`src/login-automatico.mjs`) e coloca o cookie
+  `locagest_sessao` na janela do sistema antes de carregar; depois apaga as credenciais. Falhou? O sistema abre na tela de login.
+- **Configuração inicial (assistente):** `configuracoes` guarda `configuracao_inicial.estado` (`pendente` | `dispensada` | `concluida`). O servidor grava `pendente` quando cria o primeiro administrador
+  (`marcarConfiguracaoInicialPendente`, em `main.ts`); banco sem esse valor (instalações anteriores) vale `concluida`. `GET /api/configuracoes` devolve o estado e
+  `PUT /api/configuracoes/configuracao-inicial` aceita `dispensada` ou `concluida`. No front, o administrador cai em `paginas/configuracao-inicial/AssistenteInicial` quando está `pendente`
+  (rota `/configuracao-inicial` reabre quando quiser): Empresa (CNPJ com consulta, dados, logotipo), Aparência (cor, cantos, tema), Padrões (validade, reserva, multa, juros, caução) e Pronto,
+  com prévia ao vivo (papel do orçamento, o sistema e as condições). Cada passo salva ao continuar; pular pede confirmação e deixa o estado `dispensada` (lembrete no Início); só sem pulos vira `concluida`.
 - **Abertura animada e marca:** a cada abertura do desktop, uma janela sem moldura (`src/abertura/abertura.html`, fundo azul) desenha a marca (anel do "o", letras e galpão) por cerca de 4 s
   enquanto o sistema carrega. A janela seguinte (boas-vindas/ativação ou o sistema) só aparece depois de 5 s (a marca pronta fica uns 1 s na tela) e então a abertura fecha (`mostrarAposAbertura` no `main.mjs`);
   com `prefers-reduced-motion` a marca já aparece pronta. A marca é o texto "LocaGest" (Inter 650) com um galpão (o do ícone) dentro do "o"; está no SVG da abertura e no componente

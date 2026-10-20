@@ -177,7 +177,7 @@ body {
   color: var(--muted-foreground);
 }
 
-.trilha li:not(:last-child)::after {
+.trilha li:not(.ultimo)::after {
   content: '';
   width: 1.75rem;
   height: 2px;
@@ -186,7 +186,7 @@ body {
   background: var(--border);
 }
 
-.trilha li.feito:not(:last-child)::after {
+.trilha li.feito:not(.ultimo)::after {
   background: var(--primary);
 }
 
@@ -240,23 +240,33 @@ body {
   gap: 0.875rem;
 }
 
-.pronto {
-  display: grid;
-  justify-items: center;
-  padding: 1rem 0;
-  text-align: center;
+.preparando { padding: 0.5rem 0; }
+
+/* Barra indeterminada: um trecho corre de um lado a outro enquanto o sistema é preparado. */
+.barra {
+  position: relative;
+  height: 0.375rem;
+  margin: 1.5rem 0 1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--secondary);
 }
-.pronto .apoio { margin-bottom: 0; }
-.selo { width: 4rem; height: 4rem; margin-bottom: 1rem; color: var(--primary); }
-.selo-circulo { stroke-dasharray: 145; stroke-dashoffset: 145; animation: desenha 600ms ease-out forwards; }
-.selo-visto { stroke-dasharray: 40; stroke-dashoffset: 40; animation: desenha 400ms ease-out 450ms forwards; }
+.barra-fio {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  border-radius: 999px;
+  background: var(--primary);
+  animation: percorre 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes percorre { from { transform: translateX(-100%); } to { transform: translateX(263%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .letra, .lema, .destaques li { animation: none; opacity: 1; transform: none; }
   .anel { animation: none; stroke-dashoffset: 0; }
   .galpao { animation: none; transform: none; }
   .passo:not([hidden]) { animation: none; }
-  .selo-circulo, .selo-visto { animation: none; stroke-dashoffset: 0; }
+  .barra-fio { animation: none; width: 100%; opacity: 0.5; }
 }
 
 h1 {

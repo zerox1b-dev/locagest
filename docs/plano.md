@@ -188,6 +188,9 @@ revisto).
   mais urgente que passou, sem inundar de avisos atrasados.
 
 ### 3.8 Dados da empresa (opcional)
+
+> O administrador preenche empresa, aparência e padrões num **assistente de configuração inicial** logo no primeiro acesso de uma instalação nova (cada passo pode ser pulado, com aviso; o que ficar pendente
+> vira lembrete no Início). Detalhes em `docs/arquitetura.md` §9.
 - A empresa do cliente **não é obrigada** a preencher nada para usar o sistema. A instalação
   vem **"crua"**: campos vazios com texto de exemplo (placeholder) e sem logotipo.
 - Em **Configurações**, o cliente preenche por conta própria: razão social, CNPJ, endereço,

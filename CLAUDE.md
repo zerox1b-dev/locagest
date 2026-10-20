@@ -35,6 +35,7 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   resto igual). Nada de permissões granulares por enquanto.
 - Sem emissão de nota fiscal. Contrato é gerado em PDF e assinado **fora** do sistema.
 - Avisos de vencimento só dentro do sistema (sem e-mail/WhatsApp).
+- Primeiro acesso: o desktop pede o administrador e a chave, mostra "terminando de configurar", entra sozinho e abre o **assistente de configuração inicial** (empresa, aparência, padrões; dá para pular com confirmação).
 - Orçamento e contrato têm **taxa de entrega** (só o valor, editável; total = subtotal − desconto + entrega) e a **marca** do equipamento em coluna própria; o orçamento em PDF leva assinaturas (empresa e cliente).
 - Orçamento só é **gerado** (PDF), nunca enviado. Gerar o orçamento **não reserva**
   estoque; a reserva acontece ao **aprovar** (7 dias corridos). O orçamento tem só produto e

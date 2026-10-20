@@ -15,9 +15,12 @@ function atualizarTrilha(passo) {
     li.classList.toggle('atual', i === indice);
     li.classList.toggle('feito', i < indice);
   }
-  // Numeração sequencial só entre os passos visíveis.
-  let n = 0;
-  for (const li of $('trilha').children) if (!li.hidden) li.querySelector('.numero-passo').textContent = String(++n);
+  // Numeração sequencial só entre os passos visíveis; o último não leva o traço de ligação.
+  const visiveis = [...$('trilha').children].filter((li) => !li.hidden);
+  visiveis.forEach((li, i) => {
+    li.querySelector('.numero-passo').textContent = String(i + 1);
+    li.classList.toggle('ultimo', i === visiveis.length - 1);
+  });
 }
 
 function mostrar(passo) {
@@ -138,6 +141,16 @@ $('form-conta').addEventListener('submit', async (e) => {
   } finally {
     $('salvar-conta').disabled = false;
   }
+});
+
+// O que o app está fazendo enquanto a tela "terminando de configurar" aparece.
+const MENSAGENS = {
+  banco: 'Criando o banco de dados...',
+  sistema: 'Iniciando o sistema...',
+  entrando: 'Entrando com o seu usuário...',
+};
+window.licenca.aoProgresso((etapa) => {
+  if (MENSAGENS[etapa]) $('texto-progresso').textContent = MENSAGENS[etapa];
 });
 
 window.licenca.nomeSugerido().then((nome) => {

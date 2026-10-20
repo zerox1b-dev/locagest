@@ -138,14 +138,12 @@
           </form>
         </section>
 
-        <!-- Pronto -->
-        <section id="passo-pronto" class="passo pronto" hidden>
-          <svg class="selo" viewBox="0 0 52 52" fill="none" aria-hidden="true">
-            <circle class="selo-circulo" cx="26" cy="26" r="23" stroke="currentColor" stroke-width="3" />
-            <path class="selo-visto" d="M15 27 l8 8 l14 -16" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <h1>Tudo pronto</h1>
-          <p class="apoio">Abrindo o sistema...</p>
+        <!-- Terminando de configurar: o banco e o sistema estão sendo preparados -->
+        <section id="passo-pronto" class="passo preparando" hidden>
+          <h1>Terminando de configurar</h1>
+          <p class="apoio" id="texto-progresso" aria-live="polite">Preparando o seu ambiente...</p>
+          <div class="barra" role="progressbar" aria-label="Configurando o sistema"><span class="barra-fio"></span></div>
+          <p class="dica">Só um instante. Na primeira vez o sistema cria o banco de dados deste computador.</p>
         </section>
       </div>
     </main>
