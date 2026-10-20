@@ -32,10 +32,11 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 ## Graphify
 
 - O grafo do código fica em `graphify-out/` (ignorado pelo git, então cada computador tem o seu).
-- **A cada mudança** (código ou docs), atualizar o grafo antes de encerrar a etapa: `/graphify . --update`.
+- **Consultar primeiro, sempre**: toda consulta, alteração ou qualquer tarefa que envolva o código (perguntas, buscas, correções, novas funções, refatoração, análise de impacto)
+  começa pelo grafo (`/graphify query`, `path`, `explain` ou `graphify-out/GRAPH_REPORT.md`). Só depois abrir os arquivos que o grafo apontar.
+- **Atualizar sempre**: a cada mudança (código ou docs), atualizar o grafo antes de encerrar a etapa: `/graphify . --update`.
 - Se não houver `graphify-out/graph.json` naquele computador, gerar o grafo completo (`/graphify .`).
 - Se o graphify não estiver instalado, instalar (`uv tool install graphifyy`, ou `pip install graphifyy` se não houver `uv`) e só então gerar.
-- Para perguntas sobre arquitetura e impacto de mudança, consultar o grafo antes de abrir arquivo por arquivo.
 
 ## Produto
 
