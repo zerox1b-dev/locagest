@@ -540,6 +540,8 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   e só então pede a chave de acesso. A conta vai para o `admin-inicial.txt` (modo 600) e a API o consome como antes (cria o administrador e apaga o arquivo); o e-mail segue
   na ativação. Se a janela for fechada no meio, ao reabrir volta ao passo que falta. Um `admin-inicial.txt` deixado por instalador antigo continua valendo (vai direto à chave).
   Com banco existente (atualização ou reinstalação) a tela de boas-vindas não aparece.
+  A janela (940×640) tem duas colunas: à esquerda o painel azul da marca (wordmark que se desenha e três destaques do sistema), à direita a trilha de progresso
+  (Boas-vindas, Administrador, Chave de acesso; só os passos que valem naquela abertura) e o passo atual, com transição e um selo animado em "Tudo pronto".
   Rodando do código-fonte (sem o argumento `--exigir-licenca`) as boas-vindas só criam o administrador: não há passo da chave.
 - **Abertura animada e marca:** a cada abertura do desktop, uma janela sem moldura (`src/abertura/abertura.html`, fundo azul) desenha a marca (anel do "o", letras e galpão) por cerca de 4 s
   enquanto o sistema carrega. A janela seguinte (boas-vindas/ativação ou o sistema) só aparece depois de 5 s (a marca pronta fica uns 1 s na tela) e então a abertura fecha (`mostrarAposAbertura` no `main.mjs`);

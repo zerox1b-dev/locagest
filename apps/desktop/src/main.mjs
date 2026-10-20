@@ -322,8 +322,8 @@ function pedirAtivacao({ comConta, comLicenca }) {
     });
     Menu.setApplicationMenu(null);
     janelaAtivacao = new BrowserWindow({
-      width: 520,
-      height: 800,
+      width: 940,
+      height: 640,
       resizable: false,
       show: false,
       title: 'LocaGest',

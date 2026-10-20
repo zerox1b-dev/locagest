@@ -2,8 +2,27 @@
 const $ = (id) => document.getElementById(id);
 
 const passos = { 'boas-vindas': $('passo-boas-vindas'), conta: $('passo-conta'), chave: $('passo-chave'), limite: $('passo-limite'), pronto: $('passo-pronto') };
+// Trilha de progresso: só os passos que valem para esta abertura (sem usuário a criar ou sem chave a pedir, some o que não se aplica).
+const ORDEM = ['boas-vindas', 'conta', 'chave'];
+const trilha = { visiveis: new Set(ORDEM) };
+function atualizarTrilha(passo) {
+  const atual = passo === 'limite' ? 'chave' : passo;
+  const indice = passo === 'pronto' ? ORDEM.length : ORDEM.indexOf(atual);
+  $('trilha').hidden = trilha.visiveis.size < 2;
+  for (const li of $('trilha').children) {
+    const i = ORDEM.indexOf(li.dataset.passo);
+    li.hidden = !trilha.visiveis.has(li.dataset.passo);
+    li.classList.toggle('atual', i === indice);
+    li.classList.toggle('feito', i < indice);
+  }
+  // Numeração sequencial só entre os passos visíveis.
+  let n = 0;
+  for (const li of $('trilha').children) if (!li.hidden) li.querySelector('.numero-passo').textContent = String(++n);
+}
+
 function mostrar(passo) {
   for (const [nome, el] of Object.entries(passos)) el.hidden = nome !== passo;
+  atualizarTrilha(passo);
 }
 
 function mostrarErro(el, texto) {
@@ -128,9 +147,14 @@ window.licenca.estado().then((estado) => {
   if (estado.precisaConta) {
     // Rodando do código-fonte não há chave de acesso: só a criação do administrador.
     $('etapa-licenca').hidden = !estado.precisaLicenca;
-    if (!estado.precisaLicenca) $('apoio-boas-vindas').textContent = 'Vamos deixar tudo pronto em um passo rápido.';
+    if (!estado.precisaLicenca) {
+      $('apoio-boas-vindas').textContent = 'Leva menos de um minuto: um passo rápido e o sistema está pronto.';
+      trilha.visiveis = new Set(['boas-vindas', 'conta']);
+    }
     return mostrar('boas-vindas');
   }
+  // Só a chave a pedir (já existe usuário): sem trilha.
+  trilha.visiveis = new Set(['chave']);
   mostrar('chave');
   $('chave').focus();
 });
