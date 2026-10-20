@@ -95,6 +95,7 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - Nada de SQL específico de SQLite fora da camada de dados. Datas em ISO 8601 (texto), valores
   monetários em **centavos** (inteiro).
 - Mudança de schema = nova migration versionada; nunca editar migration já commitada.
+- Planejado para a **2.0** (não implementar na 1.x): banco de dados em nuvem opcional, só Postgres no começo, escolhido logo após a chave de acesso. Ver `docs/roadmap-2.0.md`.
 
 ## Dados pessoais (LGPD)
 
