@@ -526,7 +526,7 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 - A versão aparece na tela de login e no rodapé de todas as telas ("LocaGest versão X", "Desenvolvido por
   Nidus Soluções Digitais"), vinda de `GET /api/versao` (pública).
-- No instalador desktop a versão segue o padrão semântico (`scripts/versao.mjs`): a base `M.m.p` é a `version` do `apps/desktop/package.json` (hoje 1.0.0).
+- No instalador desktop a versão segue o padrão semântico (`scripts/versao.mjs`): a base `M.m.p` é a `version` do `apps/desktop/package.json` (hoje 1.0.4).
   A **beta** é `M.m.p-beta.N` (1.0.0-beta.1, 1.0.0-beta.2, ...), com N = a próxima depois das betas dessa base já publicadas (conta as tags `v<base>-beta.N` do repositório de downloads);
   a **final** é a própria base (1.0.0). Correções depois do lançamento: edite o `package.json` para 1.0.1, 1.0.2... A numeração antiga (`0.1.N`) é anterior a qualquer 1.x.
 - **Mudança de banco muda a linha de versão.** Quando uma versão precisar de migration nova, ela sobe a base (por exemplo 1.1.0) e as betas dela são `1.1.0-beta.N`; essa linha não oferece
