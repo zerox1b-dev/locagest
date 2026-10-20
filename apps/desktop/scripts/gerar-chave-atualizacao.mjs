@@ -11,10 +11,13 @@ import { fileURLToPath } from 'node:url';
 const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // --beta gera o par do canal de desenvolvimento (versões beta), separado do par das versões estáveis.
 const beta = process.argv.includes('--beta');
-const destino = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? resolve(aqui, beta ? '.chave-privada-atualizacao-beta.txt' : '.chave-privada-atualizacao.txt');
+// --linux gera o par estável do Linux, separado do estável do Windows (a chave estável do Windows não está em todos os computadores).
+const linux = process.argv.includes('--linux');
+const nomeArquivo = beta ? '.chave-privada-atualizacao-beta.txt' : linux ? '.chave-privada-atualizacao-linux.txt' : '.chave-privada-atualizacao.txt';
+const destino = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? resolve(aqui, nomeArquivo);
 const { privateKey, publicKey } = generateKeyPairSync('ed25519');
 writeFileSync(destino, privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'), { flag: 'wx' });
 console.log(`Chave privada gravada em ${destino} (não commitar).`);
 console.log('');
-console.log('Chave pública (colar em apps/desktop/src/atualizacao/chave-publica.mjs, constante ' + (beta ? 'CHAVE_PUBLICA_BETA_BASE64' : 'CHAVE_PUBLICA_ATUALIZACAO_BASE64') + '):');
+console.log('Chave pública (colar em apps/desktop/src/atualizacao/chave-publica.mjs, constante ' + (beta ? 'CHAVE_PUBLICA_BETA_BASE64' : linux ? 'CHAVE_PUBLICA_ATUALIZACAO_LINUX_BASE64' : 'CHAVE_PUBLICA_ATUALIZACAO_BASE64') + '):');
 console.log(publicKey.export({ type: 'spki', format: 'der' }).toString('base64'));

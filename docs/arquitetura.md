@@ -530,6 +530,8 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 ## 9. Atualização automática do desktop
 
+- **Versão e chave do Linux:** a base da versão do Linux vem de `versaoBase.linux` no `apps/desktop/package.json` (hoje 1.0.0; o Windows segue a `version`). O Linux estável tem chave de
+  assinatura própria (`.chave-privada-atualizacao-linux.txt`, gerada com `gerar-chave-atualizacao.mjs --linux`, fora do git); a beta é a mesma chave nos dois sistemas.
 - **Linux (sem instalador):** o `.deb`/AppImage não tem a tela do instalador. Na primeira abertura, sem banco e sem `admin-inicial.txt`, o app mostra a tela
   "Conta do administrador" (login, senha e e-mail), grava o mesmo `admin-inicial.txt` (modo 600) e segue para a ativação da licença; a API consome o arquivo como no Windows.
   Se o banco já existe, a tela não aparece.

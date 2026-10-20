@@ -23,7 +23,7 @@ const repo = `${REPOSITORIO_ATUALIZACOES.owner}/${REPOSITORIO_ATUALIZACOES.repo}
 const canal = canalDoBuild(aqui);
 const beta = canal === 'beta';
 const arquivoChave =
-  process.env.LOCAGEST_CHAVE_ATUALIZACAO_ARQUIVO ?? resolve(aqui, beta ? '.chave-privada-atualizacao-beta.txt' : '.chave-privada-atualizacao.txt');
+  process.env.LOCAGEST_CHAVE_ATUALIZACAO_ARQUIVO ?? resolve(aqui, beta ? '.chave-privada-atualizacao-beta.txt' : linux ? '.chave-privada-atualizacao-linux.txt' : '.chave-privada-atualizacao.txt');
 
 if (!existsSync(arquivoChave)) {
   throw new Error(`Chave privada de assinatura do canal ${canal} não encontrada (${arquivoChave}). Sem ela não dá para publicar atualizações.`);

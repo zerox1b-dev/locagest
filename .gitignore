@@ -36,5 +36,6 @@ release/
 .chave-privada.txt
 .chave-privada-atualizacao.txt
 .chave-privada-atualizacao-beta.txt
+.chave-privada-atualizacao-linux.txt
 .wrangler/
 .dev.vars
