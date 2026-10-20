@@ -19,7 +19,8 @@ const HOST = '127.0.0.1';
 if (!app.requestSingleInstanceLock()) app.quit();
 
 // Pasta de dados fixa e com nome amigável: %APPDATA%\LocaGest (não depende do nome do pacote).
-app.setPath('userData', join(app.getPath('appData'), 'LocaGest'));
+// `LOCAGEST_PASTA_APP` troca a pasta em testes manuais, para nunca tocar nos dados reais.
+app.setPath('userData', process.env.LOCAGEST_PASTA_APP ?? join(app.getPath('appData'), 'LocaGest'));
 
 // Ajustes só deste computador (participar do beta, pasta dos dados), fora do banco.
 const PASTA_DO_APP = app.getPath('userData');
@@ -30,6 +31,7 @@ const participaDoBeta = () => lerConfigLocal(PASTA_DO_APP).participarDoBeta ?? e
 
 let janela;
 let janelaAtivacao;
+let janelaAbertura;
 /** Origem (http://127.0.0.1:porta) do sistema aberto na janela principal; só ela pode usar a ponte da licença. */
 let origemDoSistema;
 
@@ -238,6 +240,39 @@ function registrarPonteDaLicenca() {
 const EXIGE_LICENCA = app.isPackaged || process.env.LOCAGEST_EXIGIR_LICENCA === '1';
 
 /**
+ * Abertura animada (a marca se desenha) enquanto o sistema carrega. Dura pelo menos `ABERTURA_MIN_MS`, que é o tempo da animação:
+ * a janela seguinte (ativação ou sistema) só aparece depois disso e então a abertura fecha (fechar antes encerraria o app sem janelas).
+ */
+const ABERTURA_MIN_MS = 1700;
+let aberturaDesde = 0;
+
+function abrirAbertura() {
+  aberturaDesde = Date.now();
+  janelaAbertura = new BrowserWindow({
+    width: 520,
+    height: 260,
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    backgroundColor: '#1d4ed8',
+    title: 'LocaGest',
+    icon: join(import.meta.dirname, 'icone.png'),
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
+  });
+  janelaAbertura.loadFile(join(import.meta.dirname, 'abertura', 'abertura.html'));
+}
+
+/** Mostra a janela quando a animação já terminou e fecha a abertura. */
+async function mostrarAposAbertura(janelaPronta) {
+  const falta = ABERTURA_MIN_MS - (Date.now() - aberturaDesde);
+  if (falta > 0) await new Promise((r) => setTimeout(r, falta));
+  if (janelaPronta.isDestroyed()) return;
+  janelaPronta.show();
+  if (janelaAbertura && !janelaAbertura.isDestroyed()) janelaAbertura.close();
+}
+
+/**
  * Primeira abertura: o instalador não cria mais o administrador. Sem banco e sem `admin-inicial.txt` (instalação antiga que
  * ainda o deixou pendente), a janela começa pelas boas-vindas e pela criação do administrador e só então pede a chave.
  * A conta vai para o mesmo `admin-inicial.txt`, que a API consome (cria o administrador e apaga o arquivo).
@@ -290,6 +325,7 @@ function pedirAtivacao({ comConta }) {
       width: 520,
       height: 800,
       resizable: false,
+      show: false,
       title: 'LocaGest',
       icon: join(import.meta.dirname, 'icone.png'),
       autoHideMenuBar: true,
@@ -301,6 +337,7 @@ function pedirAtivacao({ comConta }) {
       },
     });
     janelaAtivacao.on('closed', () => resolver(false));
+    janelaAtivacao.once('ready-to-show', () => mostrarAposAbertura(janelaAtivacao));
     janelaAtivacao.loadFile(join(import.meta.dirname, 'licenca', 'ativacao.html'));
   });
 }
@@ -383,7 +420,7 @@ function abrirJanela(url) {
     },
   });
   origemDoSistema = new URL(url).origin;
-  janela.once('ready-to-show', () => janela.show());
+  janela.once('ready-to-show', () => mostrarAposAbertura(janela));
   // PDFs e anexos do próprio sistema (mesmo endereço) abrem numa janela do app, porque dependem do login desta
   // janela; no navegador do sistema eles pediriam login e não abririam. Outros links vão para o navegador.
   janela.webContents.setWindowOpenHandler(({ url: destino }) => {
@@ -416,6 +453,7 @@ app.whenReady().then(async () => {
   registrarPonteDaAtualizacao();
   registrarPonteDosDados();
   registrarPonteDaJanela();
+  abrirAbertura();
   try {
     if (EXIGE_LICENCA) {
       const comConta = precisaDeContaInicial();
