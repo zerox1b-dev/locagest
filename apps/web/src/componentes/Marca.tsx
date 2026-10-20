@@ -27,10 +27,10 @@ export function Marca({ className }: { className?: string }) {
       </g>
       <circle cx="178.6" cy="192.9" r="52" fill="none" stroke="currentColor" strokeWidth="26" />
       <g transform="translate(178.6 192.9)">
-        <path fillRule="evenodd" d="M0 -22 L34 2 V27 H-34 V2 Z M-11 27 V8 H11 V27 Z" />
-        <rect x="-7" y="11" width="14" height="3" rx="1" />
-        <rect x="-7" y="17" width="14" height="3" rx="1" />
-        <rect x="-7" y="23" width="14" height="3" rx="1" />
+        <path fillRule="evenodd" d="M0 -23 L27 -1 V27 H-27 V-1 Z M-9 27 V9 H9 V27 Z" />
+        <rect x="-6" y="12" width="12" height="3" rx="1" />
+        <rect x="-6" y="17.5" width="12" height="3" rx="1" />
+        <rect x="-6" y="23" width="12" height="3" rx="1" />
       </g>
     </svg>
   );
