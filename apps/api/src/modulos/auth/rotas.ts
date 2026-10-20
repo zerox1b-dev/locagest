@@ -1,7 +1,6 @@
 import { loginSchema, trocarSenhaSchema, type SessaoDto } from '@locagest/shared';
 import type { FastifyInstance } from 'fastify';
 import { validar } from '../../validacao';
-import { paraDto } from '../usuarios/servico';
 import type { AuthServico } from './servico';
 import type { SessoesRepositorio } from './sessoes';
 
@@ -34,7 +33,7 @@ export function rotasAuth(app: FastifyInstance, { auth, sessoes }: Deps): void {
   });
 
   app.get('/api/auth/me', async (req) => {
-    const corpo: SessaoDto = { usuario: paraDto(req.usuario!) };
+    const corpo: SessaoDto = { usuario: auth.dtoDe(req.usuario!) };
     return corpo;
   });
 

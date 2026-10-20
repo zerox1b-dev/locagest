@@ -365,7 +365,7 @@ export interface ContratoResumoDto {
 }
 
 /** Contrato só é arquivado depois de encerrado ou cancelado; ativo continua gerando aviso de vencimento. */
-export const contratoPodeArquivar = (status: StatusContrato) => status === 'encerrado' || status === 'cancelado';
+export const contratoPodeArquivar = (status: StatusContrato) => status === 'rascunho' || status === 'encerrado' || status === 'cancelado';
 
 export interface ContratoDto extends ContratoResumoDto {
   /** Meia diária (locação de um dia): período dentro das 24 horas, de hora em hora. */

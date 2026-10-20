@@ -1,13 +1,14 @@
 import { aparenciaSchema, salvarConfiguracaoInicialSchema, salvarPadroesSchema } from '@locagest/shared';
 import type { FastifyInstance } from 'fastify';
 import { semPermissao } from '../../erros';
+import { podeFazer } from '../auth/permissoes';
 import { validar } from '../../validacao';
 import type { ConfiguracoesServico } from './servico';
 
 export function rotasConfiguracoes(app: FastifyInstance, servico: ConfiguracoesServico): void {
-  // Só o administrador vê e muda as configurações.
+  // Administrador, ou perfil com a permissão das configurações do sistema.
   app.addHook('onRequest', async (req) => {
-    if (req.url.startsWith('/api/configuracoes') && req.usuario?.perfil !== 'admin') throw semPermissao();
+    if (req.url.startsWith('/api/configuracoes') && !podeFazer(req, 'admin.configuracoes')) throw semPermissao();
   });
 
   app.get('/api/configuracoes', async () => servico.obter());

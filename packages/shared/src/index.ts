@@ -1,4 +1,5 @@
 export * from './usuarios';
+export * from './permissoes';
 export * from './dinheiro';
 export * from './paginacao';
 export * from './prefixo';

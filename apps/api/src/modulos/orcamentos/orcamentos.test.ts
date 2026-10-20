@@ -93,9 +93,8 @@ describe('criar e numerar', () => {
     expect(o.itens[0]).toMatchObject({ produtoNome: 'Furadeira', produtoMarca: 'Makita' });
   });
 
-  it('arquiva só orçamento em estado final, tira da lista normal e permite desarquivar', async () => {
+  it('arquiva rascunho ou orçamento em estado final (não gerado), tira da lista normal e permite desarquivar', async () => {
     const o = await criar();
-    expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/arquivar`)).status).toBe(409); // rascunho
     await gerar(o.id);
     expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/arquivar`)).status).toBe(409); // gerado
     expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/recusar`)).status).toBe(200);
@@ -534,15 +533,47 @@ describe('listagem, exclusão e vínculos', () => {
     expect((await amb.get('/api/orcamentos?porPagina=1000')).status).toBe(400);
   });
 
-  it('só exclui rascunho que nunca gerou PDF', async () => {
+  it('não exclui direto: só o orçamento arquivado pode ser excluído', async () => {
     const r = await criar();
+    const direto = await amb.enviar('DELETE', `/api/orcamentos/${r.id}`);
+    expect(direto.status).toBe(409);
+    expect(direto.corpo.erro).toContain('Arquive');
+    // Rascunho também pode ser arquivado e então excluído.
+    expect((await amb.enviar('POST', `/api/orcamentos/${r.id}/arquivar`)).status).toBe(200);
     expect((await amb.enviar('DELETE', `/api/orcamentos/${r.id}`)).status).toBe(204);
+    expect((await amb.get(`/api/orcamentos/${r.id}`)).status).toBe(404);
+  });
+
+  it('excluir o orçamento arquivado leva junto os PDFs; gerado só depois de recusado e arquivado', async () => {
     const g = await criar();
     await gerar(g.id);
-    expect((await amb.enviar('DELETE', `/api/orcamentos/${g.id}`)).status).toBe(409);
-    await amb.enviar('PUT', `/api/orcamentos/${g.id}`, entrada());
-    // Voltou a rascunho, mas já tem PDF no histórico: continua sem poder excluir.
-    expect((await amb.enviar('DELETE', `/api/orcamentos/${g.id}`)).status).toBe(409);
+    expect((await amb.enviar('POST', `/api/orcamentos/${g.id}/arquivar`)).status).toBe(409); // gerado ainda vale
+    await amb.enviar('POST', `/api/orcamentos/${g.id}/recusar`);
+    await amb.enviar('POST', `/api/orcamentos/${g.id}/arquivar`);
+    expect((await amb.enviar('DELETE', `/api/orcamentos/${g.id}`)).status).toBe(204);
+    expect((await amb.get(`/api/orcamentos/${g.id}`)).status).toBe(404);
+    expect((await amb.get(`/api/orcamentos/${g.id}/pdf`)).status).toBe(404);
+  });
+
+  it('orçamento que deu origem a contrato só sai depois do contrato', async () => {
+    const o = await criar();
+    await gerar(o.id);
+    await aprovar(o.id);
+    const contrato = await amb.enviar('POST', '/api/contratos', {
+      clienteId,
+      orcamentoId: o.id,
+      inicioEm: '2026-11-01',
+      vencimentoEm: '2026-11-16',
+      itens: [{ produtoId: andaime, quantidade: 2, periodos: [diaria(15)] }],
+    });
+    expect(contrato.status, JSON.stringify(contrato.corpo)).toBe(201);
+    expect((await amb.enviar('POST', `/api/orcamentos/${o.id}/arquivar`)).status).toBe(200);
+    const bloqueado = await amb.enviar('DELETE', `/api/orcamentos/${o.id}`);
+    expect(bloqueado.status).toBe(409);
+    expect(bloqueado.corpo.erro).toContain('contrato');
+    await amb.enviar('POST', `/api/contratos/${contrato.corpo.id}/arquivar`);
+    expect((await amb.enviar('DELETE', `/api/contratos/${contrato.corpo.id}`)).status).toBe(204);
+    expect((await amb.enviar('DELETE', `/api/orcamentos/${o.id}`)).status).toBe(204);
   });
 
   it('produto e cliente que estão em orçamento não podem ser excluídos', async () => {

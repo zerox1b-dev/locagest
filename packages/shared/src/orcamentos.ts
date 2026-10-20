@@ -193,9 +193,9 @@ export interface OrcamentoResumoDto {
   arquivadoEm: string | null;
 }
 
-/** Orçamento só é arquivado em estado final: recusado, expirado ou aprovado que já virou contrato. */
+/** Orçamento só é arquivado em rascunho ou em estado final: recusado, expirado ou aprovado que já virou contrato. */
 export const orcamentoPodeArquivar = (status: StatusOrcamento, temContrato: boolean) =>
-  status === 'recusado' || status === 'expirado' || (status === 'aprovado' && temContrato);
+  status === 'rascunho' || status === 'recusado' || status === 'expirado' || (status === 'aprovado' && temContrato);
 
 export interface OrcamentoDto extends OrcamentoResumoDto {
   /** Meia diária (locação de um dia): período dentro das 24 horas, de hora em hora. */

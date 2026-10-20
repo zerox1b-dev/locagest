@@ -127,6 +127,13 @@
       "when": 1792507770888,
       "tag": "0017_taxa_entrega",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1792521964306,
+      "tag": "0018_perfis_acesso",
+      "breakpoints": true
     }
   ]
 }

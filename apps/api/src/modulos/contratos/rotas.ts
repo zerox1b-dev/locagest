@@ -11,6 +11,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { validar } from '../../validacao';
 import type { ContratosServico } from './servico';
+import { exigir } from '../auth/permissoes';
 
 const idSchema = z.object({ id: z.coerce.number().int().positive() });
 
@@ -57,8 +58,8 @@ export function rotasContratos(app: FastifyInstance, servico: ContratosServico, 
     return servico.salvarTestemunhas(id, validar(salvarTestemunhasSchema, req.body));
   });
 
-  app.delete('/api/contratos/:id', async (req, reply) => {
-    servico.excluir(validar(idSchema, req.params).id);
+  app.delete('/api/contratos/:id', { preHandler: exigir('contratos.excluir') }, async (req, reply) => {
+    await servico.excluir(validar(idSchema, req.params).id);
     return reply.code(204).send();
   });
 

@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { validar } from '../../validacao';
 import type { ModelosContratoServico } from './servico';
+import { exigir } from '../auth/permissoes';
 
 const idSchema = z.object({ id: z.coerce.number().int().positive() });
 
@@ -24,20 +25,20 @@ export function rotasModelosContrato(app: FastifyInstance, servico: ModelosContr
 
   app.get('/api/modelos-contrato/:id', async (req) => servico.obter(validar(idSchema, req.params).id));
 
-  app.post('/api/modelos-contrato', async (req, reply) =>
+  app.post('/api/modelos-contrato', { preHandler: exigir('modelos_contrato.editar') }, async (req, reply) =>
     reply.code(201).send(servico.criar(validar(salvarModeloSchema, req.body), req.usuario!.id)),
   );
 
-  app.put('/api/modelos-contrato/:id', async (req) => {
+  app.put('/api/modelos-contrato/:id', { preHandler: exigir('modelos_contrato.editar') }, async (req) => {
     const { id } = validar(idSchema, req.params);
     return servico.editar(id, validar(salvarModeloSchema, req.body));
   });
 
-  app.post('/api/modelos-contrato/:id/duplicar', async (req, reply) =>
+  app.post('/api/modelos-contrato/:id/duplicar', { preHandler: exigir('modelos_contrato.editar') }, async (req, reply) =>
     reply.code(201).send(servico.duplicar(validar(idSchema, req.params).id, req.usuario!.id)),
   );
 
-  app.delete('/api/modelos-contrato/:id', async (req, reply) => {
+  app.delete('/api/modelos-contrato/:id', { preHandler: exigir('modelos_contrato.excluir') }, async (req, reply) => {
     servico.excluir(validar(idSchema, req.params).id);
     return reply.code(204).send();
   });

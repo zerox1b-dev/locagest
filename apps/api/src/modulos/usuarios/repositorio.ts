@@ -1,12 +1,27 @@
 import { and, asc, count, eq, ne } from 'drizzle-orm';
 import type { Db } from '../../db/conexao';
-import { usuarios, type NovoUsuarioRow, type UsuarioRow } from '../../db/schema';
+import { CHAVES_PERMISSAO, type Permissao } from '@locagest/shared';
+import { perfilPermissoes, perfisAcesso, usuarios, type NovoUsuarioRow, type PerfilAcessoRow, type UsuarioRow } from '../../db/schema';
 
 export class UsuariosRepositorio {
   constructor(private readonly db: Db) {}
 
   listar(): UsuarioRow[] {
     return this.db.select().from(usuarios).orderBy(asc(usuarios.nome)).all();
+  }
+
+  /**
+   * Perfil de acesso e permissões de um usuário. O administrador tem todas; o usuário comum, as do perfil dele
+   * (sem perfil, nenhuma: nunca se presume acesso).
+   */
+  acessoDo(u: UsuarioRow): { perfilAcesso: PerfilAcessoRow | undefined; permissoes: Permissao[] } {
+    if (u.perfil === 'admin') return { perfilAcesso: undefined, permissoes: [...CHAVES_PERMISSAO] };
+    if (u.perfilAcessoId === null) return { perfilAcesso: undefined, permissoes: [] };
+    const perfilAcesso = this.db.select().from(perfisAcesso).where(eq(perfisAcesso.id, u.perfilAcessoId)).get();
+    const marcadas = new Set(
+      this.db.select({ p: perfilPermissoes.permissao }).from(perfilPermissoes).where(eq(perfilPermissoes.perfilId, u.perfilAcessoId)).all().map((l) => l.p),
+    );
+    return { perfilAcesso, permissoes: CHAVES_PERMISSAO.filter((c) => marcadas.has(c)) };
   }
 
   porId(id: number): UsuarioRow | undefined {

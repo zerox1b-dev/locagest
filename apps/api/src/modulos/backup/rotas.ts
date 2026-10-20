@@ -2,15 +2,16 @@ import { salvarAgendamentoBackupSchema } from '@locagest/shared';
 import type { FastifyInstance } from 'fastify';
 import type { Readable } from 'node:stream';
 import { ErroNegocio, semPermissao } from '../../erros';
+import { podeFazer } from '../auth/permissoes';
 import { validar } from '../../validacao';
 import type { BackupServico } from './servico';
 
 const TIPOS_DO_ENVIO = ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'];
 
 export function rotasBackup(app: FastifyInstance, servico: BackupServico): void {
-  // Backup e restauração mexem em todos os dados (inclusive pessoais): só o administrador.
+  // Backup e restauração mexem em todos os dados (inclusive pessoais): administrador, ou perfil com a permissão de dados e backup.
   app.addHook('onRequest', async (req) => {
-    if (req.url.startsWith('/api/backup') && req.usuario?.perfil !== 'admin') throw semPermissao();
+    if (req.url.startsWith('/api/backup') && !podeFazer(req, 'admin.dados')) throw semPermissao();
   });
 
   // O arquivo chega como o próprio corpo da requisição e é lido em fluxo (pode ter centenas de MB).
