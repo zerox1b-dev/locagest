@@ -4,7 +4,7 @@
 //  - estável: apps/desktop/.chave-privada-atualizacao.txt
 //  - beta (desenvolvimento): apps/desktop/.chave-privada-atualizacao-beta.txt
 export const CHAVE_PUBLICA_ATUALIZACAO_BASE64 = 'MCowBQYDK2VwAyEAdjhP1hMQi3raPceIwrTYPLiZrWkZNaYhRp2I9oSqcvs=';
-export const CHAVE_PUBLICA_BETA_BASE64 = 'MCowBQYDK2VwAyEAit2YP+W1aRphTm/eSMV9EGv4rFfBHu2D2EhzsaCWoP4=';
+export const CHAVE_PUBLICA_BETA_BASE64 = 'MCowBQYDK2VwAyEA21LASfdWbpbsYrVwWcbytBl7NIdiejyXYshYTswPwXA=';
 
 /** O canal vem da versão: `1.0.0-beta.3` é beta; `1.0.0` é estável. */
 export const ehVersaoBeta = (versao) => /-beta(\.|$)/.test(String(versao));
