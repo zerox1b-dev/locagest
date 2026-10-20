@@ -9,7 +9,7 @@ import { aplicarMigrations } from './db/migrar';
 import { garantirModeloPadrao } from './modulos/modelos-contrato/modelo-padrao';
 import { ServidorLicencasHttp } from './modulos/recuperacao/servidor-licencas';
 import { iniciarAgendadorDeAvisos } from './modulos/avisos/agendador';
-import { criarAdminInformado, criarAdminPadrao, LOGIN_ADMIN_PADRAO } from './seed';
+import { criarAdminInformado, criarAdminPadrao, LOGIN_ADMIN_PADRAO, marcarConfiguracaoInicialPendente } from './seed';
 
 carregarArquivoEnv();
 const config = carregarConfig();
@@ -44,6 +44,8 @@ const adminInformado = arquivoAdmin ? await criarAdminInformado(usuariosRepo, ar
 if (adminInformado) console.log('Administrador criado com o login e a senha informados na instalação.');
 
 const senhaInicial = await criarAdminPadrao(usuariosRepo);
+// Instalação nova (o primeiro administrador acabou de ser criado): o assistente de configuração inicial abre no primeiro acesso.
+if (adminInformado || senhaInicial) marcarConfiguracaoInicialPendente(db);
 if (senhaInicial) {
   console.log('');
   console.log('============================================================');

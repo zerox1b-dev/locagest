@@ -33,9 +33,23 @@ export const PADROES_DE_INSTALACAO: PadroesDto = {
   prefixoContrato: 'CTR',
 };
 
+/**
+ * Assistente de configuração inicial (empresa, aparência e padrões), mostrado ao administrador no primeiro acesso de uma instalação nova.
+ * `pendente` abre o assistente; `dispensada` é quando o administrador pulou (volta pelo lembrete e por Configurações); `concluida` encerra.
+ * Instalações anteriores ao assistente não têm valor gravado e valem como `concluida`.
+ */
+export const ESTADOS_CONFIGURACAO_INICIAL = ['pendente', 'dispensada', 'concluida'] as const;
+export type EstadoConfiguracaoInicial = (typeof ESTADOS_CONFIGURACAO_INICIAL)[number];
+
+export const salvarConfiguracaoInicialSchema = z.object({
+  estado: z.enum(['dispensada', 'concluida'], 'Informe se a configuração foi concluída ou dispensada.'),
+});
+export type SalvarConfiguracaoInicialInput = z.output<typeof salvarConfiguracaoInicialSchema>;
+
 export interface ConfiguracoesDto {
   padroes: PadroesDto;
   aparencia: Aparencia;
+  configuracaoInicial: EstadoConfiguracaoInicial;
 }
 
 const inteiro = (min: number, max: number, mensagem: string) =>

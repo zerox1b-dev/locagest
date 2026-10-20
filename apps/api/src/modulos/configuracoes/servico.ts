@@ -1,4 +1,4 @@
-import type { Aparencia, ConfiguracoesDto, PadroesDto, SalvarPadroesInput } from '@locagest/shared';
+import type { Aparencia, ConfiguracoesDto, EstadoConfiguracaoInicial, PadroesDto, SalvarPadroesInput } from '@locagest/shared';
 import type { Db } from '../../db/conexao';
 import { ConfiguracoesRepositorio } from '../sistema/configuracoes';
 import { relogioDoSistema, type Relogio } from '../sistema/relogio';
@@ -20,7 +20,7 @@ export class ConfiguracoesServico {
 
   obter(): ConfiguracoesDto {
     const repo = this.repo;
-    return { padroes: repo.padroes(), aparencia: repo.aparencia() };
+    return { padroes: repo.padroes(), aparencia: repo.aparencia(), configuracaoInicial: repo.configuracaoInicial() };
   }
 
   /** Só a aparência: é pública, a tela de login também usa a cor e a fonte escolhidas. */
@@ -31,6 +31,12 @@ export class ConfiguracoesServico {
   salvarPadroes(entrada: SalvarPadroesInput): PadroesDto {
     this.db.transaction((tx) => new ConfiguracoesRepositorio(tx).gravarPadroes(entrada, this.relogio().toISOString()));
     return this.repo.padroes();
+  }
+
+  /** O administrador concluiu ou dispensou o assistente de configuração inicial. */
+  salvarConfiguracaoInicial(estado: Exclude<EstadoConfiguracaoInicial, 'pendente'>): EstadoConfiguracaoInicial {
+    this.db.transaction((tx) => new ConfiguracoesRepositorio(tx).gravarConfiguracaoInicial(estado, this.relogio().toISOString()));
+    return this.repo.configuracaoInicial();
   }
 
   salvarAparencia(entrada: Aparencia): Aparencia {

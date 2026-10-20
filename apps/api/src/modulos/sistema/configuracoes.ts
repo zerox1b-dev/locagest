@@ -7,6 +7,7 @@ import {
   PADROES_DE_INSTALACAO,
   problemaDaCor,
   type Aparencia,
+  type EstadoConfiguracaoInicial,
   type PadroesDto,
 } from '@locagest/shared';
 import { eq } from 'drizzle-orm';
@@ -35,6 +36,7 @@ const CHAVES_TEXTO = {
   cor: 'aparencia.cor_destaque',
   fonte: 'aparencia.fonte',
   arredondamento: 'aparencia.arredondamento',
+  configuracaoInicial: 'configuracao_inicial.estado',
 } as const;
 
 const PREFIXO_VALIDO = /^[A-Z][A-Z0-9]{1,5}$/;
@@ -99,6 +101,16 @@ export class ConfiguracoesRepositorio {
       prefixoOrcamento: this.prefixoDeOrcamento(),
       prefixoContrato: this.prefixoDeContrato(),
     };
+  }
+
+  /** Estado do assistente de configuração inicial; sem valor gravado (instalação anterior ao assistente) vale `concluida`. */
+  configuracaoInicial(): EstadoConfiguracaoInicial {
+    const v = this.ler(CHAVES_TEXTO.configuracaoInicial);
+    return v === 'pendente' || v === 'dispensada' || v === 'concluida' ? v : 'concluida';
+  }
+
+  gravarConfiguracaoInicial(estado: EstadoConfiguracaoInicial, agora: string): void {
+    this.gravar(CHAVES_TEXTO.configuracaoInicial, estado, agora);
   }
 
   private gravar(chave: string, valor: string, agora: string): void {

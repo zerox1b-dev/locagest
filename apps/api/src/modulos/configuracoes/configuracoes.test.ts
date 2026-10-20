@@ -2,6 +2,7 @@ import { APARENCIA_PADRAO, PADROES_DE_INSTALACAO } from '@locagest/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { criarAmbiente, cookiesDeUsuarioComum, prepararBaseDeContratos, type Ambiente, type BaseDeContratos, type Cookies } from '../../testes/ajudas';
 import { fonteEmbutida } from '../../pdf/comum';
+import { marcarConfiguracaoInicialPendente } from '../../seed';
 
 let amb: Ambiente;
 let comum: Cookies;
@@ -27,7 +28,7 @@ describe('padrões do sistema', () => {
   it('sem nada gravado, valem os padrões de instalação', async () => {
     const r = await amb.get('/api/configuracoes');
     expect(r.status).toBe(200);
-    expect(r.corpo).toEqual({ padroes: PADROES_DE_INSTALACAO, aparencia: APARENCIA_PADRAO });
+    expect(r.corpo).toEqual({ padroes: PADROES_DE_INSTALACAO, aparencia: APARENCIA_PADRAO, configuracaoInicial: 'concluida' });
   });
 
   it('salva, devolve e normaliza (marcos sem repetir e do maior para o menor, prefixos em maiúsculas)', async () => {
@@ -117,6 +118,33 @@ describe('padrões do sistema', () => {
       expect(r.status, `${metodo} ${url}`).toBe(403);
     }
     expect((await amb.app.fastify.inject({ method: 'GET', url: '/api/configuracoes' })).statusCode).toBe(401);
+  });
+});
+
+describe('configuração inicial', () => {
+  it('banco sem valor gravado (instalação anterior ao assistente) vale como concluída', async () => {
+    expect((await amb.get('/api/configuracoes')).corpo.configuracaoInicial).toBe('concluida');
+  });
+
+  it('instalação nova fica pendente e o administrador conclui ou dispensa', async () => {
+    marcarConfiguracaoInicialPendente(amb.app.db);
+    expect((await amb.get('/api/configuracoes')).corpo.configuracaoInicial).toBe('pendente');
+    const dispensou = await amb.enviar('PUT', '/api/configuracoes/configuracao-inicial', { estado: 'dispensada' });
+    expect(dispensou.status).toBe(200);
+    expect(dispensou.corpo).toEqual({ configuracaoInicial: 'dispensada' });
+    expect((await amb.get('/api/configuracoes')).corpo.configuracaoInicial).toBe('dispensada');
+    await amb.enviar('PUT', '/api/configuracoes/configuracao-inicial', { estado: 'concluida' });
+    expect((await amb.get('/api/configuracoes')).corpo.configuracaoInicial).toBe('concluida');
+  });
+
+  it('não aceita voltar para pendente nem valor desconhecido', async () => {
+    for (const estado of ['pendente', 'qualquer', undefined]) {
+      expect((await amb.enviar('PUT', '/api/configuracoes/configuracao-inicial', { estado })).status).toBe(400);
+    }
+  });
+
+  it('só o administrador mexe nisso', async () => {
+    expect((await comoComum('PUT', '/api/configuracoes/configuracao-inicial', { estado: 'concluida' })).status).toBe(403);
   });
 });
 

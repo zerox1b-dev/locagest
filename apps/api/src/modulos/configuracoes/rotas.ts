@@ -1,4 +1,4 @@
-import { aparenciaSchema, salvarPadroesSchema } from '@locagest/shared';
+import { aparenciaSchema, salvarConfiguracaoInicialSchema, salvarPadroesSchema } from '@locagest/shared';
 import type { FastifyInstance } from 'fastify';
 import { semPermissao } from '../../erros';
 import { validar } from '../../validacao';
@@ -12,6 +12,9 @@ export function rotasConfiguracoes(app: FastifyInstance, servico: ConfiguracoesS
 
   app.get('/api/configuracoes', async () => servico.obter());
   app.put('/api/configuracoes/padroes', async (req) => servico.salvarPadroes(validar(salvarPadroesSchema, req.body)));
+  app.put('/api/configuracoes/configuracao-inicial', async (req) => ({
+    configuracaoInicial: servico.salvarConfiguracaoInicial(validar(salvarConfiguracaoInicialSchema, req.body).estado),
+  }));
   app.put('/api/configuracoes/aparencia', async (req) => servico.salvarAparencia(validar(aparenciaSchema, req.body)));
 
   // Pública: cor, fonte e arredondamento valem também na tela de login (não há nada sigiloso aqui).
