@@ -63,6 +63,10 @@ export interface PonteDesktop {
     /** "copiar" leva os dados atuais para a pasta; "usar" passa a usar o banco que já está nela. Com sucesso, o app reinicia. */
     aplicar(pedido: { pasta: string; modo: 'copiar' | 'usar' }): Promise<{ ok: true } | { erro: string }>;
   };
+  backup: {
+    /** Abre a janela do Windows para escolher a pasta dos backups automáticos; devolve o caminho, ou null se a pessoa cancelar. */
+    escolherPasta(): Promise<string | null>;
+  };
   janela: {
     aplicarTema(modo: 'claro' | 'escuro'): Promise<void>;
     /** O Windows desta máquina tem o material Mica (fundo translúcido)? */

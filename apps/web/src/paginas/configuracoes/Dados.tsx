@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { GrupoDeAjustes, LinhaDeAjuste } from '@/componentes/Ajustes';
 import { Confirmar } from '@/componentes/Confirmar';
+import { BackupAutomatico } from '@/paginas/configuracoes/BackupAutomatico';
 import { api } from '@/lib/api';
 import { ponteDesktop, type InfoPastaDados, type InspecaoDaPasta } from '@/lib/desktop';
 import { formatarDataHora } from '@/lib/formatar';
@@ -279,6 +280,7 @@ export function Dados() {
   return (
     <div>
       <Backup />
+      <BackupAutomatico />
       <Restauracao />
       <PastaDosDados />
     </div>

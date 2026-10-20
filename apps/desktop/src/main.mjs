@@ -143,6 +143,12 @@ function registrarPonteDosDados() {
     const r = await dialog.showOpenDialog(janela, { title: 'Escolha a pasta dos dados do LocaGest', properties: ['openDirectory', 'createDirectory'] });
     return r.canceled || !r.filePaths[0] ? null : inspecionarPasta(r.filePaths[0]);
   });
+  // Pasta do backup automático: só devolve o caminho; a API confere se dá para gravar e se não é a pasta dos dados.
+  ipcMain.handle('backup:escolher-pasta', async (evento) => {
+    if (!doSistema(evento) || !janela) return null;
+    const r = await dialog.showOpenDialog(janela, { title: 'Escolha a pasta para guardar os backups do LocaGest', properties: ['openDirectory', 'createDirectory'] });
+    return r.canceled || !r.filePaths[0] ? null : r.filePaths[0];
+  });
   /** modo "copiar": leva os dados atuais para a pasta (que precisa estar sem banco); "usar": a pasta já tem um banco do LocaGest. */
   ipcMain.handle('dados:aplicar', (evento, pedido) => {
     if (!doSistema(evento) || typeof pedido?.pasta !== 'string' || !isAbsolute(pedido.pasta)) return { erro: 'Ação não permitida.' };

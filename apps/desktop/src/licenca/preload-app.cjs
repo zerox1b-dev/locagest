@@ -19,6 +19,10 @@ contextBridge.exposeInMainWorld('locagestDesktop', {
     escolherPasta: () => ipcRenderer.invoke('dados:escolher'),
     aplicar: (pedido) => ipcRenderer.invoke('dados:aplicar', pedido),
   },
+  backup: {
+    /** Abre a janela do Windows e devolve o caminho da pasta escolhida (ou null se cancelar). */
+    escolherPasta: () => ipcRenderer.invoke('backup:escolher-pasta'),
+  },
   aplicativo: {
     reiniciar: () => ipcRenderer.invoke('aplicativo:reiniciar'),
   },
