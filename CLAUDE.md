@@ -29,8 +29,8 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 
 ## Produto
 
-- Login sempre obrigatório (sem modo "sem login"). O instalador exige login, senha e **e-mail** do administrador; o e-mail
-  vincula-se à chave de licença e recebe o código de "Esqueci a senha" (ver `docs/arquitetura.md` §8).
+- Login sempre obrigatório (sem modo "sem login"). O instalador não cria usuário: na primeira abertura (sem usuário), uma tela de boas-vindas pede login, senha e **e-mail** do
+  administrador e depois a chave de acesso; o e-mail vincula-se à chave de licença e recebe o código de "Esqueci a senha" (ver `docs/arquitetura.md` §8).
 - Dois perfis apenas: **administrador** (único que cria/edita usuários) e **usuário** (todo o
   resto igual). Nada de permissões granulares por enquanto.
 - Sem emissão de nota fiscal. Contrato é gerado em PDF e assinado **fora** do sistema.
