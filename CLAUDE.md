@@ -22,7 +22,7 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   comparar com o `HEAD` local e trazer o que veio de lá (`git merge --ff-only FETCH_HEAD`, ou
   avisar o usuário se houver divergência ou alterações locais não commitadas). Só então começar.
   Ao terminar a sessão, commitar e dar push.
-- Desktop (branch `desktop`): ao mudar algo que o usuário percebe, atualizar `apps/desktop/build/novidades.txt`
+- Desktop: ao mudar algo que o usuário percebe, atualizar `apps/desktop/build/novidades.txt`
   (lista curta, até 900 caracteres, do que mudou desde o último instalador entregue ao cliente). O
   instalador mostra esse texto na tela de atualização.
 - Nunca apagar `apps/api/data` (banco do usuário); testes manuais usam `DATA_DIR` e porta próprios.
@@ -79,7 +79,7 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 ## Plataforma e escala
 
 - **Web + desktop (Electron).** O sistema continua web; a versão desktop instalável para Windows
-  (Electron) é desenvolvida na branch `desktop`, reaproveitando front e API sem duplicar código.
+  (Electron) é desenvolvida junto, na `desenvolvimento` e na `master` (a branch `desktop` foi encerrada), reaproveitando front e API sem duplicar código.
   Código específico de desktop fica isolado em `apps/desktop`.
 - PDF de orçamento e contrato via **Chromium (Playwright)**, para ficar igual à tela.
 - Hoje há 1 usuário, mas **sempre projetar pensando em escala**: API sem estado em memória,
