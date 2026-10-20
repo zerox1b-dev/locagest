@@ -24,6 +24,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { BarraSalvar } from '@/componentes/BarraSalvar';
+import { usePode } from '@/lib/permissoes';
 import { Campo } from '@/componentes/Campo';
 import { Carregando } from '@/componentes/Carregando';
 import { Confirmar } from '@/componentes/Confirmar';
@@ -220,6 +221,8 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
     el.scrollTop = Math.max(0, (linha - 3) * alturaLinha);
   }
 
+  const somenteLeitura = !usePode('modelos_contrato.editar');
+  const podeExcluir = usePode('modelos_contrato.excluir');
   const salvar = useMutation({
     mutationFn: (entrada: { nome: string; corpo: string; ativo: boolean }) =>
       editando
@@ -334,13 +337,13 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
             {gerandoPdf ? <Loader2 className="animate-spin" /> : <FileDown />}
             PDF de teste
           </Button>
-          {editando && (
+          {editando && !somenteLeitura && (
             <Button type="button" variant="outline" disabled={duplicar.isPending || alterado} title={alterado ? 'Salve as alterações antes de duplicar.' : undefined} onClick={() => duplicar.mutate()}>
               {duplicar.isPending ? <Loader2 className="animate-spin" /> : <Copy />}
               Duplicar
             </Button>
           )}
-          {editando && !base?.padrao && (
+          {editando && !base?.padrao && podeExcluir && (
             <Button type="button" variant="destructive" onClick={() => setConfirmarExclusao(true)}>
               <Trash2 />
               Excluir
@@ -349,7 +352,14 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
         </div>
       </div>
 
-      <form onSubmit={enviar} onKeyDown={(e) => teclasDoFormulario(e, !salvar.isPending && (!editando || alterado))} noValidate className="space-y-4">
+      {somenteLeitura && (
+        <p role="note" className="mb-4 rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+          Você pode ver este modelo e a pré-visualização, mas o seu perfil de acesso não permite alterar. Peça ao administrador, se precisar.
+        </p>
+      )}
+
+      <form onSubmit={enviar} onKeyDown={(e) => teclasDoFormulario(e, !somenteLeitura && !salvar.isPending && (!editando || alterado))} noValidate>
+        <fieldset disabled={somenteLeitura} className="m-0 min-w-0 space-y-4 border-0 p-0">
         <div className="grid items-end gap-4 sm:grid-cols-[1fr_auto_auto]">
           <Campo id="nome" rotulo="Nome do modelo" erro={campos.nome}>
             <Input id="nome" autoFocus={!editando} value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={!!campos.nome} />
@@ -379,7 +389,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
         </div>
 
         {modo === 'normal' ? (
-          <EditorDocumento ref={editorDocumento} html={ehCorpoHtml(corpo) ? semMarcaHtml(corpo) : ''} aoMudar={aoMudarEditorNormal} />
+          <EditorDocumento ref={editorDocumento} html={ehCorpoHtml(corpo) ? semMarcaHtml(corpo) : ''} aoMudar={aoMudarEditorNormal} somenteLeitura={somenteLeitura} />
         ) : (
           <div className="rounded-xl border bg-card p-3">
             <div className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-1.5 bg-card py-1" role="toolbar" aria-label="Formatação do texto">
@@ -484,6 +494,7 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
           )}
         </details>
 
+        {!somenteLeitura && (
         <BarraSalvar erro={erro} alterado={alterado}>
           <Button type="button" variant="outline" render={<Link to="/modelos-contrato" />} nativeButton={false}>
             {alterado ? 'Descartar e sair' : 'Voltar'}
@@ -493,6 +504,8 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
             {editando ? 'Salvar alterações' : 'Criar modelo'}
           </Button>
         </BarraSalvar>
+        )}
+        </fieldset>
       </form>
 
       <Dialog open={previaAberta} onOpenChange={setPreviaAberta}>

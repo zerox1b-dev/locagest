@@ -2,6 +2,9 @@ import type { ConfiguracoesDto } from '@locagest/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Carregando } from '@/componentes/Carregando';
+import { Protegida, podeAlguma } from '@/lib/permissoes';
+import { gruposVisiveis } from '@/paginas/configuracoes/secoes';
+import { ponteDesktop } from '@/lib/desktop';
 import { Layout } from '@/componentes/Layout';
 import { api } from '@/lib/api';
 import { useSessao } from '@/lib/sessao';
@@ -43,6 +46,9 @@ export function App() {
   // Só o administrador vê a configuração inicial; num banco novo ela começa pendente e abre o assistente no primeiro acesso.
   const ehAdmin = usuario?.perfil === 'admin' && !usuario.trocarSenha;
   const configuracoes = useQuery({ queryKey: ['configuracoes'], queryFn: () => api<ConfiguracoesDto>('/configuracoes'), enabled: ehAdmin });
+
+  // Configurações abre na primeira seção que o perfil libera; sem nenhuma, a área nem existe.
+  const primeiraSecao = gruposVisiveis(ponteDesktop() !== undefined, usuario)[0]?.secoes[0]?.para;
 
   if (carregando || (ehAdmin && configuracoes.isPending)) return <Carregando tela />;
 
@@ -88,29 +94,29 @@ export function App() {
         <Route path="contratos/:id" element={<DetalheContrato />} />
         <Route path="contratos/:id/editar" element={<AssistenteContrato />} />
         <Route path="modelos-contrato" element={<ListaModelos />} />
-        <Route path="modelos-contrato/novo" element={<EditorModelo />} />
+        <Route path="modelos-contrato/novo" element={<Protegida permissao="modelos_contrato.editar"><EditorModelo /></Protegida>} />
         <Route path="modelos-contrato/:id" element={<EditorModelo />} />
         <Route path="clientes" element={<ListaClientes />} />
         <Route path="clientes/novo" element={<FormCliente />} />
         <Route path="clientes/:id" element={<DetalheCliente />} />
         <Route path="clientes/:id/editar" element={<FormCliente />} />
         <Route path="produtos" element={<ListaProdutos />} />
-        <Route path="produtos/novo" element={<FormProduto />} />
+        <Route path="produtos/novo" element={<Protegida permissao="produtos.criar"><FormProduto /></Protegida>} />
         <Route path="produtos/:id" element={<DetalheProduto />} />
-        <Route path="produtos/:id/editar" element={<FormProduto />} />
+        <Route path="produtos/:id/editar" element={<Protegida permissao="produtos.editar"><FormProduto /></Protegida>} />
         <Route path="minha-senha" element={<TrocarSenha />} />
-        {usuario.perfil === 'admin' && <Route path="usuarios" element={<Usuarios />} />}
-        {usuario.perfil === 'admin' && (
+        {podeAlguma(usuario, 'admin.usuarios') && <Route path="usuarios" element={<Usuarios />} />}
+        {primeiraSecao && (
           <Route path="configuracoes" element={<LayoutConfiguracoes />}>
-            <Route index element={<Navigate to="empresa" replace />} />
-            <Route path="empresa" element={<Empresa />} />
-            <Route path="aparencia" element={<Aparencia />} />
-            <Route path="padroes" element={<Padroes />} />
-            <Route path="email" element={<EmailRecuperacao />} />
-            <Route path="licenca" element={<Licenca />} />
-            <Route path="atualizacao" element={<Atualizacao />} />
-            <Route path="dados" element={<Dados />} />
-            <Route path="auditoria" element={<Auditoria />} />
+            <Route index element={<Navigate to={primeiraSecao} replace />} />
+            <Route path="empresa" element={<Protegida permissao="admin.configuracoes"><Empresa /></Protegida>} />
+            <Route path="aparencia" element={<Protegida permissao="admin.configuracoes"><Aparencia /></Protegida>} />
+            <Route path="padroes" element={<Protegida permissao="admin.configuracoes"><Padroes /></Protegida>} />
+            <Route path="email" element={<Protegida permissao="admin.configuracoes"><EmailRecuperacao /></Protegida>} />
+            <Route path="licenca" element={<Protegida permissao="admin.configuracoes"><Licenca /></Protegida>} />
+            <Route path="atualizacao" element={<Protegida permissao="admin.configuracoes"><Atualizacao /></Protegida>} />
+            <Route path="dados" element={<Protegida permissao="admin.dados"><Dados /></Protegida>} />
+            <Route path="auditoria" element={<Protegida permissao="admin.auditoria"><Auditoria /></Protegida>} />
           </Route>
         )}
         <Route path="entrar" element={<Navigate to="/" replace />} />

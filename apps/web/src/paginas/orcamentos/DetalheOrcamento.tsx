@@ -23,6 +23,7 @@ import { Confirmar } from '@/componentes/Confirmar';
 import { BadgeStatus } from '@/componentes/orcamentos/BadgeStatus';
 import { api, ApiError } from '@/lib/api';
 import { formatarData, formatarDataHora } from '@/lib/formatar';
+import { usePode } from '@/lib/permissoes';
 
 type Acao = 'aprovar' | 'recusar' | 'liberar' | 'arquivar' | 'desarquivar' | 'excluir';
 
@@ -78,11 +79,12 @@ export function DetalheOrcamento() {
     },
   });
 
+  const temPermissaoDeExcluir = usePode('orcamentos.excluir');
   const excluir = useMutation({
     mutationFn: () => api(`/orcamentos/${id}`, { metodo: 'DELETE' }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['orcamentos'] });
-      toast.success('Rascunho excluído.');
+      toast.success('Orçamento excluído.');
       void navegar('/orcamentos', { replace: true });
     },
     onError: (e) => {
@@ -112,7 +114,8 @@ export function DetalheOrcamento() {
   const podeGerar = !arquivado && (o.status === 'rascunho' || o.status === 'gerado');
   const podeRecusar = !arquivado && (o.status === 'gerado' || o.status === 'aprovado' || o.status === 'expirado');
   const podeArquivar = !arquivado && orcamentoPodeArquivar(o.status, o.contrato !== null);
-  const podeExcluir = o.status === 'rascunho' && !temPdf;
+  // Não há exclusão direta: primeiro se arquiva, e só o orçamento arquivado pode ser excluído (com a permissão do perfil).
+  const podeExcluir = arquivado && temPermissaoDeExcluir;
   const ocupado = gerar.isPending || transicao.isPending;
 
   return (
@@ -141,12 +144,6 @@ export function DetalheOrcamento() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {podeExcluir && (
-            <Button variant="danger" disabled={ocupado} onClick={() => setConfirmando('excluir')}>
-              <Trash2 />
-              Excluir rascunho
-            </Button>
-          )}
           {podeArquivar && (
             <Button variant="outline" disabled={ocupado} onClick={() => transicao.mutate('arquivar')}>
               <Archive />
@@ -157,6 +154,12 @@ export function DetalheOrcamento() {
             <Button variant="outline" disabled={ocupado} onClick={() => transicao.mutate('desarquivar')}>
               <ArchiveRestore />
               Desarquivar
+            </Button>
+          )}
+          {podeExcluir && (
+            <Button variant="danger" disabled={ocupado} onClick={() => setConfirmando('excluir')}>
+              <Trash2 />
+              Excluir
             </Button>
           )}
           {podeRecusar && (
@@ -380,9 +383,9 @@ export function DetalheOrcamento() {
       />
       <Confirmar
         aberto={confirmando === 'excluir'}
-        titulo="Excluir este rascunho?"
-        descricao="O rascunho é apagado de vez. Orçamentos que já geraram PDF não podem ser excluídos."
-        rotuloConfirmar="Excluir rascunho"
+        titulo="Excluir este orçamento?"
+        descricao="O orçamento e os PDFs guardados dele são apagados de vez. Isso não pode ser desfeito. Se ele deu origem a um contrato, exclua o contrato antes."
+        rotuloConfirmar="Excluir orçamento"
         enviando={excluir.isPending}
         aoConfirmar={() => excluir.mutate()}
         aoFechar={() => setConfirmando(null)}

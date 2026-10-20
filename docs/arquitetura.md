@@ -134,7 +134,10 @@ Convenções: chaves `id` inteiras, `criado_em`/`atualizado_em` em ISO 8601, val
 documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`) em vez de apagar.
 
 ### Acesso
-- **usuarios**: id, nome, login (único), senha_hash, perfil (`admin` | `usuario`), ativo,
+- **perfis_acesso** (migration 0018): id, nome (único), descricao, padrao (o perfil que já vem escolhido ao criar usuário; um só), criado_em, atualizado_em. **perfil_permissoes**: perfil_id, permissao (chaves em
+  `packages/shared/src/permissoes.ts`, como `produtos.editar`, `modelos_contrato.excluir`, `admin.dados`), única por par. A migration cria o perfil "Usuário" (padrão: só `produtos.criar` e `orcamentos.excluir`) e,
+  se já havia usuários comuns, o perfil "Acesso total" com tudo o que eles faziam antes, ligado a eles.
+- **usuarios**: id, nome, login (único), senha_hash, perfil (`admin` | `usuario`), **perfil_acesso_id** (nulo para administrador; usuário sem perfil não tem permissão alguma), ativo,
   ultimo_acesso_em.
 - **sessoes**: id, usuario_id, expira_em.
 
@@ -640,3 +643,19 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 - **Campos** continuam sendo o texto `{{campo}}`; no HTML as marcas `{{#se campo}}`, `{{/se}}`, `{{tabela_itens}}` e `{{assinaturas}}` ficam em parágrafos próprios (ou no meio do texto, no caso do `#se`). Os valores entram escapados e só no fim
   da renderização, então um nome de cliente com `<b>` ou `{{outro.campo}}` aparece como texto. A análise de problemas (`analisarModelo`) lê o texto puro do HTML, uma linha por parágrafo.
 - Código: conversões e marca em `packages/shared/src/formato-corpo.ts`; renderização em `render.ts` (`renderizarCorpo` escolhe o formato); editor em `apps/web/src/componentes/modelos-contrato/EditorDocumento.tsx`.
+
+## 12. Perfis de acesso e permissões
+
+- **Quem pode o quê:** o administrador (`usuarios.perfil = 'admin'`) tem todas as permissões, sempre. O usuário comum tem as do seu perfil de acesso. `GET /api/auth/me` e o login devolvem `perfilAcesso` e
+  `permissoes` (para o administrador, todas); a sessão da tela reconfere ao voltar à janela.
+- **No servidor:** a requisição carrega `req.permissoes` (lidas do banco a cada requisição, sem estado em memória: mudar um perfil vale na hora). `exigir('produtos.excluir')` / `exigirUma(...)` /
+  `soAdministrador` (em `modulos/auth/permissoes.ts`) vão como `preHandler` das rotas. Mapa: produtos (criar, editar, excluir; fotos, unidades, ajustes e categorias seguem `editar`, e criar unidades
+  também vale para quem tem `criar`), modelos de contrato (`editar` para criar, alterar e duplicar; `excluir`), `DELETE` de orçamento e de contrato (`orcamentos.excluir`, `contratos.excluir`). As áreas
+  administrativas usam `admin.usuarios`, `admin.configuracoes` (inclui empresa), `admin.dados` (backup) e `admin.auditoria`. **Perfis de acesso** (`/api/perfis`): listar vale para quem tem `admin.usuarios`;
+  criar, editar, excluir e escolher o padrão são só do administrador. Quem só tem `admin.usuarios` cria e edita usuários **comuns**, nunca administradores.
+- **Regras dos perfis:** nome único (sem diferenciar maiúsculas); não se exclui o perfil padrão nem um perfil em uso; trocar o padrão deixa um só. Usuário comum sem escolher perfil recebe o padrão.
+- **Exclusão só pelo arquivo morto:** `DELETE /api/orcamentos/:id` e `/api/contratos/:id` só aceitam item já arquivado e apagam junto os PDFs guardados (registros e arquivos). Rascunho também pode ser arquivado.
+  Orçamento com contrato (mesmo cancelado) não é excluído até o contrato sair.
+- **Na tela:** `usePode(permissao)` esconde botões; `Protegida` e `SemPermissao` cobrem telas inteiras; o menu e as seções de Configurações seguem as permissões; Usuários > Perfis de acesso edita
+  os perfis (caixas de seleção por grupo); duplicar usuário abre "novo usuário" já com o mesmo tipo e perfil.
+

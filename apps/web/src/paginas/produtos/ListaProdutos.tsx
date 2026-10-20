@@ -17,6 +17,7 @@ import { PrecosTexto } from '@/componentes/produtos/Precos';
 import { api } from '@/lib/api';
 import { useCategorias } from '@/lib/categorias';
 import { useAtraso } from '@/lib/hooks';
+import { usePode } from '@/lib/permissoes';
 
 const POR_PAGINA = 20;
 const TODAS = 'todas';
@@ -35,6 +36,7 @@ const OPCOES_SITUACAO: OpcaoSeletor<string>[] = [
 type Ordem = 'nome' | 'codigo' | 'categoria';
 
 export function ListaProdutos() {
+  const podeCriar = usePode('produtos.criar');
   const [params, setParams] = useSearchParams();
   const navegar = useNavigate();
   const [categoriasAbertas, setCategoriasAbertas] = useState(false);
@@ -122,10 +124,12 @@ export function ListaProdutos() {
             <Tags />
             Categorias
           </Button>
-          <Button render={<Link to="/produtos/novo" />} nativeButton={false}>
-            <Plus />
-            Novo produto
-          </Button>
+          {podeCriar && (
+            <Button render={<Link to="/produtos/novo" />} nativeButton={false}>
+              <Plus />
+              Novo produto
+            </Button>
+          )}
         </div>
       </div>
 
@@ -156,7 +160,7 @@ export function ListaProdutos() {
         <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-14 text-center">
           <Package className="mb-3 size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">{filtrando ? 'Nenhum produto encontrado' : 'Nenhum produto cadastrado ainda'}</p>
-          {!filtrando && (
+          {!filtrando && podeCriar && (
             <Button className="mt-5" render={<Link to="/produtos/novo" />} nativeButton={false}>
               <Plus />
               Cadastrar o primeiro produto

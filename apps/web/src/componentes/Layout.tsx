@@ -1,3 +1,4 @@
+import type { Permissao } from '@locagest/shared';
 import {
   Contact,
   FileSignature,
@@ -27,6 +28,7 @@ import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
 import { ponteDesktop } from '@/lib/desktop';
 import { escolherModo, useModo } from '@/lib/modo';
 import { useSessao } from '@/lib/sessao';
+import { podeAlguma } from '@/lib/permissoes';
 import { cn } from '@/lib/utils';
 
 interface Item {
@@ -34,7 +36,8 @@ interface Item {
   rotulo: string;
   icone: LucideIcon;
   fim?: boolean;
-  soAdmin?: boolean;
+  /** Aparece só para quem tem alguma destas permissões (o administrador sempre). */
+  exige?: Permissao[];
 }
 
 const ITENS: Item[] = [
@@ -44,8 +47,8 @@ const ITENS: Item[] = [
   { para: '/modelos-contrato', rotulo: 'Modelos de contrato', icone: FileSignature },
   { para: '/clientes', rotulo: 'Clientes', icone: Contact },
   { para: '/produtos', rotulo: 'Produtos', icone: Package },
-  { para: '/usuarios', rotulo: 'Usuários', icone: Users, soAdmin: true },
-  { para: '/configuracoes', rotulo: 'Configurações', icone: Settings, soAdmin: true },
+  { para: '/usuarios', rotulo: 'Usuários', icone: Users, exige: ['admin.usuarios'] },
+  { para: '/configuracoes', rotulo: 'Configurações', icone: Settings, exige: ['admin.configuracoes', 'admin.dados', 'admin.auditoria'] },
 ];
 
 const CHAVE_MENU = 'locagest.menu-recolhido';
@@ -79,7 +82,7 @@ function lerLargura(): number {
 
 export function Layout() {
   const { usuario, sair } = useSessao();
-  const itens = ITENS.filter((i) => (!i.soAdmin || usuario?.perfil === 'admin'));
+  const itens = ITENS.filter((i) => !i.exige || podeAlguma(usuario, ...i.exige));
   const modo = useModo();
   const desktop = ponteDesktop() !== undefined;
 
@@ -323,7 +326,7 @@ export function Layout() {
             </span>
             <div className={cn('min-w-0 flex-1 leading-tight', recolhido && 'md:sr-only')}>
               <p className="truncate text-sm">{usuario?.nome}</p>
-              <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário'}</p>
+              <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : (usuario?.perfilAcesso ?? 'Usuário')}</p>
             </div>
             <Button variant="ghost" size="icon" onClick={() => setConfirmandoSaida(true)} aria-label="Sair" title="Sair">
               <LogOut />

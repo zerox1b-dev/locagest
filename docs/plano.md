@@ -34,8 +34,11 @@ revisto).
 
 ### 3.1 Acesso e usuários
 - Login com usuário e senha.
-- Dois perfis: **administrador** e **usuário**. Os dois enxergam e operam tudo igual, exceto
-  que **só o administrador cria, edita, desativa usuários** e redefine senhas.
+- **Administrador** (pode tudo) e **usuário comum**, que faz só o que o seu **perfil de acesso** marca. O administrador cria os perfis em Usuários > Perfis de acesso,
+  com caixas de seleção (cadastrar, alterar e excluir produtos; alterar e excluir modelos de contrato; excluir orçamentos e contratos arquivados; e as áreas
+  administrativas: usuários, configurações, dados e backup, auditoria). Cada usuário tem um perfil. Perfis só o administrador cria e edita. Duplicar usuário
+  cria outro com o mesmo acesso. Ver e consultar é sempre livre.
+- Contrato e orçamento **não se excluem direto**: arquivam-se, e só em "Arquivados" há o excluir.
 - A instalação já vem com **um administrador padrão** (senha provisória, troca obrigatória no
   primeiro acesso). Sempre existe ao menos um administrador ativo.
 

@@ -1,6 +1,7 @@
 # Estudo: perfis de acesso personalizados (permissões)
 
-Estudo de 2026-10-20 a pedido do cliente. **Nada disto está implementado**; serve para decidir o escopo antes de qualquer código.
+Estudo de 2026-10-20 a pedido do cliente. **Implementado na `desenvolvimento`** (migration 0018, travas no servidor e telas), seguindo as decisões do §9 e do §10;
+as permissões finais estão em `packages/shared/src/permissoes.ts`.
 
 ## 1. O pedido
 

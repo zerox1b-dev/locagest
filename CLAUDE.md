@@ -31,8 +31,9 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 
 - Login sempre obrigatório (sem modo "sem login"). O instalador não cria usuário: na primeira abertura (sem usuário), uma tela de boas-vindas pede login, senha e **e-mail** do
   administrador e depois a chave de acesso; o e-mail vincula-se à chave de licença e recebe o código de "Esqueci a senha" (ver `docs/arquitetura.md` §8).
-- Dois perfis apenas: **administrador** (único que cria/edita usuários) e **usuário** (todo o
-  resto igual). Nada de permissões granulares por enquanto.
+- **Administrador** (pode tudo, único que cria perfis de acesso e outros administradores) e **usuário comum**, que só faz o que o seu **perfil de acesso** marca.
+  O administrador cria os perfis marcando permissões (produtos, modelos de contrato, excluir orçamento e contrato arquivados, e áreas administrativas: usuários,
+  configurações, dados e backup, auditoria); cada usuário tem um perfil só. A trava vale no servidor (`exigir`), a tela só esconde. Ver `docs/estudo-perfis-permissoes.md`.
 - Sem emissão de nota fiscal. Contrato é gerado em PDF e assinado **fora** do sistema.
 - Avisos de vencimento só dentro do sistema (sem e-mail/WhatsApp).
 - Primeiro acesso: o desktop pede o administrador e a chave, mostra "terminando de configurar", entra sozinho e abre o **assistente de configuração inicial** (empresa, aparência, padrões; dá para pular com confirmação).
@@ -47,9 +48,9 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - PDF assinado é anexo opcional; sempre manter a versão sem assinatura e a assinada, sem
   sobrescrever nada (nova versão a cada geração/anexo). Contrato `gerado` vira `ativo` pelo
   botão **Ativar contrato** ou ao anexar o PDF assinado; só `ativo` gera aviso de vencimento.
-- Orçamentos e contratos podem ser **arquivados** (somem da lista normal e ficam em "Arquivados", com desarquivar) além de
-  excluídos: orçamento só em estado final (recusado, expirado ou aprovado já convertido) e contrato só encerrado ou cancelado.
-  Arquivar não muda o status nem apaga nada.
+- Orçamentos e contratos **não se excluem direto**: não há botão de excluir na tela normal. Primeiro se **arquiva** (some da lista normal e fica em "Arquivados",
+  com desarquivar): orçamento em rascunho, recusado, expirado ou aprovado já convertido; contrato em rascunho, encerrado ou cancelado. Só dentro de "Arquivados" há
+  "Excluir" (com a permissão do perfil), que apaga também os PDFs guardados. Orçamento que deu origem a contrato só sai depois do contrato. Arquivar não muda o status.
 - Cada cliente tem uma pasta com o histórico completo (orçamentos, contratos, anexos).
 - Dados da empresa (logotipo, razão social etc.) são opcionais e preenchidos pelo cliente. O logotipo também sai como
   marca d'água esmaecida no contrato em PDF (opção em Configurações > Empresa, ligada por padrão).

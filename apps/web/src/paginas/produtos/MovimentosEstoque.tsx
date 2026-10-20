@@ -22,6 +22,7 @@ import { Seletor, type OpcaoSeletor } from '@/componentes/Seletor';
 import { api, ApiError } from '@/lib/api';
 import { formatarDataHora } from '@/lib/formatar';
 import { enterNaoEnviaFormulario } from '@/lib/formulario';
+import { usePode } from '@/lib/permissoes';
 
 const POR_PAGINA = 10;
 
@@ -35,6 +36,7 @@ const OPCOES: OpcaoSeletor<TipoAjuste>[] = [
 export function MovimentosEstoque({ produto }: { produto: ProdutoDto }) {
   const [pagina, setPagina] = useState(1);
   const [lancando, setLancando] = useState(false);
+  const podeEditar = usePode('produtos.editar');
 
   const { data, isPending, isPlaceholderData, error } = useQuery({
     queryKey: ['ajustes', produto.id, pagina],
@@ -48,10 +50,12 @@ export function MovimentosEstoque({ produto }: { produto: ProdutoDto }) {
         <h2 id="titulo-movimentos" className="text-lg font-semibold tracking-tight">
           Manutenção e baixa
         </h2>
-        <Button onClick={() => setLancando(true)}>
-          <Plus />
-          Registrar movimentação
-        </Button>
+        {podeEditar && (
+          <Button onClick={() => setLancando(true)}>
+            <Plus />
+            Registrar movimentação
+          </Button>
+        )}
       </div>
 
       {isPending ? (

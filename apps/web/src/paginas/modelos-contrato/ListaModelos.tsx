@@ -13,6 +13,7 @@ import { Seletor, type OpcaoSeletor } from '@/componentes/Seletor';
 import { api } from '@/lib/api';
 import { formatarData, plural } from '@/lib/formatar';
 import { useAtraso } from '@/lib/hooks';
+import { usePode } from '@/lib/permissoes';
 
 const POR_PAGINA = 20;
 
@@ -24,6 +25,7 @@ const OPCOES_SITUACAO: OpcaoSeletor<Situacao>[] = [
 ];
 
 export function ListaModelos() {
+  const podeEditar = usePode('modelos_contrato.editar');
   const [params, setParams] = useSearchParams();
   const navegar = useNavigate();
 
@@ -78,10 +80,12 @@ export function ListaModelos() {
         <div>
           <h1 className="text-[1.75rem] leading-tight font-semibold">Modelos de contrato</h1>
         </div>
-        <Button render={<Link to="/modelos-contrato/novo" />} nativeButton={false}>
-          <Plus />
-          Novo modelo
-        </Button>
+        {podeEditar && (
+          <Button render={<Link to="/modelos-contrato/novo" />} nativeButton={false}>
+            <Plus />
+            Novo modelo
+          </Button>
+        )}
       </div>
 
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_14rem]">
