@@ -13,7 +13,6 @@ import {
   Settings,
   Sun,
   Users,
-  Warehouse,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState, type KeyboardEvent as TeclaReact, type PointerEvent as PonteiroReact } from 'react';
@@ -22,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Confirmar } from '@/componentes/Confirmar';
 import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
 import { AvisoAtualizacao } from '@/componentes/AvisoAtualizacao';
-import { Marca } from '@/componentes/Marca';
+import { IconeApp, Marca } from '@/componentes/Marca';
 import { RodapeVersao, SeloBeta } from '@/componentes/RodapeVersao';
 import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
 import { ponteDesktop } from '@/lib/desktop';
@@ -243,9 +242,7 @@ export function Layout() {
             recolhido ? 'md:flex-col md:justify-center md:gap-2 md:px-0' : 'md:px-4',
           )}
         >
-          <span className={cn('grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground', !recolhido && 'md:hidden')} aria-hidden>
-            <Warehouse className="size-3.5" />
-          </span>
+          <IconeApp className={cn('shrink-0', !recolhido && 'md:hidden')} />
           <Marca className={cn('text-foreground', recolhido && 'md:hidden')} />
           <SeloBeta className={cn(recolhido && 'md:hidden')} />
           <Button

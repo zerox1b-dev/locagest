@@ -1,8 +1,9 @@
 import { loginSchema } from '@locagest/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, Warehouse } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { Marca } from '@/componentes/Marca';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError, FieldGroup } from '@/components/ui/field';
@@ -44,9 +45,8 @@ export function Login() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center justify-center gap-2">
-          <Warehouse className="size-6 text-primary" aria-hidden />
-          <span className="text-xl font-semibold tracking-tight">LocaGest</span>
+        <div className="mb-6 flex justify-center">
+          <Marca className="h-9" />
         </div>
         <Card>
           <CardHeader>

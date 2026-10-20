@@ -243,7 +243,7 @@ const EXIGE_LICENCA = app.isPackaged || process.env.LOCAGEST_EXIGIR_LICENCA === 
  * Abertura animada (a marca se desenha) enquanto o sistema carrega. Dura pelo menos `ABERTURA_MIN_MS`, que é o tempo da animação:
  * a janela seguinte (ativação ou sistema) só aparece depois disso e então a abertura fecha (fechar antes encerraria o app sem janelas).
  */
-const ABERTURA_MIN_MS = 1700;
+const ABERTURA_MIN_MS = 3200;
 let aberturaDesde = 0;
 
 function abrirAbertura() {
@@ -278,7 +278,7 @@ async function mostrarAposAbertura(janelaPronta) {
  * A conta vai para o mesmo `admin-inicial.txt`, que a API consome (cria o administrador e apaga o arquivo).
  */
 const ARQUIVO_ADMIN_INICIAL = join(app.getPath('userData'), 'admin-inicial.txt');
-const precisaDeContaInicial = () => EXIGE_LICENCA && !existsSync(join(pastaDados, 'locagest.db')) && !existsSync(ARQUIVO_ADMIN_INICIAL);
+const precisaDeContaInicial = () => !existsSync(join(pastaDados, 'locagest.db')) && !existsSync(ARQUIVO_ADMIN_INICIAL);
 
 /** Confere o administrador informado e grava o arquivo da conta inicial. Devolve `{ erro }` ou `null`. */
 function gravarContaInicial(pedido) {
@@ -293,17 +293,17 @@ function gravarContaInicial(pedido) {
  * Abre a janela de boas-vindas e ativação: [boas-vindas e administrador, se ainda não há usuário] e depois a chave.
  * Resolve `true` quando tudo foi concluído e `false` se a janela for fechada antes.
  */
-function pedirAtivacao({ comConta }) {
+function pedirAtivacao({ comConta, comLicenca }) {
   const pastaDados = app.getPath('userData');
   return new Promise((resolver) => {
     let precisaConta = comConta;
-    ipcMain.handle('licenca:estado', () => ({ precisaConta }));
+    ipcMain.handle('licenca:estado', () => ({ precisaConta, precisaLicenca: comLicenca }));
     ipcMain.handle('licenca:salvar-conta', async (_evento, pedido) => {
       const erro = gravarContaInicial(pedido);
       if (erro) return erro;
       precisaConta = false;
-      // Já licenciado (reinstalação com a licença no lugar): não há o que ativar.
-      const licenciado = await estaLicenciado(pastaDados);
+      // Sem licença a exigir (rodando do código-fonte) ou já licenciado (reinstalação com a licença no lugar): não há o que ativar.
+      const licenciado = !comLicenca || (await estaLicenciado(pastaDados));
       if (licenciado) resolver(true);
       return { ok: true, licenciado };
     });
@@ -455,10 +455,9 @@ app.whenReady().then(async () => {
   registrarPonteDaJanela();
   abrirAbertura();
   try {
-    if (EXIGE_LICENCA) {
-      const comConta = precisaDeContaInicial();
-      if ((comConta || !(await estaLicenciado(app.getPath('userData')))) && !(await pedirAtivacao({ comConta }))) return app.quit();
-    }
+    const comConta = precisaDeContaInicial();
+    const comLicenca = EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')));
+    if ((comConta || comLicenca) && !(await pedirAtivacao({ comConta, comLicenca }))) return app.quit();
     if (!(await prepararDados())) return app.quit();
     const { url, senhaProvisoria } = await iniciarApi();
     abrirJanela(url);
