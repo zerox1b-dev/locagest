@@ -87,7 +87,7 @@ execFileSync(
     resolve(release, arquivoCanal),
     caminhoAssinatura,
     '--repo', repo,
-    '--title', (beta ? `Beta ${versao}` : `LocaGest ${versao}`) + (linux ? ' (Linux)' : ''),
+    '--title', beta ? `Beta ${versao}` : `LocaGest ${versao}`,
     '--notes-file', resolve(aqui, 'build/novidades.txt'),
     beta ? '--prerelease' : '--latest',
   ],
