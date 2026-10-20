@@ -7,4 +7,6 @@ contextBridge.exposeInMainWorld('licenca', {
   // Primeira abertura: `precisaConta` diz se a janela começa pelas boas-vindas e pela criação do administrador.
   estado: () => ipcRenderer.invoke('licenca:estado'),
   salvarConta: (pedido) => ipcRenderer.invoke('licenca:salvar-conta', pedido),
+  // Etapa em que o sistema está sendo preparado depois da ativação ('banco', 'sistema', 'entrando').
+  aoProgresso: (ouvinte) => ipcRenderer.on('licenca:progresso', (_evento, etapa) => ouvinte(etapa)),
 });

@@ -111,9 +111,9 @@ function Casca({ empresa, configuracoes, aparencia }: { empresa: EmpresaDto; con
   });
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4 md:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-background p-4 md:p-6">
       <section className="grid w-full max-w-[64rem] overflow-hidden rounded-xl border bg-card text-card-foreground md:min-h-[36rem] md:grid-cols-[minmax(0,28rem)_1fr]">
-        <div className="flex flex-col gap-8 p-6 md:p-10">
+        <div className="flex flex-col gap-6 p-6 md:p-8">
           <div className="flex items-center justify-between gap-4">
             <Marca className="h-7" />
             <Passos indice={indice} pulados={pulados} />

@@ -12,6 +12,7 @@ import { lerConfigLocal, salvarConfigLocal } from './config-local.mjs';
 import { assumirPasta, bater, caminhoDeRede, copiarDados, inspecionarPasta, INTERVALO_DA_BATIDA_MS, liberarPasta } from './dados/pasta-dados.mjs';
 import { lerSenhaProvisoria } from './senha-provisoria.mjs';
 import { textoDaContaInicial, validarContaInicial } from './conta-inicial.mjs';
+import { entrarAutomaticamente } from './login-automatico.mjs';
 import { ativar, desativar, emailDoAdminInicial, estaLicenciado, lerInfo, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
 const HOST = '127.0.0.1';
@@ -269,7 +270,9 @@ async function mostrarAposAbertura(janelaPronta) {
   if (falta > 0) await new Promise((r) => setTimeout(r, falta));
   if (janelaPronta.isDestroyed()) return;
   janelaPronta.show();
-  if (janelaAbertura && !janelaAbertura.isDestroyed()) janelaAbertura.close();
+  // A abertura e a tela de ativação ("terminando de configurar") só saem depois que a janela seguinte está visível:
+  // fechar antes encerraria o app sem janelas.
+  for (const outra of [janelaAbertura, janelaAtivacao]) if (outra && outra !== janelaPronta && !outra.isDestroyed()) outra.close();
 }
 
 /**
@@ -280,13 +283,28 @@ async function mostrarAposAbertura(janelaPronta) {
 const ARQUIVO_ADMIN_INICIAL = join(app.getPath('userData'), 'admin-inicial.txt');
 const precisaDeContaInicial = () => !existsSync(join(pastaDados, 'locagest.db')) && !existsSync(ARQUIVO_ADMIN_INICIAL);
 
-/** Confere o administrador informado e grava o arquivo da conta inicial. Devolve `{ erro }` ou `null`. */
+/** Confere o administrador informado e grava o arquivo da conta inicial. Devolve `{ erro }` ou a conta já normalizada. */
 function gravarContaInicial(pedido) {
   const conta = validarContaInicial(pedido);
   if (conta.erro) return conta;
   mkdirSync(app.getPath('userData'), { recursive: true });
   writeFileSync(ARQUIVO_ADMIN_INICIAL, textoDaContaInicial(conta), { mode: 0o600 });
-  return null;
+  return conta;
+}
+
+/**
+ * Login e senha do administrador recém-criado, só na memória e só até o sistema abrir: com eles o app entra sozinho depois da
+ * configuração, sem pedir a senha que a pessoa acabou de digitar. Nunca vão para disco além do arquivo que a API apaga.
+ */
+let credenciaisIniciais = null;
+
+/** Tempo mínimo da tela "terminando de configurar", para a pessoa ler as etapas em vez de ver um piscar. */
+const PREPARANDO_MIN_MS = 3000;
+let preparandoDesde = 0;
+
+/** Conta para a tela de ativação em que etapa o sistema está sendo preparado (a barra de progresso e a mensagem). */
+function informarProgresso(etapa) {
+  if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.webContents.send('licenca:progresso', etapa);
 }
 
 /**
@@ -299,12 +317,16 @@ function pedirAtivacao({ comConta, comLicenca }) {
     let precisaConta = comConta;
     ipcMain.handle('licenca:estado', () => ({ precisaConta, precisaLicenca: comLicenca }));
     ipcMain.handle('licenca:salvar-conta', async (_evento, pedido) => {
-      const erro = gravarContaInicial(pedido);
-      if (erro) return erro;
+      const gravada = gravarContaInicial(pedido);
+      if (gravada.erro) return { erro: gravada.erro };
+      credenciaisIniciais = { login: gravada.login, senha: gravada.senha };
       precisaConta = false;
       // Sem licença a exigir (rodando do código-fonte) ou já licenciado (reinstalação com a licença no lugar): não há o que ativar.
       const licenciado = !comLicenca || (await estaLicenciado(pastaDados));
-      if (licenciado) resolver(true);
+      if (licenciado) {
+        preparandoDesde = Date.now();
+        resolver(true);
+      }
       return { ok: true, licenciado };
     });
     ipcMain.handle('licenca:nome', () => nomeSugerido());
@@ -317,7 +339,10 @@ function pedirAtivacao({ comConta, comLicenca }) {
         email: emailDoAdminInicial(join(pastaDados, 'admin-inicial.txt')),
         substituir: pedido?.substituir === undefined ? undefined : texto(pedido.substituir),
       }, { protecao });
-      if (r.ok) resolver(true);
+      if (r.ok) {
+        preparandoDesde = Date.now();
+        resolver(true);
+      }
       return r;
     });
     Menu.setApplicationMenu(null);
@@ -396,7 +421,8 @@ async function iniciarApi() {
   return { url, senhaProvisoria };
 }
 
-function abrirJanela(url) {
+/** Abre o sistema. Com `cookie` (login automático da primeira configuração), a sessão já nasce aberta. */
+async function abrirJanela(url, cookie) {
   Menu.setApplicationMenu(null);
   janela = new BrowserWindow({
     width: 1280,
@@ -438,6 +464,9 @@ function abrirJanela(url) {
     if (/^https?:/.test(destino)) shell.openExternal(destino);
     return { action: 'deny' };
   });
+  if (cookie) {
+    await janela.webContents.session.cookies.set({ url, ...cookie, httpOnly: true, sameSite: 'strict', path: '/' });
+  }
   janela.loadURL(url);
 }
 
@@ -458,12 +487,22 @@ app.whenReady().then(async () => {
     const comConta = precisaDeContaInicial();
     const comLicenca = EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')));
     if ((comConta || comLicenca) && !(await pedirAtivacao({ comConta, comLicenca }))) return app.quit();
+    informarProgresso('banco');
     if (!(await prepararDados())) return app.quit();
+    informarProgresso('sistema');
     const { url, senhaProvisoria } = await iniciarApi();
-    abrirJanela(url);
+    // Primeira configuração: entra sozinho com o administrador que acabou de ser criado.
+    let cookie = null;
+    if (credenciaisIniciais) {
+      informarProgresso('entrando');
+      cookie = await entrarAutomaticamente(url, credenciaisIniciais);
+      credenciaisIniciais = null;
+    }
+    // A tela "terminando de configurar" fica visível por um tempo mínimo, para dar para ler as etapas.
+    const falta = preparandoDesde + PREPARANDO_MIN_MS - Date.now();
+    if (preparandoDesde > 0 && falta > 0) await new Promise((r) => setTimeout(r, falta));
+    await abrirJanela(url, cookie);
     atualizador.iniciar();
-    // A tela de ativação só fecha com o sistema já aberto, para o app não encerrar sem janelas.
-    if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.close();
     if (senhaProvisoria) {
       dialog.showMessageBox(janela, {
         type: 'info',

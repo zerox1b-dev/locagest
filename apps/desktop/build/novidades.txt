@@ -1,5 +1,6 @@
-- Tela de boas-vindas na primeira abertura: você cria o usuário administrador e informa a chave de acesso. O instalador não pergunta mais isso.
-- Abertura animada com a nova marca do LocaGest, que também aparece no menu lateral, e novo ícone do aplicativo.
-- Taxa de entrega no orçamento e no contrato: um valor editável, somado ao total.
-- A marca do equipamento agora tem coluna própria nas tabelas de orçamento e contrato.
+- Primeiro acesso guiado: boas-vindas, criação do administrador e da chave, "terminando de configurar" e entrada automática no sistema.
+- Assistente de configuração inicial: dados da empresa (CNPJ preenche sozinho), logotipo, cores, tema e padrões de orçamento e contrato, com prévia ao vivo. Dá para pular e preencher depois.
+- Nova tela de login e abertura animada com a nova marca e o novo ícone.
+- Taxa de entrega no orçamento e no contrato.
+- Marca do equipamento em coluna própria nas tabelas de orçamento e contrato.
 - O orçamento em PDF ganhou assinaturas da empresa e do cliente, com local e data.
