@@ -1,4 +1,5 @@
-// Gera o instalador do Windows (apps/desktop/release/LocaGest-Setup-<versão>.exe).
+// Gera o instalador do sistema em que roda: Windows (apps/desktop/release/LocaGest-Setup-<versão>.exe) ou Linux
+// (apps/desktop/release/LocaGest-<versão>.AppImage). Cada um é um aplicativo à parte, com o seu repositório de downloads.
 // Monta uma pasta de preparo só com o necessário (código empacotado + módulos nativos instalados
 // de forma plana com npm), porque o electron-builder não lida bem com o node_modules do pnpm.
 import { build } from 'electron-builder';
@@ -6,13 +7,15 @@ import { execSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPOSITORIO_ATUALIZACOES } from '../src/atualizacao/atualizador.mjs';
+import { repositorioDaPlataforma } from '../src/atualizacao/atualizador.mjs';
 import { canalDoBuild } from './canal.mjs';
 import { resolverVersao } from './versao.mjs';
 
 const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const preparo = resolve(aqui, 'preparo');
 const release = resolve(aqui, 'release');
+const linux = process.platform === 'linux';
+const REPOSITORIO_ATUALIZACOES = repositorioDaPlataforma(process.platform);
 const pkg = JSON.parse(readFileSync(resolve(aqui, 'package.json'), 'utf8'));
 
 // Versão no padrão semântico: a base (1.0.0) vem do package.json; na branch desenvolvimento sai como beta (1.0.0-beta.N, com N
@@ -95,7 +98,10 @@ await build({
     copyright: 'Copyright (c) NIDUS SOLUÇÕES DIGITAIS LTDA. Todos os direitos reservados.',
     electronVersion: pkg.devDependencies.electron.replace(/^[^\d]*/, ''),
     directories: { output: release, buildResources: resolve(preparo, 'build') },
-    win: { icon: 'icone.png', target: [{ target: 'nsis', arch: ['x64'] }] },
+    // Só o alvo do sistema em que se roda: os módulos nativos instalados em preparo são deste sistema.
+    ...(linux
+      ? { linux: { icon: 'icone.png', target: [{ target: 'AppImage', arch: ['x64'] }], category: 'Office', executableName: 'locagest', artifactName: 'LocaGest-${version}.AppImage' } }
+      : { win: { icon: 'icone.png', target: [{ target: 'nsis', arch: ['x64'] }] } }),
     files: ['dist/**', 'node_modules/**', 'package.json', '!**/*.map'],
     // Gera o latest.yml (e o app-update.yml) da atualização automática; o envio é feito por scripts/publicar.mjs.
     publish: [{ provider: 'github', ...REPOSITORIO_ATUALIZACOES, channel: canal === 'beta' ? 'beta' : 'latest' }],

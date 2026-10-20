@@ -11,12 +11,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assinar, sha512DoArquivo } from '../src/atualizacao/assinatura.mjs';
-import { REPOSITORIO_ATUALIZACOES } from '../src/atualizacao/atualizador.mjs';
+import { repositorioDaPlataforma } from '../src/atualizacao/atualizador.mjs';
 import { canalDoBuild } from './canal.mjs';
 
 const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const release = resolve(aqui, 'release');
 const enviar = process.argv.includes('--enviar');
+const linux = process.platform === 'linux';
+const REPOSITORIO_ATUALIZACOES = repositorioDaPlataforma(process.platform);
 const repo = `${REPOSITORIO_ATUALIZACOES.owner}/${REPOSITORIO_ATUALIZACOES.repo}`;
 const canal = canalDoBuild(aqui);
 const beta = canal === 'beta';
@@ -33,12 +35,12 @@ if (execSync('git status --porcelain', { cwd: aqui, encoding: 'utf8' }).trim() !
 // Publicar de verdade exige consultar as releases para numerar a beta (sem isso o número poderia repetir).
 execSync('node scripts/empacotar.mjs', { cwd: aqui, stdio: 'inherit', env: { ...process.env, ...(enviar ? { LOCAGEST_EXIGE_CONSULTA: '1' } : {}) } });
 
-// O electron-builder nomeia o arquivo pelo canal da versão: latest.yml (estável) ou beta.yml.
-const arquivoCanal = beta ? 'beta.yml' : 'latest.yml';
+// O electron-builder nomeia o arquivo pelo canal e pelo sistema: latest.yml / beta.yml (Windows), latest-linux.yml / beta-linux.yml (Linux).
+const arquivoCanal = `${beta ? 'beta' : 'latest'}${linux ? '-linux' : ''}.yml`;
 const latest = readFileSync(resolve(release, arquivoCanal), 'utf8');
 const versao = /^version:\s*(\S+)/m.exec(latest)?.[1];
 if (!versao) throw new Error(`Não achei a versão no ${arquivoCanal}.`);
-const instalador = resolve(release, `LocaGest-Setup-${versao}.exe`);
+const instalador = resolve(release, linux ? `LocaGest-${versao}.AppImage` : `LocaGest-Setup-${versao}.exe`);
 if (!existsSync(instalador)) throw new Error(`Instalador não encontrado: ${instalador}`);
 
 const sha512 = await sha512DoArquivo(instalador);
@@ -64,11 +66,11 @@ execFileSync(
   [
     'release', 'create', tag,
     instalador,
-    `${instalador}.blockmap`,
+    ...(linux ? [] : [`${instalador}.blockmap`]),
     resolve(release, arquivoCanal),
     caminhoAssinatura,
     '--repo', repo,
-    '--title', beta ? `Beta ${versao}` : `LocaGest ${versao}`,
+    '--title', (beta ? `Beta ${versao}` : `LocaGest ${versao}`) + (linux ? ' (Linux)' : ''),
     '--notes-file', resolve(aqui, 'build/novidades.txt'),
     beta ? '--prerelease' : '--latest',
   ],

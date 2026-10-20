@@ -12,9 +12,23 @@ export const URL_LICENCAS = process.env.LOCAGEST_LICENCAS_URL ?? 'https://locage
 
 const ARQUIVO_LICENCA = 'licenca.json';
 
-/** Identificador do Windows para este computador (muda só se o Windows for reinstalado). */
+/** Identificador do Linux para este computador (`/etc/machine-id`; muda só se o sistema for reinstalado). */
+function lerMachineIdLinux() {
+  for (const arquivo of ['/etc/machine-id', '/var/lib/dbus/machine-id']) {
+    try {
+      const id = readFileSync(arquivo, 'utf8').trim();
+      if (/^[0-9a-f]{32}$/i.test(id)) return id;
+    } catch {
+      // tenta o próximo
+    }
+  }
+  return null;
+}
+
+/** Identificador do sistema para este computador: MachineGuid no Windows, machine-id no Linux. */
 function lerMachineGuid() {
   return new Promise((resolver) => {
+    if (process.platform === 'linux') return resolver(lerMachineIdLinux());
     if (process.platform !== 'win32') return resolver(null);
     execFile('reg', ['query', 'HKLM\\SOFTWARE\\Microsoft\\Cryptography', '/v', 'MachineGuid'], { windowsHide: true }, (erro, saida) => {
       const achado = !erro && /MachineGuid\s+REG_SZ\s+(\S+)/i.exec(saida);
@@ -25,7 +39,7 @@ function lerMachineGuid() {
 
 /**
  * Hash do identificador deste computador: é o que o servidor recebe, nunca o valor cru.
- * Sem o identificador do Windows (outro sistema), usa um código aleatório guardado na pasta de dados.
+ * Sem o identificador do sistema (outro sistema ou arquivo ilegível), usa um código aleatório guardado na pasta de dados.
  */
 export async function idDaMaquina(pastaDados) {
   let base = await lerMachineGuid();

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { assinar, sha512DoArquivo } from './assinatura.mjs';
-import { criarAtualizador } from './atualizador.mjs';
+import { criarAtualizador, repositorioDaPlataforma } from './atualizador.mjs';
 
 let pasta;
 let chaves;
@@ -217,4 +217,10 @@ test('na versão final, voltar para versão anterior nunca é permitido', () => 
   assert.equal(au.allowDowngrade, false);
   au.emit('update-available', { version: '0.1.150' });
   assert.equal(atualizador.estado().rebaixa, false);
+});
+
+test('Windows e Linux têm repositórios de downloads diferentes', () => {
+  assert.equal(repositorioDaPlataforma('win32').repo, 'locagest-releases');
+  assert.equal(repositorioDaPlataforma('linux').repo, 'locagest-releases-linux');
+  assert.notEqual(repositorioDaPlataforma('win32').repo, repositorioDaPlataforma('linux').repo);
 });

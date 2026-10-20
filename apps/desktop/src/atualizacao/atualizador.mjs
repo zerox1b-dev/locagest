@@ -5,8 +5,16 @@ import { motivoDaRecusa, sha512DoArquivo } from './assinatura.mjs';
 import { ehVersaoBeta } from './chave-publica.mjs';
 import { ehMaisAntiga } from './versoes.mjs';
 
-/** Onde ficam as versões publicadas (repositório público só com os instaladores). */
-export const REPOSITORIO_ATUALIZACOES = { owner: 'jbug0x', repo: 'locagest-releases' };
+/**
+ * Onde ficam as versões publicadas (repositórios públicos só com os instaladores). Windows e Linux são dois aplicativos, cada um
+ * com o seu repositório: assim o atualizador de um nunca encontra a release do outro.
+ */
+export const REPOSITORIOS_ATUALIZACOES = {
+  win32: { owner: 'jbug0x', repo: 'locagest-releases' },
+  linux: { owner: 'jbug0x', repo: 'locagest-releases-linux' },
+};
+export const repositorioDaPlataforma = (plataforma) => REPOSITORIOS_ATUALIZACOES[plataforma] ?? REPOSITORIOS_ATUALIZACOES.win32;
+export const REPOSITORIO_ATUALIZACOES = repositorioDaPlataforma(process.platform);
 
 // Procura de 15 em 15 minutos: uma versão nova aparece (faixa no topo e aviso do Windows) pouco depois de sair.
 export const INTERVALO_VERIFICACAO_MS = 15 * 60 * 1000;
