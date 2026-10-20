@@ -530,8 +530,9 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 ## 9. Atualização automática do desktop
 
-- **Onde ficam as versões:** repositório público `jbug0x/locagest-releases`, só com Releases (instalador `.exe`, `.blockmap`,
-  `latest.yml` e `assinatura.json`), sem código. Cada Release é a tag `v<versão>` (a mesma versão do instalador).
+- **Onde ficam as versões:** dois repositórios públicos na organização `zerox1b-dev`, só com Releases: `locagest-releases-windows` (instalador `.exe`, `.blockmap`,
+  `latest.yml` e `assinatura.json`) e `locagest-releases-linux` (`.AppImage`, `latest-linux.yml` / `beta-linux.yml` e `assinatura.json`), sem código. Windows e Linux são dois aplicativos:
+  cada um só enxerga o repositório do seu sistema (`repositorioDaPlataforma`). Cada Release é a tag `v<versão>` (a mesma versão do instalador).
 - **Cliente:** `electron-updater` (provedor `github`), controlado por `apps/desktop/src/atualizacao/atualizador.mjs`. Só roda no app
   instalado (`app.isPackaged`). Procura 10 s depois de abrir e a cada 15 min; ao achar versão nova avisa na faixa do sistema e com um aviso do Windows (uma vez por versão); nunca baixa sozinho (`autoDownload` desligado): a pessoa
   clica em **Baixar atualização** (faixa no topo do sistema ou Configurações > Atualização) e depois em **Reiniciar e atualizar**

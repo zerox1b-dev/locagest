@@ -10,8 +10,8 @@ import { ehMaisAntiga } from './versoes.mjs';
  * com o seu repositório: assim o atualizador de um nunca encontra a release do outro.
  */
 export const REPOSITORIOS_ATUALIZACOES = {
-  win32: { owner: 'jbug0x', repo: 'locagest-releases' },
-  linux: { owner: 'jbug0x', repo: 'locagest-releases-linux' },
+  win32: { owner: 'zerox1b-dev', repo: 'locagest-releases-windows' },
+  linux: { owner: 'zerox1b-dev', repo: 'locagest-releases-linux' },
 };
 export const repositorioDaPlataforma = (plataforma) => REPOSITORIOS_ATUALIZACOES[plataforma] ?? REPOSITORIOS_ATUALIZACOES.win32;
 export const REPOSITORIO_ATUALIZACOES = repositorioDaPlataforma(process.platform);

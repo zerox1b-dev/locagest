@@ -14,11 +14,11 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   (publicar a partir de `desenvolvimento`; versão `1.0.0-beta.N`, tag `v1.0.0-beta.N`, pré-lançamento, chave de assinatura própria);
   a versão estável é publicada a partir da `master`. Detalhes em `docs/arquitetura.md` §9.
 - Push: HTTPS com o `gh` como credential helper (SSH não funciona no shell do Claude), conta
-  `jbug0x`:
-  `git -c credential.helper= -c credential.helper='!gh auth git-credential' push https://github.com/jbug0x/locagest.git master`
+  `jbug0x` (admin da organização `zerox1b-dev`, dona do repositório principal, que é privado e sem fork):
+  `git -c credential.helper= -c credential.helper='!gh auth git-credential' push https://github.com/zerox1b-dev/locagest.git master`
 - O usuário trabalha em **dois computadores** (serviço e casa). **Antes de qualquer alteração**,
   em toda sessão: ver `git status`, buscar o remoto
-  (`git -c credential.helper= -c credential.helper='!gh auth git-credential' fetch https://github.com/jbug0x/locagest.git master`),
+  (`git -c credential.helper= -c credential.helper='!gh auth git-credential' fetch https://github.com/zerox1b-dev/locagest.git master`),
   comparar com o `HEAD` local e trazer o que veio de lá (`git merge --ff-only FETCH_HEAD`, ou
   avisar o usuário se houver divergência ou alterações locais não commitadas). Só então começar.
   Ao terminar a sessão, commitar e dar push.

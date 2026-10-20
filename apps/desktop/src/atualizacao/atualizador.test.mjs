@@ -220,7 +220,7 @@ test('na versão final, voltar para versão anterior nunca é permitido', () => 
 });
 
 test('Windows e Linux têm repositórios de downloads diferentes', () => {
-  assert.equal(repositorioDaPlataforma('win32').repo, 'locagest-releases');
+  assert.equal(repositorioDaPlataforma('win32').repo, 'locagest-releases-windows');
   assert.equal(repositorioDaPlataforma('linux').repo, 'locagest-releases-linux');
   assert.notEqual(repositorioDaPlataforma('win32').repo, repositorioDaPlataforma('linux').repo);
 });
