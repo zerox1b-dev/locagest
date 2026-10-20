@@ -41,5 +41,7 @@ cpSync(resolve(aqui, 'src/dados'), resolve(dist, 'dados'), { recursive: true, fi
 cpSync(resolve(aqui, 'src/licenca'), resolve(dist, 'licenca'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
 // Atualização automática: controlador e chave pública que confere as versões publicadas.
 cpSync(resolve(aqui, 'src/atualizacao'), resolve(dist, 'atualizacao'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
+// Abertura animada (marca) mostrada enquanto o sistema carrega.
+cpSync(resolve(aqui, 'src/abertura'), resolve(dist, 'abertura'), { recursive: true });
 cpSync(resolve(aqui, 'build/icone.png'), resolve(dist, 'icone.png'));
 console.log('Pronto: apps/desktop/dist');

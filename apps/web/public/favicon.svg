@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <title>LocaGest</title>
-  <rect width="32" height="32" rx="7" fill="#1D4ED8"/>
-  <g transform="translate(4.5 4.5) scale(0.9375)" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/>
-    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/>
-    <path d="M6 13h12"/>
-    <path d="M6 17h12"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="116" fill="#1d4ed8"/>
+  <path d="M164.1 324.1 A120 120 0 1 1 347.9 324.1" fill="none" stroke="#ffffff" stroke-width="36"/>
+  <path fill="#ffffff" fill-rule="evenodd" d="M256 316 L364 360 V404 H148 V360 Z M214 404 V368 H298 V404 Z"/>
+  <g fill="#ffffff">
+    <rect x="222" y="377" width="68" height="6" rx="1.5"/>
+    <rect x="222" y="386.0" width="68" height="6" rx="1.5"/>
+    <rect x="222" y="395.0" width="68" height="6" rx="1.5"/>
   </g>
 </svg>

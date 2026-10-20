@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Confirmar } from '@/componentes/Confirmar';
 import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
 import { AvisoAtualizacao } from '@/componentes/AvisoAtualizacao';
+import { Marca } from '@/componentes/Marca';
 import { RodapeVersao, SeloBeta } from '@/componentes/RodapeVersao';
 import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
 import { ponteDesktop } from '@/lib/desktop';
@@ -242,10 +243,10 @@ export function Layout() {
             recolhido ? 'md:flex-col md:justify-center md:gap-2 md:px-0' : 'md:px-4',
           )}
         >
-          <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground" aria-hidden>
+          <span className={cn('grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground', !recolhido && 'md:hidden')} aria-hidden>
             <Warehouse className="size-3.5" />
           </span>
-          <span className={cn('text-[0.95rem] font-semibold', recolhido && 'md:sr-only')}>LocaGest</span>
+          <Marca className={cn('text-foreground', recolhido && 'md:hidden')} />
           <SeloBeta className={cn(recolhido && 'md:hidden')} />
           <Button
             variant="ghost"
