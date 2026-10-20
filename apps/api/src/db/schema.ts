@@ -3,12 +3,39 @@ import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqli
 /** Mesma lista de PERIODOS do pacote shared (repetida aqui para o drizzle-kit ler o schema sem o workspace). */
 const PERIODOS = ['mensal', 'quinzenal', 'semanal', 'diaria', 'meia_diaria', 'hora'] as const;
 
+/** Perfis de acesso: o administrador monta (nome e permissões) e escolhe um para cada usuário comum. */
+export const perfisAcesso = sqliteTable('perfis_acesso', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nome: text('nome').notNull().unique(),
+  descricao: text('descricao'),
+  /** Perfil que já vem escolhido ao criar um usuário (um só). */
+  padrao: integer('padrao', { mode: 'boolean' }).notNull().default(false),
+  criadoEm: text('criado_em').notNull(),
+  atualizadoEm: text('atualizado_em').notNull(),
+});
+
+/** Permissões de cada perfil (chaves em `@locagest/shared`, permissoes.ts). */
+export const perfilPermissoes = sqliteTable(
+  'perfil_permissoes',
+  {
+    perfilId: integer('perfil_id')
+      .notNull()
+      .references(() => perfisAcesso.id, { onDelete: 'cascade' }),
+    permissao: text('permissao').notNull(),
+  },
+  (t) => [uniqueIndex('perfil_permissoes_unica').on(t.perfilId, t.permissao)],
+);
+
+export type PerfilAcessoRow = typeof perfisAcesso.$inferSelect;
+
 export const usuarios = sqliteTable('usuarios', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   nome: text('nome').notNull(),
   login: text('login').notNull().unique(),
   senhaHash: text('senha_hash').notNull(),
   perfil: text('perfil', { enum: ['admin', 'usuario'] }).notNull(),
+  /** Perfil de acesso (permissões) do usuário comum; nulo para administrador, que pode tudo. */
+  perfilAcessoId: integer('perfil_acesso_id').references(() => perfisAcesso.id),
   email: text('email'),
   ativo: integer('ativo', { mode: 'boolean' }).notNull().default(true),
   trocarSenha: integer('trocar_senha', { mode: 'boolean' }).notNull().default(false),

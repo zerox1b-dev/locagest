@@ -215,14 +215,18 @@ export class ContratosServico {
     return this.obter(id);
   }
 
-  excluir(id: number): void {
-    const repo = this.repo;
-    const c = repo.porId(id);
+  /** Exclusão definitiva: só de contrato já arquivado (não há botão de excluir na lista normal; arquivar vem antes). Leva junto os PDFs guardados. */
+  async excluir(id: number): Promise<void> {
+    const c = this.repo.porId(id);
     if (!c) throw naoEncontrado('Contrato');
-    if (c.status !== 'rascunho' || repo.temDocumentos(id)) {
-      throw new ErroNegocio('Só dá para excluir rascunho que nunca gerou PDF. Os demais ficam no histórico: use "Cancelar contrato".', 409);
-    }
-    repo.excluir(id);
+    if (!c.arquivadoEm) throw new ErroNegocio('Arquive o contrato antes: a exclusão só existe na lista de arquivados.', 409);
+    const caminhos = this.db.transaction((tx) => {
+      const repo = new ContratosRepositorio(tx);
+      const removidos = repo.removerDocumentos(id);
+      repo.excluir(id);
+      return removidos;
+    });
+    for (const caminho of caminhos) await this.armazenamento.remover(caminho).catch(() => undefined);
   }
 
   // ---------- Pré-visualização e PDF ----------
@@ -447,7 +451,7 @@ export class ContratosServico {
     if (!c) throw naoEncontrado('Contrato');
     if (c.arquivadoEm) throw new ErroNegocio('Este contrato já está arquivado.', 409);
     if (!contratoPodeArquivar(c.status)) {
-      throw new ErroNegocio('Só dá para arquivar contrato encerrado ou cancelado. Contrato ativo segue gerando aviso de vencimento.', 409);
+      throw new ErroNegocio('Só dá para arquivar contrato em rascunho, encerrado ou cancelado. Contrato ativo segue gerando aviso de vencimento.', 409);
     }
     this.repo.atualizar(id, { arquivadoEm: this.agoraIso() });
     return this.obter(id);

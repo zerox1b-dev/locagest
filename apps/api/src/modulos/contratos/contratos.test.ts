@@ -578,18 +578,29 @@ describe('editar, excluir e cancelar', () => {
     expect((await amb.enviar('PUT', `/api/contratos/${c.id}/condicoes`, condicoes())).status).toBe(409);
   });
 
-  it('só exclui rascunho que nunca gerou PDF', async () => {
+  it('não exclui direto: só o contrato arquivado pode ser excluído', async () => {
     const novo = await criar();
+    const direto = await amb.enviar('DELETE', `/api/contratos/${novo.id}`);
+    expect(direto.status).toBe(409);
+    expect(direto.corpo.erro).toContain('Arquive');
+    // Rascunho também pode ser arquivado e então excluído.
+    expect((await amb.enviar('POST', `/api/contratos/${novo.id}/arquivar`)).status).toBe(200);
     expect((await amb.enviar('DELETE', `/api/contratos/${novo.id}`)).status).toBe(204);
-    const g = await gerado();
-    const r = await amb.enviar('DELETE', `/api/contratos/${g.id}`);
-    expect(r.status).toBe(409);
-    // Reaberto, ainda tem PDF no histórico: também não exclui.
-    await amb.enviar('PUT', `/api/contratos/${g.id}`, dados());
-    expect((await amb.enviar('DELETE', `/api/contratos/${g.id}`)).status).toBe(409);
+    expect((await amb.get(`/api/contratos/${novo.id}`)).status).toBe(404);
   });
 
-  it('arquiva só contrato encerrado ou cancelado, tira da lista normal e permite desarquivar', async () => {
+  it('excluir o contrato arquivado leva junto os PDFs guardados', async () => {
+    const g = await gerado();
+    expect((await amb.get(`/api/contratos/${g.id}`)).corpo.pdfs.length).toBeGreaterThan(0);
+    await amb.enviar('POST', `/api/contratos/${g.id}/cancelar`);
+    expect((await amb.enviar('DELETE', `/api/contratos/${g.id}`)).status).toBe(409); // cancelado, mas ainda fora de "Arquivados"
+    await amb.enviar('POST', `/api/contratos/${g.id}/arquivar`);
+    expect((await amb.enviar('DELETE', `/api/contratos/${g.id}`)).status).toBe(204);
+    expect((await amb.get(`/api/contratos/${g.id}`)).status).toBe(404);
+    expect((await amb.get(`/api/contratos/${g.id}/pdf`)).status).toBe(404);
+  });
+
+  it('arquiva rascunho, encerrado ou cancelado (não gerado nem ativo), tira da lista normal e permite desarquivar', async () => {
     const g = await gerado();
     expect((await amb.enviar('POST', `/api/contratos/${g.id}/arquivar`)).status).toBe(409); // gerado
     const a = await ativo();

@@ -53,7 +53,7 @@ export class AuthServico {
       ultimoAcessoEm: agora.toISOString(),
     });
     const { token, expiraEm } = this.sessoes.criar(usuario.id);
-    return { usuario: paraDto(atualizado ?? usuario), token, expiraEm };
+    return { usuario: this.dtoDe(atualizado ?? usuario), token, expiraEm };
   }
 
   async trocarSenha(usuarioId: number, entrada: TrocarSenhaInput): Promise<UsuarioDto> {
@@ -72,7 +72,12 @@ export class AuthServico {
       senhaHash: await gerarHash(entrada.novaSenha),
       trocarSenha: false,
     });
-    return paraDto(atualizado ?? usuario);
+    return this.dtoDe(atualizado ?? usuario);
+  }
+
+  /** O usuário como a tela recebe: com o perfil de acesso e as permissões dele. */
+  dtoDe(usuario: UsuarioRow): UsuarioDto {
+    return paraDto(usuario, this.usuarios.acessoDo(usuario));
   }
 
   private registrarFalha(usuario: UsuarioRow): void {

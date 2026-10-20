@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { validar } from '../../validacao';
 import type { OrcamentosServico } from './servico';
+import { exigir } from '../auth/permissoes';
 
 const idSchema = z.object({ id: z.coerce.number().int().positive() });
 const disponibilidadeEmLoteSchema = z.object({
@@ -47,8 +48,8 @@ export function rotasOrcamentos(app: FastifyInstance, servico: OrcamentosServico
     return servico.editar(id, validar(salvarOrcamentoSchema, req.body));
   });
 
-  app.delete('/api/orcamentos/:id', async (req, reply) => {
-    servico.excluir(validar(idSchema, req.params).id);
+  app.delete('/api/orcamentos/:id', { preHandler: exigir('orcamentos.excluir') }, async (req, reply) => {
+    await servico.excluir(validar(idSchema, req.params).id);
     return reply.code(204).send();
   });
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Permissao } from './permissoes';
 
 export const PERFIS = ['admin', 'usuario'] as const;
 export type Perfil = (typeof PERFIS)[number];
@@ -47,10 +48,14 @@ export const trocarSenhaSchema = z.object({
 });
 export type TrocarSenhaInput = z.infer<typeof trocarSenhaSchema>;
 
+/** Perfil de acesso do usuário comum (as permissões dele). Administrador não tem: vale tudo. */
+const perfilAcessoId = z.number('Escolha o perfil de acesso.').int('Escolha o perfil de acesso.').positive('Escolha o perfil de acesso.').nullish();
+
 export const criarUsuarioSchema = z.object({
   nome,
   login,
   perfil: z.enum(PERFIS),
+  perfilAcessoId,
   email: emailOpcional,
   senhaProvisoria: senha,
 });
@@ -59,6 +64,7 @@ export type CriarUsuarioInput = z.infer<typeof criarUsuarioSchema>;
 export const editarUsuarioSchema = z.object({
   nome,
   perfil: z.enum(PERFIS),
+  perfilAcessoId,
   email: emailOpcional,
   ativo: z.boolean(),
 });
@@ -74,6 +80,11 @@ export interface UsuarioDto {
   nome: string;
   login: string;
   perfil: Perfil;
+  /** Perfil de acesso (null para administrador). */
+  perfilAcessoId: number | null;
+  perfilAcesso: string | null;
+  /** O que a pessoa pode fazer: todas as permissões para o administrador; as do perfil de acesso para os demais. */
+  permissoes: Permissao[];
   /** E-mail de recuperação de senha (o administrador criado na instalação sempre tem). */
   email: string | null;
   ativo: boolean;

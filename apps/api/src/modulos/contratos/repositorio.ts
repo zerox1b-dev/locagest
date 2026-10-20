@@ -105,6 +105,14 @@ export class ContratosRepositorio {
     this.db.delete(contratos).where(eq(contratos.id, id)).run();
   }
 
+  /** Apaga os registros dos PDFs do contrato (sem assinatura e assinados) e devolve os caminhos dos arquivos, para o serviço removê-los do armazenamento. */
+  removerDocumentos(contratoId: number): string[] {
+    const onde = and(inArray(documentosGerados.tipo, ['contrato', 'contrato_assinado']), eq(documentosGerados.referenciaId, contratoId));
+    const caminhos = this.db.select({ caminho: documentosGerados.caminho }).from(documentosGerados).where(onde).all().map((d) => d.caminho);
+    this.db.delete(documentosGerados).where(onde).run();
+    return caminhos;
+  }
+
   porId(id: number): ContratoRow | undefined {
     return this.db.select().from(contratos).where(eq(contratos.id, id)).get();
   }
