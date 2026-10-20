@@ -110,9 +110,12 @@ revisto).
 - O orçamento continua `aprovado` depois que a reserva acaba; ao converter em contrato, o
   sistema confere a disponibilidade de novo. Ao aprovar, o sistema confere a disponibilidade e
   avisa se a quantidade já foi reservada por outro documento.
+- **Taxa de entrega** opcional, editável por orçamento (só o valor; vira o contrato junto): entra como linha própria
+  "Taxa de entrega" e o total é subtotal − desconto + entrega. Tabela automática (taxa fixa na cidade, valor por distância fora dela) fica para uma fase 2.
 - Totais calculados pelo sistema (centavos, sem erro de arredondamento).
 - Status: `rascunho` → `gerado` → `aprovado` | `recusado` | `expirado`.
-- **PDF do orçamento** com os dados da empresa (se preenchidos). Gerar de novo cria uma nova
+- **PDF do orçamento** com os dados da empresa (se preenchidos), a **marca do equipamento em coluna própria** e o bloco de
+  **assinaturas** no estilo do contrato (empresa e cliente, com local e data; o orçamento só é gerado, sem assinatura eletrônica nem anexo assinado). Gerar de novo cria uma nova
   versão; a mais recente fica disponível para download e as anteriores ficam no histórico.
 - Orçamento aprovado pode ser **convertido em contrato** com um clique.
 
