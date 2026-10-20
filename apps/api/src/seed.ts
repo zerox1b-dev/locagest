@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { emailSchema, SENHA_MINIMO } from '@locagest/shared';
 import { gerarHash, gerarSenhaProvisoria } from './modulos/auth/senha';
+import type { Db } from './db/conexao';
+import { ConfiguracoesRepositorio } from './modulos/sistema/configuracoes';
 import type { UsuariosRepositorio } from './modulos/usuarios/repositorio';
 
 export const LOGIN_ADMIN_PADRAO = 'admin';
@@ -69,4 +71,12 @@ export async function criarAdminInformado(repo: UsuariosRepositorio, arquivo: st
   // Com usuário já existente ou arquivo inválido, o arquivo também some: nunca deixar senha em texto no disco.
   if (existsSync(arquivo)) rmSync(arquivo, { force: true });
   return Boolean(informado) && !jaTemUsuario;
+}
+
+/**
+ * Instalação nova (o primeiro administrador acabou de ser criado): abre o assistente de configuração inicial para ele.
+ * Bancos que já existiam não passam por aqui e valem como configurados.
+ */
+export function marcarConfiguracaoInicialPendente(db: Db): void {
+  new ConfiguracoesRepositorio(db).gravarConfiguracaoInicial('pendente', new Date().toISOString());
 }
