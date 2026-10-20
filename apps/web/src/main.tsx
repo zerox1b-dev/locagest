@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { SessaoProvider } from '@/lib/sessao';
 import { iniciarModo } from '@/lib/modo';
 import { iniciarTema } from '@/lib/tema';
+import { SeloDesenvolvimento } from '@/componentes/SeloDesenvolvimento';
 import { App } from './App';
 import './index.css';
 
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
           <App />
         </BrowserRouter>
         <Toaster position="top-right" />
+        {import.meta.env.DEV && <SeloDesenvolvimento />}
       </SessaoProvider>
     </QueryClientProvider>
   </StrictMode>,

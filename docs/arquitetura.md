@@ -134,7 +134,10 @@ Convenções: chaves `id` inteiras, `criado_em`/`atualizado_em` em ISO 8601, val
 documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`) em vez de apagar.
 
 ### Acesso
-- **usuarios**: id, nome, login (único), senha_hash, perfil (`admin` | `usuario`), ativo,
+- **perfis_acesso** (migration 0018): id, nome (único), descricao, padrao (o perfil que já vem escolhido ao criar usuário; um só), criado_em, atualizado_em. **perfil_permissoes**: perfil_id, permissao (chaves em
+  `packages/shared/src/permissoes.ts`, como `produtos.editar`, `modelos_contrato.excluir`, `admin.dados`), única por par. A migration cria o perfil "Usuário" (padrão: só `produtos.criar` e `orcamentos.excluir`) e,
+  se já havia usuários comuns, o perfil "Acesso total" com tudo o que eles faziam antes, ligado a eles.
+- **usuarios**: id, nome, login (único), senha_hash, perfil (`admin` | `usuario`), **perfil_acesso_id** (nulo para administrador; usuário sem perfil não tem permissão alguma), ativo,
   ultimo_acesso_em.
 - **sessoes**: id, usuario_id, expira_em.
 
@@ -169,7 +172,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 - **orcamentos**: id, numero (`ORC-2026-0001`), cliente_id, status (`rascunho` | `gerado` |
   `aprovado` | `recusado` | `expirado`), validade_ate, inicio_previsto, fim_previsto,
   observacoes, **arquivado_em** (arquivar só oculta da lista normal, sem mudar o status; só orçamento
-  recusado, expirado ou aprovado que já virou contrato), subtotal_centavos, desconto_centavos, total_centavos, criado_por,
+  recusado, expirado ou aprovado que já virou contrato), subtotal_centavos, desconto_centavos, **entrega_centavos** (taxa de entrega, só o valor; total = subtotal − desconto + entrega), total_centavos, criado_por,
   **aprovado_em**, **reserva_aprovacao_ate** (aprovado_em + dias configurados, padrão 7
   corridos) e **reserva_liberada_em** (liberação manual). Gerar o orçamento **não reserva**; a
   reserva só existe após a aprovação: está ativa quando `status = 'aprovado'`,
@@ -192,7 +195,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   modelo_versao, corpo_retrato (texto do modelo gravado ao gerar o PDF), status (`rascunho` |
   `gerado` | `ativo` | `encerrado` | `cancelado`), inicio_em, vencimento_em, subtotal/desconto/total
   (centavos), observacoes, criado_por, gerado_em, **ativado_em**, **ativado_via** (`manual` |
-  `pdf_assinado`), encerrado_em, cancelado_em. Pode existir sem orçamento (`orcamento_id` nulo). A
+  `pdf_assinado`), **entrega_centavos** (taxa de entrega; o contrato vindo de orçamento recebe o valor do orçamento, editável), encerrado_em, cancelado_em. Pode existir sem orçamento (`orcamento_id` nulo). A
   reserva de estoque vale desde `gerado`. **Condições**, preenchidas antes de gerar:
   multa_atraso_tipo (`percentual` | `valor`) e multa_atraso_valor (pontos-base se percentual,
   centavos se valor), juros_mora_bp (pontos-base ao mês), caucao_centavos, caucao_condicoes, **arquivado_em** (só contrato encerrado ou cancelado), **retirada_hora** (hora cheia combinada para a retirada do material, "09:00"; variáveis `contrato.hora_retirada` e `contrato.retirada`),
@@ -331,6 +334,9 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   padrão. A tela aplica três variáveis na raiz (`--cor-destaque`, `--fonte`, `--radius`); `--primary` e os tons suaves (`--accent`, `--ring`,
   sidebar) **derivam** dela por `color-mix`, então trocar a cor troca tudo. A última aparência fica em
   `localStorage` para a próxima abertura já nascer certa; a prévia na página de Aparência é ao vivo e some se sair sem salvar.
+  **Imagem do login** (`fundoLogin`, na mesma aparência): `automatico` ou uma cena fixa (`padrao`, `obra`, `industria`, `comercio`, `agro`, `servicos`, arquivos em `apps/web/public/login/`). No automático vale o
+  ramo da empresa: ao consultar o CNPJ, a divisão do CNAE principal (dois dígitos) é guardada em `empresa.cnae_divisao` (migration 0019) e `fundoDaDivisao` (`packages/shared/src/fundos-login.ts`) escolhe a cena:
+  obra = 41 a 43 e 77; agro = 01 a 03; indústria = 05 a 33; comércio e logística = 45 a 53; serviços = 35 a 39 e 55 a 99; sem CNAE, a padrão. `GET /api/aparencia` (pública) devolve só `fundoLoginEfetivo`, nunca o CNAE.
   **Nos PDFs** (orçamento, contrato e prévia do modelo) valem a cor e a fonte: a fonte escolhida vai **embutida** em base64
   (`pdf/comum.ts`, `fonteEmbutida`).
 - **Modo escuro** (por navegador, não é configuração do sistema): botão sol/lua no topo (`lib/modo.ts`); a escolha fica em
@@ -456,7 +462,7 @@ Implementado na etapa 7 (`modulos/avisos`).
 - Cada geração grava o arquivo em `storage/` e um registro em `documentos_gerados`. O PDF
   assinado anexado pelo usuário segue o mesmo caminho, como tipo `contrato_assinado`
   (aceita PDF e imagem; limite de tamanho configurável).
-- `storage/` e o `.db` ficam fora do git. **Sem rotina de backup** por decisão do cliente
+- `storage/` e o `.db` ficam fora do git. **Backup manual e, a pedido do cliente, automático em pasta escolhida** (ver §11)
   (tudo local, por enquanto; ele pode aderir depois); a pasta de dados fica num caminho único e fácil de localizar caso o cliente
   decida copiá-la manualmente.
 
@@ -495,7 +501,7 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   - Sem vaga: responde 409 com a lista dos computadores; o usuário escolhe qual remover e o app repete o pedido com `substituir`.
     A troca (apagar + inserir) é uma única transação, e o INSERT só ocorre se ainda houver vaga, então ativações simultâneas não passam do limite.
 - **Uso:** o token fica em `%APPDATA%LocaGestlicenca.json`. A cada abertura o app só confere a assinatura (chave pública embutida) e se o token é deste computador, sem internet.
-- **E-mail do administrador e recuperação de senha:** o instalador exige login, senha e **e-mail** do administrador (não existe mais "sem login").
+- **E-mail do administrador e recuperação de senha:** a tela de boas-vindas da primeira abertura (sem usuário) exige login, senha e **e-mail** do administrador, antes da chave (não existe mais "sem login").
   Na primeira ativação da chave, o e-mail é enviado ao servidor e **vincula-se à chave** (as ativações seguintes não o alteram; `licencas.email`).
   "Esqueci a senha" (tela de login, só no desktop ativado): o app usa o token da licença para pedir um código de 6 dígitos ao Worker, que o envia por e-mail
   (Resend) ao e-mail vinculado; com o código certo, a API redefine a senha do administrador principal e encerra as sessões dele.
@@ -520,7 +526,7 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 - A versão aparece na tela de login e no rodapé de todas as telas ("LocaGest versão X", "Desenvolvido por
   Nidus Soluções Digitais"), vinda de `GET /api/versao` (pública).
-- No instalador desktop a versão segue o padrão semântico (`scripts/versao.mjs`): a base `M.m.p` é a `version` do `apps/desktop/package.json` (hoje 1.0.0).
+- No instalador desktop a versão segue o padrão semântico (`scripts/versao.mjs`): a base `M.m.p` é a `version` do `apps/desktop/package.json` (hoje 1.1.0).
   A **beta** é `M.m.p-beta.N` (1.0.0-beta.1, 1.0.0-beta.2, ...), com N = a próxima depois das betas dessa base já publicadas (conta as tags `v<base>-beta.N` do repositório de downloads);
   a **final** é a própria base (1.0.0). Correções depois do lançamento: edite o `package.json` para 1.0.1, 1.0.2... A numeração antiga (`0.1.N`) é anterior a qualquer 1.x.
 - **Mudança de banco muda a linha de versão.** Quando uma versão precisar de migration nova, ela sobe a base (por exemplo 1.1.0) e as betas dela são `1.1.0-beta.N`; essa linha não oferece
@@ -533,10 +539,30 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 - **Publicação automática (`.github/workflows/publicar.yml`):** o GitHub Actions testa e publica Windows (`windows-latest`) e Linux (`ubuntu-latest`), cada um no seu repositório de releases. **Beta**: só pelo botão
   "Run workflow" na branch `desenvolvimento`. **Estável**: sozinho quando uma mudança em `apps/desktop/package.json` entra na `master` (se a versão já tem Release, não faz nada); também pode ser disparado à mão na `master`.
   Segredos do repositório: `TOKEN_RELEASES` (escrita nos dois repositórios de releases), `CHAVE_BETA`, `CHAVE_ESTAVEL_WINDOWS` e `CHAVE_ESTAVEL_LINUX` (o conteúdo dos `.chave-privada-atualizacao*.txt`). A chave vai para um arquivo temporário só durante o job.
-- **Versão e chave do Linux:** a base da versão do Linux vem de `versaoBase.linux` no `apps/desktop/package.json` (hoje 1.0.0; o Windows segue a `version`). O Linux estável tem chave de
+- **Versão e chave do Linux:** a base da versão do Linux vem de `versaoBase.linux` no `apps/desktop/package.json` (hoje sem valor próprio: Windows e Linux seguem a mesma `version`, 1.1.0; se uma plataforma precisar de outra linha, volta a usar `versaoBase`). O Linux estável tem chave de
   assinatura própria (`.chave-privada-atualizacao-linux.txt`, gerada com `gerar-chave-atualizacao.mjs --linux`, fora do git); a beta é a mesma chave nos dois sistemas.
-- **Linux (sem instalador):** o `.deb`/AppImage não tem a tela do instalador. Na primeira abertura, sem banco e sem `admin-inicial.txt`, o app mostra a tela
-  "Conta do administrador" (login, senha e e-mail), grava o mesmo `admin-inicial.txt` (modo 600) e segue para a ativação da licença; a API consome o arquivo como no Windows.
+- **Boas-vindas (Windows e Linux):** o instalador do Windows não pergunta mais pelo administrador. Na primeira abertura, sem banco e sem `admin-inicial.txt`,
+  a janela de ativação (`src/licenca/ativacao.html`) começa nas **boas-vindas**, segue para "Crie o usuário administrador" (login, senha e e-mail, regras em `src/conta-inicial.mjs`)
+  e só então pede a chave de acesso. A conta vai para o `admin-inicial.txt` (modo 600) e a API o consome como antes (cria o administrador e apaga o arquivo); o e-mail segue
+  na ativação. Se a janela for fechada no meio, ao reabrir volta ao passo que falta. Um `admin-inicial.txt` deixado por instalador antigo continua valendo (vai direto à chave).
+  Com banco existente (atualização ou reinstalação) a tela de boas-vindas não aparece.
+  A janela (940×640) tem duas colunas: à esquerda o painel azul da marca (wordmark que se desenha e três destaques do sistema), à direita a trilha de progresso
+  (Boas-vindas, Administrador, Chave de acesso; só os passos que valem naquela abertura) e o passo atual, com transição e um selo animado em "Tudo pronto".
+  Rodando do código-fonte (sem o argumento `--exigir-licenca`) as boas-vindas só criam o administrador: não há passo da chave.
+  **Terminando de configurar:** depois da chave (ou de criar o administrador, no modo sem licença) a janela mostra "Terminando de configurar", com barra de progresso e a etapa atual
+  (banco, sistema, entrando) enquanto o main cria o banco e sobe a API; fica no mínimo 3 s (`PREPARANDO_MIN_MS`) e só fecha com o sistema visível.
+  **Login automático:** o main guarda o login e a senha do administrador recém-criado só na memória (`credenciaisIniciais`), entra na API (`src/login-automatico.mjs`) e coloca o cookie
+  `locagest_sessao` na janela do sistema antes de carregar; depois apaga as credenciais. Falhou? O sistema abre na tela de login.
+- **Configuração inicial (assistente):** `configuracoes` guarda `configuracao_inicial.estado` (`pendente` | `dispensada` | `concluida`). O servidor grava `pendente` quando cria o primeiro administrador
+  (`marcarConfiguracaoInicialPendente`, em `main.ts`); banco sem esse valor (instalações anteriores) vale `concluida`. `GET /api/configuracoes` devolve o estado e
+  `PUT /api/configuracoes/configuracao-inicial` aceita `dispensada` ou `concluida`. No front, o administrador cai em `paginas/configuracao-inicial/AssistenteInicial` quando está `pendente`
+  (rota `/configuracao-inicial` reabre quando quiser): Empresa (CNPJ com consulta, dados, logotipo), Aparência (cor, cantos, tema), Padrões (validade, reserva, multa, juros, caução) e Pronto,
+  com prévia ao vivo (papel do orçamento, o sistema e as condições). Cada passo salva ao continuar; pular pede confirmação e deixa o estado `dispensada` (lembrete no Início); só sem pulos vira `concluida`.
+- **Abertura animada e marca:** a cada abertura do desktop, uma janela sem moldura (`src/abertura/abertura.html`, fundo azul) desenha a marca (anel do "o", letras e galpão) por cerca de 4 s
+  enquanto o sistema carrega. A janela seguinte (boas-vindas/ativação ou o sistema) só aparece depois de 5 s (a marca pronta fica uns 1 s na tela) e então a abertura fecha (`mostrarAposAbertura` no `main.mjs`);
+  com `prefers-reduced-motion` a marca já aparece pronta. A marca é o texto "LocaGest" (Inter 650) com um galpão (o do ícone) dentro do "o"; está no SVG da abertura e no componente
+  `apps/web/src/componentes/Marca.tsx` (sidebar), com as mesmas medidas. O ícone do app (`build/icone.png`) e o `favicon.svg` são o anel aberto com o galpão sobre azul `#1d4ed8`.
+  `LOCAGEST_PASTA_APP` troca a pasta do app (`%APPDATA%\LocaGest`) em testes manuais, para não tocar nos dados reais.
   Se o banco já existe, a tela não aparece.
 - **Onde ficam as versões:** dois repositórios públicos na organização `zerox1b-dev`, só com Releases: `locagest-releases-windows` (instalador `.exe`, `.blockmap`,
   `latest.yml` e `assinatura.json`) e `locagest-releases-linux` (`.AppImage`, `latest-linux.yml` / `beta-linux.yml` e `assinatura.json`), sem código. Windows e Linux são dois aplicativos:
@@ -560,8 +586,8 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   `... publicar -- --enviar` (cria a Release com o `gh`). Exige árvore commitada (a versão vem da contagem de commits). As notas da
   Release vêm de `build/novidades.txt`.
 - **Dados do usuário:** o instalador do electron-builder passa `--updated` ao desinstalar a versão antiga, e o `deleteAppDataOnUninstall`
-  só vale sem essa marca; atualizar não apaga `%APPDATA%\LocaGest`. As telas customizadas do instalador (administrador, resumo) não
-  aparecem na instalação silenciosa e o administrador não é recriado (o banco já existe).
+  só vale sem essa marca; atualizar não apaga `%APPDATA%\LocaGest`. A tela customizada do instalador (resumo/atualização) não
+  aparece na instalação silenciosa e o administrador não é recriado (o banco já existe).
 - **Ponte:** `window.locagestDesktop.atualizacao` (`estado`, `verificar`, `baixar`, `instalar`, `aoMudar`), aceita só da janela do sistema.
 - **Testes locais:** `LOCAGEST_ATUALIZACOES_URL` aponta o app para uma pasta/endereço próprio (com `latest.yml`, o instalador e
   `assinatura.json`) e `LOCAGEST_CHAVE_ATUALIZACAO` troca a chave pública conferida.
@@ -588,6 +614,13 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 - **Backup** (`apps/api/src/modulos/backup`, só administrador): `GET /api/backup` devolve um zip em fluxo com `backup.json` (versão, data e número de migrations),
   o banco copiado pela API de backup do SQLite (consistente com o sistema em uso) e a pasta `storage` (PDFs, fotos, logotipo). Os arquivos já compactados entram sem recompressão.
+- **Backup automático** (mesmo módulo): o administrador escolhe uma pasta (no desktop, numa janela do Windows; no navegador, digita o caminho), a frequência (`diaria`, `semanal` com dias, `mensal` com
+  dia do mês; dia 31 vale o último dia em mês curto), o horário (do computador) e quantas cópias guardar. A agenda vive em `configuracoes` (chaves `backup.*`; pasta vazia = desligado) e as regras de
+  "quando roda" são funções puras em `packages/shared/src/backup.ts` (`proximaOcorrencia`, `ocorrenciaAnterior`, `backupDevido`). `iniciarAgendadorDeBackup` confere a cada minuto: roda quando o último horário
+  agendado que já passou é depois do último backup feito e depois de a agenda ser salva (computador desligado na hora recupera na próxima abertura; ligar o backup depois do horário de hoje não dispara o de ontem).
+  Grava `locagest-backup-auto-AAAA-MM-DD-HHMM.zip` (o mesmo zip do backup manual) primeiro como `.parcial` e renomeia; só apaga as cópias `locagest-backup-auto-*` que passam do limite. A pasta precisa
+  ser gravável e ficar fora da pasta dos dados. Falhou? Registra o erro (Configurações e aviso no Início) e só tenta de novo em 30 minutos. Rotas (admin): `GET/PUT /api/backup/agendamento` e
+  `POST /api/backup/agendamento/executar` ("fazer agora"). O assistente de configuração inicial tem o passo "Backup" (só no desktop) antes de Empresa.
 - **Restauração:** `POST /api/backup/restaurar` (corpo = o zip) descompacta em fluxo só o que um backup tem (ignora qualquer caminho fora da pasta), confere o cabeçalho,
   roda `integrity_check` e recusa banco que não é do LocaGest ou de uma versão mais nova (mais migrations que esta). Se estiver tudo certo, deixa pronto em `restauracao-pendente/`;
   `DELETE /api/backup/restauracao` cancela. O banco em uso nunca é trocado por baixo: na próxima inicialização, antes de abrir o banco, `aplicarRestauracaoPendente`
@@ -613,3 +646,19 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 - **Campos** continuam sendo o texto `{{campo}}`; no HTML as marcas `{{#se campo}}`, `{{/se}}`, `{{tabela_itens}}` e `{{assinaturas}}` ficam em parágrafos próprios (ou no meio do texto, no caso do `#se`). Os valores entram escapados e só no fim
   da renderização, então um nome de cliente com `<b>` ou `{{outro.campo}}` aparece como texto. A análise de problemas (`analisarModelo`) lê o texto puro do HTML, uma linha por parágrafo.
 - Código: conversões e marca em `packages/shared/src/formato-corpo.ts`; renderização em `render.ts` (`renderizarCorpo` escolhe o formato); editor em `apps/web/src/componentes/modelos-contrato/EditorDocumento.tsx`.
+
+## 12. Perfis de acesso e permissões
+
+- **Quem pode o quê:** o administrador (`usuarios.perfil = 'admin'`) tem todas as permissões, sempre. O usuário comum tem as do seu perfil de acesso. `GET /api/auth/me` e o login devolvem `perfilAcesso` e
+  `permissoes` (para o administrador, todas); a sessão da tela reconfere ao voltar à janela.
+- **No servidor:** a requisição carrega `req.permissoes` (lidas do banco a cada requisição, sem estado em memória: mudar um perfil vale na hora). `exigir('produtos.excluir')` / `exigirUma(...)` /
+  `soAdministrador` (em `modulos/auth/permissoes.ts`) vão como `preHandler` das rotas. Mapa: produtos (criar, editar, excluir; fotos, unidades, ajustes e categorias seguem `editar`, e criar unidades
+  também vale para quem tem `criar`), modelos de contrato (`editar` para criar, alterar e duplicar; `excluir`), `DELETE` de orçamento e de contrato (`orcamentos.excluir`, `contratos.excluir`). As áreas
+  administrativas usam `admin.usuarios`, `admin.configuracoes` (inclui empresa), `admin.dados` (backup) e `admin.auditoria`. **Perfis de acesso** (`/api/perfis`): listar vale para quem tem `admin.usuarios`;
+  criar, editar, excluir e escolher o padrão são só do administrador. Quem só tem `admin.usuarios` cria e edita usuários **comuns**, nunca administradores.
+- **Regras dos perfis:** nome único (sem diferenciar maiúsculas); não se exclui o perfil padrão nem um perfil em uso; trocar o padrão deixa um só. Usuário comum sem escolher perfil recebe o padrão.
+- **Exclusão só pelo arquivo morto:** `DELETE /api/orcamentos/:id` e `/api/contratos/:id` só aceitam item já arquivado e apagam junto os PDFs guardados (registros e arquivos). Rascunho também pode ser arquivado.
+  Orçamento com contrato (mesmo cancelado) não é excluído até o contrato sair.
+- **Na tela:** `usePode(permissao)` esconde botões; `Protegida` e `SemPermissao` cobrem telas inteiras; o menu e as seções de Configurações seguem as permissões; Usuários > Perfis de acesso edita
+  os perfis (caixas de seleção por grupo); duplicar usuário abre "novo usuário" já com o mesmo tipo e perfil.
+

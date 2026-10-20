@@ -42,13 +42,15 @@ export const totalDoItem = (item: ItemParaCalculo) => subtotalDoItem(item) - ite
 export interface TotaisOrcamento {
   subtotalCentavos: number;
   descontoCentavos: number;
+  /** Taxa de entrega, somada ao total depois do desconto. */
+  entregaCentavos: number;
   totalCentavos: number;
 }
 
-/** Subtotal = soma dos itens (já com o desconto de cada um); o desconto do orçamento sai do subtotal. */
-export function totaisDoOrcamento(itens: ItemParaCalculo[], descontoCentavos: number): TotaisOrcamento {
+/** Subtotal = soma dos itens (já com o desconto de cada um); total = subtotal − desconto do orçamento + taxa de entrega. */
+export function totaisDoOrcamento(itens: ItemParaCalculo[], descontoCentavos: number, entregaCentavos = 0): TotaisOrcamento {
   const subtotalCentavos = itens.reduce((soma, i) => soma + totalDoItem(i), 0);
-  return { subtotalCentavos, descontoCentavos, totalCentavos: subtotalCentavos - descontoCentavos };
+  return { subtotalCentavos, descontoCentavos, entregaCentavos, totalCentavos: subtotalCentavos - descontoCentavos + entregaCentavos };
 }
 
 // ---------- Entrada ----------
@@ -98,6 +100,8 @@ export const salvarOrcamentoSchema = z
     meiaDiariaDe: z.string().nullish().transform((v) => v ?? null),
     meiaDiariaAte: z.string().nullish().transform((v) => v ?? null),
     descontoCentavos: centavos().default(0),
+    /** Taxa de entrega (só o valor; vale 0 quando não há entrega). */
+    entregaCentavos: centavos().default(0),
     itens: z.array(itemOrcamentoSchema).max(200, 'Use no máximo 200 itens.'),
   })
   .superRefine((o, ctx) => {
@@ -140,8 +144,9 @@ export type ConsultaDisponibilidadeParams = z.infer<typeof consultaDisponibilida
 export interface ItemOrcamentoDto {
   id: number;
   produtoId: number;
-  /** Nome para exibição: o do produto com a marca, se houver (nomeComMarca). */
+  /** Nome do produto (a marca vem separada em `produtoMarca`; nomeComMarca junta os dois para busca e seletores). */
   produtoNome: string;
+  produtoMarca: string | null;
   produtoPrefixo: string;
   /** Produto por unidade ou por quantidade (no contrato, o por unidade escolhe unidades específicas). */
   controle: Controle;
@@ -188,9 +193,9 @@ export interface OrcamentoResumoDto {
   arquivadoEm: string | null;
 }
 
-/** Orçamento só é arquivado em estado final: recusado, expirado ou aprovado que já virou contrato. */
+/** Orçamento só é arquivado em rascunho ou em estado final: recusado, expirado ou aprovado que já virou contrato. */
 export const orcamentoPodeArquivar = (status: StatusOrcamento, temContrato: boolean) =>
-  status === 'recusado' || status === 'expirado' || (status === 'aprovado' && temContrato);
+  status === 'rascunho' || status === 'recusado' || status === 'expirado' || (status === 'aprovado' && temContrato);
 
 export interface OrcamentoDto extends OrcamentoResumoDto {
   /** Meia diária (locação de um dia): período dentro das 24 horas, de hora em hora. */
@@ -200,6 +205,8 @@ export interface OrcamentoDto extends OrcamentoResumoDto {
   observacoes: string | null;
   subtotalCentavos: number;
   descontoCentavos: number;
+  /** Taxa de entrega, somada ao total. */
+  entregaCentavos: number;
   itens: ItemOrcamentoDto[];
   documentos: DocumentoGeradoDto[];
   aprovadoEm: string | null;

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline' file:; font-src file:; img-src data:"
+    />
+    <title>LocaGest</title>
+    <style>
+      /* Abertura: a marca (texto com a casinha no "o") se desenha em cerca de 4 s enquanto o sistema carrega. */
+      @font-face {
+        font-family: 'Inter Variable';
+        font-weight: 100 900;
+        font-style: normal;
+        src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; }
+      body {
+        display: grid;
+        place-items: center;
+        background: #1d4ed8;
+        color: #fff;
+        -webkit-app-region: drag;
+        user-select: none;
+      }
+      svg { width: min(78vw, 24rem); height: auto; overflow: visible; }
+
+      /* Cada letra sobe e aparece, em sequência. */
+      .letra { opacity: 0; transform: translateY(22px); animation: entra 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(1100ms + var(--i) * 180ms); }
+      @keyframes entra { to { opacity: 1; transform: none; } }
+
+      /* O anel do "o" se desenha a partir do topo. */
+      .anel { stroke-dasharray: 326.73; stroke-dashoffset: 326.73; animation: desenha 1700ms cubic-bezier(0.65, 0, 0.35, 1) 300ms forwards; }
+      @keyframes desenha { to { stroke-dashoffset: 0; } }
+
+      /* O galpão "sobe" do chão e o portão aparece faixa a faixa. */
+      .galpao { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: sobe 1000ms cubic-bezier(0.22, 1, 0.36, 1) 2300ms forwards; }
+      @keyframes sobe { to { transform: scaleY(1); } }
+      .faixa { opacity: 0; transform: translateY(-4px); animation: entra 500ms ease-out forwards; animation-delay: calc(3200ms + var(--f) * 240ms); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .letra, .faixa { animation: none; opacity: 1; transform: none; }
+        .anel { animation: none; stroke-dashoffset: 0; }
+        .galpao { animation: none; transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- O mesmo desenho está em apps/web/src/componentes/Marca.tsx (sidebar). -->
+    <svg viewBox="-6 70 1000 200" role="img" aria-label="LocaGest" fill="currentColor">
+      <g font-family="'Inter Variable', ui-sans-serif, system-ui, sans-serif" font-weight="650" font-size="220" stroke="currentColor" stroke-width="3" stroke-linejoin="round" paint-order="stroke">
+        <text class="letra" style="--i: 0" x="0" y="250">L</text>
+        <text class="letra" style="--i: 2" x="244.8" y="250">c</text>
+        <text class="letra" style="--i: 3" x="373.7" y="250">a</text>
+        <text class="letra" style="--i: 4" x="498.7" y="250">G</text>
+        <text class="letra" style="--i: 5" x="661.7" y="250">e</text>
+        <text class="letra" style="--i: 6" x="790.3" y="250">s</text>
+        <text class="letra" style="--i: 7" x="910.3" y="250">t</text>
+      </g>
+      <g transform="rotate(-90 178.6 192.9)">
+        <circle class="anel" cx="178.6" cy="192.9" r="52" fill="none" stroke="currentColor" stroke-width="26" />
+      </g>
+      <g transform="translate(178.6 192.9)">
+        <path class="galpao" fill-rule="evenodd" d="M0 -23 L27 -1 V27 H-27 V-1 Z M-9 27 V9 H9 V27 Z" />
+        <rect class="faixa" style="--f: 0" x="-6" y="12" width="12" height="3" rx="1" />
+        <rect class="faixa" style="--f: 1" x="-6" y="17.5" width="12" height="3" rx="1" />
+        <rect class="faixa" style="--f: 2" x="-6" y="23" width="12" height="3" rx="1" />
+      </g>
+    </svg>
+  </body>
+</html>

@@ -101,6 +101,13 @@ beforeEach(async () => {
   modeloId = (await amb.get('/api/modelos-contrato')).corpo.itens[0].id;
 });
 
+describe('taxa de entrega', () => {
+  it('soma ao total do contrato criado direto', async () => {
+    const c = await criar({ descontoCentavos: 10_000, entregaCentavos: 25_000 });
+    expect(c).toMatchObject({ subtotalCentavos: 450_000, descontoCentavos: 10_000, entregaCentavos: 25_000, totalCentavos: 465_000 });
+  });
+});
+
 describe('criar e numerar', () => {
   it('cria rascunho com totais calculados em centavos e número CTR sequencial', async () => {
     const c = await criar({ descontoCentavos: 10_000 });
@@ -451,6 +458,14 @@ describe('contrato a partir de um orçamento aprovado', () => {
     expect((await amb.enviar('POST', '/api/contratos', dados({ orcamentoId: 9999 }))).status).toBe(400);
   });
 
+  it('o contrato vindo de orçamento aprovado guarda a taxa de entrega enviada pelo passo a passo', async () => {
+    const o = await orcamentoAprovado(2, { entregaCentavos: 30_000 });
+    expect(o.entregaCentavos).toBe(30_000);
+    const c = await criar({ orcamentoId: o.id, entregaCentavos: o.entregaCentavos, itens: [{ produtoId: andaime, quantidade: 2, periodos: [diaria(15)] }] });
+    expect(c.entregaCentavos).toBe(30_000);
+    expect(c.totalCentavos).toBe(c.subtotalCentavos + 30_000);
+  });
+
   it('o cliente precisa ser o do orçamento', async () => {
     const o = await orcamentoAprovado(2);
     const outro = (await amb.enviar('POST', '/api/clientes', { tipo: 'PF', documento: '111.444.777-35', nome: 'João' })).corpo.id;
@@ -563,18 +578,29 @@ describe('editar, excluir e cancelar', () => {
     expect((await amb.enviar('PUT', `/api/contratos/${c.id}/condicoes`, condicoes())).status).toBe(409);
   });
 
-  it('só exclui rascunho que nunca gerou PDF', async () => {
+  it('não exclui direto: só o contrato arquivado pode ser excluído', async () => {
     const novo = await criar();
+    const direto = await amb.enviar('DELETE', `/api/contratos/${novo.id}`);
+    expect(direto.status).toBe(409);
+    expect(direto.corpo.erro).toContain('Arquive');
+    // Rascunho também pode ser arquivado e então excluído.
+    expect((await amb.enviar('POST', `/api/contratos/${novo.id}/arquivar`)).status).toBe(200);
     expect((await amb.enviar('DELETE', `/api/contratos/${novo.id}`)).status).toBe(204);
-    const g = await gerado();
-    const r = await amb.enviar('DELETE', `/api/contratos/${g.id}`);
-    expect(r.status).toBe(409);
-    // Reaberto, ainda tem PDF no histórico: também não exclui.
-    await amb.enviar('PUT', `/api/contratos/${g.id}`, dados());
-    expect((await amb.enviar('DELETE', `/api/contratos/${g.id}`)).status).toBe(409);
+    expect((await amb.get(`/api/contratos/${novo.id}`)).status).toBe(404);
   });
 
-  it('arquiva só contrato encerrado ou cancelado, tira da lista normal e permite desarquivar', async () => {
+  it('excluir o contrato arquivado leva junto os PDFs guardados', async () => {
+    const g = await gerado();
+    expect((await amb.get(`/api/contratos/${g.id}`)).corpo.pdfs.length).toBeGreaterThan(0);
+    await amb.enviar('POST', `/api/contratos/${g.id}/cancelar`);
+    expect((await amb.enviar('DELETE', `/api/contratos/${g.id}`)).status).toBe(409); // cancelado, mas ainda fora de "Arquivados"
+    await amb.enviar('POST', `/api/contratos/${g.id}/arquivar`);
+    expect((await amb.enviar('DELETE', `/api/contratos/${g.id}`)).status).toBe(204);
+    expect((await amb.get(`/api/contratos/${g.id}`)).status).toBe(404);
+    expect((await amb.get(`/api/contratos/${g.id}/pdf`)).status).toBe(404);
+  });
+
+  it('arquiva rascunho, encerrado ou cancelado (não gerado nem ativo), tira da lista normal e permite desarquivar', async () => {
     const g = await gerado();
     expect((await amb.enviar('POST', `/api/contratos/${g.id}/arquivar`)).status).toBe(409); // gerado
     const a = await ativo();

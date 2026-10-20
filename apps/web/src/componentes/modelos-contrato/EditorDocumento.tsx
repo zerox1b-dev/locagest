@@ -55,6 +55,8 @@ interface Props {
   /** HTML do texto, sem a marca de formato. */
   html: string;
   aoMudar(html: string): void;
+  /** Só leitura (perfil sem permissão de alterar modelos): o texto aparece, mas não se edita. */
+  somenteLeitura?: boolean;
   className?: string;
 }
 
@@ -63,7 +65,7 @@ interface Props {
  * fonte, tamanho e cor. O que ele produz cabe no formato HTML restrito que o servidor aceita; os campos do contrato continuam
  * sendo o texto `{{campo}}`, só que destacados.
  */
-export const EditorDocumento = forwardRef<ManipuladorDoEditor, Props>(function EditorDocumento({ html, aoMudar, className }, ref) {
+export const EditorDocumento = forwardRef<ManipuladorDoEditor, Props>(function EditorDocumento({ html, aoMudar, somenteLeitura = false, className }, ref) {
   const [menuContexto, setMenuContexto] = useState<{ x: number; y: number } | null>(null);
 
   const editor = useEditor({
@@ -82,6 +84,10 @@ export const EditorDocumento = forwardRef<ManipuladorDoEditor, Props>(function E
       attributes: { class: 'editor-documento', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Texto do modelo', spellcheck: 'true' },
     },
   });
+
+  useEffect(() => {
+    editor?.setEditable(!somenteLeitura);
+  }, [editor, somenteLeitura]);
 
   // Texto trocado de fora (salvar, trocar de modo): põe no editor sem disparar nova alteração.
   useEffect(() => {

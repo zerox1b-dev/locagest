@@ -12,7 +12,7 @@ export function GrupoDeAjustes({ titulo, descricao, children, className }: { tit
           {descricao && <p className="text-xs text-muted-foreground">{descricao}</p>}
         </div>
       )}
-      <div className="flex flex-col gap-0.5">{children}</div>
+      <div className="flex flex-col gap-2">{children}</div>
     </section>
   );
 }
@@ -52,7 +52,7 @@ export function LinhaDeAjuste({
             {descricao && <p className="text-xs leading-snug text-muted-foreground">{descricao}</p>}
           </div>
         </div>
-        {children && <div className={cn('flex shrink-0 items-center gap-2', coluna && 'w-full')}>{children}</div>}
+        {children && <div className={cn('flex shrink-0 items-center gap-6', coluna && 'w-full')}>{children}</div>}
       </div>
       {erro && (
         <p role="alert" className={cn('mt-1.5 text-xs text-destructive', Icone && 'pl-[2.125rem]')}>

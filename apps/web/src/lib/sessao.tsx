@@ -28,7 +28,9 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         throw e;
       }
     },
-    staleTime: Infinity,
+    // As permissões podem mudar (o administrador edita o perfil): confere de novo ao voltar para a janela.
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
     retry: false,
   });
 

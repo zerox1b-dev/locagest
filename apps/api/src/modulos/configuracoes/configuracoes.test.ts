@@ -2,6 +2,7 @@ import { APARENCIA_PADRAO, PADROES_DE_INSTALACAO } from '@locagest/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { criarAmbiente, cookiesDeUsuarioComum, prepararBaseDeContratos, type Ambiente, type BaseDeContratos, type Cookies } from '../../testes/ajudas';
 import { fonteEmbutida } from '../../pdf/comum';
+import { marcarConfiguracaoInicialPendente } from '../../seed';
 
 let amb: Ambiente;
 let comum: Cookies;
@@ -27,7 +28,7 @@ describe('padrões do sistema', () => {
   it('sem nada gravado, valem os padrões de instalação', async () => {
     const r = await amb.get('/api/configuracoes');
     expect(r.status).toBe(200);
-    expect(r.corpo).toEqual({ padroes: PADROES_DE_INSTALACAO, aparencia: APARENCIA_PADRAO });
+    expect(r.corpo).toEqual({ padroes: PADROES_DE_INSTALACAO, aparencia: APARENCIA_PADRAO, configuracaoInicial: 'concluida' });
   });
 
   it('salva, devolve e normaliza (marcos sem repetir e do maior para o menor, prefixos em maiúsculas)', async () => {
@@ -120,21 +121,48 @@ describe('padrões do sistema', () => {
   });
 });
 
+describe('configuração inicial', () => {
+  it('banco sem valor gravado (instalação anterior ao assistente) vale como concluída', async () => {
+    expect((await amb.get('/api/configuracoes')).corpo.configuracaoInicial).toBe('concluida');
+  });
+
+  it('instalação nova fica pendente e o administrador conclui ou dispensa', async () => {
+    marcarConfiguracaoInicialPendente(amb.app.db);
+    expect((await amb.get('/api/configuracoes')).corpo.configuracaoInicial).toBe('pendente');
+    const dispensou = await amb.enviar('PUT', '/api/configuracoes/configuracao-inicial', { estado: 'dispensada' });
+    expect(dispensou.status).toBe(200);
+    expect(dispensou.corpo).toEqual({ configuracaoInicial: 'dispensada' });
+    expect((await amb.get('/api/configuracoes')).corpo.configuracaoInicial).toBe('dispensada');
+    await amb.enviar('PUT', '/api/configuracoes/configuracao-inicial', { estado: 'concluida' });
+    expect((await amb.get('/api/configuracoes')).corpo.configuracaoInicial).toBe('concluida');
+  });
+
+  it('não aceita voltar para pendente nem valor desconhecido', async () => {
+    for (const estado of ['pendente', 'qualquer', undefined]) {
+      expect((await amb.enviar('PUT', '/api/configuracoes/configuracao-inicial', { estado })).status).toBe(400);
+    }
+  });
+
+  it('só o administrador mexe nisso', async () => {
+    expect((await comoComum('PUT', '/api/configuracoes/configuracao-inicial', { estado: 'concluida' })).status).toBe(403);
+  });
+});
+
 describe('aparência', () => {
   it('é pública (a tela de login usa) e começa no padrão', async () => {
     const r = await amb.app.fastify.inject({ method: 'GET', url: '/api/aparencia' });
     expect(r.statusCode).toBe(200);
-    expect(JSON.parse(r.body)).toEqual(APARENCIA_PADRAO);
+    expect(JSON.parse(r.body)).toEqual({ ...APARENCIA_PADRAO, fundoLoginEfetivo: 'padrao' });
     expect(r.headers['cache-control']).toBe('no-cache');
   });
 
   it('salva cor, fonte e arredondamento, para todos os usuários', async () => {
     const r = await amb.enviar('PUT', '/api/configuracoes/aparencia', aparencia({ corDestaque: '#15803d', fonte: 'open-sans', arredondamento: 'grande' }));
     expect(r.status).toBe(200);
-    expect(r.corpo).toEqual({ corDestaque: '#15803D', fonte: 'open-sans', arredondamento: 'grande' });
+    expect(r.corpo).toEqual({ corDestaque: '#15803D', fonte: 'open-sans', arredondamento: 'grande', fundoLogin: 'automatico' });
     const publica = await amb.app.fastify.inject({ method: 'GET', url: '/api/aparencia' });
-    expect(JSON.parse(publica.body)).toEqual(r.corpo);
-    expect((await comoComum('GET', '/api/aparencia')).corpo).toEqual(r.corpo);
+    expect(JSON.parse(publica.body)).toEqual({ ...r.corpo, fundoLoginEfetivo: 'padrao' });
+    expect((await comoComum('GET', '/api/aparencia')).corpo).toEqual({ ...r.corpo, fundoLoginEfetivo: 'padrao' });
   });
 
   it('recusa cor sem contraste, fonte de fora e arredondamento desconhecido', async () => {
@@ -143,20 +171,20 @@ describe('aparência', () => {
     expect(clara.corpo.campos.corDestaque).toContain('clara demais');
     expect((await amb.enviar('PUT', '/api/configuracoes/aparencia', aparencia({ fonte: 'comic-sans' }))).status).toBe(400);
     expect((await amb.enviar('PUT', '/api/configuracoes/aparencia', aparencia({ arredondamento: 'redondo' }))).status).toBe(400);
-    expect((await amb.get('/api/aparencia')).corpo).toEqual(APARENCIA_PADRAO);
+    expect((await amb.get('/api/aparencia')).corpo).toEqual({ ...APARENCIA_PADRAO, fundoLoginEfetivo: 'padrao' });
   });
 
   it('restaurar o padrão é gravar o padrão', async () => {
     await amb.enviar('PUT', '/api/configuracoes/aparencia', aparencia({ corDestaque: '#6D28D9', fonte: 'nunito-sans', arredondamento: 'reto' }));
     await amb.enviar('PUT', '/api/configuracoes/aparencia', aparencia());
-    expect((await amb.get('/api/aparencia')).corpo).toEqual(APARENCIA_PADRAO);
+    expect((await amb.get('/api/aparencia')).corpo).toEqual({ ...APARENCIA_PADRAO, fundoLoginEfetivo: 'padrao' });
   });
 
   it('um valor estragado no banco volta sozinho ao padrão, sem derrubar o sistema', async () => {
     amb.configurar('aparencia.cor_destaque', '#FFFF00');
     amb.configurar('aparencia.fonte', 'fonte-que-nao-existe');
     amb.configurar('aparencia.arredondamento', 'reto');
-    expect((await amb.get('/api/aparencia')).corpo).toEqual({ ...APARENCIA_PADRAO, arredondamento: 'reto' });
+    expect((await amb.get('/api/aparencia')).corpo).toEqual({ ...APARENCIA_PADRAO, arredondamento: 'reto', fundoLoginEfetivo: 'padrao' });
   });
 
   it('a cor e a fonte escolhidas valem nos PDFs de orçamento, de contrato e de modelo', async () => {
@@ -209,10 +237,44 @@ describe('aparência', () => {
   });
 });
 
+describe('fundo da tela de login', () => {
+  const login = async () => (await amb.app.fastify.inject({ method: 'GET', url: '/api/aparencia' })).json();
+
+  it('automático: segue o ramo (CNAE) da empresa, e muda quando ele muda', async () => {
+    expect((await login()).fundoLoginEfetivo).toBe('padrao');
+    await amb.enviar('PUT', '/api/empresa', { razaoSocial: 'Locadora Teste', cnaeDivisao: '77' });
+    expect((await login()).fundoLoginEfetivo).toBe('obra');
+    await amb.enviar('PUT', '/api/empresa', { razaoSocial: 'Fazenda Teste', cnaeDivisao: '01' });
+    expect((await login()).fundoLoginEfetivo).toBe('agro');
+    await amb.enviar('PUT', '/api/empresa', { razaoSocial: 'Fazenda Teste', cnaeDivisao: null });
+    expect((await login()).fundoLoginEfetivo).toBe('padrao');
+  });
+
+  it('a escolha fixa do administrador vale sobre o ramo da empresa', async () => {
+    await amb.enviar('PUT', '/api/empresa', { razaoSocial: 'Locadora Teste', cnaeDivisao: '77' });
+    const r = await amb.enviar('PUT', '/api/configuracoes/aparencia', aparencia({ fundoLogin: 'servicos' }));
+    expect(r.corpo.fundoLogin).toBe('servicos');
+    expect((await login()).fundoLoginEfetivo).toBe('servicos');
+    await amb.enviar('PUT', '/api/configuracoes/aparencia', aparencia({ fundoLogin: 'automatico' }));
+    expect((await login()).fundoLoginEfetivo).toBe('obra');
+  });
+
+  it('a tela pública nunca mostra o CNAE da empresa', async () => {
+    await amb.enviar('PUT', '/api/empresa', { razaoSocial: 'Locadora Teste', cnaeDivisao: '77' });
+    expect(JSON.stringify(await login())).not.toMatch(/cnae|"77"/i);
+  });
+
+  it('recusa imagem fora da lista e divisão do CNAE inválida', async () => {
+    expect((await amb.enviar('PUT', '/api/configuracoes/aparencia', aparencia({ fundoLogin: 'praia' }))).status).toBe(400);
+    expect((await amb.enviar('PUT', '/api/empresa', { razaoSocial: 'X', cnaeDivisao: '7' })).status).toBe(400);
+    expect((await amb.enviar('PUT', '/api/empresa', { razaoSocial: 'X', cnaeDivisao: '777' })).status).toBe(400);
+  });
+});
+
 describe('dados da empresa', () => {
   it('a instalação vem crua', async () => {
     const r = await amb.get('/api/empresa');
-    expect(r.corpo).toEqual({ razaoSocial: null, cnpj: null, endereco: null, telefone: null, email: null, rodape: null, temLogotipo: false, logotipoMarcaDagua: true, preenchida: false, atualizadoEm: null });
+    expect(r.corpo).toEqual({ razaoSocial: null, cnpj: null, endereco: null, telefone: null, email: null, rodape: null, cnaeDivisao: null, temLogotipo: false, logotipoMarcaDagua: true, preenchida: false, atualizadoEm: null });
   });
 
   it('salva e normaliza os campos; tudo é opcional', async () => {

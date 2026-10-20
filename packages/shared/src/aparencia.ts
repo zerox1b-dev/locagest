@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ESCOLHAS_DE_FUNDO_LOGIN, type ChaveFundoLogin, type EscolhaFundoLogin } from './fundos-login';
 
 /**
  * Aparência que o cliente escolhe em Configurações > Aparência: cor de destaque, fonte e arredondamento.
@@ -38,9 +39,16 @@ export interface Aparencia {
   corDestaque: string;
   fonte: ChaveFonte;
   arredondamento: ChaveRaio;
+  /** Imagem do fundo da tela de login: uma cena fixa, ou `automatico` (pelo ramo da empresa, vindo do CNPJ). */
+  fundoLogin: EscolhaFundoLogin;
 }
 
-export const APARENCIA_PADRAO: Aparencia = { corDestaque: '#0067C0', fonte: 'sistema', arredondamento: 'medio' };
+/** O que a tela de login (sem usuário) recebe: a aparência e qual cena mostrar de fato, sem expor o CNAE da empresa. */
+export interface AparenciaPublica extends Aparencia {
+  fundoLoginEfetivo: ChaveFundoLogin;
+}
+
+export const APARENCIA_PADRAO: Aparencia = { corDestaque: '#0067C0', fonte: 'sistema', arredondamento: 'medio', fundoLogin: 'automatico' };
 
 /** Cores prontas para escolher; todas passam na validação de contraste. */
 export const CORES_SUGERIDAS = [
@@ -89,13 +97,14 @@ export const aparenciaSchema = z.object({
     }),
   fonte: z.enum(CHAVES_FONTE, 'Escolha uma das fontes da lista.'),
   arredondamento: z.enum(CHAVES_RAIO, 'Escolha uma das opções de arredondamento.'),
+  fundoLogin: z.enum(ESCOLHAS_DE_FUNDO_LOGIN, 'Escolha uma das imagens da lista.').default('automatico'),
 });
 
 /**
  * Variáveis CSS (tokens) que a aparência define. A tela aplica na raiz do documento; o resto deriva delas.
  * A cor escolhida é `--cor-destaque`; `--primary` sai dela (igual no modo claro, clareada no escuro).
  */
-export function variaveisCss(a: Aparencia): Record<'--cor-destaque' | '--fonte' | '--radius', string> {
+export function variaveisCss(a: Pick<Aparencia, 'corDestaque' | 'fonte' | 'arredondamento'>): Record<'--cor-destaque' | '--fonte' | '--radius', string> {
   const fonte = FONTES.find((f) => f.chave === a.fonte) ?? FONTES[0];
   const raio = RAIOS.find((r) => r.chave === a.arredondamento) ?? RAIOS[2];
   return {

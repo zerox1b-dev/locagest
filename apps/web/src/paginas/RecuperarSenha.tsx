@@ -5,23 +5,16 @@ import {
   type CodigoEnviadoDto,
 } from "@locagest/shared";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Loader2, Warehouse } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Campo } from "@/componentes/Campo";
 import { Carregando } from "@/componentes/Carregando";
-import { RodapeVersao } from "@/componentes/RodapeVersao";
+import { PainelAcesso } from "@/componentes/PainelAcesso";
 import { api, ApiError } from "@/lib/api";
 
 /** Esqueci a senha: um código vai para o e-mail cadastrado do usuário e vale por poucos minutos. */
@@ -102,26 +95,18 @@ export function RecuperarSenha() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center justify-center gap-2">
-          <Warehouse className="size-6 text-primary" aria-hidden />
-          <span className="text-xl font-semibold tracking-tight">LocaGest</span>
-        </div>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Recuperar a senha</CardTitle>
-            <CardDescription>
-              {isPending
-                ? " "
-                : !data?.disponivel
-                  ? "Disponível só no aplicativo instalado e ativado."
-                  : enviado
-                    ? `Enviamos um código para ${enviado.email}. Ele vale por ${enviado.validadeMinutos} minutos.`
-                    : "Informe o seu login. Enviaremos um código para o e-mail cadastrado nele."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+    <PainelAcesso
+      titulo="Recuperar a senha"
+      descricao={
+        isPending
+          ? " "
+          : !data?.disponivel
+            ? "Disponível só no aplicativo instalado e ativado."
+            : enviado
+              ? `Enviamos um código para ${enviado.email}. Ele vale por ${enviado.validadeMinutos} minutos.`
+              : "Informe o seu login. Enviaremos um código para o e-mail cadastrado nele."
+      }
+    >
             {isPending ? (
               <Carregando />
             ) : !data?.disponivel ? (
@@ -232,19 +217,15 @@ export function RecuperarSenha() {
                 </FieldGroup>
               </form>
             )}
-          </CardContent>
-        </Card>
-        <p className="mt-4 text-center">
-          <Link
-            to="/entrar"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Voltar para o login
-          </Link>
-        </p>
-        <RodapeVersao className="mt-6 text-center" />
-      </div>
-    </main>
+      <p>
+        <Link
+          to="/entrar"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          Voltar para o login
+        </Link>
+      </p>
+    </PainelAcesso>
   );
 }

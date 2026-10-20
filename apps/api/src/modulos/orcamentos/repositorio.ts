@@ -1,4 +1,4 @@
-import { nomeComMarca, normalizarBusca, normalizarDocumento, PERIODOS, type Controle, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
+import { normalizarBusca, normalizarDocumento, PERIODOS, type Controle, type ListarOrcamentosParams, type PeriodoDoItem, type StatusContrato } from '@locagest/shared';
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
 import {
@@ -24,6 +24,7 @@ export interface ItemGravado {
   id: number;
   produtoId: number;
   produtoNome: string;
+  produtoMarca: string | null;
   produtoPrefixo: string;
   controle: Controle;
   quantidade: number;
@@ -76,6 +77,19 @@ export class OrcamentosRepositorio {
     this.db.delete(orcamentos).where(eq(orcamentos.id, id)).run();
   }
 
+  /** Número de qualquer contrato (até cancelado) que nasceu deste orçamento: enquanto existir, o orçamento não pode ser excluído. */
+  numeroDeContratoDoOrcamento(orcamentoId: number): string | null {
+    return this.db.select({ numero: contratos.numero }).from(contratos).where(eq(contratos.orcamentoId, orcamentoId)).limit(1).get()?.numero ?? null;
+  }
+
+  /** Apaga os registros dos PDFs do orçamento e devolve os caminhos dos arquivos, para o serviço removê-los do armazenamento. */
+  removerDocumentos(orcamentoId: number): string[] {
+    const onde = and(eq(documentosGerados.tipo, 'orcamento'), eq(documentosGerados.referenciaId, orcamentoId));
+    const caminhos = this.db.select({ caminho: documentosGerados.caminho }).from(documentosGerados).where(onde).all().map((d) => d.caminho);
+    this.db.delete(documentosGerados).where(onde).run();
+    return caminhos;
+  }
+
   porId(id: number): OrcamentoRow | undefined {
     return this.db.select().from(orcamentos).where(eq(orcamentos.id, id)).get();
   }
@@ -122,7 +136,7 @@ export class OrcamentosRepositorio {
         orcamentoId: orcamentoItens.orcamentoId,
         produtoId: orcamentoItens.produtoId,
         produtoNome: produtos.nome,
-        marca: produtos.marca,
+        produtoMarca: produtos.marca,
         produtoPrefixo: produtos.prefixo,
         controle: produtos.controle,
         quantidade: orcamentoItens.quantidade,
@@ -151,10 +165,10 @@ export class OrcamentosRepositorio {
     }
 
     for (const i of itens) {
-      const { orcamentoId, marca, ...resto } = i;
+      const { orcamentoId, ...resto } = i;
       mapa.set(orcamentoId, [
         ...(mapa.get(orcamentoId) ?? []),
-        { ...resto, produtoNome: nomeComMarca(resto.produtoNome, marca), periodos: periodos.get(i.id) ?? [] },
+        { ...resto, periodos: periodos.get(i.id) ?? [] },
       ]);
     }
     return mapa;

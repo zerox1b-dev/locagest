@@ -1,4 +1,4 @@
-import { variaveisCss, type Aparencia } from '@locagest/shared';
+import { variaveisCss, type Aparencia, type AparenciaPublica } from '@locagest/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { api } from './api';
@@ -6,7 +6,7 @@ import { api } from './api';
 const CHAVE = 'locagest.aparencia';
 
 /** Aplica cor, fonte e arredondamento nas variáveis (tokens) da raiz do documento; o resto do tema deriva delas. */
-export function aplicarTema(a: Aparencia): void {
+export function aplicarTema(a: Pick<Aparencia, 'corDestaque' | 'fonte' | 'arredondamento'>): void {
   const raiz = document.documentElement;
   for (const [variavel, valor] of Object.entries(variaveisCss(a))) raiz.style.setProperty(variavel, valor);
 }
@@ -33,7 +33,7 @@ export function iniciarTema(): void {
 export function useTemaDoSistema(): void {
   const { data } = useQuery({
     queryKey: ['aparencia'],
-    queryFn: () => api<Aparencia>('/aparencia'),
+    queryFn: () => api<AparenciaPublica>('/aparencia'),
     staleTime: 5 * 60_000,
     retry: false,
   });

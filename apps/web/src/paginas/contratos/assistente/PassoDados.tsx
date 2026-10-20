@@ -63,6 +63,8 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
   const [meia, setMeia] = useState<MeiaDiaria | null>(origemMeia?.meiaDiariaDe && origemMeia.meiaDiariaAte ? { de: origemMeia.meiaDiariaDe, ate: origemMeia.meiaDiariaAte } : null);
   const descontoInicial = contrato?.descontoCentavos ?? orcamento?.descontoCentavos ?? 0;
   const [desconto, setDesconto] = useState<number | null>(descontoInicial > 0 ? descontoInicial : null);
+  const entregaInicial = contrato?.entregaCentavos ?? orcamento?.entregaCentavos ?? 0;
+  const [entrega, setEntrega] = useState<number | null>(entregaInicial > 0 ? entregaInicial : null);
   const [itens, setItens] = useState<ItemForm[]>(() => {
     const origem = contrato ?? orcamento;
     const ini = contrato?.inicioEm ?? orcamento?.inicioPrevisto ?? '';
@@ -73,7 +75,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
       return {
         chave: proximaChave.current++,
         produtoId: i.produtoId,
-        nome: i.produtoNome,
+        nome: nomeComMarca(i.produtoNome, i.produtoMarca),
         prefixo: i.produtoPrefixo,
         quantidade: i.quantidade,
         descontoCentavos: i.descontoCentavos > 0 ? i.descontoCentavos : null,
@@ -164,6 +166,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
     meiaDiariaDe: meia?.de ?? null,
     meiaDiariaAte: meia?.ate ?? null,
     descontoCentavos: desconto ?? 0,
+    entregaCentavos: entrega ?? 0,
     itens: itensComDisponibilidade.map((i) => ({
       produtoId: i.produtoId,
       quantidade: i.quantidade,
@@ -180,6 +183,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
       periodos: periodosParaEnvio(i.composicao).map((p) => ({ ...p, valorUnitarioCentavos: Number.isFinite(p.valorUnitarioCentavos) ? p.valorUnitarioCentavos : 0 })),
     })),
     Number.isFinite(desconto ?? 0) ? (desconto ?? 0) : 0,
+    Number.isFinite(entrega ?? 0) ? (entrega ?? 0) : 0,
   );
 
   const salvar = useMutation({
@@ -339,6 +343,17 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
                   </dd>
                 </div>
                 {erros.descontoCentavos && <FieldError>{erros.descontoCentavos}</FieldError>}
+                <div className="flex items-center justify-between gap-4">
+                  <dt>
+                    <Label htmlFor="taxa-entrega" className="font-normal text-muted-foreground">
+                      Taxa de entrega
+                    </Label>
+                  </dt>
+                  <dd className="w-32">
+                    <CampoDinheiro id="taxa-entrega" valor={entrega} aoMudar={setEntrega} invalido={!!erros.entregaCentavos} />
+                  </dd>
+                </div>
+                {erros.entregaCentavos && <FieldError>{erros.entregaCentavos}</FieldError>}
                 <div className="flex items-baseline justify-between gap-4 border-t pt-3">
                   <dt className="font-medium">Total</dt>
                   <dd className="text-2xl font-semibold tabular-nums">{formatarReais(totais.totalCentavos)}</dd>

@@ -6,7 +6,7 @@ Cliente com negócio de **locação de equipamentos** (a maioria, equipamentos d
 de controle interno: o que tem para alugar, o que já está alugado, para quem, por quanto tempo e
 quando cada contrato vence. Hoje isso não tem sistema. O programa roda **internamente** na
 empresa, então não há preocupação com domínio, hospedagem pública ou acesso externo. Tudo é
-**local** (SQLite); sem nuvem e sem rotina de backup, por decisão do cliente (que pode ser revista no futuro).
+**local** (SQLite); sem nuvem. Backup manual e, depois, automático numa pasta escolhida (agenda diária, semanal ou mensal), a pedido do cliente.
 
 ## 2. Fluxo principal
 
@@ -34,8 +34,11 @@ revisto).
 
 ### 3.1 Acesso e usuários
 - Login com usuário e senha.
-- Dois perfis: **administrador** e **usuário**. Os dois enxergam e operam tudo igual, exceto
-  que **só o administrador cria, edita, desativa usuários** e redefine senhas.
+- **Administrador** (pode tudo) e **usuário comum**, que faz só o que o seu **perfil de acesso** marca. O administrador cria os perfis em Usuários > Perfis de acesso,
+  com caixas de seleção (cadastrar, alterar e excluir produtos; alterar e excluir modelos de contrato; excluir orçamentos e contratos arquivados; e as áreas
+  administrativas: usuários, configurações, dados e backup, auditoria). Cada usuário tem um perfil. Perfis só o administrador cria e edita. Duplicar usuário
+  cria outro com o mesmo acesso. Ver e consultar é sempre livre.
+- Contrato e orçamento **não se excluem direto**: arquivam-se, e só em "Arquivados" há o excluir.
 - A instalação já vem com **um administrador padrão** (senha provisória, troca obrigatória no
   primeiro acesso). Sempre existe ao menos um administrador ativo.
 
@@ -110,9 +113,12 @@ revisto).
 - O orçamento continua `aprovado` depois que a reserva acaba; ao converter em contrato, o
   sistema confere a disponibilidade de novo. Ao aprovar, o sistema confere a disponibilidade e
   avisa se a quantidade já foi reservada por outro documento.
+- **Taxa de entrega** opcional, editável por orçamento (só o valor; vira o contrato junto): entra como linha própria
+  "Taxa de entrega" e o total é subtotal − desconto + entrega. Tabela automática (taxa fixa na cidade, valor por distância fora dela) fica para uma fase 2.
 - Totais calculados pelo sistema (centavos, sem erro de arredondamento).
 - Status: `rascunho` → `gerado` → `aprovado` | `recusado` | `expirado`.
-- **PDF do orçamento** com os dados da empresa (se preenchidos). Gerar de novo cria uma nova
+- **PDF do orçamento** com os dados da empresa (se preenchidos), a **marca do equipamento em coluna própria** e o bloco de
+  **assinaturas** no estilo do contrato (empresa e cliente, com local e data; o orçamento só é gerado, sem assinatura eletrônica nem anexo assinado). Gerar de novo cria uma nova
   versão; a mais recente fica disponível para download e as anteriores ficam no histórico.
 - Orçamento aprovado pode ser **convertido em contrato** com um clique.
 
@@ -185,6 +191,9 @@ revisto).
   mais urgente que passou, sem inundar de avisos atrasados.
 
 ### 3.8 Dados da empresa (opcional)
+
+> O administrador preenche empresa, aparência e padrões num **assistente de configuração inicial** logo no primeiro acesso de uma instalação nova (cada passo pode ser pulado, com aviso; o que ficar pendente
+> vira lembrete no Início). Detalhes em `docs/arquitetura.md` §9.
 - A empresa do cliente **não é obrigada** a preencher nada para usar o sistema. A instalação
   vem **"crua"**: campos vazios com texto de exemplo (placeholder) e sem logotipo.
 - Em **Configurações**, o cliente preenche por conta própria: razão social, CNPJ, endereço,
@@ -231,7 +240,7 @@ revisto).
 | PDF | Chromium (Playwright): precisa ficar idêntico à tela |
 | Rede | Uso interno, sem preocupação com domínio ou exposição pública |
 | Banco | SQLite local; estrutura pensada para migrar para Postgres/Supabase depois |
-| Backup / nuvem | Fora do escopo por decisão do cliente (pode ser revisto no futuro); tudo local |
+| Backup / nuvem | Sem nuvem; tudo local. Backup manual (download/restauração) e automático em pasta escolhida pelo administrador, com agenda (diária, semanal, mensal) |
 | Perfis | Administrador e usuário; só o administrador gerencia usuários |
 | Estoque | Por unidade **e** por quantidade; todo produto com código interno |
 | Preço | Tabela por período como sugestão, editável no orçamento |

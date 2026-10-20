@@ -1,4 +1,5 @@
 export * from './usuarios';
+export * from './permissoes';
 export * from './dinheiro';
 export * from './paginacao';
 export * from './prefixo';
@@ -14,8 +15,10 @@ export * from './contratos';
 export * from './avisos';
 export * from './campos';
 export * from './aparencia';
+export * from './fundos-login';
 export * from './configuracoes';
 export * from './empresa';
 export * from './auditoria';
+export * from './backup';
 export * from './inicio';
 export * from './formato-corpo';

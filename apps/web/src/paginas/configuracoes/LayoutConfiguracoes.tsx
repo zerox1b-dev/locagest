@@ -1,15 +1,17 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ponteDesktop } from '@/lib/desktop';
+import { useSessao } from '@/lib/sessao';
 import { cn } from '@/lib/utils';
 import { gruposVisiveis, todasAsSecoes } from './secoes';
 
 /**
- * Moldura das Configurações (só o administrador chega aqui): as seções ficam sempre numa coluna à esquerda e a seção
+ * Moldura das Configurações (o administrador, ou quem o perfil libera: cada seção segue a sua permissão): as seções ficam sempre numa coluna à esquerda e a seção
  * escolhida ocupa o resto da largura, como no app Configurações do Windows.
  */
 export function LayoutConfiguracoes() {
   const { pathname } = useLocation();
-  const grupos = gruposVisiveis(ponteDesktop() !== undefined);
+  const { usuario } = useSessao();
+  const grupos = gruposVisiveis(ponteDesktop() !== undefined, usuario);
   const atual = todasAsSecoes().find((s) => pathname.replace(/\/+$/, '').endsWith(`/configuracoes/${s.para}`));
 
   return (

@@ -215,14 +215,18 @@ export class ContratosServico {
     return this.obter(id);
   }
 
-  excluir(id: number): void {
-    const repo = this.repo;
-    const c = repo.porId(id);
+  /** Exclusão definitiva: só de contrato já arquivado (não há botão de excluir na lista normal; arquivar vem antes). Leva junto os PDFs guardados. */
+  async excluir(id: number): Promise<void> {
+    const c = this.repo.porId(id);
     if (!c) throw naoEncontrado('Contrato');
-    if (c.status !== 'rascunho' || repo.temDocumentos(id)) {
-      throw new ErroNegocio('Só dá para excluir rascunho que nunca gerou PDF. Os demais ficam no histórico: use "Cancelar contrato".', 409);
-    }
-    repo.excluir(id);
+    if (!c.arquivadoEm) throw new ErroNegocio('Arquive o contrato antes: a exclusão só existe na lista de arquivados.', 409);
+    const caminhos = this.db.transaction((tx) => {
+      const repo = new ContratosRepositorio(tx);
+      const removidos = repo.removerDocumentos(id);
+      repo.excluir(id);
+      return removidos;
+    });
+    for (const caminho of caminhos) await this.armazenamento.remover(caminho).catch(() => undefined);
   }
 
   // ---------- Pré-visualização e PDF ----------
@@ -447,7 +451,7 @@ export class ContratosServico {
     if (!c) throw naoEncontrado('Contrato');
     if (c.arquivadoEm) throw new ErroNegocio('Este contrato já está arquivado.', 409);
     if (!contratoPodeArquivar(c.status)) {
-      throw new ErroNegocio('Só dá para arquivar contrato encerrado ou cancelado. Contrato ativo segue gerando aviso de vencimento.', 409);
+      throw new ErroNegocio('Só dá para arquivar contrato em rascunho, encerrado ou cancelado. Contrato ativo segue gerando aviso de vencimento.', 409);
     }
     this.repo.atualizar(id, { arquivadoEm: this.agoraIso() });
     return this.obter(id);
@@ -586,7 +590,7 @@ export class ContratosServico {
     });
     if (Object.keys(problemas).length > 0) throw new ErroNegocio(Object.values(problemas)[0]!, 400, problemas);
 
-    const totais = totaisDoOrcamento(entrada.itens, entrada.descontoCentavos);
+    const totais = totaisDoOrcamento(entrada.itens, entrada.descontoCentavos, entrada.entregaCentavos);
     if (entrada.descontoCentavos > totais.subtotalCentavos) {
       throw new ErroNegocio('O desconto passa do valor do contrato.', 400, { descontoCentavos: 'O desconto passa do valor do contrato.' });
     }
@@ -737,6 +741,7 @@ export class ContratosServico {
       meiaDiariaAte: c.meiaDiariaAte,
       totalCentavos: c.totalCentavos,
       descontoGeralCentavos: c.descontoCentavos,
+      entregaCentavos: c.entregaCentavos,
       multaAtraso: descreverMulta(c.multaAtrasoTipo, c.multaAtrasoValor),
       jurosMora: descreverJuros(c.jurosMoraBp),
       caucao: descreverCaucao(c.caucaoCentavos),
@@ -757,6 +762,7 @@ export class ContratosServico {
       testemunhas: repo.testemunhasDoContrato(c.id),
       itens: itens.map((i) => ({
         descricao: i.produtoNome,
+        marca: i.produtoMarca,
         patrimonios: i.unidades.map((u) => u.patrimonio).filter((p): p is string => !!p),
         quantidade: i.quantidade,
         valorCentavos: totalDoItem(i),
@@ -833,6 +839,7 @@ export class ContratosServico {
       itens,
       subtotalCentavos: c.subtotalCentavos,
       descontoCentavos: c.descontoCentavos,
+      entregaCentavos: c.entregaCentavos,
       condicoes,
       condicoesDefinidas: c.condicoesDefinidasEm !== null,
       testemunhas: repo.testemunhasDoContrato(c.id),

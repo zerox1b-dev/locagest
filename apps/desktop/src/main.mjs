@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, Notification, safeStorage, shell } from 'electron';
 import { release } from 'node:os';
 import electronUpdater from 'electron-updater';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { isAbsolute, join } from 'node:path';
@@ -11,6 +11,8 @@ import { chavePublicaDaVersao, ehVersaoBeta } from './atualizacao/chave-publica.
 import { lerConfigLocal, salvarConfigLocal } from './config-local.mjs';
 import { assumirPasta, bater, caminhoDeRede, copiarDados, inspecionarPasta, INTERVALO_DA_BATIDA_MS, liberarPasta } from './dados/pasta-dados.mjs';
 import { lerSenhaProvisoria } from './senha-provisoria.mjs';
+import { textoDaContaInicial, validarContaInicial } from './conta-inicial.mjs';
+import { entrarAutomaticamente } from './login-automatico.mjs';
 import { ativar, desativar, emailDoAdminInicial, estaLicenciado, lerInfo, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
 const HOST = '127.0.0.1';
@@ -18,7 +20,8 @@ const HOST = '127.0.0.1';
 if (!app.requestSingleInstanceLock()) app.quit();
 
 // Pasta de dados fixa e com nome amigável: %APPDATA%\LocaGest (não depende do nome do pacote).
-app.setPath('userData', join(app.getPath('appData'), 'LocaGest'));
+// `LOCAGEST_PASTA_APP` troca a pasta em testes manuais, para nunca tocar nos dados reais.
+app.setPath('userData', process.env.LOCAGEST_PASTA_APP ?? join(app.getPath('appData'), 'LocaGest'));
 
 // Ajustes só deste computador (participar do beta, pasta dos dados), fora do banco.
 const PASTA_DO_APP = app.getPath('userData');
@@ -29,7 +32,7 @@ const participaDoBeta = () => lerConfigLocal(PASTA_DO_APP).participarDoBeta ?? e
 
 let janela;
 let janelaAtivacao;
-let janelaConta;
+let janelaAbertura;
 /** Origem (http://127.0.0.1:porta) do sistema aberto na janela principal; só ela pode usar a ponte da licença. */
 let origemDoSistema;
 
@@ -140,6 +143,12 @@ function registrarPonteDosDados() {
     const r = await dialog.showOpenDialog(janela, { title: 'Escolha a pasta dos dados do LocaGest', properties: ['openDirectory', 'createDirectory'] });
     return r.canceled || !r.filePaths[0] ? null : inspecionarPasta(r.filePaths[0]);
   });
+  // Pasta do backup automático: só devolve o caminho; a API confere se dá para gravar e se não é a pasta dos dados.
+  ipcMain.handle('backup:escolher-pasta', async (evento) => {
+    if (!doSistema(evento) || !janela) return null;
+    const r = await dialog.showOpenDialog(janela, { title: 'Escolha a pasta para guardar os backups do LocaGest', properties: ['openDirectory', 'createDirectory'] });
+    return r.canceled || !r.filePaths[0] ? null : r.filePaths[0];
+  });
   /** modo "copiar": leva os dados atuais para a pasta (que precisa estar sem banco); "usar": a pasta já tem um banco do LocaGest. */
   ipcMain.handle('dados:aplicar', (evento, pedido) => {
     if (!doSistema(evento) || typeof pedido?.pasta !== 'string' || !isAbsolute(pedido.pasta)) return { erro: 'Ação não permitida.' };
@@ -234,32 +243,121 @@ function registrarPonteDaLicenca() {
   });
 }
 
-// O instalado exige licença ativada. Rodando do código-fonte (pnpm dev) não exige, a não ser que se peça para testar.
-const EXIGE_LICENCA = app.isPackaged || process.env.LOCAGEST_EXIGIR_LICENCA === '1';
+// O instalado exige licença ativada. Rodando do código-fonte (pnpm dev) não exige, a não ser que se peça para testar com o argumento `--exigir-licenca` (uma variável de ambiente ficaria ligada no terminal e enganaria).
+const EXIGE_LICENCA = app.isPackaged || process.argv.includes('--exigir-licenca');
 
-/** Abre a tela de ativação. Resolve `true` quando a licença foi ativada e `false` se a janela for fechada antes. */
-function pedirAtivacao() {
+/**
+ * Abertura animada (a marca se desenha) enquanto o sistema carrega. Dura pelo menos `ABERTURA_MIN_MS`, que é o tempo da animação:
+ * a janela seguinte (ativação ou sistema) só aparece depois disso e então a abertura fecha (fechar antes encerraria o app sem janelas).
+ */
+const ABERTURA_MIN_MS = 5000;
+let aberturaDesde = 0;
+
+function abrirAbertura() {
+  aberturaDesde = Date.now();
+  janelaAbertura = new BrowserWindow({
+    width: 520,
+    height: 260,
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    backgroundColor: '#1d4ed8',
+    title: 'LocaGest',
+    icon: join(import.meta.dirname, 'icone.png'),
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
+  });
+  janelaAbertura.loadFile(join(import.meta.dirname, 'abertura', 'abertura.html'));
+}
+
+/** Mostra a janela quando a animação já terminou e fecha a abertura. */
+async function mostrarAposAbertura(janelaPronta) {
+  const falta = ABERTURA_MIN_MS - (Date.now() - aberturaDesde);
+  if (falta > 0) await new Promise((r) => setTimeout(r, falta));
+  if (janelaPronta.isDestroyed()) return;
+  janelaPronta.show();
+  // A abertura e a tela de ativação ("terminando de configurar") só saem depois que a janela seguinte está visível:
+  // fechar antes encerraria o app sem janelas.
+  for (const outra of [janelaAbertura, janelaAtivacao]) if (outra && outra !== janelaPronta && !outra.isDestroyed()) outra.close();
+}
+
+/**
+ * Primeira abertura: o instalador não cria mais o administrador. Sem banco e sem `admin-inicial.txt` (instalação antiga que
+ * ainda o deixou pendente), a janela começa pelas boas-vindas e pela criação do administrador e só então pede a chave.
+ * A conta vai para o mesmo `admin-inicial.txt`, que a API consome (cria o administrador e apaga o arquivo).
+ */
+const ARQUIVO_ADMIN_INICIAL = join(app.getPath('userData'), 'admin-inicial.txt');
+const precisaDeContaInicial = () => !existsSync(join(pastaDados, 'locagest.db')) && !existsSync(ARQUIVO_ADMIN_INICIAL);
+
+/** Confere o administrador informado e grava o arquivo da conta inicial. Devolve `{ erro }` ou a conta já normalizada. */
+function gravarContaInicial(pedido) {
+  const conta = validarContaInicial(pedido);
+  if (conta.erro) return conta;
+  mkdirSync(app.getPath('userData'), { recursive: true });
+  writeFileSync(ARQUIVO_ADMIN_INICIAL, textoDaContaInicial(conta), { mode: 0o600 });
+  return conta;
+}
+
+/**
+ * Login e senha do administrador recém-criado, só na memória e só até o sistema abrir: com eles o app entra sozinho depois da
+ * configuração, sem pedir a senha que a pessoa acabou de digitar. Nunca vão para disco além do arquivo que a API apaga.
+ */
+let credenciaisIniciais = null;
+
+/** Tempo mínimo da tela "terminando de configurar", para a pessoa ler as etapas em vez de ver um piscar. */
+const PREPARANDO_MIN_MS = 3000;
+let preparandoDesde = 0;
+
+/** Conta para a tela de ativação em que etapa o sistema está sendo preparado (a barra de progresso e a mensagem). */
+function informarProgresso(etapa) {
+  if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.webContents.send('licenca:progresso', etapa);
+}
+
+/**
+ * Abre a janela de boas-vindas e ativação: [boas-vindas e administrador, se ainda não há usuário] e depois a chave.
+ * Resolve `true` quando tudo foi concluído e `false` se a janela for fechada antes.
+ */
+function pedirAtivacao({ comConta, comLicenca }) {
   const pastaDados = app.getPath('userData');
   return new Promise((resolver) => {
+    let precisaConta = comConta;
+    ipcMain.handle('licenca:estado', () => ({ precisaConta, precisaLicenca: comLicenca }));
+    ipcMain.handle('licenca:salvar-conta', async (_evento, pedido) => {
+      const gravada = gravarContaInicial(pedido);
+      if (gravada.erro) return { erro: gravada.erro };
+      credenciaisIniciais = { login: gravada.login, senha: gravada.senha };
+      precisaConta = false;
+      // Sem licença a exigir (rodando do código-fonte) ou já licenciado (reinstalação com a licença no lugar): não há o que ativar.
+      const licenciado = !comLicenca || (await estaLicenciado(pastaDados));
+      if (licenciado) {
+        preparandoDesde = Date.now();
+        resolver(true);
+      }
+      return { ok: true, licenciado };
+    });
     ipcMain.handle('licenca:nome', () => nomeSugerido());
     ipcMain.handle('licenca:ativar', async (_evento, pedido) => {
       const texto = (v) => (typeof v === 'string' ? v : '');
       const r = await ativar(pastaDados, {
         chave: texto(pedido?.chave),
         nome: texto(pedido?.nome).trim(),
-        // E-mail do administrador escolhido no instalador: o servidor o vincula à chave na primeira ativação.
+        // E-mail do administrador escolhido na criação da conta: o servidor o vincula à chave na primeira ativação.
         email: emailDoAdminInicial(join(pastaDados, 'admin-inicial.txt')),
         substituir: pedido?.substituir === undefined ? undefined : texto(pedido.substituir),
       }, { protecao });
-      if (r.ok) resolver(true);
+      if (r.ok) {
+        preparandoDesde = Date.now();
+        resolver(true);
+      }
       return r;
     });
     Menu.setApplicationMenu(null);
     janelaAtivacao = new BrowserWindow({
-      width: 520,
+      width: 940,
       height: 640,
       resizable: false,
-      title: 'LocaGest - Ativação',
+      show: false,
+      title: 'LocaGest',
       icon: join(import.meta.dirname, 'icone.png'),
       autoHideMenuBar: true,
       webPreferences: {
@@ -270,46 +368,8 @@ function pedirAtivacao() {
       },
     });
     janelaAtivacao.on('closed', () => resolver(false));
+    janelaAtivacao.once('ready-to-show', () => mostrarAposAbertura(janelaAtivacao));
     janelaAtivacao.loadFile(join(import.meta.dirname, 'licenca', 'ativacao.html'));
-  });
-}
-
-/**
- * No Windows o instalador pergunta login, senha e e-mail do administrador (admin-inicial.txt). No Linux não há instalador:
- * na primeira abertura (sem banco e sem esse arquivo) o app pergunta a mesma coisa e grava o mesmo arquivo, que a API consome.
- */
-const ARQUIVO_ADMIN_INICIAL = join(app.getPath('userData'), 'admin-inicial.txt');
-const precisaDeContaInicial = () =>
-  process.platform === 'linux' && EXIGE_LICENCA && !existsSync(join(pastaDados, 'locagest.db')) && !existsSync(ARQUIVO_ADMIN_INICIAL);
-
-/** Resolve `true` quando a conta foi escolhida e `false` se a janela for fechada antes. */
-function pedirContaInicial() {
-  return new Promise((resolver) => {
-    ipcMain.handle('conta-inicial:salvar', (_evento, pedido) => {
-      const login = String(pedido?.login ?? '').trim().toLowerCase();
-      const senha = String(pedido?.senha ?? '');
-      const email = String(pedido?.email ?? '').trim().toLowerCase();
-      if (!/^[a-z0-9._-]{3,40}$/.test(login)) return { erro: 'O login deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado.' };
-      if (senha.length < 8 || senha.length > 128) return { erro: 'A senha precisa ter de 8 a 128 caracteres.' };
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: 'Informe um e-mail válido.' };
-      writeFileSync(ARQUIVO_ADMIN_INICIAL, `${login}\n${senha}\n${email}\n`, { mode: 0o600 });
-      // A janela só é fechada com o sistema aberto (fechar todas encerraria o app); até lá, fica escondida.
-      janelaConta.hide();
-      resolver(true);
-      return { ok: true };
-    });
-    Menu.setApplicationMenu(null);
-    janelaConta = new BrowserWindow({
-      width: 520,
-      height: 720,
-      resizable: false,
-      title: 'LocaGest - Conta do administrador',
-      icon: join(import.meta.dirname, 'icone.png'),
-      autoHideMenuBar: true,
-      webPreferences: { preload: join(import.meta.dirname, 'inicial', 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
-    });
-    janelaConta.on('closed', () => resolver(false));
-    janelaConta.loadFile(join(import.meta.dirname, 'inicial', 'conta.html'));
   });
 }
 
@@ -338,7 +398,8 @@ async function esperarApi(url) {
 }
 
 async function iniciarApi() {
-  const porta = await portaLivre();
+  // Em desenvolvimento (scripts/dev.mjs) a porta é fixa, para o Vite repassar /api para ela.
+  const porta = Number(process.env.LOCAGEST_DEV_API_PORTA) || (await portaLivre());
   // Mesmos ajustes do .env, só que fixos para o app: dados na pasta do usuário e só acessível neste computador.
   process.env.PORT = String(porta);
   process.env.HOST = HOST;
@@ -363,11 +424,14 @@ async function iniciarApi() {
   await import(pathToFileURL(join(import.meta.dirname, 'api.mjs')).href);
   console.log = logOriginal;
   const url = `http://${HOST}:${porta}`;
-  await esperarApi(url);
-  return { url, senhaProvisoria };
+  // A raiz pode nem ter tela (em desenvolvimento ela vem do Vite): espera pela rota pública da versão.
+  await esperarApi(`${url}/api/versao`);
+  // Em desenvolvimento a tela vem do Vite (recarrega ao salvar); a API continua a embutida.
+  return { url: process.env.LOCAGEST_DEV_URL ?? url, senhaProvisoria };
 }
 
-function abrirJanela(url) {
+/** Abre o sistema. Com `cookie` (login automático da primeira configuração), a sessão já nasce aberta. */
+async function abrirJanela(url, cookie) {
   Menu.setApplicationMenu(null);
   janela = new BrowserWindow({
     width: 1280,
@@ -391,7 +455,13 @@ function abrirJanela(url) {
     },
   });
   origemDoSistema = new URL(url).origin;
-  janela.once('ready-to-show', () => janela.show());
+  if (process.env.LOCAGEST_DEV_URL) {
+    // Desenvolvimento: console do navegador aberto ao lado e repetido no terminal, e o nome da janela avisa.
+    janela.setTitle('LocaGest (desenvolvimento)');
+    janela.webContents.openDevTools({ mode: 'detach' });
+    janela.webContents.on('console-message', (e) => console.log(`[tela:${['verbose', 'info', 'aviso', 'erro'][e.level] ?? e.level}] ${e.message}`));
+  }
+  janela.once('ready-to-show', () => mostrarAposAbertura(janela));
   // PDFs e anexos do próprio sistema (mesmo endereço) abrem numa janela do app, porque dependem do login desta
   // janela; no navegador do sistema eles pediriam login e não abririam. Outros links vão para o navegador.
   janela.webContents.setWindowOpenHandler(({ url: destino }) => {
@@ -409,6 +479,9 @@ function abrirJanela(url) {
     if (/^https?:/.test(destino)) shell.openExternal(destino);
     return { action: 'deny' };
   });
+  if (cookie) {
+    await janela.webContents.session.cookies.set({ url, ...cookie, httpOnly: true, sameSite: 'strict', path: '/' });
+  }
   janela.loadURL(url);
 }
 
@@ -424,18 +497,27 @@ app.whenReady().then(async () => {
   registrarPonteDaAtualizacao();
   registrarPonteDosDados();
   registrarPonteDaJanela();
+  abrirAbertura();
   try {
-    if (precisaDeContaInicial() && !(await pedirContaInicial())) return app.quit();
-    if (EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')))) {
-      if (!(await pedirAtivacao())) return app.quit();
-    }
+    const comConta = precisaDeContaInicial();
+    const comLicenca = EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')));
+    if ((comConta || comLicenca) && !(await pedirAtivacao({ comConta, comLicenca }))) return app.quit();
+    informarProgresso('banco');
     if (!(await prepararDados())) return app.quit();
+    informarProgresso('sistema');
     const { url, senhaProvisoria } = await iniciarApi();
-    abrirJanela(url);
+    // Primeira configuração: entra sozinho com o administrador que acabou de ser criado.
+    let cookie = null;
+    if (credenciaisIniciais) {
+      informarProgresso('entrando');
+      cookie = await entrarAutomaticamente(url, credenciaisIniciais);
+      credenciaisIniciais = null;
+    }
+    // A tela "terminando de configurar" fica visível por um tempo mínimo, para dar para ler as etapas.
+    const falta = preparandoDesde + PREPARANDO_MIN_MS - Date.now();
+    if (preparandoDesde > 0 && falta > 0) await new Promise((r) => setTimeout(r, falta));
+    await abrirJanela(url, cookie);
     atualizador.iniciar();
-    // A tela de ativação só fecha com o sistema já aberto, para o app não encerrar sem janelas.
-    if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.close();
-    if (janelaConta && !janelaConta.isDestroyed()) janelaConta.close();
     if (senhaProvisoria) {
       dialog.showMessageBox(janela, {
         type: 'info',

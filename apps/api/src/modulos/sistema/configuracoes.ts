@@ -1,17 +1,22 @@
 import {
+  AGENDAMENTO_BACKUP_PADRAO,
   APARENCIA_PADRAO,
   CHAVES_FONTE,
+  ESCOLHAS_DE_FUNDO_LOGIN,
   CHAVES_RAIO,
   interpretarMarcos,
   MARCOS_PADRAO,
   PADROES_DE_INSTALACAO,
   problemaDaCor,
+  FREQUENCIAS_BACKUP,
+  type AgendamentoBackup,
   type Aparencia,
+  type EstadoConfiguracaoInicial,
   type PadroesDto,
 } from '@locagest/shared';
 import { eq } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
-import { configuracoes } from '../../db/schema';
+import { configuracoes, empresa } from '../../db/schema';
 
 /** Padrões de instalação dos valores numéricos. O cliente edita em Configurações; sem valor gravado, valem estes. */
 export const PADROES_CONFIG = {
@@ -35,6 +40,8 @@ const CHAVES_TEXTO = {
   cor: 'aparencia.cor_destaque',
   fonte: 'aparencia.fonte',
   arredondamento: 'aparencia.arredondamento',
+  fundoLogin: 'aparencia.fundo_login',
+  configuracaoInicial: 'configuracao_inicial.estado',
 } as const;
 
 const PREFIXO_VALIDO = /^[A-Z][A-Z0-9]{1,5}$/;
@@ -80,11 +87,18 @@ export class ConfiguracoesRepositorio {
     const cor = this.ler(CHAVES_TEXTO.cor);
     const fonte = this.ler(CHAVES_TEXTO.fonte);
     const raio = this.ler(CHAVES_TEXTO.arredondamento);
+    const fundo = this.ler(CHAVES_TEXTO.fundoLogin);
     return {
       corDestaque: cor !== undefined && problemaDaCor(cor) === null ? cor.toUpperCase() : APARENCIA_PADRAO.corDestaque,
       fonte: (CHAVES_FONTE as readonly string[]).includes(fonte ?? '') ? (fonte as Aparencia['fonte']) : APARENCIA_PADRAO.fonte,
       arredondamento: (CHAVES_RAIO as readonly string[]).includes(raio ?? '') ? (raio as Aparencia['arredondamento']) : APARENCIA_PADRAO.arredondamento,
+      fundoLogin: (ESCOLHAS_DE_FUNDO_LOGIN as readonly string[]).includes(fundo ?? '') ? (fundo as Aparencia['fundoLogin']) : APARENCIA_PADRAO.fundoLogin,
     };
+  }
+
+  /** Divisão do CNAE principal da empresa (guardada quando o CNPJ é consultado), ou null. */
+  cnaeDivisaoDaEmpresa(): string | null {
+    return this.db.select({ d: empresa.cnaeDivisao }).from(empresa).where(eq(empresa.id, 1)).get()?.d ?? null;
   }
 
   /** Todos os padrões editáveis, já com o padrão de instalação onde nada foi gravado. */
@@ -99,6 +113,76 @@ export class ConfiguracoesRepositorio {
       prefixoOrcamento: this.prefixoDeOrcamento(),
       prefixoContrato: this.prefixoDeContrato(),
     };
+  }
+
+  /** Agenda do backup automático; cada valor ilegível volta ao padrão sozinho. */
+  agendamentoDeBackup(): AgendamentoBackup {
+    const p = AGENDAMENTO_BACKUP_PADRAO;
+    const frequencia = this.ler('backup.frequencia');
+    const hora = this.ler('backup.hora');
+    const brutoDias = this.ler('backup.dias_semana');
+    const dias = (brutoDias ?? '')
+      .split(',')
+      .map((d) => Number(d))
+      .filter((d, i, todos) => Number.isInteger(d) && d >= 0 && d <= 6 && todos.indexOf(d) === i);
+    const diaMes = Number(this.ler('backup.dia_mes'));
+    const manter = Number(this.ler('backup.manter'));
+    return {
+      pasta: this.ler('backup.pasta') || null,
+      frequencia: (FREQUENCIAS_BACKUP as readonly string[]).includes(frequencia ?? '') ? (frequencia as AgendamentoBackup['frequencia']) : p.frequencia,
+      hora: hora !== undefined && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora) ? hora : p.hora,
+      diasSemana: brutoDias === undefined ? [...p.diasSemana] : dias.sort((a, b) => a - b),
+      diaMes: Number.isInteger(diaMes) && diaMes >= 1 && diaMes <= 31 ? diaMes : p.diaMes,
+      manter: Number.isInteger(manter) && manter >= 1 && manter <= 100 ? manter : p.manter,
+    };
+  }
+
+  gravarAgendamentoDeBackup(a: AgendamentoBackup, agora: string): void {
+    this.gravar('backup.pasta', a.pasta ?? '', agora);
+    this.gravar('backup.frequencia', a.frequencia, agora);
+    this.gravar('backup.hora', a.hora, agora);
+    this.gravar('backup.dias_semana', a.diasSemana.join(','), agora);
+    this.gravar('backup.dia_mes', String(a.diaMes), agora);
+    this.gravar('backup.manter', String(a.manter), agora);
+    // A agenda só vale a partir de agora: ligar o backup depois do horário de hoje não dispara o de ontem.
+    this.gravar('backup.configurado_em', agora, agora);
+  }
+
+  /** Quando a agenda foi salva pela última vez (ISO); sem valor, o começo dos tempos. */
+  backupConfiguradoEm(): string {
+    return this.ler('backup.configurado_em') ?? new Date(0).toISOString();
+  }
+
+  /** Resultado de uma tentativa de backup automático. O horário do último sucesso só muda quando deu certo. */
+  registrarTentativaDeBackup(r: { agora: string; ok: boolean; erro?: string; arquivo?: string }): void {
+    this.gravar('backup.tentativa_em', r.agora, r.agora);
+    this.gravar('backup.ultimo_resultado', r.ok ? 'ok' : 'erro', r.agora);
+    this.gravar('backup.ultimo_erro', r.ok ? '' : (r.erro ?? 'Erro desconhecido.'), r.agora);
+    if (r.ok) {
+      this.gravar('backup.ultimo_em', r.agora, r.agora);
+      this.gravar('backup.ultimo_arquivo', r.arquivo ?? '', r.agora);
+    }
+  }
+
+  situacaoDoBackup(): { ultimoEm: string | null; tentativaEm: string | null; resultado: 'ok' | 'erro' | null; erro: string | null; arquivo: string | null } {
+    const resultado = this.ler('backup.ultimo_resultado');
+    return {
+      ultimoEm: this.ler('backup.ultimo_em') ?? null,
+      tentativaEm: this.ler('backup.tentativa_em') ?? null,
+      resultado: resultado === 'ok' || resultado === 'erro' ? resultado : null,
+      erro: this.ler('backup.ultimo_erro') || null,
+      arquivo: this.ler('backup.ultimo_arquivo') || null,
+    };
+  }
+
+  /** Estado do assistente de configuração inicial; sem valor gravado (instalação anterior ao assistente) vale `concluida`. */
+  configuracaoInicial(): EstadoConfiguracaoInicial {
+    const v = this.ler(CHAVES_TEXTO.configuracaoInicial);
+    return v === 'pendente' || v === 'dispensada' || v === 'concluida' ? v : 'concluida';
+  }
+
+  gravarConfiguracaoInicial(estado: EstadoConfiguracaoInicial, agora: string): void {
+    this.gravar(CHAVES_TEXTO.configuracaoInicial, estado, agora);
   }
 
   private gravar(chave: string, valor: string, agora: string): void {
@@ -124,5 +208,6 @@ export class ConfiguracoesRepositorio {
     this.gravar(CHAVES_TEXTO.cor, a.corDestaque, agora);
     this.gravar(CHAVES_TEXTO.fonte, a.fonte, agora);
     this.gravar(CHAVES_TEXTO.arredondamento, a.arredondamento, agora);
+    this.gravar(CHAVES_TEXTO.fundoLogin, a.fundoLogin, agora);
   }
 }

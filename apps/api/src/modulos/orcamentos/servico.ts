@@ -216,14 +216,23 @@ export class OrcamentosServico {
     return this.obter(id);
   }
 
-  excluir(id: number): void {
-    const repo = this.repo;
-    const o = repo.porId(id);
+  /**
+   * Exclusão definitiva: só de orçamento já arquivado (não há botão de excluir na lista normal; arquivar vem antes). Leva junto os PDFs
+   * guardados. Um orçamento que deu origem a contrato só sai depois que o contrato for excluído.
+   */
+  async excluir(id: number): Promise<void> {
+    const o = this.repo.porId(id);
     if (!o) throw naoEncontrado('Orçamento');
-    if (o.status !== 'rascunho' || repo.temDocumentos(id)) {
-      throw new ErroNegocio('Só dá para excluir rascunho que nunca gerou PDF. Os demais ficam no histórico: use "Recusar".', 409);
-    }
-    repo.excluir(id);
+    if (!o.arquivadoEm) throw new ErroNegocio('Arquive o orçamento antes: a exclusão só existe na lista de arquivados.', 409);
+    const numero = this.repo.numeroDeContratoDoOrcamento(id);
+    if (numero) throw new ErroNegocio(`Este orçamento deu origem ao contrato ${numero}. Exclua o contrato antes.`, 409);
+    const caminhos = this.db.transaction((tx) => {
+      const repo = new OrcamentosRepositorio(tx);
+      const removidos = repo.removerDocumentos(id);
+      repo.excluir(id);
+      return removidos;
+    });
+    for (const caminho of caminhos) await this.armazenamento.remover(caminho).catch(() => undefined);
   }
 
   // ---------- PDF ----------
@@ -254,6 +263,7 @@ export class OrcamentosServico {
       itens: dto.itens,
       subtotalCentavos: o.subtotalCentavos,
       descontoCentavos: o.descontoCentavos,
+      entregaCentavos: o.entregaCentavos,
       totalCentavos: o.totalCentavos,
       cliente: {
         tipo: dto.cliente.tipo,
@@ -368,7 +378,7 @@ export class OrcamentosServico {
     if (o.arquivadoEm) throw new ErroNegocio('Este orçamento já está arquivado.', 409);
     const comContrato = this.repo.contratoDoOrcamento(o.id) !== null;
     if (!orcamentoPodeArquivar(this.statusDe(o, this.hoje()), comContrato)) {
-      throw new ErroNegocio('Só dá para arquivar orçamento recusado, expirado ou aprovado que já virou contrato.', 409);
+      throw new ErroNegocio('Só dá para arquivar orçamento em rascunho, recusado, expirado ou aprovado que já virou contrato.', 409);
     }
     this.repo.atualizar(id, { arquivadoEm: this.agoraIso() });
     return this.obter(id);
@@ -427,7 +437,7 @@ export class OrcamentosServico {
       throw new ErroNegocio(Object.values(problemas)[0]!, 400, problemas);
     }
 
-    const totais = totaisDoOrcamento(entrada.itens, entrada.descontoCentavos);
+    const totais = totaisDoOrcamento(entrada.itens, entrada.descontoCentavos, entrada.entregaCentavos);
     if (entrada.descontoCentavos > totais.subtotalCentavos) {
       throw new ErroNegocio('O desconto passa do valor do orçamento.', 400, { descontoCentavos: 'O desconto passa do valor do orçamento.' });
     }
@@ -566,6 +576,7 @@ export class OrcamentosServico {
       observacoes: o.observacoes,
       subtotalCentavos: o.subtotalCentavos,
       descontoCentavos: o.descontoCentavos,
+      entregaCentavos: o.entregaCentavos,
       itens,
       documentos,
       aprovadoEm: o.aprovadoEm,

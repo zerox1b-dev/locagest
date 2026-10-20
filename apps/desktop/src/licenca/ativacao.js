@@ -1,9 +1,31 @@
 // Tela de ativação. Fala com o processo principal pelo `window.licenca` (ver preload.cjs).
 const $ = (id) => document.getElementById(id);
 
-const passos = { chave: $('passo-chave'), limite: $('passo-limite'), pronto: $('passo-pronto') };
+const passos = { 'boas-vindas': $('passo-boas-vindas'), conta: $('passo-conta'), chave: $('passo-chave'), limite: $('passo-limite'), pronto: $('passo-pronto') };
+// Trilha de progresso: só os passos que valem para esta abertura (sem usuário a criar ou sem chave a pedir, some o que não se aplica).
+const ORDEM = ['boas-vindas', 'conta', 'chave'];
+const trilha = { visiveis: new Set(ORDEM) };
+function atualizarTrilha(passo) {
+  const atual = passo === 'limite' ? 'chave' : passo;
+  const indice = passo === 'pronto' ? ORDEM.length : ORDEM.indexOf(atual);
+  $('trilha').hidden = trilha.visiveis.size < 2;
+  for (const li of $('trilha').children) {
+    const i = ORDEM.indexOf(li.dataset.passo);
+    li.hidden = !trilha.visiveis.has(li.dataset.passo);
+    li.classList.toggle('atual', i === indice);
+    li.classList.toggle('feito', i < indice);
+  }
+  // Numeração sequencial só entre os passos visíveis; o último não leva o traço de ligação.
+  const visiveis = [...$('trilha').children].filter((li) => !li.hidden);
+  visiveis.forEach((li, i) => {
+    li.querySelector('.numero-passo').textContent = String(i + 1);
+    li.classList.toggle('ultimo', i === visiveis.length - 1);
+  });
+}
+
 function mostrar(passo) {
   for (const [nome, el] of Object.entries(passos)) el.hidden = nome !== passo;
+  atualizarTrilha(passo);
 }
 
 function mostrarErro(el, texto) {
@@ -95,7 +117,57 @@ $('form-limite').addEventListener('submit', (e) => {
 
 $('voltar').addEventListener('click', () => mostrar('chave'));
 
+// Boas-vindas e criação do administrador (só na primeira abertura, sem usuário).
+$('comecar').addEventListener('click', () => {
+  mostrar('conta');
+  $('login').focus();
+});
+$('voltar-boas-vindas').addEventListener('click', () => mostrar('boas-vindas'));
+
+$('form-conta').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const erro = $('erro-conta');
+  if ($('senha').value !== $('confirmar').value) return mostrarErro(erro, 'As senhas não são iguais.');
+  $('salvar-conta').disabled = true;
+  mostrarErro(erro, '');
+  try {
+    const r = await window.licenca.salvarConta({ login: $('login').value.trim(), senha: $('senha').value, email: $('email').value.trim() });
+    if (!r.ok) return mostrarErro(erro, r.erro ?? 'Não foi possível salvar. Tente novamente.');
+    if (r.licenciado) return mostrar('pronto');
+    mostrar('chave');
+    $('chave').focus();
+  } catch {
+    mostrarErro(erro, 'Não foi possível salvar. Tente novamente.');
+  } finally {
+    $('salvar-conta').disabled = false;
+  }
+});
+
+// O que o app está fazendo enquanto a tela "terminando de configurar" aparece.
+const MENSAGENS = {
+  banco: 'Criando o banco de dados...',
+  sistema: 'Iniciando o sistema...',
+  entrando: 'Entrando com o seu usuário...',
+};
+window.licenca.aoProgresso((etapa) => {
+  if (MENSAGENS[etapa]) $('texto-progresso').textContent = MENSAGENS[etapa];
+});
+
 window.licenca.nomeSugerido().then((nome) => {
   if (!$('nome').value) $('nome').value = nome;
 });
-$('chave').focus();
+window.licenca.estado().then((estado) => {
+  if (estado.precisaConta) {
+    // Rodando do código-fonte não há chave de acesso: só a criação do administrador.
+    $('etapa-licenca').hidden = !estado.precisaLicenca;
+    if (!estado.precisaLicenca) {
+      $('apoio-boas-vindas').textContent = 'Leva menos de um minuto: um passo rápido e o sistema está pronto.';
+      trilha.visiveis = new Set(['boas-vindas', 'conta']);
+    }
+    return mostrar('boas-vindas');
+  }
+  // Só a chave a pedir (já existe usuário): sem trilha.
+  trilha.visiveis = new Set(['chave']);
+  mostrar('chave');
+  $('chave').focus();
+});

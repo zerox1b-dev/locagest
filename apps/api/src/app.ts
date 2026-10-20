@@ -49,12 +49,17 @@ import { FotosProdutoServico } from './modulos/produtos/foto';
 import { rotasProdutos } from './modulos/produtos/rotas';
 import { ProdutosServico, type Vinculos } from './modulos/produtos/servico';
 import { UsuariosRepositorio } from './modulos/usuarios/repositorio';
+import { PerfisRepositorio } from './modulos/perfis/repositorio';
+import { rotasPerfis } from './modulos/perfis/rotas';
+import { PerfisServico } from './modulos/perfis/servico';
 import { rotasUsuarios } from './modulos/usuarios/rotas';
 import { UsuariosServico } from './modulos/usuarios/servico';
 
 declare module 'fastify' {
   interface FastifyRequest {
     usuario?: UsuarioRow;
+    /** Permissões do usuário desta requisição (o administrador tem todas). Ver `podeFazer`. */
+    permissoes?: ReadonlySet<string>;
   }
 }
 
@@ -83,6 +88,8 @@ export interface App {
   db: Db;
   usuariosRepo: UsuariosRepositorio;
   avisos: AvisosServico;
+  /** Só existe com pasta de dados (sem ela, como nos testes com banco em memória, não há backup). */
+  backup?: BackupServico;
 }
 
 export function criarApp(
@@ -113,7 +120,8 @@ export function criarApp(
   const usuariosRepo = new UsuariosRepositorio(db);
   const sessoes = new SessoesRepositorio(db, config.sessaoHoras * 3_600_000);
   const auth = new AuthServico(usuariosRepo, sessoes);
-  const usuarios = new UsuariosServico(usuariosRepo, sessoes);
+  const perfisRepo = new PerfisRepositorio(db);
+  const usuarios = new UsuariosServico(usuariosRepo, sessoes, perfisRepo);
 
   fastify.register(cookie);
 
@@ -125,6 +133,7 @@ export function criarApp(
     const usuario = token ? sessoes.usuarioDoToken(token) : undefined;
     if (!usuario) throw naoAutenticado();
     req.usuario = usuario;
+    req.permissoes = new Set(usuariosRepo.acessoDo(usuario).permissoes);
 
     if (usuario.trocarSenha && !ROTAS_COM_TROCA_PENDENTE.has(chave)) {
       throw new ErroNegocio('Troque a senha provisória para continuar.', 403);
@@ -159,6 +168,7 @@ export function criarApp(
 
   rotasAuth(fastify, { auth, sessoes });
   rotasUsuarios(fastify, usuarios);
+  rotasPerfis(fastify, new PerfisServico(db, relogio));
   rotasProdutos(
     fastify,
     new ProdutosServico(db, opcoes.vinculos ?? vinculosDocumentos, opcoes.armazenamento),
@@ -199,17 +209,16 @@ export function criarApp(
   rotasInicio(fastify, new InicioServico(db, { relogio, contratos: opcoes.contratos ?? contratosEstoque }));
 
   // Backup e restauração precisam da pasta dos dados; sem ela (testes com banco em memória) as rotas não existem.
+  let backup: BackupServico | undefined;
   if (config.dataDir) {
-    rotasBackup(
-      fastify,
-      new BackupServico(db, {
-        dataDir: config.dataDir,
-        versao: opcoes.versao ?? 'dev',
-        migracoesDoSistema: migracoesConhecidas(PASTA_MIGRATIONS),
-        limiteEnvioBytes: 4 * 1024 ** 3,
-        relogio,
-      }),
-    );
+    backup = new BackupServico(db, {
+      dataDir: config.dataDir,
+      versao: opcoes.versao ?? 'dev',
+      migracoesDoSistema: migracoesConhecidas(PASTA_MIGRATIONS),
+      limiteEnvioBytes: 4 * 1024 ** 3,
+      relogio,
+    });
+    rotasBackup(fastify, backup);
   }
 
   rotasConfiguracoes(fastify, new ConfiguracoesServico(db, relogio));
@@ -233,5 +242,5 @@ export function criarApp(
     await opcoes.gerador.fechar();
   });
 
-  return { fastify, db, usuariosRepo, avisos };
+  return { fastify, db, usuariosRepo, avisos, backup };
 }

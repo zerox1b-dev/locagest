@@ -1,9 +1,6 @@
-- Avisos de atualização mais rápidos: o sistema procura versão nova a cada 15 minutos e avisa também pelo Windows.
-- No orçamento e no contrato, o texto do período (ex.: 15 dias = 2 semanas + 1 dia) agora fica no Resumo.
-- Locação de 1 dia: dá para marcar meia diária e escolher o período (das 08:00 às 14:00, por exemplo).
-- Novos períodos de cobrança: quinzena, meia diária e hora. O mês passa a valer 30 dias e dá para alugar por 1 dia só.
-- Marca no cadastro do produto, que aparece no orçamento e no contrato.
-- Contrato com o horário da retirada do material, de hora em hora.
-- Arquivar e desarquivar orçamentos e contratos, com a lista Arquivados.
-- Logotipo da empresa como marca d'água no contrato (Configurações > Empresa).
-- Início: o card de contratos a vencer mostra os que vencem em até 15 dias.
+- Primeiro acesso guiado: boas-vindas, criação do administrador e da chave, "terminando de configurar" e entrada automática no sistema.
+- Assistente de configuração inicial: backup automático, dados da empresa (CNPJ preenche sozinho), logotipo, cores, tema e padrões, com prévia ao vivo. Dá para pular e preencher depois.
+- Backup automático numa pasta que você escolhe, todo dia, toda semana ou todo mês, no horário definido.
+- Perfis de acesso: o administrador define o que cada usuário pode fazer. Orçamento e contrato só se excluem pelos Arquivados.
+- Nova tela de login e abertura animada com a nova marca e o novo ícone. A imagem do login segue o ramo da empresa (CNPJ) ou a que você escolher em Configurações > Aparência.
+- Taxa de entrega no orçamento e no contrato; marca do equipamento em coluna própria; assinaturas no orçamento em PDF.

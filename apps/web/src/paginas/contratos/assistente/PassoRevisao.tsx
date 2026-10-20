@@ -9,6 +9,7 @@ import {
   ROTULO_PERIODO,
   type ContratoDto,
   type PreviaModeloDto,
+  nomeComMarca,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, FileText, Info, Loader2, TriangleAlert } from 'lucide-react';
@@ -132,7 +133,7 @@ export function PassoRevisao({ contrato: c, irParaPasso }: Props) {
                   <li key={i.id} className="py-2.5 first:pt-0 last:pb-0">
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="font-medium">
-                        {i.quantidade} × {i.produtoNome}
+                        {i.quantidade} × {nomeComMarca(i.produtoNome, i.produtoMarca)}
                       </span>
                       <span className="tabular-nums">{formatarReais(i.totalCentavos)}</span>
                     </div>

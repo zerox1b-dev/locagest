@@ -31,6 +31,7 @@ import { formatarData, formatarDataHora } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
 import { DialogoEncerrar } from './DialogoEncerrar';
 import { DialogoRenovar } from './DialogoRenovar';
+import { usePode } from '@/lib/permissoes';
 
 type Acao = 'ativar' | 'cancelar' | 'excluir' | 'encerrar' | 'renovar';
 
@@ -87,11 +88,12 @@ export function DetalheContrato() {
     },
   });
 
+  const temPermissaoDeExcluir = usePode('contratos.excluir');
   const excluir = useMutation({
     mutationFn: () => api(`/contratos/${id}`, { metodo: 'DELETE' }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['contratos'] });
-      toast.success('Rascunho excluído.');
+      toast.success('Contrato excluído.');
       void navegar('/contratos', { replace: true });
     },
     onError: (e) => {
@@ -148,10 +150,11 @@ export function DetalheContrato() {
   const ativo = c.status === 'ativo';
   const temPdf = c.pdfs.length > 0;
   const temAssinado = c.assinados.length > 0;
-  const podeExcluir = rascunho && !temPdf;
   const podeCancelar = (rascunho && temPdf) || gerado || ativo;
   const podeAnexar = gerado || ativo || c.status === 'encerrado';
   const arquivado = c.arquivadoEm !== null;
+  // Não há exclusão direta: primeiro se arquiva, e só o contrato arquivado pode ser excluído (com a permissão do perfil).
+  const podeExcluir = arquivado && temPermissaoDeExcluir;
   const podeArquivar = !arquivado && contratoPodeArquivar(c.status);
   const ocupado = gerar.isPending || transicao.isPending || anexar.isPending;
 
@@ -189,12 +192,6 @@ export function DetalheContrato() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {podeExcluir && (
-            <Button variant="danger" disabled={ocupado} onClick={() => setAcao('excluir')}>
-              <Trash2 />
-              Excluir rascunho
-            </Button>
-          )}
           {podeArquivar && (
             <Button variant="outline" disabled={ocupado} onClick={() => transicao.mutate('arquivar')}>
               <Archive />
@@ -205,6 +202,12 @@ export function DetalheContrato() {
             <Button variant="outline" disabled={ocupado} onClick={() => transicao.mutate('desarquivar')}>
               <ArchiveRestore />
               Desarquivar
+            </Button>
+          )}
+          {podeExcluir && (
+            <Button variant="danger" disabled={ocupado} onClick={() => setAcao('excluir')}>
+              <Trash2 />
+              Excluir
             </Button>
           )}
           {podeCancelar && (
@@ -294,6 +297,7 @@ export function DetalheContrato() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Produto</TableHead>
+                      <TableHead>Marca</TableHead>
                       <TableHead className="text-right">Qtd.</TableHead>
                       <TableHead>Período cobrado (por unidade)</TableHead>
                       <TableHead className="text-right">Total</TableHead>
@@ -317,6 +321,7 @@ export function DetalheContrato() {
                             </ul>
                           )}
                         </TableCell>
+                        <TableCell className="text-sm whitespace-normal text-muted-foreground">{i.produtoMarca ?? '—'}</TableCell>
                         <TableCell className="text-right tabular-nums">{i.quantidade}</TableCell>
                         <TableCell className="text-sm whitespace-normal text-muted-foreground">
                           {i.periodos.length === 0 ? (
@@ -381,6 +386,11 @@ export function DetalheContrato() {
                 {c.descontoCentavos > 0 && (
                   <Linha rotulo="Desconto geral">
                     <span className="tabular-nums">−{formatarReais(c.descontoCentavos)}</span>
+                  </Linha>
+                )}
+                {c.entregaCentavos > 0 && (
+                  <Linha rotulo="Taxa de entrega">
+                    <span className="tabular-nums">{formatarReais(c.entregaCentavos)}</span>
                   </Linha>
                 )}
                 <div className="flex items-baseline justify-between gap-4 pt-3">
@@ -473,9 +483,9 @@ export function DetalheContrato() {
       />
       <Confirmar
         aberto={acao === 'excluir'}
-        titulo="Excluir este rascunho?"
-        descricao="O rascunho é apagado de vez. Contratos que já geraram PDF não podem ser excluídos."
-        rotuloConfirmar="Excluir rascunho"
+        titulo="Excluir este contrato?"
+        descricao="O contrato e os PDFs guardados dele (sem assinatura e assinados) são apagados de vez. Isso não pode ser desfeito."
+        rotuloConfirmar="Excluir contrato"
         enviando={excluir.isPending}
         aoConfirmar={() => excluir.mutate()}
         aoFechar={() => setAcao(null)}

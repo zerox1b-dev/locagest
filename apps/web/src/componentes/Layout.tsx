@@ -1,3 +1,4 @@
+import type { Permissao } from '@locagest/shared';
 import {
   Contact,
   FileSignature,
@@ -13,7 +14,6 @@ import {
   Settings,
   Sun,
   Users,
-  Warehouse,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState, type KeyboardEvent as TeclaReact, type PointerEvent as PonteiroReact } from 'react';
@@ -22,11 +22,13 @@ import { Button } from '@/components/ui/button';
 import { Confirmar } from '@/componentes/Confirmar';
 import { AjudaDeAtalhos } from '@/componentes/AtalhosDeTeclado';
 import { AvisoAtualizacao } from '@/componentes/AvisoAtualizacao';
+import { IconeApp, Marca } from '@/componentes/Marca';
 import { RodapeVersao, SeloBeta } from '@/componentes/RodapeVersao';
 import { SinoDeAvisos } from '@/componentes/avisos/SinoDeAvisos';
 import { ponteDesktop } from '@/lib/desktop';
 import { escolherModo, useModo } from '@/lib/modo';
 import { useSessao } from '@/lib/sessao';
+import { podeAlguma } from '@/lib/permissoes';
 import { cn } from '@/lib/utils';
 
 interface Item {
@@ -34,7 +36,8 @@ interface Item {
   rotulo: string;
   icone: LucideIcon;
   fim?: boolean;
-  soAdmin?: boolean;
+  /** Aparece só para quem tem alguma destas permissões (o administrador sempre). */
+  exige?: Permissao[];
 }
 
 const ITENS: Item[] = [
@@ -44,8 +47,8 @@ const ITENS: Item[] = [
   { para: '/modelos-contrato', rotulo: 'Modelos de contrato', icone: FileSignature },
   { para: '/clientes', rotulo: 'Clientes', icone: Contact },
   { para: '/produtos', rotulo: 'Produtos', icone: Package },
-  { para: '/usuarios', rotulo: 'Usuários', icone: Users, soAdmin: true },
-  { para: '/configuracoes', rotulo: 'Configurações', icone: Settings, soAdmin: true },
+  { para: '/usuarios', rotulo: 'Usuários', icone: Users, exige: ['admin.usuarios'] },
+  { para: '/configuracoes', rotulo: 'Configurações', icone: Settings, exige: ['admin.configuracoes', 'admin.dados', 'admin.auditoria'] },
 ];
 
 const CHAVE_MENU = 'locagest.menu-recolhido';
@@ -79,7 +82,7 @@ function lerLargura(): number {
 
 export function Layout() {
   const { usuario, sair } = useSessao();
-  const itens = ITENS.filter((i) => (!i.soAdmin || usuario?.perfil === 'admin'));
+  const itens = ITENS.filter((i) => !i.exige || podeAlguma(usuario, ...i.exige));
   const modo = useModo();
   const desktop = ponteDesktop() !== undefined;
 
@@ -242,10 +245,8 @@ export function Layout() {
             recolhido ? 'md:flex-col md:justify-center md:gap-2 md:px-0' : 'md:px-4',
           )}
         >
-          <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground" aria-hidden>
-            <Warehouse className="size-3.5" />
-          </span>
-          <span className={cn('text-[0.95rem] font-semibold', recolhido && 'md:sr-only')}>LocaGest</span>
+          <IconeApp className={cn('shrink-0', !recolhido && 'md:hidden')} />
+          <Marca className={cn('text-foreground', recolhido && 'md:hidden')} />
           <SeloBeta className={cn(recolhido && 'md:hidden')} />
           <Button
             variant="ghost"
@@ -325,7 +326,7 @@ export function Layout() {
             </span>
             <div className={cn('min-w-0 flex-1 leading-tight', recolhido && 'md:sr-only')}>
               <p className="truncate text-sm">{usuario?.nome}</p>
-              <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário'}</p>
+              <p className="text-xs text-muted-foreground">{usuario?.perfil === 'admin' ? 'Administrador' : (usuario?.perfilAcesso ?? 'Usuário')}</p>
             </div>
             <Button variant="ghost" size="icon" onClick={() => setConfirmandoSaida(true)} aria-label="Sair" title="Sair">
               <LogOut />
@@ -361,7 +362,7 @@ export function Layout() {
         {/* Faixa para arrastar a janela, atrás dos botões de minimizar, maximizar e fechar. */}
         {desktop && <div className="arrastar-janela absolute inset-x-0 top-0 z-10 hidden h-8 md:block" aria-hidden />}
         <div className={cn('flex min-h-0 flex-1 flex-col overflow-auto bg-superficie md:rounded-tl-xl md:border-t md:border-l md:border-border', desktop && 'md:mt-8')}>
-          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 md:px-9 md:py-8">
+          <main className="mx-auto w-full max-w-[1750px] flex-1 px-4 py-6 md:px-9 md:py-8">
             <AvisoAtualizacao />
             <Outlet />
           </main>

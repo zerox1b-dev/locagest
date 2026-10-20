@@ -7,50 +7,145 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; style-src file: http: https:; script-src file: http: https:; font-src file: http: https:; img-src data:"
     />
-    <title>LocaGest - Ativação</title>
+    <title>LocaGest</title>
     <link rel="stylesheet" href="ativacao.css" />
   </head>
   <body>
-    <main class="cartao">
-      <div class="marca" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
-          <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+    <!-- Painel da marca: a marca se desenha e os destaques do sistema entram em sequência. -->
+    <aside class="lateral" aria-hidden="true">
+      <svg class="lateral-fundo" viewBox="0 0 512 512" fill="none">
+        <path d="M80 380 A190 190 0 1 1 432 380" stroke="currentColor" stroke-width="44" />
+        <path fill="currentColor" d="M256 150 L370 250 V400 H142 V250 Z" />
+      </svg>
+      <div class="lateral-conteudo">
+        <svg class="wordmark" viewBox="-6 70 1000 200" fill="currentColor">
+          <g font-family="'Inter Variable', ui-sans-serif, system-ui, sans-serif" font-weight="650" font-size="220" stroke="currentColor" stroke-width="3" stroke-linejoin="round" paint-order="stroke">
+            <text class="letra" style="--i: 0" x="0" y="250">L</text>
+            <text class="letra" style="--i: 2" x="244.8" y="250">c</text>
+            <text class="letra" style="--i: 3" x="373.7" y="250">a</text>
+            <text class="letra" style="--i: 4" x="498.7" y="250">G</text>
+            <text class="letra" style="--i: 5" x="661.7" y="250">e</text>
+            <text class="letra" style="--i: 6" x="790.3" y="250">s</text>
+            <text class="letra" style="--i: 7" x="910.3" y="250">t</text>
+          </g>
+          <g transform="rotate(-90 178.6 192.9)">
+            <circle class="anel" cx="178.6" cy="192.9" r="52" fill="none" stroke="currentColor" stroke-width="26" />
+          </g>
+          <g transform="translate(178.6 192.9)">
+            <path class="galpao" fill-rule="evenodd" d="M0 -23 L27 -1 V27 H-27 V-1 Z M-9 27 V9 H9 V27 Z" />
+          </g>
         </svg>
+        <p class="lema">Gestão de locação de equipamentos, do orçamento ao contrato.</p>
+        <ul class="destaques">
+          <li style="--d: 0">
+            <span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" /></svg></span>
+            <span><strong>Estoque sempre à vista</strong>Veja na hora o que está livre, reservado ou fora de circulação.</span>
+          </li>
+          <li style="--d: 1">
+            <span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></span>
+            <span><strong>Orçamentos e contratos em PDF</strong>Do primeiro valor à assinatura, tudo no mesmo lugar.</span>
+          </li>
+          <li style="--d: 2">
+            <span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg></span>
+            <span><strong>Avisos de vencimento</strong>Saiba antes quais contratos vencem e quais equipamentos voltam.</span>
+          </li>
+        </ul>
       </div>
+    </aside>
 
-      <!-- Passo 1: chave e nome do computador -->
-      <section id="passo-chave">
-        <h1>Ativar o LocaGest</h1>
-        <p class="apoio">Informe a chave de licença para usar o sistema neste computador.</p>
-        <form id="form-chave" novalidate>
-          <label for="chave">Chave de licença</label>
-          <input id="chave" class="chave" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="14" />
-          <label for="nome">Nome deste computador</label>
-          <input id="nome" type="text" autocomplete="off" maxlength="60" placeholder="Ex.: Recepção" />
-          <p class="dica">Esse nome ajuda a reconhecer o computador caso você precise liberar a vaga depois.</p>
-          <p id="erro" class="mensagem erro" role="alert" hidden></p>
-          <button id="ativar" type="submit">Ativar</button>
-        </form>
-      </section>
+    <main class="painel">
+      <!-- Trilha de progresso: só mostra os passos que valem para esta abertura. -->
+      <ol class="trilha" id="trilha" aria-label="Progresso" hidden>
+        <li data-passo="boas-vindas"><span class="bolinha"><span class="numero-passo">1</span><svg class="visto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span><span class="rotulo">Boas-vindas</span></li>
+        <li data-passo="conta"><span class="bolinha"><span class="numero-passo">2</span><svg class="visto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span><span class="rotulo">Administrador</span></li>
+        <li data-passo="chave"><span class="bolinha"><span class="numero-passo">3</span><svg class="visto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span><span class="rotulo">Chave de acesso</span></li>
+      </ol>
 
-      <!-- Passo 2: limite de computadores atingido, escolher qual remover -->
-      <section id="passo-limite" hidden>
-        <h1>Limite de computadores atingido</h1>
-        <p class="apoio" id="texto-limite"></p>
-        <form id="form-limite" novalidate>
-          <fieldset id="lista-maquinas"></fieldset>
-          <p id="erro-limite" class="mensagem erro" role="alert" hidden></p>
-          <button id="trocar" type="submit" disabled>Remover e ativar este computador</button>
-          <button id="voltar" type="button" class="secundario">Voltar</button>
-        </form>
-      </section>
+      <div class="cartao">
+        <!-- Boas-vindas (só na primeira abertura, quando ainda não há usuário) -->
+        <section id="passo-boas-vindas" class="passo" hidden>
+          <h1>Vamos configurar o seu LocaGest</h1>
+          <p class="apoio" id="apoio-boas-vindas">Leva menos de um minuto: dois passos rápidos e o sistema está pronto.</p>
+          <ol class="etapas">
+            <li>
+              <span class="numero" aria-hidden="true">1</span>
+              <span><strong>Criar o usuário administrador</strong><span class="detalhe">Quem gerencia o sistema e os demais usuários.</span></span>
+            </li>
+            <li id="etapa-licenca">
+              <span class="numero" aria-hidden="true">2</span>
+              <span><strong>Informar a chave de acesso</strong><span class="detalhe">A chave de licença que você recebeu com o LocaGest.</span></span>
+            </li>
+          </ol>
+          <button id="comecar" type="button">Começar</button>
+        </section>
 
-      <!-- Passo 3: pronto -->
-      <section id="passo-pronto" hidden>
-        <h1>Licença ativada</h1>
-        <p class="apoio">Abrindo o sistema...</p>
-      </section>
+        <!-- Criar o administrador (só na primeira abertura) -->
+        <section id="passo-conta" class="passo" hidden>
+          <h1>Crie o usuário administrador</h1>
+          <p class="apoio">Escolha o login, a senha e o e-mail. O e-mail recebe o código de "Esqueci a senha".</p>
+          <form id="form-conta" novalidate>
+            <div class="linha-dupla">
+              <div>
+                <label for="login">Login</label>
+                <input id="login" type="text" autocomplete="off" spellcheck="false" maxlength="40" value="admin" />
+              </div>
+              <div>
+                <label for="email">E-mail</label>
+                <input id="email" type="email" autocomplete="off" spellcheck="false" maxlength="200" placeholder="voce@empresa.com.br" />
+              </div>
+            </div>
+            <div class="linha-dupla">
+              <div>
+                <label for="senha">Senha</label>
+                <input id="senha" type="password" autocomplete="new-password" maxlength="128" />
+              </div>
+              <div>
+                <label for="confirmar">Confirmar a senha</label>
+                <input id="confirmar" type="password" autocomplete="new-password" maxlength="128" />
+              </div>
+            </div>
+            <p class="dica">A senha precisa ter pelo menos 8 caracteres.</p>
+            <p id="erro-conta" class="mensagem erro" role="alert" hidden></p>
+            <button id="salvar-conta" type="submit">Continuar</button>
+            <button id="voltar-boas-vindas" type="button" class="secundario">Voltar</button>
+          </form>
+        </section>
+
+        <!-- Chave e nome do computador -->
+        <section id="passo-chave" class="passo" hidden>
+          <h1>Ativar o LocaGest</h1>
+          <p class="apoio">Informe a chave de licença para usar o sistema neste computador.</p>
+          <form id="form-chave" novalidate>
+            <label for="chave">Chave de licença</label>
+            <input id="chave" class="chave" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="14" />
+            <label for="nome">Nome deste computador</label>
+            <input id="nome" type="text" autocomplete="off" maxlength="60" placeholder="Ex.: Recepção" />
+            <p class="dica">Esse nome ajuda a reconhecer o computador caso você precise liberar a vaga depois.</p>
+            <p id="erro" class="mensagem erro" role="alert" hidden></p>
+            <button id="ativar" type="submit">Ativar</button>
+          </form>
+        </section>
+
+        <!-- Limite de computadores atingido: escolher qual remover -->
+        <section id="passo-limite" class="passo" hidden>
+          <h1>Limite de computadores atingido</h1>
+          <p class="apoio" id="texto-limite"></p>
+          <form id="form-limite" novalidate>
+            <fieldset id="lista-maquinas"></fieldset>
+            <p id="erro-limite" class="mensagem erro" role="alert" hidden></p>
+            <button id="trocar" type="submit" disabled>Remover e ativar este computador</button>
+            <button id="voltar" type="button" class="secundario">Voltar</button>
+          </form>
+        </section>
+
+        <!-- Terminando de configurar: o banco e o sistema estão sendo preparados -->
+        <section id="passo-pronto" class="passo preparando" hidden>
+          <h1>Terminando de configurar</h1>
+          <p class="apoio" id="texto-progresso" aria-live="polite">Preparando o seu ambiente...</p>
+          <div class="barra" role="progressbar" aria-label="Configurando o sistema"><span class="barra-fio"></span></div>
+          <p class="dica">Só um instante. Na primeira vez o sistema cria o banco de dados deste computador.</p>
+        </section>
+      </div>
     </main>
     <script src="ativacao.js"></script>
   </body>

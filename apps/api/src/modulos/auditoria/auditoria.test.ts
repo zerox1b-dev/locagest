@@ -79,6 +79,7 @@ describe('o que é registrado', () => {
     expect(anexo.statusCode).toBe(200);
     await amb.enviar('POST', `/api/contratos/${gerado.id}/cancelar`);
     const rascunho = (await amb.enviar('POST', '/api/contratos', { clienteId: base.clienteId, inicioEm: '2026-12-01', vencimentoEm: '2026-12-10', itens: [] })).corpo;
+    await amb.enviar('POST', `/api/contratos/${rascunho.id}/arquivar`);
     await amb.enviar('DELETE', `/api/contratos/${rascunho.id}`);
     const acoes = (await linhas('?entidade=contrato')).map((l) => l.split(': ')[1]);
     expect(acoes).toEqual(expect.arrayContaining(['anexou o PDF assinado', 'cancelou', 'excluiu']));

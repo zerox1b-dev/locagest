@@ -1,5 +1,4 @@
 import {
-  nomeComMarca,
   normalizarBusca,
   normalizarDocumento,
   PERIODOS,
@@ -63,6 +62,7 @@ export interface ItemContratoGravado {
   id: number;
   produtoId: number;
   produtoNome: string;
+  produtoMarca: string | null;
   produtoPrefixo: string;
   controle: Controle;
   patrimoniado: boolean;
@@ -103,6 +103,14 @@ export class ContratosRepositorio {
 
   excluir(id: number): void {
     this.db.delete(contratos).where(eq(contratos.id, id)).run();
+  }
+
+  /** Apaga os registros dos PDFs do contrato (sem assinatura e assinados) e devolve os caminhos dos arquivos, para o serviço removê-los do armazenamento. */
+  removerDocumentos(contratoId: number): string[] {
+    const onde = and(inArray(documentosGerados.tipo, ['contrato', 'contrato_assinado']), eq(documentosGerados.referenciaId, contratoId));
+    const caminhos = this.db.select({ caminho: documentosGerados.caminho }).from(documentosGerados).where(onde).all().map((d) => d.caminho);
+    this.db.delete(documentosGerados).where(onde).run();
+    return caminhos;
   }
 
   porId(id: number): ContratoRow | undefined {
@@ -178,7 +186,7 @@ export class ContratosRepositorio {
         contratoId: contratoItens.contratoId,
         produtoId: contratoItens.produtoId,
         produtoNome: produtos.nome,
-        marca: produtos.marca,
+        produtoMarca: produtos.marca,
         produtoPrefixo: produtos.prefixo,
         controle: produtos.controle,
         patrimoniado: produtos.patrimoniado,
@@ -220,10 +228,10 @@ export class ContratosRepositorio {
     }
 
     for (const i of itens) {
-      const { contratoId, marca, ...resto } = i;
+      const { contratoId, ...resto } = i;
       mapa.set(contratoId, [
         ...(mapa.get(contratoId) ?? []),
-        { ...resto, produtoNome: nomeComMarca(resto.produtoNome, marca), periodos: periodos.get(i.id) ?? [], unidades: unidadesPorItem.get(i.id) ?? [] },
+        { ...resto, periodos: periodos.get(i.id) ?? [], unidades: unidadesPorItem.get(i.id) ?? [] },
       ]);
     }
     return mapa;

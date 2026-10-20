@@ -1,6 +1,6 @@
-import { LAYOUT_INICIO_PADRAO, ROTULO_BLOCO_INICIO, BLOCOS_INICIO, type BlocoInicio, type EmpresaDto, type ItemLayoutInicio } from '@locagest/shared';
+import { LAYOUT_INICIO_PADRAO, ROTULO_BLOCO_INICIO, BLOCOS_INICIO, type BlocoInicio, type ConfiguracoesDto, type EmpresaDto, type EstadoAgendamentoBackup, type ItemLayoutInicio } from '@locagest/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, Check, LayoutDashboard, Plus, RotateCcw, Users } from 'lucide-react';
+import { Building2, Check, DatabaseBackup, LayoutDashboard, Plus, RotateCcw, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -11,11 +11,45 @@ import { api } from '@/lib/api';
 import { useAcoesDoLayout, useLayoutInicio } from '@/lib/inicio';
 import { useSessao } from '@/lib/sessao';
 
-/** Enquanto os dados da empresa estão em branco, os PDFs saem sem cabeçalho: um lembrete discreto para o administrador. */
+/**
+ * Lembretes para o administrador: a configuração inicial foi pulada (abre o assistente de novo) ou os dados da empresa seguem em branco
+ * (os PDFs saem sem cabeçalho). Só um aparece por vez.
+ */
 function LembreteDaEmpresa() {
   const { usuario } = useSessao();
-  const { data } = useQuery({ queryKey: ['empresa'], queryFn: () => api<EmpresaDto>('/empresa'), enabled: usuario?.perfil === 'admin' });
-  if (usuario?.perfil !== 'admin' || !data || data.preenchida) return null;
+  const ehAdmin = usuario?.perfil === 'admin';
+  const { data } = useQuery({ queryKey: ['empresa'], queryFn: () => api<EmpresaDto>('/empresa'), enabled: ehAdmin });
+  const config = useQuery({ queryKey: ['configuracoes'], queryFn: () => api<ConfiguracoesDto>('/configuracoes'), enabled: ehAdmin });
+  const backup = useQuery({ queryKey: ['backup-agendamento'], queryFn: () => api<EstadoAgendamentoBackup>('/backup/agendamento'), enabled: ehAdmin });
+  if (!ehAdmin) return null;
+  // Backup automático que falhou: avisa sempre, antes dos outros lembretes (dados sem cópia é o risco maior).
+  if (backup.data?.ultimoResultado === 'erro') {
+    return (
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-2.5 text-sm text-danger">
+        <p className="flex items-start gap-2">
+          <DatabaseBackup className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>O último backup automático falhou. Confira a pasta escolhida.</span>
+        </p>
+        <Button variant="outline" size="sm" render={<Link to="/configuracoes/dados" />} nativeButton={false}>
+          Ver backup
+        </Button>
+      </div>
+    );
+  }
+  if (config.data?.configuracaoInicial === 'dispensada') {
+    return (
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 px-4 py-2.5 text-sm">
+        <p className="flex items-start gap-2">
+          <Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span>A configuração inicial ficou para depois. Complete os dados da empresa e os padrões para aproveitar melhor o sistema.</span>
+        </p>
+        <Button variant="outline" size="sm" render={<Link to="/configuracao-inicial" />} nativeButton={false}>
+          Continuar a configuração
+        </Button>
+      </div>
+    );
+  }
+  if (!data || data.preenchida) return null;
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 px-4 py-2.5 text-sm">
       <p className="flex items-start gap-2">

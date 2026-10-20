@@ -219,6 +219,8 @@ export const salvarContratoSchema = z
     meiaDiariaDe: z.string().nullish().transform((v) => v ?? null),
     meiaDiariaAte: z.string().nullish().transform((v) => v ?? null),
     descontoCentavos: centavos.default(0),
+    /** Taxa de entrega (só o valor; vale 0 quando não há entrega). */
+    entregaCentavos: centavos.default(0),
     itens: z.array(itemContratoSchema).max(200, 'Use no máximo 200 itens.'),
   })
   .superRefine((c, ctx) => {
@@ -314,8 +316,9 @@ export interface UnidadeLivreDto {
 export interface ItemContratoDto {
   id: number;
   produtoId: number;
-  /** Nome para exibição: o do produto com a marca, se houver (nomeComMarca). */
+  /** Nome do produto (a marca vem separada em `produtoMarca`; nomeComMarca junta os dois para busca e seletores). */
   produtoNome: string;
+  produtoMarca: string | null;
   produtoPrefixo: string;
   controle: Controle;
   patrimoniado: boolean;
@@ -362,7 +365,7 @@ export interface ContratoResumoDto {
 }
 
 /** Contrato só é arquivado depois de encerrado ou cancelado; ativo continua gerando aviso de vencimento. */
-export const contratoPodeArquivar = (status: StatusContrato) => status === 'encerrado' || status === 'cancelado';
+export const contratoPodeArquivar = (status: StatusContrato) => status === 'rascunho' || status === 'encerrado' || status === 'cancelado';
 
 export interface ContratoDto extends ContratoResumoDto {
   /** Meia diária (locação de um dia): período dentro das 24 horas, de hora em hora. */
@@ -376,6 +379,8 @@ export interface ContratoDto extends ContratoResumoDto {
   itens: ItemContratoDto[];
   subtotalCentavos: number;
   descontoCentavos: number;
+  /** Taxa de entrega, somada ao total. */
+  entregaCentavos: number;
   condicoes: CondicoesContrato;
   /** As condições já foram revisadas e salvas no passo a passo. */
   condicoesDefinidas: boolean;
