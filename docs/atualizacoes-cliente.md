@@ -1,6 +1,6 @@
-# Atualizações pedidas pelo cliente (a implementar)
+# Atualizações pedidas pelo cliente (implementadas)
 
-Anotação de 2026-10-20. Nada disto está implementado ainda; é o combinado para a próxima rodada.
+Anotação de 2026-10-20. Os três itens abaixo foram implementados na `desenvolvimento` (versão beta) e aguardam teste antes de ir para a `master`.
 
 ## 1. Assinatura no orçamento
 
