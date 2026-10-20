@@ -4,10 +4,11 @@ import {
   redefinirSenhaSchema,
   SENHA_MINIMO,
   type Perfil,
+  type PerfilAcessoDto,
   type UsuarioDto,
 } from '@locagest/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyRound, Loader2, Pencil, Plus } from 'lucide-react';
+import { Copy, KeyRound, Loader2, Pencil, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +31,8 @@ import { Carregando } from '@/componentes/Carregando';
 import { api, ApiError } from '@/lib/api';
 import { useSessao } from '@/lib/sessao';
 import { enterNaoEnviaFormulario } from '@/lib/formulario';
+import { PerfisAcesso, usePerfisDeAcesso } from '@/paginas/PerfisAcesso';
+import { cn } from '@/lib/utils';
 
 const PERFIS: { value: Perfil; label: string }[] = [
   { value: 'usuario', label: 'Usuário' },
@@ -38,17 +41,26 @@ const PERFIS: { value: Perfil; label: string }[] = [
 
 const rotuloPerfil = (p: Perfil) => PERFIS.find((x) => x.value === p)?.label ?? p;
 
+/** O que mostrar como "acesso" de um usuário: Administrador, ou o nome do perfil de acesso. */
+const rotuloAcesso = (u: UsuarioDto) => (u.perfil === 'admin' ? 'Administrador' : (u.perfilAcesso ?? 'Sem perfil'));
+
 const formatarData = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'Nunca entrou';
 
-type Alvo = { tipo: 'novo' } | { tipo: 'editar'; usuario: UsuarioDto } | { tipo: 'senha'; usuario: UsuarioDto };
+/** `modelo` (duplicar): o novo usuário já nasce com o mesmo tipo e perfil de acesso de um existente. */
+type Alvo = { tipo: 'novo'; modelo?: UsuarioDto } | { tipo: 'editar'; usuario: UsuarioDto } | { tipo: 'senha'; usuario: UsuarioDto };
 
 export function Usuarios() {
+  const { usuario: eu } = useSessao();
+  // Só o administrador de verdade mexe em perfis de acesso e em outros administradores; quem só "gerencia usuários" cuida dos comuns.
+  const ehAdmin = eu?.perfil === 'admin';
+  const [aba, setAba] = useState<'usuarios' | 'perfis'>('usuarios');
   const [alvo, setAlvo] = useState<Alvo | null>(null);
   const { data, isPending, error } = useQuery({
     queryKey: ['usuarios'],
     queryFn: () => api<UsuarioDto[]>('/usuarios'),
   });
+  const perfis = usePerfisDeAcesso();
 
   return (
     <div>
@@ -56,11 +68,38 @@ export function Usuarios() {
         <div>
           <h1 className="text-[1.75rem] leading-tight font-semibold">Usuários</h1>
         </div>
-        <Button onClick={() => setAlvo({ tipo: 'novo' })}>
-          <Plus />
-          Novo usuário
-        </Button>
+        {aba === 'usuarios' && (
+          <Button onClick={() => setAlvo({ tipo: 'novo' })}>
+            <Plus />
+            Novo usuário
+          </Button>
+        )}
       </div>
+
+      {ehAdmin && (
+        <div role="tablist" aria-label="Usuários e perfis" className="mb-5 inline-flex rounded-lg border bg-card p-0.5">
+          {([
+            ['usuarios', 'Usuários'],
+            ['perfis', 'Perfis de acesso'],
+          ] as const).map(([chave, rotulo]) => (
+            <button
+              key={chave}
+              type="button"
+              role="tab"
+              aria-selected={aba === chave}
+              onClick={() => setAba(chave)}
+              className={cn('rounded-md px-3.5 py-1.5 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50', aba === chave ? 'bg-accent font-medium' : 'text-muted-foreground hover:text-foreground')}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {aba === 'perfis' && ehAdmin ? (
+        <PerfisAcesso />
+      ) : (
+        <>
 
       {isPending ? (
         <Carregando />
@@ -75,7 +114,7 @@ export function Usuarios() {
               <TableRow>
                 <TableHead>Nome</TableHead>
                 <TableHead className="hidden md:table-cell">Login</TableHead>
-                <TableHead className="hidden md:table-cell">Perfil</TableHead>
+                <TableHead className="hidden md:table-cell">Acesso</TableHead>
                 <TableHead>Situação</TableHead>
                 <TableHead className="hidden md:table-cell">Último acesso</TableHead>
                 <TableHead className="w-20 text-right">Ações</TableHead>
@@ -87,11 +126,11 @@ export function Usuarios() {
                   <TableCell className="font-medium">
                     {u.nome}
                     <span className="block text-xs font-normal text-muted-foreground md:hidden">
-                      {rotuloPerfil(u.perfil)}
+                      {rotuloAcesso(u)}
                     </span>
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground md:table-cell">{u.login}</TableCell>
-                  <TableCell className="hidden md:table-cell">{rotuloPerfil(u.perfil)}</TableCell>
+                  <TableCell className="hidden md:table-cell">{rotuloAcesso(u)}</TableCell>
                   <TableCell>
                     {!u.ativo ? (
                       <Badge variant="secondary">Desativado</Badge>
@@ -108,25 +147,39 @@ export function Usuarios() {
                   <TableCell className="hidden text-muted-foreground tabular-nums md:table-cell">
                     {formatarData(u.ultimoAcessoEm)}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Editar ${u.nome}`}
-                      title="Editar"
-                      onClick={() => setAlvo({ tipo: 'editar', usuario: u })}
-                    >
-                      <Pencil />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Redefinir a senha de ${u.nome}`}
-                      title="Redefinir senha"
-                      onClick={() => setAlvo({ tipo: 'senha', usuario: u })}
-                    >
-                      <KeyRound />
-                    </Button>
+                  <TableCell className="text-right whitespace-nowrap">
+                    {/* Quem só gerencia usuários não mexe em administradores. */}
+                    {(ehAdmin || u.perfil !== 'admin') && (
+                      <>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Editar ${u.nome}`}
+                          title="Editar"
+                          onClick={() => setAlvo({ tipo: 'editar', usuario: u })}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Criar outro usuário igual a ${u.nome}`}
+                          title="Duplicar: novo usuário com o mesmo acesso"
+                          onClick={() => setAlvo({ tipo: 'novo', modelo: u })}
+                        >
+                          <Copy />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Redefinir a senha de ${u.nome}`}
+                          title="Redefinir senha"
+                          onClick={() => setAlvo({ tipo: 'senha', usuario: u })}
+                        >
+                          <KeyRound />
+                        </Button>
+                      </>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -135,12 +188,18 @@ export function Usuarios() {
         </div>
       )}
 
-      <FormularioNovo aberto={alvo?.tipo === 'novo'} aoFechar={() => setAlvo(null)} />
+      {alvo?.tipo === 'novo' && (
+        <FormularioNovo key={alvo.modelo?.id ?? 'novo'} modelo={alvo.modelo ?? null} perfis={perfis.data ?? []} ehAdmin={ehAdmin} aoFechar={() => setAlvo(null)} />
+      )}
       <FormularioEditar
         usuario={alvo?.tipo === 'editar' ? alvo.usuario : null}
+        perfis={perfis.data ?? []}
+        ehAdmin={ehAdmin}
         aoFechar={() => setAlvo(null)}
       />
       <FormularioSenha usuario={alvo?.tipo === 'senha' ? alvo.usuario : null} aoFechar={() => setAlvo(null)} />
+        </>
+      )}
     </div>
   );
 }
@@ -176,12 +235,14 @@ function RodapeForm({ enviando, rotulo, aoCancelar }: { enviando: boolean; rotul
   );
 }
 
-function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => void }) {
+function FormularioNovo({ modelo, perfis, ehAdmin, aoFechar }: { modelo: UsuarioDto | null; perfis: PerfilAcessoDto[]; ehAdmin: boolean; aoFechar: () => void }) {
   const qc = useQueryClient();
   const [nome, setNome] = useState('');
   const [login, setLogin] = useState('');
   const [email, setEmail] = useState('');
-  const [perfil, setPerfil] = useState<Perfil>('usuario');
+  const [perfil, setPerfil] = useState<Perfil>(ehAdmin ? (modelo?.perfil ?? 'usuario') : 'usuario');
+  // Duplicar: já vem o perfil de acesso do usuário copiado; senão, o padrão dos novos usuários.
+  const [perfilAcessoId, setPerfilAcessoId] = useState<number | null>(modelo?.perfilAcessoId ?? perfis.find((p) => p.padrao)?.id ?? null);
   const [senhaProvisoria, setSenhaProvisoria] = useState('');
   const envio = useEnvio(aoFechar);
 
@@ -200,14 +261,13 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
     setNome('');
     setLogin('');
     setEmail('');
-    setPerfil('usuario');
     setSenhaProvisoria('');
     envio.limpar();
   }
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    const r = criarUsuarioSchema.safeParse({ nome, login, email, perfil, senhaProvisoria });
+    const r = criarUsuarioSchema.safeParse({ nome, login, email, perfil, perfilAcessoId: perfil === 'usuario' ? perfilAcessoId : null, senhaProvisoria });
     if (!r.success) {
       envio.setCampos(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
       return;
@@ -218,7 +278,7 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
 
   return (
     <Dialog
-      open={aberto}
+      open
       onOpenChange={(o) => {
         if (!o) {
           reiniciar();
@@ -228,7 +288,8 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Novo usuário</DialogTitle>
+          <DialogTitle>{modelo ? 'Duplicar usuário' : 'Novo usuário'}</DialogTitle>
+          {modelo && <DialogDescription>Nome, login e senha em branco; o acesso vem igual ao de {modelo.nome}.</DialogDescription>}
         </DialogHeader>
         <form onSubmit={enviar} onKeyDown={enterNaoEnviaFormulario} noValidate>
           <FieldGroup>
@@ -241,9 +302,16 @@ function FormularioNovo({ aberto, aoFechar }: { aberto: boolean; aoFechar: () =>
             <Campo id="novo-email" rotulo="E-mail (opcional)" erro={envio.campos.email} dica="Recebe o código se a pessoa esquecer a senha.">
               <Input id="novo-email" type="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!envio.campos.email} />
             </Campo>
-            <Campo id="novo-perfil" rotulo="Perfil">
-              <SeletorPerfil id="novo-perfil" valor={perfil} aoMudar={setPerfil} />
-            </Campo>
+            {ehAdmin && (
+              <Campo id="novo-perfil" rotulo="Tipo">
+                <SeletorPerfil id="novo-perfil" valor={perfil} aoMudar={setPerfil} />
+              </Campo>
+            )}
+            {perfil === 'usuario' && (
+              <Campo id="novo-acesso" rotulo="Perfil de acesso" erro={envio.campos.perfilAcessoId} dica="O que esta pessoa pode fazer no sistema.">
+                <SeletorPerfilDeAcesso id="novo-acesso" perfis={perfis} valor={perfilAcessoId} aoMudar={setPerfilAcessoId} />
+              </Campo>
+            )}
             <Campo id="novo-senha" rotulo="Senha provisória" erro={envio.campos.senhaProvisoria} dica={`Pelo menos ${SENHA_MINIMO} caracteres.`}>
               <Input id="novo-senha" value={senhaProvisoria} onChange={(e) => setSenhaProvisoria(e.target.value)} autoComplete="off" aria-invalid={!!envio.campos.senhaProvisoria} />
             </Campo>
@@ -273,20 +341,39 @@ function SeletorPerfil({ id, valor, aoMudar }: { id: string; valor: Perfil; aoMu
   );
 }
 
-function FormularioEditar({ usuario, aoFechar }: { usuario: UsuarioDto | null; aoFechar: () => void }) {
+function SeletorPerfilDeAcesso({ id, perfis, valor, aoMudar }: { id: string; perfis: PerfilAcessoDto[]; valor: number | null; aoMudar: (id: number) => void }) {
+  const itens = perfis.map((p) => ({ value: String(p.id), label: p.nome }));
+  return (
+    <Select items={itens} value={valor === null ? '' : String(valor)} onValueChange={(v) => aoMudar(Number(v))}>
+      <SelectTrigger id={id} className="w-full">
+        <SelectValue placeholder="Escolha um perfil" />
+      </SelectTrigger>
+      <SelectContent>
+        {itens.map((p) => (
+          <SelectItem key={p.value} value={p.value}>
+            {p.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function FormularioEditar({ usuario, perfis, ehAdmin, aoFechar }: { usuario: UsuarioDto | null; perfis: PerfilAcessoDto[]; ehAdmin: boolean; aoFechar: () => void }) {
   return (
     <Dialog open={usuario !== null} onOpenChange={(o) => !o && aoFechar()}>
-      <DialogContent>{usuario && <ConteudoEditar key={usuario.id} usuario={usuario} aoFechar={aoFechar} />}</DialogContent>
+      <DialogContent>{usuario && <ConteudoEditar key={usuario.id} usuario={usuario} perfis={perfis} ehAdmin={ehAdmin} aoFechar={aoFechar} />}</DialogContent>
     </Dialog>
   );
 }
 
-function ConteudoEditar({ usuario, aoFechar }: { usuario: UsuarioDto; aoFechar: () => void }) {
+function ConteudoEditar({ usuario, perfis, ehAdmin, aoFechar }: { usuario: UsuarioDto; perfis: PerfilAcessoDto[]; ehAdmin: boolean; aoFechar: () => void }) {
   const qc = useQueryClient();
   const { usuario: eu } = useSessao();
   const [nome, setNome] = useState(usuario.nome);
   const [email, setEmail] = useState(usuario.email ?? '');
   const [perfil, setPerfil] = useState<Perfil>(usuario.perfil);
+  const [perfilAcessoId, setPerfilAcessoId] = useState<number | null>(usuario.perfilAcessoId ?? perfis.find((p) => p.padrao)?.id ?? null);
   const [ativo, setAtivo] = useState(usuario.ativo);
   const envio = useEnvio(aoFechar);
   const ehEu = eu?.id === usuario.id;
@@ -303,7 +390,7 @@ function ConteudoEditar({ usuario, aoFechar }: { usuario: UsuarioDto; aoFechar: 
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    const r = editarUsuarioSchema.safeParse({ nome, email, perfil, ativo });
+    const r = editarUsuarioSchema.safeParse({ nome, email, perfil, perfilAcessoId: perfil === 'usuario' ? perfilAcessoId : null, ativo });
     if (!r.success) {
       envio.setCampos(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
       return;
@@ -326,9 +413,16 @@ function ConteudoEditar({ usuario, aoFechar }: { usuario: UsuarioDto; aoFechar: 
           <Campo id="ed-email" rotulo="E-mail (opcional)" erro={envio.campos.email} dica="Recebe o código se a pessoa esquecer a senha.">
             <Input id="ed-email" type="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!envio.campos.email} />
           </Campo>
-          <Campo id="ed-perfil" rotulo="Perfil">
-            <SeletorPerfil id="ed-perfil" valor={perfil} aoMudar={setPerfil} />
-          </Campo>
+          {ehAdmin && (
+            <Campo id="ed-perfil" rotulo="Tipo">
+              <SeletorPerfil id="ed-perfil" valor={perfil} aoMudar={setPerfil} />
+            </Campo>
+          )}
+          {perfil === 'usuario' && (
+            <Campo id="ed-acesso" rotulo="Perfil de acesso" erro={envio.campos.perfilAcessoId} dica="O que esta pessoa pode fazer no sistema.">
+              <SeletorPerfilDeAcesso id="ed-acesso" perfis={perfis} valor={perfilAcessoId} aoMudar={setPerfilAcessoId} />
+            </Campo>
+          )}
           <div className="flex items-center justify-between gap-4 rounded-md border px-3 py-2.5">
             <div>
               <label htmlFor="ed-ativo" className="text-sm font-medium">

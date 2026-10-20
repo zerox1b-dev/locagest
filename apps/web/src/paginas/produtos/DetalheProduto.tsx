@@ -13,6 +13,7 @@ import { FotoProduto } from '@/componentes/produtos/FotoProduto';
 import { api, ApiError } from '@/lib/api';
 import { formatarData } from '@/lib/formatar';
 import { MovimentosEstoque } from './MovimentosEstoque';
+import { usePode } from '@/lib/permissoes';
 import { UnidadesProduto } from './UnidadesProduto';
 
 function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
@@ -35,6 +36,8 @@ export function DetalheProduto() {
     queryFn: () => api<ProdutoDto>(`/produtos/${id}`),
   });
 
+  const podeEditar = usePode('produtos.editar');
+  const podeExcluir = usePode('produtos.excluir');
   const excluir = useMutation({
     mutationFn: () => api(`/produtos/${id}`, { metodo: 'DELETE' }),
     onSuccess: () => {
@@ -99,14 +102,18 @@ export function DetalheProduto() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="danger" onClick={() => setExcluindo(true)}>
-            <Trash2 />
-            Excluir
-          </Button>
-          <Button render={<Link to={`/produtos/${p.id}/editar`} />} nativeButton={false}>
-            <Pencil />
-            Editar produto
-          </Button>
+          {podeExcluir && (
+            <Button variant="danger" onClick={() => setExcluindo(true)}>
+              <Trash2 />
+              Excluir
+            </Button>
+          )}
+          {podeEditar && (
+            <Button render={<Link to={`/produtos/${p.id}/editar`} />} nativeButton={false}>
+              <Pencil />
+              Editar produto
+            </Button>
+          )}
         </div>
       </div>
 

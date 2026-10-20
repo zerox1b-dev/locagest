@@ -29,6 +29,7 @@ import { BadgeEstado } from '@/componentes/produtos/BadgeEstado';
 import { api, ApiError } from '@/lib/api';
 import { useAtraso } from '@/lib/hooks';
 import { enterNaoEnviaFormulario } from '@/lib/formulario';
+import { usePode } from '@/lib/permissoes';
 
 const POR_PAGINA = 15;
 const TODOS = 'todos';
@@ -51,6 +52,7 @@ function useAposMudarUnidades(produtoId: number) {
 }
 
 export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
+  const podeEditar = usePode('produtos.editar');
   const [textoBusca, setTextoBusca] = useState('');
   const busca = useAtraso(textoBusca);
   const [estado, setEstado] = useState(TODOS);
@@ -135,10 +137,12 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
         <h2 id="titulo-unidades" className="text-lg font-semibold tracking-tight">
           Unidades
         </h2>
-        <Button onClick={() => setAdicionando(true)}>
-          <Plus />
-          Adicionar unidades
-        </Button>
+        {podeEditar && (
+          <Button onClick={() => setAdicionando(true)}>
+            <Plus />
+            Adicionar unidades
+          </Button>
+        )}
       </div>
 
       {!semNenhuma && (
@@ -205,10 +209,12 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
                 <Button variant="ghost" size="sm" onClick={limparSelecao}>
                   Limpar seleção
                 </Button>
-                <Button variant="danger" size="sm" onClick={() => setConfirmandoLote(true)}>
-                  <Trash2 />
-                  Excluir
-                </Button>
+                {podeEditar && (
+                  <Button variant="danger" size="sm" onClick={() => setConfirmandoLote(true)}>
+                    <Trash2 />
+                    Excluir
+                  </Button>
+                )}
               </div>
             </div>
           )}
@@ -251,9 +257,11 @@ export function UnidadesProduto({ produto }: { produto: ProdutoDto }) {
                     </TableCell>
                     <TableCell className="hidden max-w-xs truncate text-muted-foreground md:table-cell">{u.observacoes ?? '—'}</TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${u.codigo}`} title="Editar" onClick={() => setEditando(u)}>
-                        <Pencil />
-                      </Button>
+                      {podeEditar && (
+                        <Button variant="ghost" size="icon-sm" aria-label={`Editar ${u.codigo}`} title="Editar" onClick={() => setEditando(u)}>
+                          <Pencil />
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
