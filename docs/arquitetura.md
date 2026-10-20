@@ -530,6 +530,9 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 ## 9. Atualização automática do desktop
 
+- **Linux (sem instalador):** o `.deb`/AppImage não tem a tela do instalador. Na primeira abertura, sem banco e sem `admin-inicial.txt`, o app mostra a tela
+  "Conta do administrador" (login, senha e e-mail), grava o mesmo `admin-inicial.txt` (modo 600) e segue para a ativação da licença; a API consome o arquivo como no Windows.
+  Se o banco já existe, a tela não aparece.
 - **Onde ficam as versões:** dois repositórios públicos na organização `zerox1b-dev`, só com Releases: `locagest-releases-windows` (instalador `.exe`, `.blockmap`,
   `latest.yml` e `assinatura.json`) e `locagest-releases-linux` (`.AppImage`, `latest-linux.yml` / `beta-linux.yml` e `assinatura.json`), sem código. Windows e Linux são dois aplicativos:
   cada um só enxerga o repositório do seu sistema (`repositorioDaPlataforma`). Cada Release é a tag `v<versão>` (a mesma versão do instalador).

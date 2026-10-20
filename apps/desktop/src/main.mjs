@@ -1,6 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, Notification, safeStorage, shell } from 'electron';
 import { release } from 'node:os';
 import electronUpdater from 'electron-updater';
+import { existsSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { isAbsolute, join } from 'node:path';
@@ -28,6 +29,7 @@ const participaDoBeta = () => lerConfigLocal(PASTA_DO_APP).participarDoBeta ?? e
 
 let janela;
 let janelaAtivacao;
+let janelaConta;
 /** Origem (http://127.0.0.1:porta) do sistema aberto na janela principal; só ela pode usar a ponte da licença. */
 let origemDoSistema;
 
@@ -272,6 +274,45 @@ function pedirAtivacao() {
   });
 }
 
+/**
+ * No Windows o instalador pergunta login, senha e e-mail do administrador (admin-inicial.txt). No Linux não há instalador:
+ * na primeira abertura (sem banco e sem esse arquivo) o app pergunta a mesma coisa e grava o mesmo arquivo, que a API consome.
+ */
+const ARQUIVO_ADMIN_INICIAL = join(app.getPath('userData'), 'admin-inicial.txt');
+const precisaDeContaInicial = () =>
+  process.platform === 'linux' && EXIGE_LICENCA && !existsSync(join(pastaDados, 'locagest.db')) && !existsSync(ARQUIVO_ADMIN_INICIAL);
+
+/** Resolve `true` quando a conta foi escolhida e `false` se a janela for fechada antes. */
+function pedirContaInicial() {
+  return new Promise((resolver) => {
+    ipcMain.handle('conta-inicial:salvar', (_evento, pedido) => {
+      const login = String(pedido?.login ?? '').trim().toLowerCase();
+      const senha = String(pedido?.senha ?? '');
+      const email = String(pedido?.email ?? '').trim().toLowerCase();
+      if (!/^[a-z0-9._-]{3,40}$/.test(login)) return { erro: 'O login deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado.' };
+      if (senha.length < 8 || senha.length > 128) return { erro: 'A senha precisa ter de 8 a 128 caracteres.' };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: 'Informe um e-mail válido.' };
+      writeFileSync(ARQUIVO_ADMIN_INICIAL, `${login}\n${senha}\n${email}\n`, { mode: 0o600 });
+      // A janela só é fechada com o sistema aberto (fechar todas encerraria o app); até lá, fica escondida.
+      janelaConta.hide();
+      resolver(true);
+      return { ok: true };
+    });
+    Menu.setApplicationMenu(null);
+    janelaConta = new BrowserWindow({
+      width: 520,
+      height: 720,
+      resizable: false,
+      title: 'LocaGest - Conta do administrador',
+      icon: join(import.meta.dirname, 'icone.png'),
+      autoHideMenuBar: true,
+      webPreferences: { preload: join(import.meta.dirname, 'inicial', 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+    });
+    janelaConta.on('closed', () => resolver(false));
+    janelaConta.loadFile(join(import.meta.dirname, 'inicial', 'conta.html'));
+  });
+}
+
 function portaLivre() {
   return new Promise((resolver, rejeitar) => {
     const s = createServer();
@@ -384,6 +425,7 @@ app.whenReady().then(async () => {
   registrarPonteDosDados();
   registrarPonteDaJanela();
   try {
+    if (precisaDeContaInicial() && !(await pedirContaInicial())) return app.quit();
     if (EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')))) {
       if (!(await pedirAtivacao())) return app.quit();
     }
@@ -393,6 +435,7 @@ app.whenReady().then(async () => {
     atualizador.iniciar();
     // A tela de ativação só fecha com o sistema já aberto, para o app não encerrar sem janelas.
     if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.close();
+    if (janelaConta && !janelaConta.isDestroyed()) janelaConta.close();
     if (senhaProvisoria) {
       dialog.showMessageBox(janela, {
         type: 'info',
