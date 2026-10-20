@@ -398,7 +398,8 @@ async function esperarApi(url) {
 }
 
 async function iniciarApi() {
-  const porta = await portaLivre();
+  // Em desenvolvimento (scripts/dev.mjs) a porta é fixa, para o Vite repassar /api para ela.
+  const porta = Number(process.env.LOCAGEST_DEV_API_PORTA) || (await portaLivre());
   // Mesmos ajustes do .env, só que fixos para o app: dados na pasta do usuário e só acessível neste computador.
   process.env.PORT = String(porta);
   process.env.HOST = HOST;
@@ -424,7 +425,8 @@ async function iniciarApi() {
   console.log = logOriginal;
   const url = `http://${HOST}:${porta}`;
   await esperarApi(url);
-  return { url, senhaProvisoria };
+  // Em desenvolvimento a tela vem do Vite (recarrega ao salvar); a API continua a embutida.
+  return { url: process.env.LOCAGEST_DEV_URL ?? url, senhaProvisoria };
 }
 
 /** Abre o sistema. Com `cookie` (login automático da primeira configuração), a sessão já nasce aberta. */

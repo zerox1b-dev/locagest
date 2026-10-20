@@ -13,9 +13,14 @@ const dist = resolve(aqui, 'dist');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
-console.log('Compilando o front...');
-execSync('pnpm --filter @locagest/web build', { cwd: raiz, stdio: 'inherit' });
-cpSync(resolve(raiz, 'apps/web/dist'), resolve(dist, 'web'), { recursive: true });
+// LOCAGEST_SEM_FRONT=1 (scripts/dev.mjs): a tela vem do Vite, então não compila o front.
+if (!process.env.LOCAGEST_SEM_FRONT) {
+  console.log('Compilando o front...');
+  execSync('pnpm --filter @locagest/web build', { cwd: raiz, stdio: 'inherit' });
+  cpSync(resolve(raiz, 'apps/web/dist'), resolve(dist, 'web'), { recursive: true });
+} else {
+  mkdirSync(resolve(dist, 'web'), { recursive: true });
+}
 cpSync(resolve(raiz, 'apps/api/drizzle'), resolve(dist, 'drizzle'), { recursive: true });
 
 console.log('Empacotando a API...');

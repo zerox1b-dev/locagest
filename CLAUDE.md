@@ -22,7 +22,7 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   comparar com o `HEAD` local e trazer o que veio de lá (`git merge --ff-only FETCH_HEAD`, ou
   avisar o usuário se houver divergência ou alterações locais não commitadas). Só então começar.
   Ao terminar a sessão, commitar e dar push.
-- Rodar o desktop em desenvolvimento: `pnpm --filter @locagest/desktop dev` (dados no temp, sem licença; `-- --zerar` volta ao primeiro acesso).
+- Rodar o desktop em desenvolvimento: `pnpm --filter @locagest/desktop dev` (dados no temp, sem licença; a tela atualiza ao salvar e a API/Electron reiniciam sozinhos; `-- --zerar` volta ao primeiro acesso).
 - Desktop: ao mudar algo que o usuário percebe, atualizar `apps/desktop/build/novidades.txt`
   (lista curta, até 900 caracteres, do que mudou desde o último instalador entregue ao cliente). O
   instalador mostra esse texto na tela de atualização.
