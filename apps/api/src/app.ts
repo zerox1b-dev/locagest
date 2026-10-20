@@ -83,6 +83,8 @@ export interface App {
   db: Db;
   usuariosRepo: UsuariosRepositorio;
   avisos: AvisosServico;
+  /** Só existe com pasta de dados (sem ela, como nos testes com banco em memória, não há backup). */
+  backup?: BackupServico;
 }
 
 export function criarApp(
@@ -199,17 +201,16 @@ export function criarApp(
   rotasInicio(fastify, new InicioServico(db, { relogio, contratos: opcoes.contratos ?? contratosEstoque }));
 
   // Backup e restauração precisam da pasta dos dados; sem ela (testes com banco em memória) as rotas não existem.
+  let backup: BackupServico | undefined;
   if (config.dataDir) {
-    rotasBackup(
-      fastify,
-      new BackupServico(db, {
-        dataDir: config.dataDir,
-        versao: opcoes.versao ?? 'dev',
-        migracoesDoSistema: migracoesConhecidas(PASTA_MIGRATIONS),
-        limiteEnvioBytes: 4 * 1024 ** 3,
-        relogio,
-      }),
-    );
+    backup = new BackupServico(db, {
+      dataDir: config.dataDir,
+      versao: opcoes.versao ?? 'dev',
+      migracoesDoSistema: migracoesConhecidas(PASTA_MIGRATIONS),
+      limiteEnvioBytes: 4 * 1024 ** 3,
+      relogio,
+    });
+    rotasBackup(fastify, backup);
   }
 
   rotasConfiguracoes(fastify, new ConfiguracoesServico(db, relogio));
@@ -233,5 +234,5 @@ export function criarApp(
     await opcoes.gerador.fechar();
   });
 
-  return { fastify, db, usuariosRepo, avisos };
+  return { fastify, db, usuariosRepo, avisos, backup };
 }

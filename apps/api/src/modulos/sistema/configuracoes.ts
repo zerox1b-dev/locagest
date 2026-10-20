@@ -1,4 +1,5 @@
 import {
+  AGENDAMENTO_BACKUP_PADRAO,
   APARENCIA_PADRAO,
   CHAVES_FONTE,
   CHAVES_RAIO,
@@ -6,6 +7,8 @@ import {
   MARCOS_PADRAO,
   PADROES_DE_INSTALACAO,
   problemaDaCor,
+  FREQUENCIAS_BACKUP,
+  type AgendamentoBackup,
   type Aparencia,
   type EstadoConfiguracaoInicial,
   type PadroesDto,
@@ -100,6 +103,66 @@ export class ConfiguracoesRepositorio {
       marcosAviso: this.marcosDeAviso(),
       prefixoOrcamento: this.prefixoDeOrcamento(),
       prefixoContrato: this.prefixoDeContrato(),
+    };
+  }
+
+  /** Agenda do backup automático; cada valor ilegível volta ao padrão sozinho. */
+  agendamentoDeBackup(): AgendamentoBackup {
+    const p = AGENDAMENTO_BACKUP_PADRAO;
+    const frequencia = this.ler('backup.frequencia');
+    const hora = this.ler('backup.hora');
+    const brutoDias = this.ler('backup.dias_semana');
+    const dias = (brutoDias ?? '')
+      .split(',')
+      .map((d) => Number(d))
+      .filter((d, i, todos) => Number.isInteger(d) && d >= 0 && d <= 6 && todos.indexOf(d) === i);
+    const diaMes = Number(this.ler('backup.dia_mes'));
+    const manter = Number(this.ler('backup.manter'));
+    return {
+      pasta: this.ler('backup.pasta') || null,
+      frequencia: (FREQUENCIAS_BACKUP as readonly string[]).includes(frequencia ?? '') ? (frequencia as AgendamentoBackup['frequencia']) : p.frequencia,
+      hora: hora !== undefined && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora) ? hora : p.hora,
+      diasSemana: brutoDias === undefined ? [...p.diasSemana] : dias.sort((a, b) => a - b),
+      diaMes: Number.isInteger(diaMes) && diaMes >= 1 && diaMes <= 31 ? diaMes : p.diaMes,
+      manter: Number.isInteger(manter) && manter >= 1 && manter <= 100 ? manter : p.manter,
+    };
+  }
+
+  gravarAgendamentoDeBackup(a: AgendamentoBackup, agora: string): void {
+    this.gravar('backup.pasta', a.pasta ?? '', agora);
+    this.gravar('backup.frequencia', a.frequencia, agora);
+    this.gravar('backup.hora', a.hora, agora);
+    this.gravar('backup.dias_semana', a.diasSemana.join(','), agora);
+    this.gravar('backup.dia_mes', String(a.diaMes), agora);
+    this.gravar('backup.manter', String(a.manter), agora);
+    // A agenda só vale a partir de agora: ligar o backup depois do horário de hoje não dispara o de ontem.
+    this.gravar('backup.configurado_em', agora, agora);
+  }
+
+  /** Quando a agenda foi salva pela última vez (ISO); sem valor, o começo dos tempos. */
+  backupConfiguradoEm(): string {
+    return this.ler('backup.configurado_em') ?? new Date(0).toISOString();
+  }
+
+  /** Resultado de uma tentativa de backup automático. O horário do último sucesso só muda quando deu certo. */
+  registrarTentativaDeBackup(r: { agora: string; ok: boolean; erro?: string; arquivo?: string }): void {
+    this.gravar('backup.tentativa_em', r.agora, r.agora);
+    this.gravar('backup.ultimo_resultado', r.ok ? 'ok' : 'erro', r.agora);
+    this.gravar('backup.ultimo_erro', r.ok ? '' : (r.erro ?? 'Erro desconhecido.'), r.agora);
+    if (r.ok) {
+      this.gravar('backup.ultimo_em', r.agora, r.agora);
+      this.gravar('backup.ultimo_arquivo', r.arquivo ?? '', r.agora);
+    }
+  }
+
+  situacaoDoBackup(): { ultimoEm: string | null; tentativaEm: string | null; resultado: 'ok' | 'erro' | null; erro: string | null; arquivo: string | null } {
+    const resultado = this.ler('backup.ultimo_resultado');
+    return {
+      ultimoEm: this.ler('backup.ultimo_em') ?? null,
+      tentativaEm: this.ler('backup.tentativa_em') ?? null,
+      resultado: resultado === 'ok' || resultado === 'erro' ? resultado : null,
+      erro: this.ler('backup.ultimo_erro') || null,
+      arquivo: this.ler('backup.ultimo_arquivo') || null,
     };
   }
 

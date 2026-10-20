@@ -9,6 +9,7 @@ import { aplicarMigrations } from './db/migrar';
 import { garantirModeloPadrao } from './modulos/modelos-contrato/modelo-padrao';
 import { ServidorLicencasHttp } from './modulos/recuperacao/servidor-licencas';
 import { iniciarAgendadorDeAvisos } from './modulos/avisos/agendador';
+import { iniciarAgendadorDeBackup } from './modulos/backup/agendador';
 import { criarAdminInformado, criarAdminPadrao, LOGIN_ADMIN_PADRAO, marcarConfiguracaoInicialPendente } from './seed';
 
 carregarArquivoEnv();
@@ -26,7 +27,7 @@ aplicarMigrations(db);
 if (garantirModeloPadrao(db)) console.log('Modelo de contrato padrão instalado.');
 
 const gerador = new GeradorPdfChromium();
-const { fastify, usuariosRepo, avisos } = criarApp(db, config, {
+const { fastify, usuariosRepo, avisos, backup } = criarApp(db, config, {
   armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`),
   gerador,
   pastaWeb: config.pastaWeb,
@@ -62,6 +63,13 @@ iniciarAgendadorDeAvisos(avisos, {
   aoRodar: (novos) => novos > 0 && console.log(`Avisos de vencimento: ${novos} contrato${novos === 1 ? '' : 's'} com aviso novo.`),
   aoFalhar: (erro) => console.error('Falha ao verificar os vencimentos (tenta de novo em alguns minutos):', erro),
 });
+// Backup automático na pasta escolhida pelo administrador (Configurações > Dados e backup): confere a agenda a cada minuto.
+if (backup) {
+  iniciarAgendadorDeBackup(backup, {
+    aoGravar: () => console.log('Backup automático gravado.'),
+    aoFalhar: (erro) => console.error('Falha no backup automático (tenta de novo em 30 minutos):', erro),
+  });
+}
 await fastify.listen({ port: config.port, host: config.host });
 console.log(`API do LocaGest em http://localhost:${config.port}`);
 

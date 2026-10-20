@@ -86,6 +86,7 @@ export const REGRAS: Regra[] = [
 
   { metodo: 'PUT', rota: '/api/configuracoes/padroes', entidade: 'configuracao', acao: 'alterou', id: () => null, resumo: () => 'Padrões do sistema alterados (prazos, condições, avisos e numeração)' },
   { metodo: 'POST', rota: '/api/backup/restaurar', entidade: 'configuracao', acao: 'preparou restauração', id: () => null, resumo: () => 'Backup enviado para restauração (vale no próximo início do sistema)' },
+  { metodo: 'PUT', rota: '/api/backup/agendamento', entidade: 'configuracao', acao: 'configurou o backup automático', id: () => null, resumo: (c) => (c.corpo?.ativo ? 'Backup automático configurado' : 'Backup automático desligado') },
   { metodo: 'DELETE', rota: '/api/backup/restauracao', entidade: 'configuracao', acao: 'cancelou restauração', id: () => null, resumo: () => 'Restauração de backup cancelada' },
   { metodo: 'PUT', rota: '/api/configuracoes/aparencia', entidade: 'configuracao', acao: 'alterou', id: () => null, resumo: () => 'Aparência alterada (cor, fonte e arredondamento)' },
 ];
