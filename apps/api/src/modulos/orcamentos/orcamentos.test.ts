@@ -55,6 +55,25 @@ beforeEach(async () => {
   await amb.enviar('POST', `/api/produtos/${notebook}/unidades`, { unidades: [{}, {}, {}] });
 });
 
+describe('taxa de entrega', () => {
+  it('soma ao total e volta no orçamento; sem taxa, vale zero', async () => {
+    const sem = await criar();
+    expect(sem.entregaCentavos).toBe(0);
+    const o = await criar({ descontoCentavos: 10_000, entregaCentavos: 25_000 });
+    // 2 × (15 × 150,00) = 4.500,00 − 100,00 (desconto) + 250,00 (entrega) = 4.650,00
+    expect(o).toMatchObject({ subtotalCentavos: 450_000, descontoCentavos: 10_000, entregaCentavos: 25_000, totalCentavos: 465_000 });
+  });
+
+  it('pode ser editada no rascunho e recusa valor inválido', async () => {
+    const o = await criar({ entregaCentavos: 25_000 });
+    const r = await amb.enviar('PUT', `/api/orcamentos/${o.id}`, entrada({ entregaCentavos: 40_000 }));
+    expect(r.status).toBe(200);
+    expect(r.corpo).toMatchObject({ entregaCentavos: 40_000, totalCentavos: 490_000 });
+    const ruim = await amb.enviar('PUT', `/api/orcamentos/${o.id}`, entrada({ entregaCentavos: -1 }));
+    expect(ruim.status).toBe(400);
+  });
+});
+
 describe('criar e numerar', () => {
   it('cria rascunho com totais calculados em centavos e número sequencial', async () => {
     const o = await criar({ descontoCentavos: 10_000, itens: [{ produtoId: andaime, quantidade: 2, descontoCentavos: 5_000, periodos: [diaria(15)] }] });

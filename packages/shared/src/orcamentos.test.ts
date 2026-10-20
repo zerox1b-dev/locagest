@@ -21,12 +21,17 @@ describe('totais', () => {
 
   it('orçamento = soma dos itens − desconto do orçamento, em centavos inteiros', () => {
     const t = totaisDoOrcamento([item(), item({ quantidade: 1, descontoCentavos: 5 })], 1_000);
-    expect(t).toEqual({ subtotalCentavos: 950_000 + 474_995, descontoCentavos: 1_000, totalCentavos: 950_000 + 474_995 - 1_000 });
+    expect(t).toEqual({ subtotalCentavos: 950_000 + 474_995, descontoCentavos: 1_000, entregaCentavos: 0, totalCentavos: 950_000 + 474_995 - 1_000 });
     expect(Number.isInteger(t.totalCentavos)).toBe(true);
   });
 
+  it('a taxa de entrega soma ao total depois do desconto', () => {
+    const t = totaisDoOrcamento([item()], 1_000, 25_000);
+    expect(t).toMatchObject({ subtotalCentavos: 950_000, descontoCentavos: 1_000, entregaCentavos: 25_000, totalCentavos: 950_000 - 1_000 + 25_000 });
+  });
+
   it('sem itens o total é zero', () => {
-    expect(totaisDoOrcamento([], 0)).toEqual({ subtotalCentavos: 0, descontoCentavos: 0, totalCentavos: 0 });
+    expect(totaisDoOrcamento([], 0)).toEqual({ subtotalCentavos: 0, descontoCentavos: 0, entregaCentavos: 0, totalCentavos: 0 });
   });
 });
 

@@ -586,7 +586,7 @@ export class ContratosServico {
     });
     if (Object.keys(problemas).length > 0) throw new ErroNegocio(Object.values(problemas)[0]!, 400, problemas);
 
-    const totais = totaisDoOrcamento(entrada.itens, entrada.descontoCentavos);
+    const totais = totaisDoOrcamento(entrada.itens, entrada.descontoCentavos, entrada.entregaCentavos);
     if (entrada.descontoCentavos > totais.subtotalCentavos) {
       throw new ErroNegocio('O desconto passa do valor do contrato.', 400, { descontoCentavos: 'O desconto passa do valor do contrato.' });
     }
@@ -737,6 +737,7 @@ export class ContratosServico {
       meiaDiariaAte: c.meiaDiariaAte,
       totalCentavos: c.totalCentavos,
       descontoGeralCentavos: c.descontoCentavos,
+      entregaCentavos: c.entregaCentavos,
       multaAtraso: descreverMulta(c.multaAtrasoTipo, c.multaAtrasoValor),
       jurosMora: descreverJuros(c.jurosMoraBp),
       caucao: descreverCaucao(c.caucaoCentavos),
@@ -834,6 +835,7 @@ export class ContratosServico {
       itens,
       subtotalCentavos: c.subtotalCentavos,
       descontoCentavos: c.descontoCentavos,
+      entregaCentavos: c.entregaCentavos,
       condicoes,
       condicoesDefinidas: c.condicoesDefinidasEm !== null,
       testemunhas: repo.testemunhasDoContrato(c.id),

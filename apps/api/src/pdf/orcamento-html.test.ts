@@ -15,6 +15,7 @@ function dados(extra: Partial<DadosOrcamentoPdf> = {}): DadosOrcamentoPdf {
     itens: [],
     subtotalCentavos: 0,
     descontoCentavos: 0,
+    entregaCentavos: 0,
     totalCentavos: 0,
     cliente: { tipo: 'PF', documento: '52998224725', nome: 'Maria <Teste>', nomeFantasia: null, telefone: null, email: null, endereco: '' },
     empresa: {
@@ -55,6 +56,15 @@ describe('montarHtmlOrcamento: marca em coluna', () => {
 
   it('sem marca, a coluna mostra um traço', () => {
     expect(montarHtmlOrcamento(dados({ itens: [item(null)] }))).toContain('<td class="marca-item">—</td>');
+  });
+});
+
+describe('montarHtmlOrcamento: taxa de entrega', () => {
+  it('mostra a linha só quando há taxa', () => {
+    expect(montarHtmlOrcamento(dados())).not.toContain('Taxa de entrega');
+    const html = montarHtmlOrcamento(dados({ entregaCentavos: 25_000, totalCentavos: 25_000 }));
+    expect(html).toContain('Taxa de entrega');
+    expect(html).toContain('250,00');
   });
 });
 

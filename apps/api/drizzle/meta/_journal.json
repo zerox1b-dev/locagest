@@ -120,6 +120,13 @@
       "when": 1792447430351,
       "tag": "0016_meia_diaria",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1792507770888,
+      "tag": "0017_taxa_entrega",
+      "breakpoints": true
     }
   ]
 }

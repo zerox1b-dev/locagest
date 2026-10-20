@@ -40,6 +40,15 @@ describe('renderizarCorpo', () => {
     expect(r).not.toContain('Dell Latitude');
   });
 
+  it('mostra a taxa de entrega na tabela só quando há', () => {
+    expect(html('{{tabela_itens}}')).not.toContain('Taxa de entrega');
+    const dados = contratoDeExemplo(null, '2026-10-06');
+    dados.entregaCentavos = 25_000;
+    const r = renderizarCorpo('{{tabela_itens}}', valoresDoContrato(dados));
+    expect(r).toContain('Taxa de entrega');
+    expect(r).toContain('250,00');
+  });
+
   it('escapa HTML do texto e dos valores, e valor não vira marcação', () => {
     const dados = contratoDeExemplo(null, '2026-10-06');
     dados.cliente.nome = '<script>alert(1)</script> **Cliente** # x';

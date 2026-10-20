@@ -101,6 +101,13 @@ beforeEach(async () => {
   modeloId = (await amb.get('/api/modelos-contrato')).corpo.itens[0].id;
 });
 
+describe('taxa de entrega', () => {
+  it('soma ao total do contrato criado direto', async () => {
+    const c = await criar({ descontoCentavos: 10_000, entregaCentavos: 25_000 });
+    expect(c).toMatchObject({ subtotalCentavos: 450_000, descontoCentavos: 10_000, entregaCentavos: 25_000, totalCentavos: 465_000 });
+  });
+});
+
 describe('criar e numerar', () => {
   it('cria rascunho com totais calculados em centavos e número CTR sequencial', async () => {
     const c = await criar({ descontoCentavos: 10_000 });
@@ -449,6 +456,14 @@ describe('contrato a partir de um orçamento aprovado', () => {
     expect(r.status).toBe(409);
     expect(r.corpo.erro).toContain('aprovado');
     expect((await amb.enviar('POST', '/api/contratos', dados({ orcamentoId: 9999 }))).status).toBe(400);
+  });
+
+  it('o contrato vindo de orçamento aprovado guarda a taxa de entrega enviada pelo passo a passo', async () => {
+    const o = await orcamentoAprovado(2, { entregaCentavos: 30_000 });
+    expect(o.entregaCentavos).toBe(30_000);
+    const c = await criar({ orcamentoId: o.id, entregaCentavos: o.entregaCentavos, itens: [{ produtoId: andaime, quantidade: 2, periodos: [diaria(15)] }] });
+    expect(c.entregaCentavos).toBe(30_000);
+    expect(c.totalCentavos).toBe(c.subtotalCentavos + 30_000);
   });
 
   it('o cliente precisa ser o do orçamento', async () => {
