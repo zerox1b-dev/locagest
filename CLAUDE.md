@@ -23,6 +23,7 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   avisar o usuário se houver divergência ou alterações locais não commitadas). Só então começar.
   Ao terminar a sessão, commitar e dar push.
 - Rodar o desktop em desenvolvimento: `pnpm --filter @locagest/desktop dev` (dados no temp, sem licença; a tela atualiza ao salvar, a API/Electron reiniciam sozinhos e o console abre junto; `-- --zerar` volta ao primeiro acesso).
+- Dados fictícios para desenvolvimento (empresa de TI, catálogo, clientes, 4 usuários, orçamentos e contratos): `DATA_DIR=<pasta de teste> pnpm --filter @locagest/api exec tsx scripts/dados-demo.ts` (recusa pastas de dados reais e não duplica).
 - Desktop: ao mudar algo que o usuário percebe, atualizar `apps/desktop/build/novidades.txt`
   (lista curta, até 900 caracteres, do que mudou desde o último instalador entregue ao cliente). O
   instalador mostra esse texto na tela de atualização.

@@ -12,7 +12,7 @@ export function GrupoDeAjustes({ titulo, descricao, children, className }: { tit
           {descricao && <p className="text-xs text-muted-foreground">{descricao}</p>}
         </div>
       )}
-      <div className="flex flex-col gap-0.5">{children}</div>
+      <div className="flex flex-col gap-2">{children}</div>
     </section>
   );
 }
