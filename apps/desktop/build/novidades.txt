@@ -2,5 +2,5 @@
 - Assistente de configuração inicial: backup automático, dados da empresa (CNPJ preenche sozinho), logotipo, cores, tema e padrões, com prévia ao vivo. Dá para pular e preencher depois.
 - Backup automático numa pasta que você escolhe, todo dia, toda semana ou todo mês, no horário definido.
 - Perfis de acesso: o administrador define o que cada usuário pode fazer. Orçamento e contrato só se excluem pelos Arquivados.
-- Nova tela de login e abertura animada com a nova marca e o novo ícone.
+- Nova tela de login e abertura animada com a nova marca e o novo ícone. A imagem do login segue o ramo da empresa (CNPJ) ou a que você escolher em Configurações > Aparência.
 - Taxa de entrega no orçamento e no contrato; marca do equipamento em coluna própria; assinaturas no orçamento em PDF.

@@ -1,4 +1,5 @@
 import {
+  divisaoDoCnae,
   mascararDocumentoDigitado,
   mascararTelefoneDigitado,
   normalizarDocumento,
@@ -49,6 +50,8 @@ export function PassoEmpresa({ empresa, aoMudarPrevia, aoContinuar, aoPular }: P
   const [email, setEmail] = useState(empresa.email ?? '');
   const [endereco, setEndereco] = useState(empresa.endereco ?? '');
   const [marcaDagua, setMarcaDagua] = useState(empresa.logotipoMarcaDagua);
+  // Ramo da empresa (CNAE do CNPJ): vem da consulta e escolhe a imagem do login. Mudar o CNPJ sem consultar apaga o ramo antigo.
+  const [cnaeDivisao, setCnaeDivisao] = useState<string | null>(empresa.cnaeDivisao);
   const [campos, setCampos] = useState<Record<string, string>>({});
   const [erro, setErro] = useState('');
 
@@ -68,6 +71,7 @@ export function PassoEmpresa({ empresa, aoMudarPrevia, aoContinuar, aoPular }: P
     try {
       const d = await api<ConsultaCnpjDto>(`/clientes/consulta-cnpj/${docNormalizado}`);
       setRazaoSocial(d.nome);
+      setCnaeDivisao(divisaoDoCnae(d.cnae));
       if (d.telefone) setTelefone(mascararTelefoneDigitado(d.telefone));
       if (d.email) setEmail(d.email);
       const emUmaLinha = enderecoEmLinha(d.endereco);
@@ -81,6 +85,7 @@ export function PassoEmpresa({ empresa, aoMudarPrevia, aoContinuar, aoPular }: P
   useEffect(() => {
     if (!cnpjValido) {
       setConsulta((c) => (c.situacao === 'parado' ? c : { situacao: 'parado' }));
+      if (docNormalizado !== (empresa.cnpj ?? '')) setCnaeDivisao(null);
       return;
     }
     if (docNormalizado === ultimoConsultado.current) return;
@@ -94,7 +99,7 @@ export function PassoEmpresa({ empresa, aoMudarPrevia, aoContinuar, aoPular }: P
       api<EmpresaDto>('/empresa', {
         metodo: 'PUT',
         // O rodapé dos orçamentos não é deste passo: segue como está.
-        corpo: { razaoSocial, cnpj, telefone, email, endereco, rodape: empresa.rodape ?? '', logotipoMarcaDagua: marcaDagua },
+        corpo: { razaoSocial, cnpj, telefone, email, endereco, rodape: empresa.rodape ?? '', cnaeDivisao, logotipoMarcaDagua: marcaDagua },
       }),
     onSuccess: (salva) => {
       qc.setQueryData(['empresa'], salva);
@@ -137,7 +142,7 @@ export function PassoEmpresa({ empresa, aoMudarPrevia, aoContinuar, aoPular }: P
     e.preventDefault();
     // Nada preenchido equivale a pular: o pai pergunta antes.
     if (semNada) return aoPular();
-    const r = salvarEmpresaSchema.safeParse({ razaoSocial, cnpj, telefone, email, endereco, rodape: empresa.rodape ?? '', logotipoMarcaDagua: marcaDagua });
+    const r = salvarEmpresaSchema.safeParse({ razaoSocial, cnpj, telefone, email, endereco, rodape: empresa.rodape ?? '', cnaeDivisao, logotipoMarcaDagua: marcaDagua });
     if (!r.success) {
       const problemas: Record<string, string> = {};
       for (const i of r.error.issues) problemas[i.path.join('.')] ??= i.message;

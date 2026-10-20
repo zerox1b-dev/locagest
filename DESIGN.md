@@ -101,7 +101,7 @@ itens, roxo por padrão, emoji, travessão no texto, modal para tudo, sombras gr
 ## Telas de acesso (exceção pedida pelo usuário)
 
 Entrar e recuperar a senha seguem outro desenho, a pedido do usuário em 2026-10-20: cartão em duas partes sobre uma cena ilustrada em tela cheia
-(`public/login-fundo.jpg`, pátio de equipamentos ao entardecer, gerada com IA). À esquerda o formulário, na superfície do tema (claro ou escuro), título à esquerda;
+(uma de seis cenas em `public/login/`, geradas com IA, no mesmo estilo de entardecer: `padrao` é o pátio de equipamentos, e há obra, indústria, comércio, agro e serviços; a cena segue o ramo da empresa, pelo CNAE do CNPJ, ou a escolha do administrador). À esquerda o formulário, na superfície do tema (claro ou escuro), título à esquerda;
 à direita a cena sem cobertura e uma legenda curta. É a única tela com imagem de fundo; o véu, a borda e a legenda vêm dos tokens `login-*`. Cantos de 8 px, sem gradiente
 nem vidro. Componente: `componentes/PainelAcesso.tsx`. No celular só o formulário aparece, sobre a cena.
 

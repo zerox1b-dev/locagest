@@ -28,6 +28,7 @@ describe('aparenciaSchema', () => {
       corDestaque: '#15803D',
       fonte: 'open-sans',
       arredondamento: 'grande',
+      fundoLogin: 'automatico',
     });
   });
 
