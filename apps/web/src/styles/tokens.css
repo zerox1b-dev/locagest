@@ -39,6 +39,11 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
 
+  /* Telas de acesso: a cena é a mesma nos dois temas, então o véu, a borda e a legenda não mudam com o tema */
+  --color-login-veu: var(--login-veu);
+  --color-login-borda: var(--login-borda);
+  --color-login-legenda: var(--login-legenda);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -103,6 +108,10 @@
   --sidebar-accent-foreground: #1a1a1a;
   --sidebar-border: #00000015;
   --sidebar-ring: var(--ring);
+
+  --login-veu: oklch(0.2 0.045 265 / 0.28);
+  --login-borda: oklch(1 0 0 / 0.2);
+  --login-legenda: oklch(0.97 0.008 255);
 }
 
 /*
