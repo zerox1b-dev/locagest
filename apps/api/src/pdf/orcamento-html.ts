@@ -62,6 +62,24 @@ function descreverComposicao(item: ItemOrcamentoDto): string {
 const dataHora = (d: Date) =>
   `${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 
+/** Bloco de assinaturas no mesmo estilo do contrato: empresa e cliente, com local e data para preencher. */
+export function assinaturasOrcamentoHtml(d: DadosOrcamentoPdf, documentoCliente: string): string {
+  const e = d.empresa;
+  const parte = (papel: string, nome: string, documento: string) => `<div class="assina">
+      <div class="traco"></div>
+      <div class="papel">${papel}</div>
+      <div>${escapar(nome)}</div>
+      ${documento ? `<div class="suave">${escapar(documento)}</div>` : ''}
+    </div>`;
+  return `<div class="assinaturas">
+    <div class="local">Local e data: ______________________________, ____ / ____ / ________</div>
+    <div class="par">
+      ${parte('LOCADORA', (e?.razaoSocial ?? '').trim(), e?.cnpj?.trim() ? `CNPJ ${escapar(e.cnpj.trim())}` : '')}
+      ${parte('CLIENTE', d.cliente.nome, `${d.cliente.tipo === 'PF' ? 'CPF' : 'CNPJ'} ${escapar(documentoCliente)}`)}
+    </div>
+  </div>`;
+}
+
 export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
   const destaque = corValida(d.corDestaque);
   const dias = diasCobrados(d.inicioPrevisto, d.fimPrevisto);
@@ -124,6 +142,13 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
   .obs { margin-top: 18px; break-inside: avoid; }
   .obs h2 { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.06em; color: var(--suave); font-weight: 600; margin-bottom: 4px; }
   .obs p { white-space: pre-line; }
+  .assinaturas { margin-top: 34px; break-inside: avoid; }
+  .assinaturas .local { font-size: 9pt; color: var(--suave); margin-bottom: 8px; }
+  .assinaturas .par { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .assinaturas .traco { border-top: 1px solid var(--texto); margin-bottom: 4px; }
+  .assinaturas .papel { font-weight: 700; font-size: 9pt; letter-spacing: 0.04em; }
+  .assinaturas .assina { font-size: 9pt; min-height: 54px; padding-top: 22px; }
+  .assinaturas .suave { color: var(--suave); }
   .validade { margin-top: 16px; padding: 8px 12px; background: var(--fundo-suave); border-radius: 6px; font-size: 9.5pt; break-inside: avoid; }
   .rodape { margin-top: 22px; padding-top: 8px; border-top: 1px solid var(--linha); color: var(--suave); font-size: 8.5pt; display: flex; justify-content: space-between; gap: 16px; }
 </style>
@@ -186,6 +211,8 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
   ${d.observacoes ? `<div class="obs"><h2>Observações</h2><p>${escapar(d.observacoes)}</p></div>` : ''}
 
   <div class="validade">Orçamento válido até <strong>${formatarDataIso(d.validadeAte)}</strong>.</div>
+
+  ${assinaturasOrcamentoHtml(d, documento)}
 
   <div class="rodape">
     <span>${escapar(e?.rodape ?? '')}</span>
