@@ -456,7 +456,7 @@ Implementado na etapa 7 (`modulos/avisos`).
 - Cada geração grava o arquivo em `storage/` e um registro em `documentos_gerados`. O PDF
   assinado anexado pelo usuário segue o mesmo caminho, como tipo `contrato_assinado`
   (aceita PDF e imagem; limite de tamanho configurável).
-- `storage/` e o `.db` ficam fora do git. **Sem rotina de backup** por decisão do cliente
+- `storage/` e o `.db` ficam fora do git. **Backup manual e, a pedido do cliente, automático em pasta escolhida** (ver §11)
   (tudo local, por enquanto; ele pode aderir depois); a pasta de dados fica num caminho único e fácil de localizar caso o cliente
   decida copiá-la manualmente.
 
@@ -608,6 +608,13 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 - **Backup** (`apps/api/src/modulos/backup`, só administrador): `GET /api/backup` devolve um zip em fluxo com `backup.json` (versão, data e número de migrations),
   o banco copiado pela API de backup do SQLite (consistente com o sistema em uso) e a pasta `storage` (PDFs, fotos, logotipo). Os arquivos já compactados entram sem recompressão.
+- **Backup automático** (mesmo módulo): o administrador escolhe uma pasta (no desktop, numa janela do Windows; no navegador, digita o caminho), a frequência (`diaria`, `semanal` com dias, `mensal` com
+  dia do mês; dia 31 vale o último dia em mês curto), o horário (do computador) e quantas cópias guardar. A agenda vive em `configuracoes` (chaves `backup.*`; pasta vazia = desligado) e as regras de
+  "quando roda" são funções puras em `packages/shared/src/backup.ts` (`proximaOcorrencia`, `ocorrenciaAnterior`, `backupDevido`). `iniciarAgendadorDeBackup` confere a cada minuto: roda quando o último horário
+  agendado que já passou é depois do último backup feito e depois de a agenda ser salva (computador desligado na hora recupera na próxima abertura; ligar o backup depois do horário de hoje não dispara o de ontem).
+  Grava `locagest-backup-auto-AAAA-MM-DD-HHMM.zip` (o mesmo zip do backup manual) primeiro como `.parcial` e renomeia; só apaga as cópias `locagest-backup-auto-*` que passam do limite. A pasta precisa
+  ser gravável e ficar fora da pasta dos dados. Falhou? Registra o erro (Configurações e aviso no Início) e só tenta de novo em 30 minutos. Rotas (admin): `GET/PUT /api/backup/agendamento` e
+  `POST /api/backup/agendamento/executar` ("fazer agora"). O assistente de configuração inicial tem o passo "Backup" (só no desktop) antes de Empresa.
 - **Restauração:** `POST /api/backup/restaurar` (corpo = o zip) descompacta em fluxo só o que um backup tem (ignora qualquer caminho fora da pasta), confere o cabeçalho,
   roda `integrity_check` e recusa banco que não é do LocaGest ou de uma versão mais nova (mais migrations que esta). Se estiver tudo certo, deixa pronto em `restauracao-pendente/`;
   `DELETE /api/backup/restauracao` cancela. O banco em uso nunca é trocado por baixo: na próxima inicialização, antes de abrir o banco, `aplicarRestauracaoPendente`

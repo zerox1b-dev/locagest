@@ -1,5 +1,5 @@
 import { mascararTelefoneDigitado } from '@locagest/shared';
-import { Bell, FileText, LayoutDashboard, Package, ScrollText, Users } from 'lucide-react';
+import { Bell, DatabaseBackup, FileText, Folder, LayoutDashboard, Package, ScrollText, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /** O que a prévia mostra da empresa, em tempo real (vem dos campos do passo, antes mesmo de salvar). */
@@ -22,18 +22,26 @@ export interface PreviaPadroes {
   caucao: string;
 }
 
-export type EtapaDaPrevia = 'empresa' | 'aparencia' | 'padroes' | 'fim';
+/** O backup automático como a pessoa configura (antes de salvar). */
+export interface PreviaBackup {
+  pasta: string;
+  agenda: string;
+  manter: number;
+}
+
+export type EtapaDaPrevia = 'backup' | 'empresa' | 'aparencia' | 'padroes' | 'fim';
 
 /**
  * Prévia ao vivo do assistente. Usa só os tokens do tema, então já muda sozinha com a cor, o arredondamento e o modo escolhidos.
  * Cada passo mostra o que ele afeta: o papel dos orçamentos (empresa), o sistema (aparência) e as condições (padrões).
  */
-export function Previa({ etapa, empresa, padroes }: { etapa: EtapaDaPrevia; empresa: PreviaEmpresa; padroes: PreviaPadroes }) {
+export function Previa({ etapa, empresa, padroes, backup }: { etapa: EtapaDaPrevia; empresa: PreviaEmpresa; padroes: PreviaPadroes; backup: PreviaBackup }) {
   return (
     <div className="flex w-full max-w-md flex-col gap-4" aria-hidden>
       {(etapa === 'empresa' || etapa === 'fim') && <PapelDoOrcamento empresa={empresa} />}
       {(etapa === 'aparencia' || etapa === 'fim') && <SistemaEmMiniatura empresa={empresa} />}
       {etapa === 'padroes' && <CondicoesEmMiniatura padroes={padroes} />}
+      {etapa === 'backup' && <BackupEmMiniatura backup={backup} />}
     </div>
   );
 }
@@ -159,6 +167,41 @@ function CondicoesEmMiniatura({ padroes }: { padroes: PreviaPadroes }) {
             <dd className="font-medium tabular-nums">{valorDaLinha}</dd>
           </div>
         ))}
+      </dl>
+    </div>
+  );
+}
+
+function BackupEmMiniatura({ backup }: { backup: PreviaBackup }) {
+  const ligado = backup.pasta.trim().length > 0;
+  return (
+    <div className="rounded-lg border bg-card p-5 shadow-sm">
+      <div className="mb-4 flex items-center gap-3">
+        <span className={cn('grid size-10 place-items-center rounded-lg', ligado ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>
+          <DatabaseBackup className="size-5" />
+        </span>
+        <div>
+          <p className="text-sm font-semibold">Backup automático</p>
+          <p className="text-xs text-muted-foreground">{ligado ? 'Ligado' : 'Desligado: escolha uma pasta'}</p>
+        </div>
+      </div>
+      <dl className="divide-y text-sm">
+        <div className="flex items-start justify-between gap-4 py-2">
+          <dt className="flex items-center gap-1.5 text-muted-foreground">
+            <Folder className="size-3.5" /> Pasta
+          </dt>
+          <dd className="min-w-0 truncate font-mono text-xs font-medium" title={backup.pasta || undefined}>
+            {ligado ? backup.pasta : '—'}
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-4 py-2">
+          <dt className="text-muted-foreground">Quando</dt>
+          <dd className="font-medium">{ligado ? backup.agenda : '—'}</dd>
+        </div>
+        <div className="flex items-center justify-between gap-4 py-2">
+          <dt className="text-muted-foreground">Cópias guardadas</dt>
+          <dd className="font-medium tabular-nums">{ligado && backup.manter > 0 ? backup.manter : '—'}</dd>
+        </div>
       </dl>
     </div>
   );

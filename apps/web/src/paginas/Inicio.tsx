@@ -1,6 +1,6 @@
-import { LAYOUT_INICIO_PADRAO, ROTULO_BLOCO_INICIO, BLOCOS_INICIO, type BlocoInicio, type ConfiguracoesDto, type EmpresaDto, type ItemLayoutInicio } from '@locagest/shared';
+import { LAYOUT_INICIO_PADRAO, ROTULO_BLOCO_INICIO, BLOCOS_INICIO, type BlocoInicio, type ConfiguracoesDto, type EmpresaDto, type EstadoAgendamentoBackup, type ItemLayoutInicio } from '@locagest/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, Check, LayoutDashboard, Plus, RotateCcw, Users } from 'lucide-react';
+import { Building2, Check, DatabaseBackup, LayoutDashboard, Plus, RotateCcw, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -20,7 +20,22 @@ function LembreteDaEmpresa() {
   const ehAdmin = usuario?.perfil === 'admin';
   const { data } = useQuery({ queryKey: ['empresa'], queryFn: () => api<EmpresaDto>('/empresa'), enabled: ehAdmin });
   const config = useQuery({ queryKey: ['configuracoes'], queryFn: () => api<ConfiguracoesDto>('/configuracoes'), enabled: ehAdmin });
+  const backup = useQuery({ queryKey: ['backup-agendamento'], queryFn: () => api<EstadoAgendamentoBackup>('/backup/agendamento'), enabled: ehAdmin });
   if (!ehAdmin) return null;
+  // Backup automático que falhou: avisa sempre, antes dos outros lembretes (dados sem cópia é o risco maior).
+  if (backup.data?.ultimoResultado === 'erro') {
+    return (
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-2.5 text-sm text-danger">
+        <p className="flex items-start gap-2">
+          <DatabaseBackup className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>O último backup automático falhou. Confira a pasta escolhida.</span>
+        </p>
+        <Button variant="outline" size="sm" render={<Link to="/configuracoes/dados" />} nativeButton={false}>
+          Ver backup
+        </Button>
+      </div>
+    );
+  }
   if (config.data?.configuracaoInicial === 'dispensada') {
     return (
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 px-4 py-2.5 text-sm">

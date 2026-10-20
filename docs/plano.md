@@ -6,7 +6,7 @@ Cliente com negócio de **locação de equipamentos** (a maioria, equipamentos d
 de controle interno: o que tem para alugar, o que já está alugado, para quem, por quanto tempo e
 quando cada contrato vence. Hoje isso não tem sistema. O programa roda **internamente** na
 empresa, então não há preocupação com domínio, hospedagem pública ou acesso externo. Tudo é
-**local** (SQLite); sem nuvem e sem rotina de backup, por decisão do cliente (que pode ser revista no futuro).
+**local** (SQLite); sem nuvem. Backup manual e, depois, automático numa pasta escolhida (agenda diária, semanal ou mensal), a pedido do cliente.
 
 ## 2. Fluxo principal
 
@@ -237,7 +237,7 @@ revisto).
 | PDF | Chromium (Playwright): precisa ficar idêntico à tela |
 | Rede | Uso interno, sem preocupação com domínio ou exposição pública |
 | Banco | SQLite local; estrutura pensada para migrar para Postgres/Supabase depois |
-| Backup / nuvem | Fora do escopo por decisão do cliente (pode ser revisto no futuro); tudo local |
+| Backup / nuvem | Sem nuvem; tudo local. Backup manual (download/restauração) e automático em pasta escolhida pelo administrador, com agenda (diária, semanal, mensal) |
 | Perfis | Administrador e usuário; só o administrador gerencia usuários |
 | Estoque | Por unidade **e** por quantidade; todo produto com código interno |
 | Preço | Tabela por período como sugestão, editável no orçamento |

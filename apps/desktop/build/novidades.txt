@@ -1,6 +1,6 @@
 - Primeiro acesso guiado: boas-vindas, criação do administrador e da chave, "terminando de configurar" e entrada automática no sistema.
-- Assistente de configuração inicial: dados da empresa (CNPJ preenche sozinho), logotipo, cores, tema e padrões de orçamento e contrato, com prévia ao vivo. Dá para pular e preencher depois.
+- Assistente de configuração inicial: backup automático, dados da empresa (CNPJ preenche sozinho), logotipo, cores, tema e padrões, com prévia ao vivo. Dá para pular e preencher depois.
+- Backup automático numa pasta que você escolhe, todo dia, toda semana ou todo mês, no horário definido (Configurações > Dados e backup).
 - Nova tela de login e abertura animada com a nova marca e o novo ícone.
-- Taxa de entrega no orçamento e no contrato.
-- Marca do equipamento em coluna própria nas tabelas de orçamento e contrato.
+- Taxa de entrega no orçamento e no contrato; marca do equipamento em coluna própria.
 - O orçamento em PDF ganhou assinaturas da empresa e do cliente, com local e data.

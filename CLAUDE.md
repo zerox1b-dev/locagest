@@ -53,8 +53,8 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
 - Cada cliente tem uma pasta com o histórico completo (orçamentos, contratos, anexos).
 - Dados da empresa (logotipo, razão social etc.) são opcionais e preenchidos pelo cliente. O logotipo também sai como
   marca d'água esmaecida no contrato em PDF (opção em Configurações > Empresa, ligada por padrão).
-- Sem nuvem: tudo local. Backup é **manual**: o administrador baixa e restaura em Configurações > Dados e backup
-  (zip com banco e arquivos); no desktop também escolhe a pasta dos dados, e um só computador por vez abre o mesmo banco.
+- Sem nuvem: tudo local. Backup **manual** (o administrador baixa e restaura em Configurações > Dados e backup, zip com banco e arquivos) e
+  **automático** numa pasta escolhida (agenda diária, semanal ou mensal, com horário e número de cópias guardadas; o assistente de configuração inicial oferece); no desktop também escolhe a pasta dos dados, e um só computador por vez abre o mesmo banco.
   Ajustes só do computador (participar do beta, pasta dos dados) ficam em `%APPDATA%\LocaGest\desktop.json`, não no banco.
 - Produto controlado **por unidade** (com patrimônio) **ou por quantidade**; todo produto tem
   código interno curto gerado pelo sistema (prefixo + número, ex.: `NOT01`), só para controle e
