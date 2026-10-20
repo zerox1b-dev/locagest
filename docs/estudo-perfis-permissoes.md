@@ -108,3 +108,25 @@ Esforço relativo: a etapa 1 é a mais delicada (migration e travas); 2 e 3 são
 5. **Perfis com poder administrativo:** algum perfil poderá ver usuários, backup ou configurações? Recomendação: não na primeira fase.
 6. **Quantidade de perfis esperada:** poucos (2 a 5) basta uma tela simples; se forem dezenas, vale busca e duplicar.
 7. **Um usuário, um perfil:** assumido; confirmar que não é preciso combinar perfis.
+
+## 9. Decisões tomadas (2026-10-20)
+
+Respostas do usuário às decisões acima; valem para a implementação.
+
+1. **Perfis criados pelo administrador com caixas de seleção** (checkboxes) por permissão; cada usuário tem **um perfil só**.
+2. **Usuários atuais migram com acesso total** ("Acesso total"); o administrador restringe depois, se quiser.
+3. **Áreas administrativas** (configurações, backup, auditoria, gestão de usuários etc.) continuam **exclusivas do administrador**, a menos que o perfil as libere de forma explícita.
+   O administrador real continua o único que cria e edita perfis.
+4. **Contrato e orçamento não se excluem direto:** não há botão de excluir na tela normal. Há **arquivar**, e a exclusão só existe **dentro de "Arquivados"**
+   (e só com a permissão de excluir). Isso muda a regra atual, em que só se arquiva em estado final (ver §10).
+5. **Duplicar usuário:** novo usuário já com o mesmo perfil de um existente. (Duplicar perfil não foi pedido.)
+6. O cliente falou em dois perfis; o desenho fica flexível, mas a tela e os perfis iniciais ficam simples e equilibrados.
+7. "Alterar modelos" vale para o modelo de contrato (não existe modelo de orçamento no sistema hoje).
+
+## 10. Exclusão passa a ser só pelo arquivo morto
+
+- Orçamento e contrato: excluir só a partir de "Arquivados"; sem botão de excluir na lista nem no detalhe.
+- Hoje arquivar só vale em estado final (orçamento recusado, expirado ou aprovado já convertido; contrato encerrado ou cancelado). Para que o rascunho também possa ser descartado,
+  proposta: **rascunho pode ser arquivado** (e então excluído); os demais estados continuam precisando chegar ao estado final antes (a reserva de estoque nunca é perdida sem querer).
+- Permissões: `orcamentos.excluir` e `contratos.excluir` valem para excluir um item arquivado.
+
