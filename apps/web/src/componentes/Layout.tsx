@@ -362,7 +362,7 @@ export function Layout() {
         {/* Faixa para arrastar a janela, atrás dos botões de minimizar, maximizar e fechar. */}
         {desktop && <div className="arrastar-janela absolute inset-x-0 top-0 z-10 hidden h-8 md:block" aria-hidden />}
         <div className={cn('flex min-h-0 flex-1 flex-col overflow-auto bg-superficie md:rounded-tl-xl md:border-t md:border-l md:border-border', desktop && 'md:mt-8')}>
-          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 md:px-9 md:py-8">
+          <main className="mx-auto w-full max-w-[1750px] flex-1 px-4 py-6 md:px-9 md:py-8">
             <AvisoAtualizacao />
             <Outlet />
           </main>
