@@ -424,7 +424,8 @@ async function iniciarApi() {
   await import(pathToFileURL(join(import.meta.dirname, 'api.mjs')).href);
   console.log = logOriginal;
   const url = `http://${HOST}:${porta}`;
-  await esperarApi(url);
+  // A raiz pode nem ter tela (em desenvolvimento ela vem do Vite): espera pela rota pública da versão.
+  await esperarApi(`${url}/api/versao`);
   // Em desenvolvimento a tela vem do Vite (recarrega ao salvar); a API continua a embutida.
   return { url: process.env.LOCAGEST_DEV_URL ?? url, senhaProvisoria };
 }
@@ -454,6 +455,12 @@ async function abrirJanela(url, cookie) {
     },
   });
   origemDoSistema = new URL(url).origin;
+  if (process.env.LOCAGEST_DEV_URL) {
+    // Desenvolvimento: console do navegador aberto ao lado e repetido no terminal, e o nome da janela avisa.
+    janela.setTitle('LocaGest (desenvolvimento)');
+    janela.webContents.openDevTools({ mode: 'detach' });
+    janela.webContents.on('console-message', (e) => console.log(`[tela:${['verbose', 'info', 'aviso', 'erro'][e.level] ?? e.level}] ${e.message}`));
+  }
   janela.once('ready-to-show', () => mostrarAposAbertura(janela));
   // PDFs e anexos do próprio sistema (mesmo endereço) abrem numa janela do app, porque dependem do login desta
   // janela; no navegador do sistema eles pediriam login e não abririam. Outros links vão para o navegador.
