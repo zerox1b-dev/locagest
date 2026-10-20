@@ -1,7 +1,7 @@
 // Tela de ativação. Fala com o processo principal pelo `window.licenca` (ver preload.cjs).
 const $ = (id) => document.getElementById(id);
 
-const passos = { chave: $('passo-chave'), limite: $('passo-limite'), pronto: $('passo-pronto') };
+const passos = { 'boas-vindas': $('passo-boas-vindas'), conta: $('passo-conta'), chave: $('passo-chave'), limite: $('passo-limite'), pronto: $('passo-pronto') };
 function mostrar(passo) {
   for (const [nome, el] of Object.entries(passos)) el.hidden = nome !== passo;
 }
@@ -95,7 +95,37 @@ $('form-limite').addEventListener('submit', (e) => {
 
 $('voltar').addEventListener('click', () => mostrar('chave'));
 
+// Boas-vindas e criação do administrador (só na primeira abertura, sem usuário).
+$('comecar').addEventListener('click', () => {
+  mostrar('conta');
+  $('login').focus();
+});
+$('voltar-boas-vindas').addEventListener('click', () => mostrar('boas-vindas'));
+
+$('form-conta').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const erro = $('erro-conta');
+  if ($('senha').value !== $('confirmar').value) return mostrarErro(erro, 'As senhas não são iguais.');
+  $('salvar-conta').disabled = true;
+  mostrarErro(erro, '');
+  try {
+    const r = await window.licenca.salvarConta({ login: $('login').value.trim(), senha: $('senha').value, email: $('email').value.trim() });
+    if (!r.ok) return mostrarErro(erro, r.erro ?? 'Não foi possível salvar. Tente novamente.');
+    if (r.licenciado) return mostrar('pronto');
+    mostrar('chave');
+    $('chave').focus();
+  } catch {
+    mostrarErro(erro, 'Não foi possível salvar. Tente novamente.');
+  } finally {
+    $('salvar-conta').disabled = false;
+  }
+});
+
 window.licenca.nomeSugerido().then((nome) => {
   if (!$('nome').value) $('nome').value = nome;
 });
-$('chave').focus();
+window.licenca.estado().then((estado) => {
+  if (estado.precisaConta) return mostrar('boas-vindas');
+  mostrar('chave');
+  $('chave').focus();
+});

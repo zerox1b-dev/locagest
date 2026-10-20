@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, Notification, safeStorage, shell } from 'electron';
 import { release } from 'node:os';
 import electronUpdater from 'electron-updater';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { isAbsolute, join } from 'node:path';
@@ -11,6 +11,7 @@ import { chavePublicaDaVersao, ehVersaoBeta } from './atualizacao/chave-publica.
 import { lerConfigLocal, salvarConfigLocal } from './config-local.mjs';
 import { assumirPasta, bater, caminhoDeRede, copiarDados, inspecionarPasta, INTERVALO_DA_BATIDA_MS, liberarPasta } from './dados/pasta-dados.mjs';
 import { lerSenhaProvisoria } from './senha-provisoria.mjs';
+import { textoDaContaInicial, validarContaInicial } from './conta-inicial.mjs';
 import { ativar, desativar, emailDoAdminInicial, estaLicenciado, lerInfo, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
 const HOST = '127.0.0.1';
@@ -29,7 +30,6 @@ const participaDoBeta = () => lerConfigLocal(PASTA_DO_APP).participarDoBeta ?? e
 
 let janela;
 let janelaAtivacao;
-let janelaConta;
 /** Origem (http://127.0.0.1:porta) do sistema aberto na janela principal; só ela pode usar a ponte da licença. */
 let origemDoSistema;
 
@@ -237,17 +237,48 @@ function registrarPonteDaLicenca() {
 // O instalado exige licença ativada. Rodando do código-fonte (pnpm dev) não exige, a não ser que se peça para testar.
 const EXIGE_LICENCA = app.isPackaged || process.env.LOCAGEST_EXIGIR_LICENCA === '1';
 
-/** Abre a tela de ativação. Resolve `true` quando a licença foi ativada e `false` se a janela for fechada antes. */
-function pedirAtivacao() {
+/**
+ * Primeira abertura: o instalador não cria mais o administrador. Sem banco e sem `admin-inicial.txt` (instalação antiga que
+ * ainda o deixou pendente), a janela começa pelas boas-vindas e pela criação do administrador e só então pede a chave.
+ * A conta vai para o mesmo `admin-inicial.txt`, que a API consome (cria o administrador e apaga o arquivo).
+ */
+const ARQUIVO_ADMIN_INICIAL = join(app.getPath('userData'), 'admin-inicial.txt');
+const precisaDeContaInicial = () => EXIGE_LICENCA && !existsSync(join(pastaDados, 'locagest.db')) && !existsSync(ARQUIVO_ADMIN_INICIAL);
+
+/** Confere o administrador informado e grava o arquivo da conta inicial. Devolve `{ erro }` ou `null`. */
+function gravarContaInicial(pedido) {
+  const conta = validarContaInicial(pedido);
+  if (conta.erro) return conta;
+  mkdirSync(app.getPath('userData'), { recursive: true });
+  writeFileSync(ARQUIVO_ADMIN_INICIAL, textoDaContaInicial(conta), { mode: 0o600 });
+  return null;
+}
+
+/**
+ * Abre a janela de boas-vindas e ativação: [boas-vindas e administrador, se ainda não há usuário] e depois a chave.
+ * Resolve `true` quando tudo foi concluído e `false` se a janela for fechada antes.
+ */
+function pedirAtivacao({ comConta }) {
   const pastaDados = app.getPath('userData');
   return new Promise((resolver) => {
+    let precisaConta = comConta;
+    ipcMain.handle('licenca:estado', () => ({ precisaConta }));
+    ipcMain.handle('licenca:salvar-conta', async (_evento, pedido) => {
+      const erro = gravarContaInicial(pedido);
+      if (erro) return erro;
+      precisaConta = false;
+      // Já licenciado (reinstalação com a licença no lugar): não há o que ativar.
+      const licenciado = await estaLicenciado(pastaDados);
+      if (licenciado) resolver(true);
+      return { ok: true, licenciado };
+    });
     ipcMain.handle('licenca:nome', () => nomeSugerido());
     ipcMain.handle('licenca:ativar', async (_evento, pedido) => {
       const texto = (v) => (typeof v === 'string' ? v : '');
       const r = await ativar(pastaDados, {
         chave: texto(pedido?.chave),
         nome: texto(pedido?.nome).trim(),
-        // E-mail do administrador escolhido no instalador: o servidor o vincula à chave na primeira ativação.
+        // E-mail do administrador escolhido na criação da conta: o servidor o vincula à chave na primeira ativação.
         email: emailDoAdminInicial(join(pastaDados, 'admin-inicial.txt')),
         substituir: pedido?.substituir === undefined ? undefined : texto(pedido.substituir),
       }, { protecao });
@@ -257,9 +288,9 @@ function pedirAtivacao() {
     Menu.setApplicationMenu(null);
     janelaAtivacao = new BrowserWindow({
       width: 520,
-      height: 640,
+      height: 800,
       resizable: false,
-      title: 'LocaGest - Ativação',
+      title: 'LocaGest',
       icon: join(import.meta.dirname, 'icone.png'),
       autoHideMenuBar: true,
       webPreferences: {
@@ -271,45 +302,6 @@ function pedirAtivacao() {
     });
     janelaAtivacao.on('closed', () => resolver(false));
     janelaAtivacao.loadFile(join(import.meta.dirname, 'licenca', 'ativacao.html'));
-  });
-}
-
-/**
- * No Windows o instalador pergunta login, senha e e-mail do administrador (admin-inicial.txt). No Linux não há instalador:
- * na primeira abertura (sem banco e sem esse arquivo) o app pergunta a mesma coisa e grava o mesmo arquivo, que a API consome.
- */
-const ARQUIVO_ADMIN_INICIAL = join(app.getPath('userData'), 'admin-inicial.txt');
-const precisaDeContaInicial = () =>
-  process.platform === 'linux' && EXIGE_LICENCA && !existsSync(join(pastaDados, 'locagest.db')) && !existsSync(ARQUIVO_ADMIN_INICIAL);
-
-/** Resolve `true` quando a conta foi escolhida e `false` se a janela for fechada antes. */
-function pedirContaInicial() {
-  return new Promise((resolver) => {
-    ipcMain.handle('conta-inicial:salvar', (_evento, pedido) => {
-      const login = String(pedido?.login ?? '').trim().toLowerCase();
-      const senha = String(pedido?.senha ?? '');
-      const email = String(pedido?.email ?? '').trim().toLowerCase();
-      if (!/^[a-z0-9._-]{3,40}$/.test(login)) return { erro: 'O login deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado.' };
-      if (senha.length < 8 || senha.length > 128) return { erro: 'A senha precisa ter de 8 a 128 caracteres.' };
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: 'Informe um e-mail válido.' };
-      writeFileSync(ARQUIVO_ADMIN_INICIAL, `${login}\n${senha}\n${email}\n`, { mode: 0o600 });
-      // A janela só é fechada com o sistema aberto (fechar todas encerraria o app); até lá, fica escondida.
-      janelaConta.hide();
-      resolver(true);
-      return { ok: true };
-    });
-    Menu.setApplicationMenu(null);
-    janelaConta = new BrowserWindow({
-      width: 520,
-      height: 720,
-      resizable: false,
-      title: 'LocaGest - Conta do administrador',
-      icon: join(import.meta.dirname, 'icone.png'),
-      autoHideMenuBar: true,
-      webPreferences: { preload: join(import.meta.dirname, 'inicial', 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
-    });
-    janelaConta.on('closed', () => resolver(false));
-    janelaConta.loadFile(join(import.meta.dirname, 'inicial', 'conta.html'));
   });
 }
 
@@ -425,9 +417,9 @@ app.whenReady().then(async () => {
   registrarPonteDosDados();
   registrarPonteDaJanela();
   try {
-    if (precisaDeContaInicial() && !(await pedirContaInicial())) return app.quit();
-    if (EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')))) {
-      if (!(await pedirAtivacao())) return app.quit();
+    if (EXIGE_LICENCA) {
+      const comConta = precisaDeContaInicial();
+      if ((comConta || !(await estaLicenciado(app.getPath('userData')))) && !(await pedirAtivacao({ comConta }))) return app.quit();
     }
     if (!(await prepararDados())) return app.quit();
     const { url, senhaProvisoria } = await iniciarApi();
@@ -435,7 +427,6 @@ app.whenReady().then(async () => {
     atualizador.iniciar();
     // A tela de ativação só fecha com o sistema já aberto, para o app não encerrar sem janelas.
     if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.close();
-    if (janelaConta && !janelaConta.isDestroyed()) janelaConta.close();
     if (senhaProvisoria) {
       dialog.showMessageBox(janela, {
         type: 'info',

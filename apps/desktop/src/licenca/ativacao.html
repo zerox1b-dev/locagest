@@ -7,7 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; style-src file: http: https:; script-src file: http: https:; font-src file: http: https:; img-src data:"
     />
-    <title>LocaGest - Ativação</title>
+    <title>LocaGest</title>
     <link rel="stylesheet" href="ativacao.css" />
   </head>
   <body>
@@ -19,8 +19,45 @@
         </svg>
       </div>
 
+      <!-- Boas-vindas (só na primeira abertura, quando ainda não há usuário) -->
+      <section id="passo-boas-vindas" hidden>
+        <h1>Bem-vindo ao LocaGest</h1>
+        <p class="apoio">Vamos deixar tudo pronto em dois passos rápidos.</p>
+        <ol class="etapas">
+          <li>
+            <span class="numero" aria-hidden="true">1</span>
+            <span><strong>Criar o usuário administrador</strong><span class="detalhe">Quem gerencia o sistema e os demais usuários.</span></span>
+          </li>
+          <li>
+            <span class="numero" aria-hidden="true">2</span>
+            <span><strong>Informar a chave de acesso</strong><span class="detalhe">A chave de licença que você recebeu com o LocaGest.</span></span>
+          </li>
+        </ol>
+        <button id="comecar" type="button">Começar</button>
+      </section>
+
+      <!-- Criar o administrador (só na primeira abertura) -->
+      <section id="passo-conta" hidden>
+        <h1>Crie o usuário administrador</h1>
+        <p class="apoio">Escolha o login, a senha e o e-mail. O e-mail recebe o código de "Esqueci a senha".</p>
+        <form id="form-conta" novalidate>
+          <label for="login">Login</label>
+          <input id="login" type="text" autocomplete="off" spellcheck="false" maxlength="40" value="admin" />
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" autocomplete="new-password" maxlength="128" />
+          <label for="confirmar">Confirmar a senha</label>
+          <input id="confirmar" type="password" autocomplete="new-password" maxlength="128" />
+          <p class="dica">A senha precisa ter pelo menos 8 caracteres.</p>
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="off" spellcheck="false" maxlength="200" placeholder="voce@empresa.com.br" />
+          <p id="erro-conta" class="mensagem erro" role="alert" hidden></p>
+          <button id="salvar-conta" type="submit">Continuar</button>
+          <button id="voltar-boas-vindas" type="button" class="secundario">Voltar</button>
+        </form>
+      </section>
+
       <!-- Passo 1: chave e nome do computador -->
-      <section id="passo-chave">
+      <section id="passo-chave" hidden>
         <h1>Ativar o LocaGest</h1>
         <p class="apoio">Informe a chave de licença para usar o sistema neste computador.</p>
         <form id="form-chave" novalidate>

@@ -495,7 +495,7 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   - Sem vaga: responde 409 com a lista dos computadores; o usuário escolhe qual remover e o app repete o pedido com `substituir`.
     A troca (apagar + inserir) é uma única transação, e o INSERT só ocorre se ainda houver vaga, então ativações simultâneas não passam do limite.
 - **Uso:** o token fica em `%APPDATA%LocaGestlicenca.json`. A cada abertura o app só confere a assinatura (chave pública embutida) e se o token é deste computador, sem internet.
-- **E-mail do administrador e recuperação de senha:** o instalador exige login, senha e **e-mail** do administrador (não existe mais "sem login").
+- **E-mail do administrador e recuperação de senha:** a tela de boas-vindas da primeira abertura (sem usuário) exige login, senha e **e-mail** do administrador, antes da chave (não existe mais "sem login").
   Na primeira ativação da chave, o e-mail é enviado ao servidor e **vincula-se à chave** (as ativações seguintes não o alteram; `licencas.email`).
   "Esqueci a senha" (tela de login, só no desktop ativado): o app usa o token da licença para pedir um código de 6 dígitos ao Worker, que o envia por e-mail
   (Resend) ao e-mail vinculado; com o código certo, a API redefine a senha do administrador principal e encerra as sessões dele.
@@ -535,8 +535,11 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   Segredos do repositório: `TOKEN_RELEASES` (escrita nos dois repositórios de releases), `CHAVE_BETA`, `CHAVE_ESTAVEL_WINDOWS` e `CHAVE_ESTAVEL_LINUX` (o conteúdo dos `.chave-privada-atualizacao*.txt`). A chave vai para um arquivo temporário só durante o job.
 - **Versão e chave do Linux:** a base da versão do Linux vem de `versaoBase.linux` no `apps/desktop/package.json` (hoje 1.0.0; o Windows segue a `version`). O Linux estável tem chave de
   assinatura própria (`.chave-privada-atualizacao-linux.txt`, gerada com `gerar-chave-atualizacao.mjs --linux`, fora do git); a beta é a mesma chave nos dois sistemas.
-- **Linux (sem instalador):** o `.deb`/AppImage não tem a tela do instalador. Na primeira abertura, sem banco e sem `admin-inicial.txt`, o app mostra a tela
-  "Conta do administrador" (login, senha e e-mail), grava o mesmo `admin-inicial.txt` (modo 600) e segue para a ativação da licença; a API consome o arquivo como no Windows.
+- **Boas-vindas (Windows e Linux):** o instalador do Windows não pergunta mais pelo administrador. Na primeira abertura, sem banco e sem `admin-inicial.txt`,
+  a janela de ativação (`src/licenca/ativacao.html`) começa nas **boas-vindas**, segue para "Crie o usuário administrador" (login, senha e e-mail, regras em `src/conta-inicial.mjs`)
+  e só então pede a chave de acesso. A conta vai para o `admin-inicial.txt` (modo 600) e a API o consome como antes (cria o administrador e apaga o arquivo); o e-mail segue
+  na ativação. Se a janela for fechada no meio, ao reabrir volta ao passo que falta. Um `admin-inicial.txt` deixado por instalador antigo continua valendo (vai direto à chave).
+  Com banco existente (atualização ou reinstalação) a tela de boas-vindas não aparece.
   Se o banco já existe, a tela não aparece.
 - **Onde ficam as versões:** dois repositórios públicos na organização `zerox1b-dev`, só com Releases: `locagest-releases-windows` (instalador `.exe`, `.blockmap`,
   `latest.yml` e `assinatura.json`) e `locagest-releases-linux` (`.AppImage`, `latest-linux.yml` / `beta-linux.yml` e `assinatura.json`), sem código. Windows e Linux são dois aplicativos:
@@ -560,7 +563,7 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   `... publicar -- --enviar` (cria a Release com o `gh`). Exige árvore commitada (a versão vem da contagem de commits). As notas da
   Release vêm de `build/novidades.txt`.
 - **Dados do usuário:** o instalador do electron-builder passa `--updated` ao desinstalar a versão antiga, e o `deleteAppDataOnUninstall`
-  só vale sem essa marca; atualizar não apaga `%APPDATA%\LocaGest`. As telas customizadas do instalador (administrador, resumo) não
+  só vale sem essa marca; atualizar não apaga `%APPDATA%\LocaGest`. A tela customizada do instalador (resumo/atualização) não
   aparecem na instalação silenciosa e o administrador não é recriado (o banco já existe).
 - **Ponte:** `window.locagestDesktop.atualizacao` (`estado`, `verificar`, `baixar`, `instalar`, `aoMudar`), aceita só da janela do sistema.
 - **Testes locais:** `LOCAGEST_ATUALIZACOES_URL` aponta o app para uma pasta/endereço próprio (com `latest.yml`, o instalador e
