@@ -219,6 +219,7 @@ export function DetalheOrcamento() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Produto</TableHead>
+                    <TableHead>Marca</TableHead>
                     <TableHead className="text-right">Qtd.</TableHead>
                     <TableHead>Período cobrado (por unidade)</TableHead>
                     <TableHead className="text-right">Total</TableHead>
@@ -231,6 +232,7 @@ export function DetalheOrcamento() {
                         <p className="font-medium">{i.produtoNome}</p>
                         <p className="font-mono text-xs text-muted-foreground">{i.produtoPrefixo}</p>
                       </TableCell>
+                      <TableCell className="text-sm whitespace-normal text-muted-foreground">{i.produtoMarca ?? '—'}</TableCell>
                       <TableCell className="text-right tabular-nums">{i.quantidade}</TableCell>
                       <TableCell className="text-sm whitespace-normal text-muted-foreground">
                         {i.periodos.length === 0 ? (

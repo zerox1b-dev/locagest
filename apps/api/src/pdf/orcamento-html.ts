@@ -92,6 +92,7 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
       (i) => `
       <tr>
         <td class="produto">${escapar(i.produtoNome)}</td>
+        <td class="marca-item">${i.produtoMarca ? escapar(i.produtoMarca) : '—'}</td>
         <td class="num">${i.quantidade}</td>
         <td class="composicao">${descreverComposicao(i)}</td>
         <td class="num">${formatarReais(subtotalDoItem(i))}${
@@ -133,6 +134,7 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
   tr { break-inside: avoid; }
   th.num, td.num { text-align: right; white-space: nowrap; }
   td.produto { font-weight: 600; }
+  td.marca-item { color: var(--suave); }
   td.composicao { font-size: 9pt; color: var(--suave); }
   td.forte { font-weight: 600; }
   .desconto { color: var(--suave); font-size: 8.5pt; }
@@ -193,6 +195,7 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
     <thead>
       <tr>
         <th>Equipamento</th>
+        <th>Marca</th>
         <th class="num">Qtd.</th>
         <th>Período cobrado (por unidade)</th>
         <th class="num">Valor</th>

@@ -314,8 +314,9 @@ export interface UnidadeLivreDto {
 export interface ItemContratoDto {
   id: number;
   produtoId: number;
-  /** Nome para exibição: o do produto com a marca, se houver (nomeComMarca). */
+  /** Nome do produto (a marca vem separada em `produtoMarca`; nomeComMarca junta os dois para busca e seletores). */
   produtoNome: string;
+  produtoMarca: string | null;
   produtoPrefixo: string;
   controle: Controle;
   patrimoniado: boolean;

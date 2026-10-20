@@ -757,6 +757,7 @@ export class ContratosServico {
       testemunhas: repo.testemunhasDoContrato(c.id),
       itens: itens.map((i) => ({
         descricao: i.produtoNome,
+        marca: i.produtoMarca,
         patrimonios: i.unidades.map((u) => u.patrimonio).filter((p): p is string => !!p),
         quantidade: i.quantidade,
         valorCentavos: totalDoItem(i),

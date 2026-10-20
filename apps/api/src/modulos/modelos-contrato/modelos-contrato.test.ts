@@ -32,6 +32,14 @@ describe('renderizarCorpo', () => {
     expect(r).not.toMatch(/NOT\d{2}/);
   });
 
+  it('mostra a marca em coluna própria, com traço quando não há', () => {
+    const r = html('{{tabela_itens}}');
+    expect(r).toContain('<th>Marca</th>');
+    expect(r).toContain('<td>Dell</td>');
+    expect(r).toContain('<td>—</td>');
+    expect(r).not.toContain('Dell Latitude');
+  });
+
   it('escapa HTML do texto e dos valores, e valor não vira marcação', () => {
     const dados = contratoDeExemplo(null, '2026-10-06');
     dados.cliente.nome = '<script>alert(1)</script> **Cliente** # x';

@@ -97,7 +97,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
       return {
         chave: proximaChave.current++,
         produtoId: i.produtoId,
-        nome: i.produtoNome,
+        nome: nomeComMarca(i.produtoNome, i.produtoMarca),
         prefixo: i.produtoPrefixo,
         quantidade: i.quantidade,
         descontoCentavos: i.descontoCentavos > 0 ? i.descontoCentavos : null,
