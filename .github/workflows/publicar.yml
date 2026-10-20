@@ -1,0 +1,84 @@
+# Publica o LocaGest para Windows e Linux (cada um no seu repositório de releases).
+#  - Beta: só pelo botão "Run workflow", escolhendo a branch `desenvolvimento`.
+#  - Estável: sozinho, ao entrar na `master` uma mudança em apps/desktop/package.json (a versão). Se a versão já tem Release, nada acontece.
+#    Também pode ser disparado à mão na `master`.
+# Segredos do repositório (Settings > Secrets and variables > Actions):
+#  TOKEN_RELEASES          token com escrita de conteúdo nos dois repositórios de releases
+#  CHAVE_BETA              chave privada de assinatura beta (Windows e Linux)
+#  CHAVE_ESTAVEL_WINDOWS   chave privada de assinatura estável do Windows
+#  CHAVE_ESTAVEL_LINUX     chave privada de assinatura estável do Linux
+name: Publicar
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['apps/desktop/package.json']
+
+concurrency:
+  group: publicar-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    if: github.ref_name == 'master' || github.ref_name == 'desenvolvimento'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  publicar:
+    needs: testes
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sistema: windows
+            os: windows-latest
+            segredo_estavel: CHAVE_ESTAVEL_WINDOWS
+          - sistema: linux
+            os: ubuntu-latest
+            segredo_estavel: CHAVE_ESTAVEL_LINUX
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ secrets.TOKEN_RELEASES }}
+      LOCAGEST_CANAL: ${{ github.ref_name == 'desenvolvimento' && 'beta' || 'estavel' }}
+    steps:
+      # Sem conversão de fim de linha no Windows: o publicar exige a árvore limpa.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # A chave privada vai para um arquivo fora do repositório, só durante este job.
+      - name: Gravar a chave de assinatura
+        shell: bash
+        env:
+          CHAVE: ${{ github.ref_name == 'desenvolvimento' && secrets.CHAVE_BETA || secrets[matrix.segredo_estavel] }}
+        run: |
+          test -n "$CHAVE" || { echo "Segredo da chave de assinatura não cadastrado."; exit 1; }
+          printf '%s' "$CHAVE" > "$RUNNER_TEMP/chave-assinatura.txt"
+          echo "LOCAGEST_CHAVE_ATUALIZACAO_ARQUIVO=$RUNNER_TEMP/chave-assinatura.txt" >> "$GITHUB_ENV"
+      - name: Publicar
+        shell: bash
+        run: |
+          EXTRA=""
+          if [ "${{ github.event_name }}" = "push" ]; then EXTRA="--pular-se-publicada"; fi
+          pnpm --filter @locagest/desktop publicar -- --enviar $EXTRA
+      - name: Apagar a chave
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/chave-assinatura.txt"

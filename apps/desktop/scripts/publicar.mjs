@@ -4,6 +4,7 @@
 //
 // O canal vem da branch: `desenvolvimento` publica versão BETA (tag v1.0.0-beta.N, pré-lançamento, assinada com a chave beta);
 // `master` publica a versão estável. Cada canal tem a sua chave de assinatura.
+// `--pular-se-publicada`: ver abaixo.
 // Precisa de: a chave privada do canal (apps/desktop/.chave-privada-atualizacao[-beta].txt, fora do git) e do `gh` logado numa conta com
 // acesso ao repositório de downloads. A versão é a do instalador (0.1.<nº de commits>): commite tudo antes.
 import { execFileSync, execSync } from 'node:child_process';
@@ -13,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { assinarVarios, sha512DoArquivo } from '../src/atualizacao/assinatura.mjs';
 import { repositorioDaPlataforma } from '../src/atualizacao/atualizador.mjs';
 import { canalDoBuild } from './canal.mjs';
+import { baseDaVersao, pacoteDaPlataforma } from './versao.mjs';
 
 const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const release = resolve(aqui, 'release');
@@ -30,6 +32,18 @@ if (!existsSync(arquivoChave)) {
 }
 if (execSync('git status --porcelain', { cwd: aqui, encoding: 'utf8' }).trim() !== '') {
   throw new Error('Há alterações não commitadas. Commite antes de publicar, para o instalador sair do que está no repositório.');
+}
+
+// --pular-se-publicada (usado pelo workflow ao fazer merge na master): a estável cuja versão já tem Release não é republicada, nem é erro.
+if (enviar && !beta && process.argv.includes('--pular-se-publicada')) {
+  const base = baseDaVersao(pacoteDaPlataforma(JSON.parse(readFileSync(resolve(aqui, 'package.json'), 'utf8')), process.platform));
+  try {
+    execFileSync('gh', ['release', 'view', `v${base}`, '--repo', repo], { stdio: 'ignore' });
+    console.log(`A versão v${base} já está publicada em ${repo}: nada a fazer (suba a versão no package.json para lançar outra).`);
+    process.exit(0);
+  } catch {
+    // ainda não publicada: segue
+  }
 }
 
 // Publicar de verdade exige consultar as releases para numerar a beta (sem isso o número poderia repetir).

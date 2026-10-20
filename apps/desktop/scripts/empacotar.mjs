@@ -9,7 +9,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { repositorioDaPlataforma } from '../src/atualizacao/atualizador.mjs';
 import { canalDoBuild } from './canal.mjs';
-import { resolverVersao } from './versao.mjs';
+import { pacoteDaPlataforma, resolverVersao } from './versao.mjs';
 
 const aqui = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const preparo = resolve(aqui, 'preparo');
@@ -21,7 +21,7 @@ const pkg = JSON.parse(readFileSync(resolve(aqui, 'package.json'), 'utf8'));
 // Versão no padrão semântico: a base (1.0.0) vem do package.json; na branch desenvolvimento sai como beta (1.0.0-beta.N, com N
 // contado pelas betas já publicadas) e na master como a versão final (1.0.0). Ver scripts/versao.mjs.
 const canal = canalDoBuild(aqui);
-const { versao, consultou } = resolverVersao({ pacote: pkg.versaoBase?.[process.platform] ?? pkg.version, canal, repo: `${REPOSITORIO_ATUALIZACOES.owner}/${REPOSITORIO_ATUALIZACOES.repo}` });
+const { versao, consultou } = resolverVersao({ pacote: pacoteDaPlataforma(pkg, process.platform), canal, repo: `${REPOSITORIO_ATUALIZACOES.owner}/${REPOSITORIO_ATUALIZACOES.repo}` });
 console.log(`Versão do instalador: ${versao} (canal ${canal})`);
 if (process.env.LOCAGEST_EXIGE_CONSULTA === '1' && !consultou) throw new Error('Não foi possível consultar as releases para numerar a beta.');
 

@@ -5,6 +5,9 @@
 // que já foram publicadas no repositório de downloads (conta pelas tags `v<base>-beta.N`).
 import { execFileSync } from 'node:child_process';
 
+/** Base da versão do sistema em que se roda: `versaoBase.<sistema>` do package.json (ex.: linux), ou a `version`. */
+export const pacoteDaPlataforma = (pkg, plataforma) => pkg.versaoBase?.[plataforma] ?? pkg.version;
+
 /** Aceita só `M.m.p`: a base da linha de versão (sem sufixo). */
 export function baseDaVersao(versaoDoPacote) {
   const m = /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/.exec(String(versaoDoPacote).trim());

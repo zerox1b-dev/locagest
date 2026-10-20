@@ -530,6 +530,9 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 
 ## 9. Atualização automática do desktop
 
+- **Publicação automática (`.github/workflows/publicar.yml`):** o GitHub Actions testa e publica Windows (`windows-latest`) e Linux (`ubuntu-latest`), cada um no seu repositório de releases. **Beta**: só pelo botão
+  "Run workflow" na branch `desenvolvimento`. **Estável**: sozinho quando uma mudança em `apps/desktop/package.json` entra na `master` (se a versão já tem Release, não faz nada); também pode ser disparado à mão na `master`.
+  Segredos do repositório: `TOKEN_RELEASES` (escrita nos dois repositórios de releases), `CHAVE_BETA`, `CHAVE_ESTAVEL_WINDOWS` e `CHAVE_ESTAVEL_LINUX` (o conteúdo dos `.chave-privada-atualizacao*.txt`). A chave vai para um arquivo temporário só durante o job.
 - **Versão e chave do Linux:** a base da versão do Linux vem de `versaoBase.linux` no `apps/desktop/package.json` (hoje 1.0.0; o Windows segue a `version`). O Linux estável tem chave de
   assinatura própria (`.chave-privada-atualizacao-linux.txt`, gerada com `gerar-chave-atualizacao.mjs --linux`, fora do git); a beta é a mesma chave nos dois sistemas.
 - **Linux (sem instalador):** o `.deb`/AppImage não tem a tela do instalador. Na primeira abertura, sem banco e sem `admin-inicial.txt`, o app mostra a tela
