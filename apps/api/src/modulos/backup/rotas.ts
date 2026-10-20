@@ -1,6 +1,8 @@
+import { salvarAgendamentoBackupSchema } from '@locagest/shared';
 import type { FastifyInstance } from 'fastify';
 import type { Readable } from 'node:stream';
 import { ErroNegocio, semPermissao } from '../../erros';
+import { validar } from '../../validacao';
 import type { BackupServico } from './servico';
 
 const TIPOS_DO_ENVIO = ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'];
@@ -26,6 +28,11 @@ export function rotasBackup(app: FastifyInstance, servico: BackupServico): void 
       .header('cache-control', 'no-store')
       .send(fluxo);
   });
+
+  // Backup automático em pasta: a agenda, salvar a agenda e fazer um agora.
+  app.get('/api/backup/agendamento', async () => servico.agendamento());
+  app.put('/api/backup/agendamento', async (req) => servico.salvarAgendamento(validar(salvarAgendamentoBackupSchema, req.body)));
+  app.post('/api/backup/agendamento/executar', async () => servico.executarAgora());
 
   app.post('/api/backup/restaurar', async (req) => {
     const corpo = req.body as Readable | undefined;
