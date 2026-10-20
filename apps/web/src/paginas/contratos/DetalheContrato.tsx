@@ -385,6 +385,11 @@ export function DetalheContrato() {
                     <span className="tabular-nums">−{formatarReais(c.descontoCentavos)}</span>
                   </Linha>
                 )}
+                {c.entregaCentavos > 0 && (
+                  <Linha rotulo="Taxa de entrega">
+                    <span className="tabular-nums">{formatarReais(c.entregaCentavos)}</span>
+                  </Linha>
+                )}
                 <div className="flex items-baseline justify-between gap-4 pt-3">
                   <dt className="font-medium">Total</dt>
                   <dd className="text-2xl font-semibold tabular-nums">{formatarReais(c.totalCentavos)}</dd>

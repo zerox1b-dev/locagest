@@ -91,6 +91,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
   const [meia, setMeia] = useState<MeiaDiaria | null>(orcamento?.meiaDiariaDe && orcamento.meiaDiariaAte ? { de: orcamento.meiaDiariaDe, ate: orcamento.meiaDiariaAte } : null);
   const [observacoes, setObservacoes] = useState(orcamento?.observacoes ?? '');
   const [desconto, setDesconto] = useState<number | null>(orcamento && orcamento.descontoCentavos > 0 ? orcamento.descontoCentavos : null);
+  const [entrega, setEntrega] = useState<number | null>(orcamento && orcamento.entregaCentavos > 0 ? orcamento.entregaCentavos : null);
   const [itens, setItens] = useState<ItemForm[]>(() =>
     (orcamento?.itens ?? []).map((i) => {
       const composicao = composicaoDePeriodos(i.periodos);
@@ -175,6 +176,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
     meiaDiariaAte: meia?.ate ?? null,
     observacoes,
     descontoCentavos: desconto ?? 0,
+    entregaCentavos: entrega ?? 0,
     itens: itensComDisponibilidade.map((i) => ({
       produtoId: i.produtoId,
       quantidade: i.quantidade,
@@ -190,6 +192,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
       periodos: periodosParaEnvio(i.composicao).map((p) => ({ ...p, valorUnitarioCentavos: Number.isFinite(p.valorUnitarioCentavos) ? p.valorUnitarioCentavos : 0 })),
     })),
     Number.isFinite(desconto ?? 0) ? (desconto ?? 0) : 0,
+    Number.isFinite(entrega ?? 0) ? (entrega ?? 0) : 0,
   );
 
   const salvar = useMutation({
@@ -346,6 +349,17 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
                   </dd>
                 </div>
                 {erros.descontoCentavos && <FieldError>{erros.descontoCentavos}</FieldError>}
+                <div className="flex items-center justify-between gap-4">
+                  <dt>
+                    <Label htmlFor="taxa-entrega" className="font-normal text-muted-foreground">
+                      Taxa de entrega
+                    </Label>
+                  </dt>
+                  <dd className="w-32">
+                    <CampoDinheiro id="taxa-entrega" valor={entrega} aoMudar={setEntrega} invalido={!!erros.entregaCentavos} />
+                  </dd>
+                </div>
+                {erros.entregaCentavos && <FieldError>{erros.entregaCentavos}</FieldError>}
                 <div className="flex items-baseline justify-between gap-4 border-t pt-3">
                   <dt className="font-medium">Total</dt>
                   <dd className="text-2xl font-semibold tabular-nums">{formatarReais(totais.totalCentavos)}</dd>
