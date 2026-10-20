@@ -31,6 +31,33 @@ function dados(extra: Partial<DadosOrcamentoPdf> = {}): DadosOrcamentoPdf {
   };
 }
 
+describe('montarHtmlOrcamento: marca em coluna', () => {
+  const item = (produtoMarca: string | null) => ({
+    id: 1,
+    produtoId: 1,
+    produtoNome: 'Furadeira',
+    produtoMarca,
+    produtoPrefixo: 'FUR',
+    controle: 'quantidade' as const,
+    quantidade: 1,
+    descontoCentavos: 0,
+    periodos: [],
+    subtotalCentavos: 0,
+    totalCentavos: 0,
+  });
+
+  it('põe a marca numa coluna e deixa o nome limpo', () => {
+    const html = montarHtmlOrcamento(dados({ itens: [item('Makita')] }));
+    expect(html).toContain('<th>Marca</th>');
+    expect(html).toContain('<td class="produto">Furadeira</td>');
+    expect(html).toContain('<td class="marca-item">Makita</td>');
+  });
+
+  it('sem marca, a coluna mostra um traço', () => {
+    expect(montarHtmlOrcamento(dados({ itens: [item(null)] }))).toContain('<td class="marca-item">—</td>');
+  });
+});
+
 describe('montarHtmlOrcamento: assinaturas', () => {
   it('traz a linha da empresa e a do cliente, com local e data', () => {
     const html = montarHtmlOrcamento(dados());

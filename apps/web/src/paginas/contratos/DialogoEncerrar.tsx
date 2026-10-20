@@ -1,4 +1,4 @@
-import { ROTULO_DESTINO_DEVOLUCAO, type ContratoDto, type DestinoDevolucao } from '@locagest/shared';
+import { nomeComMarca, ROTULO_DESTINO_DEVOLUCAO, type ContratoDto, type DestinoDevolucao } from '@locagest/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
@@ -73,7 +73,7 @@ export function DialogoEncerrar({ contrato: c, aberto, aoFechar }: Props) {
           {c.itens.map((i) => (
             <li key={i.id} className="rounded-md border px-3 py-2.5">
               <p className="text-sm font-medium">
-                {i.quantidade} × {i.produtoNome}
+                {i.quantidade} × {nomeComMarca(i.produtoNome, i.produtoMarca)}
               </p>
               {i.controle === 'unidade' ? (
                 <ul className="mt-2 space-y-1.5">

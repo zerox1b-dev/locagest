@@ -140,8 +140,9 @@ export type ConsultaDisponibilidadeParams = z.infer<typeof consultaDisponibilida
 export interface ItemOrcamentoDto {
   id: number;
   produtoId: number;
-  /** Nome para exibição: o do produto com a marca, se houver (nomeComMarca). */
+  /** Nome do produto (a marca vem separada em `produtoMarca`; nomeComMarca junta os dois para busca e seletores). */
   produtoNome: string;
+  produtoMarca: string | null;
   produtoPrefixo: string;
   /** Produto por unidade ou por quantidade (no contrato, o por unidade escolhe unidades específicas). */
   controle: Controle;

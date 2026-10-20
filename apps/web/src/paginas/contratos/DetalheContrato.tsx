@@ -294,6 +294,7 @@ export function DetalheContrato() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Produto</TableHead>
+                      <TableHead>Marca</TableHead>
                       <TableHead className="text-right">Qtd.</TableHead>
                       <TableHead>Período cobrado (por unidade)</TableHead>
                       <TableHead className="text-right">Total</TableHead>
@@ -317,6 +318,7 @@ export function DetalheContrato() {
                             </ul>
                           )}
                         </TableCell>
+                        <TableCell className="text-sm whitespace-normal text-muted-foreground">{i.produtoMarca ?? '—'}</TableCell>
                         <TableCell className="text-right tabular-nums">{i.quantidade}</TableCell>
                         <TableCell className="text-sm whitespace-normal text-muted-foreground">
                           {i.periodos.length === 0 ? (

@@ -42,8 +42,8 @@ export function contratoDeExemplo(empresa: DadosEmpresaPdf | null, hoje: string)
     },
     empresa: empresa?.razaoSocial ? empresa : EMPRESA_EXEMPLO,
     itens: [
-      { descricao: 'Notebook Dell Latitude 5440', patrimonios: ['NB-0001', 'NB-0002'], quantidade: 2, valorCentavos: 270_000 },
-      { descricao: 'Monitor LG 24" Full HD', patrimonios: ['MN-0001'], quantidade: 1, valorCentavos: 52_500 },
+      { descricao: 'Notebook Latitude 5440', marca: 'Dell', patrimonios: ['NB-0001', 'NB-0002'], quantidade: 2, valorCentavos: 270_000 },
+      { descricao: 'Monitor 24" Full HD', marca: 'LG', patrimonios: ['MN-0001'], quantidade: 1, valorCentavos: 52_500 },
       { descricao: 'Switch 24 portas gerenciável', patrimonios: [], quantidade: 2, valorCentavos: 157_500 },
     ],
   };

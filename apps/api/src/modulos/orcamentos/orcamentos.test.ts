@@ -67,11 +67,11 @@ describe('criar e numerar', () => {
     expect((await criar()).numero).toBe('ORC-2026-0002');
   });
 
-  it('o item mostra o nome do produto com a marca', async () => {
+  it('o item traz o nome do produto e a marca em campos separados', async () => {
     const r = await amb.enviar('POST', '/api/produtos', { nome: 'Furadeira', prefixo: 'FUR', controle: 'quantidade', quantidadeTotal: 3, marca: 'Makita', precos: {} });
     expect(r.status).toBe(201);
     const o = await criar({ itens: [{ produtoId: r.corpo.id, quantidade: 1, periodos: [diaria(2)] }] });
-    expect(o.itens[0].produtoNome).toBe('Furadeira - Makita');
+    expect(o.itens[0]).toMatchObject({ produtoNome: 'Furadeira', produtoMarca: 'Makita' });
   });
 
   it('arquiva só orçamento em estado final, tira da lista normal e permite desarquivar', async () => {

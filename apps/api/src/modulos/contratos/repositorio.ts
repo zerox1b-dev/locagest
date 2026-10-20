@@ -1,5 +1,4 @@
 import {
-  nomeComMarca,
   normalizarBusca,
   normalizarDocumento,
   PERIODOS,
@@ -63,6 +62,7 @@ export interface ItemContratoGravado {
   id: number;
   produtoId: number;
   produtoNome: string;
+  produtoMarca: string | null;
   produtoPrefixo: string;
   controle: Controle;
   patrimoniado: boolean;
@@ -178,7 +178,7 @@ export class ContratosRepositorio {
         contratoId: contratoItens.contratoId,
         produtoId: contratoItens.produtoId,
         produtoNome: produtos.nome,
-        marca: produtos.marca,
+        produtoMarca: produtos.marca,
         produtoPrefixo: produtos.prefixo,
         controle: produtos.controle,
         patrimoniado: produtos.patrimoniado,
@@ -220,10 +220,10 @@ export class ContratosRepositorio {
     }
 
     for (const i of itens) {
-      const { contratoId, marca, ...resto } = i;
+      const { contratoId, ...resto } = i;
       mapa.set(contratoId, [
         ...(mapa.get(contratoId) ?? []),
-        { ...resto, produtoNome: nomeComMarca(resto.produtoNome, marca), periodos: periodos.get(i.id) ?? [], unidades: unidadesPorItem.get(i.id) ?? [] },
+        { ...resto, periodos: periodos.get(i.id) ?? [], unidades: unidadesPorItem.get(i.id) ?? [] },
       ]);
     }
     return mapa;

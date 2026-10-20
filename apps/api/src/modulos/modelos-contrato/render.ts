@@ -17,8 +17,10 @@ import { escapar, type DadosEmpresaPdf } from '../../pdf/comum';
 import { sanitizarCorpoHtml } from './html-restrito';
 
 export interface ItemContrato {
-  /** Nome do equipamento. */
+  /** Nome do equipamento (a marca sai em coluna própria). */
   descricao: string;
+  /** Marca do equipamento; vazio sai como traço. */
+  marca?: string | null;
   /** Patrimônio da empresa de cada unidade (só as que têm). Vai no contrato; o código interno não. */
   patrimonios: string[];
   quantidade: number;
@@ -156,6 +158,7 @@ function tabelaItensHtml(d: DadosContrato): string {
     .map(
       (i) => `<tr>
         <td class="forte">${escapar(i.descricao)}</td>
+        <td>${ou(i.marca) ? escapar(ou(i.marca)) : '—'}</td>
         <td>${i.patrimonios.length > 0 ? escapar(i.patrimonios.join(', ')) : '—'}</td>
         <td class="num">${i.quantidade}</td>
         <td class="num">${formatarReais(i.valorCentavos)}</td>
@@ -163,13 +166,13 @@ function tabelaItensHtml(d: DadosContrato): string {
     )
     .join('');
   return `<table class="itens">
-    <thead><tr><th>Equipamento</th><th>Patrimônio</th><th class="num">Qtd.</th><th class="num">Valor</th></tr></thead>
+    <thead><tr><th>Equipamento</th><th>Marca</th><th>Patrimônio</th><th class="num">Qtd.</th><th class="num">Valor</th></tr></thead>
     <tbody>${linhas}</tbody>
     <tfoot>${
       (d.descontoGeralCentavos ?? 0) > 0
-        ? `<tr class="desconto"><td colspan="3">Desconto</td><td class="num">−${formatarReais(d.descontoGeralCentavos!)}</td></tr>`
+        ? `<tr class="desconto"><td colspan="4">Desconto</td><td class="num">−${formatarReais(d.descontoGeralCentavos!)}</td></tr>`
         : ''
-    }<tr><td colspan="3">Valor total</td><td class="num">${formatarReais(d.totalCentavos)}</td></tr></tfoot>
+    }<tr><td colspan="4">Valor total</td><td class="num">${formatarReais(d.totalCentavos)}</td></tr></tfoot>
   </table>`;
 }
 
