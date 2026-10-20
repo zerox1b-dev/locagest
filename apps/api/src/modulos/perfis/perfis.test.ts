@@ -60,7 +60,7 @@ describe('atualizar um banco que já tinha usuários', () => {
     cpSync(PASTA_MIGRATIONS, pasta, { recursive: true });
     const caminhoDiario = join(pasta, 'meta', '_journal.json');
     const diario = JSON.parse(readFileSync(caminhoDiario, 'utf8')) as { entries: { tag: string }[] };
-    diario.entries = diario.entries.filter((e) => e.tag !== '0018_perfis_acesso');
+    diario.entries = diario.entries.filter((e) => Number(e.tag.slice(0, 4)) <= 17);
     writeFileSync(caminhoDiario, JSON.stringify(diario));
     const { db } = abrirBanco(':memory:');
     migrate(db, { migrationsFolder: pasta });

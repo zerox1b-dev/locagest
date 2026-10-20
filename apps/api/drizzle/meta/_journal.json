@@ -134,6 +134,13 @@
       "when": 1792521964306,
       "tag": "0018_perfis_acesso",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1792524941102,
+      "tag": "0019_empresa_cnae",
+      "breakpoints": true
     }
   ]
 }

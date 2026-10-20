@@ -1,4 +1,5 @@
 import {
+  divisaoDoCnae,
   mascararDocumentoDigitado,
   mascararTelefoneDigitado,
   normalizarDocumento,
@@ -49,6 +50,8 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
   const [endereco, setEndereco] = useState(empresa.endereco ?? '');
   const [rodape, setRodape] = useState(empresa.rodape ?? '');
   const [marcaDagua, setMarcaDagua] = useState(empresa.logotipoMarcaDagua);
+  // Ramo da empresa (CNAE do CNPJ): vem da consulta e escolhe a imagem do login. Mudar o CNPJ sem consultar apaga o ramo antigo.
+  const [cnaeDivisao, setCnaeDivisao] = useState<string | null>(empresa.cnaeDivisao);
   const [campos, setCampos] = useState<Record<string, string>>({});
   const [erro, setErro] = useState('');
   const [versaoDoLogotipo, setVersaoDoLogotipo] = useState(empresa.atualizadoEm ?? '');
@@ -65,6 +68,7 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
     try {
       const d = await api<ConsultaCnpjDto>(`/clientes/consulta-cnpj/${docNormalizado}`);
       setRazaoSocial(d.nome);
+      setCnaeDivisao(divisaoDoCnae(d.cnae));
       if (d.telefone) setTelefone(mascararTelefoneDigitado(d.telefone));
       if (d.email) setEmail(d.email);
       const enderecoEmUmaLinha = enderecoEmLinha(d.endereco);
@@ -81,6 +85,7 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
   useEffect(() => {
     if (!cnpjValido) {
       setConsulta((c) => (c.situacao === 'parado' ? c : { situacao: 'parado' }));
+      if (docNormalizado !== (base.cnpj ?? '')) setCnaeDivisao(null);
       return;
     }
     if (docNormalizado === ultimoConsultado.current) return;
@@ -89,7 +94,7 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cnpjValido, docNormalizado]);
 
-  const corpo = () => ({ razaoSocial, cnpj, telefone, email, endereco, rodape, logotipoMarcaDagua: marcaDagua });
+  const corpo = () => ({ razaoSocial, cnpj, telefone, email, endereco, rodape, cnaeDivisao, logotipoMarcaDagua: marcaDagua });
   const alterado =
     razaoSocial !== (base.razaoSocial ?? '') ||
     cnpj !== (base.cnpj ? mascararDocumentoDigitado('PJ', base.cnpj) : '') ||
@@ -97,6 +102,7 @@ function Formulario({ empresa }: { empresa: EmpresaDto }) {
     email !== (base.email ?? '') ||
     endereco !== (base.endereco ?? '') ||
     rodape !== (base.rodape ?? '') ||
+    cnaeDivisao !== base.cnaeDivisao ||
     marcaDagua !== base.logotipoMarcaDagua;
 
   const salvar = useMutation({

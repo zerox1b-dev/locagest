@@ -1,12 +1,16 @@
+import type { AparenciaPublica } from '@locagest/shared';
+import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Marca } from '@/componentes/Marca';
 import { RodapeVersao } from '@/componentes/RodapeVersao';
+import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 /**
  * Moldura das telas de acesso (entrar, recuperar a senha): um cartão em duas partes sobre uma cena em tela cheia.
  * À esquerda o formulário, na superfície do tema (claro ou escuro); à direita a cena aparece sem cobertura.
- * A imagem é `public/login-fundo.jpg`; o véu, a borda e a legenda vêm dos tokens `login-*` (styles/tokens.css).
+ * A imagem é uma das cenas de `public/login/` (`obra`, `industria`, `comercio`, `agro`, `servicos` ou `padrao`): a escolhida em Configurações > Aparência ou,
+ * no automático, a do ramo da empresa (CNAE do CNPJ). Enquanto a aparência não chega, vale a padrão; o véu, a borda e a legenda vêm dos tokens `login-*` (styles/tokens.css).
  */
 export function PainelAcesso({
   titulo,
@@ -19,10 +23,13 @@ export function PainelAcesso({
   children: ReactNode;
   className?: string;
 }) {
+  const { data } = useQuery({ queryKey: ['aparencia'], queryFn: () => api<AparenciaPublica>('/aparencia'), staleTime: 5 * 60_000, retry: false });
+  const cena = data?.fundoLoginEfetivo ?? 'padrao';
   return (
     <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden p-4 md:p-8">
       <img
-        src="/login-fundo.jpg"
+        key={cena}
+        src={`/login/${cena}.jpg`}
         alt=""
         aria-hidden
         className="acesso-cena absolute inset-0 -z-20 size-full object-cover object-[72%_center]"

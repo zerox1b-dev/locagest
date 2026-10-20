@@ -1,0 +1,1 @@
+ALTER TABLE `empresa` ADD `cnae_divisao` text;

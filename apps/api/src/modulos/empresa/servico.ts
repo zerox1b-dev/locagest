@@ -35,6 +35,7 @@ export class EmpresaServico {
       telefone: e?.telefone ?? null,
       email: e?.email ?? null,
       rodape: e?.rodape ?? null,
+      cnaeDivisao: e?.cnaeDivisao ?? null,
       temLogotipo: !!e?.logotipoCaminho,
       logotipoMarcaDagua: e?.logotipoMarcaDagua ?? true,
       preenchida: !!e?.razaoSocial,

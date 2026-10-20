@@ -46,7 +46,7 @@ export function PassoAparencia({ salva, aoContinuar, aoPular }: Props) {
   useEffect(() => () => aplicarTema(salvaRef.current), []);
 
   const salvar = useMutation({
-    mutationFn: () => api<Aparencia>('/configuracoes/aparencia', { metodo: 'PUT', corpo: { corDestaque: cor, fonte: salva.fonte, arredondamento } }),
+    mutationFn: () => api<Aparencia>('/configuracoes/aparencia', { metodo: 'PUT', corpo: { corDestaque: cor, fonte: salva.fonte, arredondamento, fundoLogin: salva.fundoLogin } }),
     onSuccess: (nova) => {
       salvaRef.current = nova;
       qc.setQueryData(['aparencia'], nova);
@@ -58,7 +58,7 @@ export function PassoAparencia({ salva, aoContinuar, aoPular }: Props) {
 
   function enviar(e: React.FormEvent) {
     e.preventDefault();
-    const r = aparenciaSchema.safeParse({ corDestaque: cor, fonte: salva.fonte, arredondamento });
+    const r = aparenciaSchema.safeParse({ corDestaque: cor, fonte: salva.fonte, arredondamento, fundoLogin: salva.fundoLogin });
     if (!r.success) return setErro(r.error.issues[0]?.message ?? 'Confira a aparência.');
     setErro('');
     salvar.mutate();

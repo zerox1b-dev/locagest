@@ -2,6 +2,7 @@ import {
   AGENDAMENTO_BACKUP_PADRAO,
   APARENCIA_PADRAO,
   CHAVES_FONTE,
+  ESCOLHAS_DE_FUNDO_LOGIN,
   CHAVES_RAIO,
   interpretarMarcos,
   MARCOS_PADRAO,
@@ -15,7 +16,7 @@ import {
 } from '@locagest/shared';
 import { eq } from 'drizzle-orm';
 import type { Executor } from '../../db/conexao';
-import { configuracoes } from '../../db/schema';
+import { configuracoes, empresa } from '../../db/schema';
 
 /** Padrões de instalação dos valores numéricos. O cliente edita em Configurações; sem valor gravado, valem estes. */
 export const PADROES_CONFIG = {
@@ -39,6 +40,7 @@ const CHAVES_TEXTO = {
   cor: 'aparencia.cor_destaque',
   fonte: 'aparencia.fonte',
   arredondamento: 'aparencia.arredondamento',
+  fundoLogin: 'aparencia.fundo_login',
   configuracaoInicial: 'configuracao_inicial.estado',
 } as const;
 
@@ -85,11 +87,18 @@ export class ConfiguracoesRepositorio {
     const cor = this.ler(CHAVES_TEXTO.cor);
     const fonte = this.ler(CHAVES_TEXTO.fonte);
     const raio = this.ler(CHAVES_TEXTO.arredondamento);
+    const fundo = this.ler(CHAVES_TEXTO.fundoLogin);
     return {
       corDestaque: cor !== undefined && problemaDaCor(cor) === null ? cor.toUpperCase() : APARENCIA_PADRAO.corDestaque,
       fonte: (CHAVES_FONTE as readonly string[]).includes(fonte ?? '') ? (fonte as Aparencia['fonte']) : APARENCIA_PADRAO.fonte,
       arredondamento: (CHAVES_RAIO as readonly string[]).includes(raio ?? '') ? (raio as Aparencia['arredondamento']) : APARENCIA_PADRAO.arredondamento,
+      fundoLogin: (ESCOLHAS_DE_FUNDO_LOGIN as readonly string[]).includes(fundo ?? '') ? (fundo as Aparencia['fundoLogin']) : APARENCIA_PADRAO.fundoLogin,
     };
+  }
+
+  /** Divisão do CNAE principal da empresa (guardada quando o CNPJ é consultado), ou null. */
+  cnaeDivisaoDaEmpresa(): string | null {
+    return this.db.select({ d: empresa.cnaeDivisao }).from(empresa).where(eq(empresa.id, 1)).get()?.d ?? null;
   }
 
   /** Todos os padrões editáveis, já com o padrão de instalação onde nada foi gravado. */
@@ -199,5 +208,6 @@ export class ConfiguracoesRepositorio {
     this.gravar(CHAVES_TEXTO.cor, a.corDestaque, agora);
     this.gravar(CHAVES_TEXTO.fonte, a.fonte, agora);
     this.gravar(CHAVES_TEXTO.arredondamento, a.arredondamento, agora);
+    this.gravar(CHAVES_TEXTO.fundoLogin, a.fundoLogin, agora);
   }
 }

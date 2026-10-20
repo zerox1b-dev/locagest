@@ -334,6 +334,9 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   padrão. A tela aplica três variáveis na raiz (`--cor-destaque`, `--fonte`, `--radius`); `--primary` e os tons suaves (`--accent`, `--ring`,
   sidebar) **derivam** dela por `color-mix`, então trocar a cor troca tudo. A última aparência fica em
   `localStorage` para a próxima abertura já nascer certa; a prévia na página de Aparência é ao vivo e some se sair sem salvar.
+  **Imagem do login** (`fundoLogin`, na mesma aparência): `automatico` ou uma cena fixa (`padrao`, `obra`, `industria`, `comercio`, `agro`, `servicos`, arquivos em `apps/web/public/login/`). No automático vale o
+  ramo da empresa: ao consultar o CNPJ, a divisão do CNAE principal (dois dígitos) é guardada em `empresa.cnae_divisao` (migration 0019) e `fundoDaDivisao` (`packages/shared/src/fundos-login.ts`) escolhe a cena:
+  obra = 41 a 43 e 77; agro = 01 a 03; indústria = 05 a 33; comércio e logística = 45 a 53; serviços = 35 a 39 e 55 a 99; sem CNAE, a padrão. `GET /api/aparencia` (pública) devolve só `fundoLoginEfetivo`, nunca o CNAE.
   **Nos PDFs** (orçamento, contrato e prévia do modelo) valem a cor e a fonte: a fonte escolhida vai **embutida** em base64
   (`pdf/comum.ts`, `fonteEmbutida`).
 - **Modo escuro** (por navegador, não é configuração do sistema): botão sol/lua no topo (`lib/modo.ts`); a escolha fica em

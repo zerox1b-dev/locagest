@@ -226,6 +226,8 @@ export const empresa = sqliteTable('empresa', {
   /** Logotipo como marca d'água de fundo nos contratos em PDF. */
   logotipoMarcaDagua: integer('logotipo_marca_dagua', { mode: 'boolean' }).notNull().default(true),
   rodape: text('rodape'),
+  /** Divisão do CNAE principal (dois dígitos), da consulta do CNPJ: escolhe o fundo da tela de login. */
+  cnaeDivisao: text('cnae_divisao'),
   atualizadoEm: text('atualizado_em').notNull(),
 });
 

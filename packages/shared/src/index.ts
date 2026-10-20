@@ -15,6 +15,7 @@ export * from './contratos';
 export * from './avisos';
 export * from './campos';
 export * from './aparencia';
+export * from './fundos-login';
 export * from './configuracoes';
 export * from './empresa';
 export * from './auditoria';
