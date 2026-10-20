@@ -1,6 +1,9 @@
+import type { ConfiguracoesDto } from '@locagest/shared';
+import { useQuery } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Carregando } from '@/componentes/Carregando';
 import { Layout } from '@/componentes/Layout';
+import { api } from '@/lib/api';
 import { useSessao } from '@/lib/sessao';
 import { useTemaDoSistema } from '@/lib/tema';
 import { Aparencia } from '@/paginas/configuracoes/Aparencia';
@@ -12,6 +15,7 @@ import { Empresa } from '@/paginas/configuracoes/Empresa';
 import { Licenca } from '@/paginas/configuracoes/Licenca';
 import { LayoutConfiguracoes } from '@/paginas/configuracoes/LayoutConfiguracoes';
 import { Padroes } from '@/paginas/configuracoes/Padroes';
+import { AssistenteInicial } from '@/paginas/configuracao-inicial/AssistenteInicial';
 import { Inicio } from '@/paginas/Inicio';
 import { Login } from '@/paginas/Login';
 import { RecuperarSenha } from '@/paginas/RecuperarSenha';
@@ -36,7 +40,11 @@ export function App() {
   const { usuario, carregando } = useSessao();
   useTemaDoSistema();
 
-  if (carregando) return <Carregando tela />;
+  // Só o administrador vê a configuração inicial; num banco novo ela começa pendente e abre o assistente no primeiro acesso.
+  const ehAdmin = usuario?.perfil === 'admin' && !usuario.trocarSenha;
+  const configuracoes = useQuery({ queryKey: ['configuracoes'], queryFn: () => api<ConfiguracoesDto>('/configuracoes'), enabled: ehAdmin });
+
+  if (carregando || (ehAdmin && configuracoes.isPending)) return <Carregando tela />;
 
   if (!usuario) {
     return (
@@ -57,8 +65,18 @@ export function App() {
     );
   }
 
+  if (ehAdmin && configuracoes.data?.configuracaoInicial === 'pendente') {
+    return (
+      <Routes>
+        <Route path="*" element={<AssistenteInicial />} />
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
+      {/* Fora do menu: dá para refazer a configuração inicial quando quiser. */}
+      {usuario.perfil === 'admin' && <Route path="configuracao-inicial" element={<AssistenteInicial />} />}
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
         <Route path="orcamentos" element={<ListaOrcamentos />} />
