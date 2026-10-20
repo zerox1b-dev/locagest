@@ -28,6 +28,15 @@ export function assinar(versao, sha512Base64, chavePrivadaBase64) {
 }
 
 /**
+ * Versão com mais de um instalador (Linux: AppImage e .deb). O primeiro vai nos campos de sempre, para os apps antigos continuarem
+ * lendo; os demais ficam em `outros`, cada um com o seu SHA-512 e a sua assinatura da mesma versão.
+ */
+export function assinarVarios(versao, sha512Base64Lista, chavePrivadaBase64) {
+  const [primeiro, ...resto] = sha512Base64Lista.map((sha) => assinar(versao, sha, chavePrivadaBase64));
+  return resto.length === 0 ? primeiro : { ...primeiro, outros: resto.map(({ sha512, assinatura }) => ({ sha512, assinatura })) };
+}
+
+/**
  * Confere se o assinatura.json vale para a versão e o instalador baixados.
  * Devolve `null` se estiver tudo certo, ou o motivo da recusa.
  */
@@ -35,10 +44,12 @@ export function motivoDaRecusa(dados, { versao, sha512, chavePublicaBase64 }) {
   if (!dados || typeof dados !== 'object') return 'assinatura ausente';
   if (typeof dados.versao !== 'string' || typeof dados.sha512 !== 'string' || typeof dados.assinatura !== 'string') return 'assinatura malformada';
   if (dados.versao !== versao) return 'a assinatura é de outra versão';
-  if (dados.sha512 !== sha512) return 'o instalador baixado não é o que foi assinado';
+  const outros = Array.isArray(dados.outros) ? dados.outros : [];
+  const alvo = [dados, ...outros].find((d) => d && typeof d.sha512 === 'string' && typeof d.assinatura === 'string' && d.sha512 === sha512);
+  if (!alvo) return 'o instalador baixado não é o que foi assinado';
   try {
     const chave = createPublicKey({ key: Buffer.from(chavePublicaBase64, 'base64'), format: 'der', type: 'spki' });
-    const ok = verify(null, mensagemAssinada(dados.versao, dados.sha512), chave, Buffer.from(dados.assinatura, 'base64'));
+    const ok = verify(null, mensagemAssinada(dados.versao, alvo.sha512), chave, Buffer.from(alvo.assinatura, 'base64'));
     return ok ? null : 'assinatura inválida';
   } catch {
     return 'assinatura inválida';

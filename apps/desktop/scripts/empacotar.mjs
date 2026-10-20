@@ -1,5 +1,5 @@
 // Gera o instalador do sistema em que roda: Windows (apps/desktop/release/LocaGest-Setup-<versão>.exe) ou Linux
-// (apps/desktop/release/LocaGest-<versão>.AppImage). Cada um é um aplicativo à parte, com o seu repositório de downloads.
+// (apps/desktop/release/LocaGest-<versão>.AppImage e .deb). Cada um é um aplicativo à parte, com o seu repositório de downloads.
 // Monta uma pasta de preparo só com o necessário (código empacotado + módulos nativos instalados
 // de forma plana com npm), porque o electron-builder não lida bem com o node_modules do pnpm.
 import { build } from 'electron-builder';
@@ -76,6 +76,7 @@ writeFileSync(
       version: versao,
       description: pkg.description,
       author: 'NIDUS SOLUÇÕES DIGITAIS LTDA',
+      homepage: `https://github.com/${REPOSITORIO_ATUALIZACOES.owner}/${REPOSITORIO_ATUALIZACOES.repo}`, // o .deb exige
       main: 'dist/main.mjs',
       type: 'module',
       dependencies: pkg.dependencies,
@@ -100,7 +101,7 @@ await build({
     directories: { output: release, buildResources: resolve(preparo, 'build') },
     // Só o alvo do sistema em que se roda: os módulos nativos instalados em preparo são deste sistema.
     ...(linux
-      ? { linux: { icon: 'icone.png', target: [{ target: 'AppImage', arch: ['x64'] }], category: 'Office', executableName: 'locagest', artifactName: 'LocaGest-${version}.AppImage' } }
+      ? { linux: { icon: 'icone.png', target: [{ target: 'AppImage', arch: ['x64'] }, { target: 'deb', arch: ['x64'] }], category: 'Office', maintainer: 'NIDUS SOLUÇÕES DIGITAIS LTDA <contato@zerox1b.dev>', executableName: 'locagest', artifactName: 'LocaGest-${version}.${ext}' } }
       : { win: { icon: 'icone.png', target: [{ target: 'nsis', arch: ['x64'] }] } }),
     files: ['dist/**', 'node_modules/**', 'package.json', '!**/*.map'],
     // Gera o latest.yml (e o app-update.yml) da atualização automática; o envio é feito por scripts/publicar.mjs.

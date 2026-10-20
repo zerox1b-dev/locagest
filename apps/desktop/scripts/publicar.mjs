@@ -10,7 +10,7 @@ import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assinar, sha512DoArquivo } from '../src/atualizacao/assinatura.mjs';
+import { assinarVarios, sha512DoArquivo } from '../src/atualizacao/assinatura.mjs';
 import { repositorioDaPlataforma } from '../src/atualizacao/atualizador.mjs';
 import { canalDoBuild } from './canal.mjs';
 
@@ -43,9 +43,12 @@ if (!versao) throw new Error(`Não achei a versão no ${arquivoCanal}.`);
 const instalador = resolve(release, linux ? `LocaGest-${versao}.AppImage` : `LocaGest-Setup-${versao}.exe`);
 if (!existsSync(instalador)) throw new Error(`Instalador não encontrado: ${instalador}`);
 
-const sha512 = await sha512DoArquivo(instalador);
+// No Linux saem dois instaladores (AppImage e .deb), os dois assinados no mesmo assinatura.json.
+const instaladores = linux ? [instalador, resolve(release, `LocaGest-${versao}.deb`)] : [instalador];
+for (const arquivo of instaladores) if (!existsSync(arquivo)) throw new Error(`Instalador não encontrado: ${arquivo}`);
+const hashes = await Promise.all(instaladores.map((arquivo) => sha512DoArquivo(arquivo)));
 const caminhoAssinatura = resolve(release, 'assinatura.json');
-writeFileSync(caminhoAssinatura, JSON.stringify(assinar(versao, sha512, readFileSync(arquivoChave, 'utf8')), null, 2));
+writeFileSync(caminhoAssinatura, JSON.stringify(assinarVarios(versao, hashes, readFileSync(arquivoChave, 'utf8')), null, 2));
 console.log(`Versão ${versao} assinada (${caminhoAssinatura}).`);
 
 if (!enviar) {
@@ -65,7 +68,7 @@ execFileSync(
   'gh',
   [
     'release', 'create', tag,
-    instalador,
+    ...instaladores,
     ...(linux ? [] : [`${instalador}.blockmap`]),
     resolve(release, arquivoCanal),
     caminhoAssinatura,
