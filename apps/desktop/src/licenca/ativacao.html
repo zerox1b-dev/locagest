@@ -13,22 +13,22 @@
   <body>
     <main class="cartao">
       <div class="marca" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
-          <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+        <svg viewBox="108 80 296 290" width="30" height="30" fill="none">
+          <path d="M158 285 A118 118 0 1 1 354 285" stroke="currentColor" stroke-width="38" />
+          <path fill="currentColor" fill-rule="evenodd" d="M256 214 L330 278 V352 H182 V278 Z M232 352 V294 H280 V352 Z" />
         </svg>
       </div>
 
       <!-- Boas-vindas (só na primeira abertura, quando ainda não há usuário) -->
       <section id="passo-boas-vindas" hidden>
         <h1>Bem-vindo ao LocaGest</h1>
-        <p class="apoio">Vamos deixar tudo pronto em dois passos rápidos.</p>
+        <p class="apoio" id="apoio-boas-vindas">Vamos deixar tudo pronto em dois passos rápidos.</p>
         <ol class="etapas">
           <li>
             <span class="numero" aria-hidden="true">1</span>
             <span><strong>Criar o usuário administrador</strong><span class="detalhe">Quem gerencia o sistema e os demais usuários.</span></span>
           </li>
-          <li>
+          <li id="etapa-licenca">
             <span class="numero" aria-hidden="true">2</span>
             <span><strong>Informar a chave de acesso</strong><span class="detalhe">A chave de licença que você recebeu com o LocaGest.</span></span>
           </li>
@@ -85,7 +85,7 @@
 
       <!-- Passo 3: pronto -->
       <section id="passo-pronto" hidden>
-        <h1>Licença ativada</h1>
+        <h1>Tudo pronto</h1>
         <p class="apoio">Abrindo o sistema...</p>
       </section>
     </main>

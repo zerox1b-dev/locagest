@@ -125,7 +125,12 @@ window.licenca.nomeSugerido().then((nome) => {
   if (!$('nome').value) $('nome').value = nome;
 });
 window.licenca.estado().then((estado) => {
-  if (estado.precisaConta) return mostrar('boas-vindas');
+  if (estado.precisaConta) {
+    // Rodando do código-fonte não há chave de acesso: só a criação do administrador.
+    $('etapa-licenca').hidden = !estado.precisaLicenca;
+    if (!estado.precisaLicenca) $('apoio-boas-vindas').textContent = 'Vamos deixar tudo pronto em um passo rápido.';
+    return mostrar('boas-vindas');
+  }
   mostrar('chave');
   $('chave').focus();
 });

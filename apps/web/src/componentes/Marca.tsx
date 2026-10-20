@@ -35,3 +35,19 @@ export function Marca({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Ícone do app (anel aberto com a casinha): o mesmo de build/icone.png, mas na cor de destaque escolhida em Configurações. */
+export function IconeApp({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 512 512" aria-hidden className={cn('size-7', className)}>
+      <rect width="512" height="512" rx="116" className="fill-primary" />
+      <path d="M158 285 A118 118 0 1 1 354 285" fill="none" strokeWidth="38" className="stroke-primary-foreground" />
+      <path fillRule="evenodd" className="fill-primary-foreground" d="M256 214 L330 278 V352 H182 V278 Z M232 352 V294 H280 V352 Z" />
+      <g className="fill-primary">
+        <rect x="238" y="304" width="36" height="6" rx="1.5" />
+        <rect x="238" y="319" width="36" height="6" rx="1.5" />
+        <rect x="238" y="334" width="36" height="6" rx="1.5" />
+      </g>
+    </svg>
+  );
+}

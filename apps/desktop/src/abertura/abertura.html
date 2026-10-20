@@ -9,7 +9,7 @@
     />
     <title>LocaGest</title>
     <style>
-      /* Abertura: a marca (texto com o galpão no "o") se desenha em cerca de 1,5 s enquanto o sistema carrega. */
+      /* Abertura: a marca (texto com a casinha no "o") se desenha em cerca de 3 s enquanto o sistema carrega. */
       @font-face {
         font-family: 'Inter Variable';
         font-weight: 100 900;
@@ -29,17 +29,17 @@
       svg { width: min(78vw, 24rem); height: auto; overflow: visible; }
 
       /* Cada letra sobe e aparece, em sequência. */
-      .letra { opacity: 0; transform: translateY(22px); animation: entra 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(380ms + var(--i) * 70ms); }
+      .letra { opacity: 0; transform: translateY(22px); animation: entra 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(900ms + var(--i) * 140ms); }
       @keyframes entra { to { opacity: 1; transform: none; } }
 
       /* O anel do "o" se desenha a partir do topo. */
-      .anel { stroke-dasharray: 326.73; stroke-dashoffset: 326.73; animation: desenha 760ms cubic-bezier(0.65, 0, 0.35, 1) 150ms forwards; }
+      .anel { stroke-dasharray: 326.73; stroke-dashoffset: 326.73; animation: desenha 1300ms cubic-bezier(0.65, 0, 0.35, 1) 250ms forwards; }
       @keyframes desenha { to { stroke-dashoffset: 0; } }
 
       /* O galpão "sobe" do chão e o portão aparece faixa a faixa. */
-      .galpao { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: sobe 480ms cubic-bezier(0.22, 1, 0.36, 1) 760ms forwards; }
+      .galpao { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: sobe 800ms cubic-bezier(0.22, 1, 0.36, 1) 1700ms forwards; }
       @keyframes sobe { to { transform: scaleY(1); } }
-      .faixa { opacity: 0; transform: translateY(-4px); animation: entra 220ms ease-out forwards; animation-delay: calc(1100ms + var(--f) * 90ms); }
+      .faixa { opacity: 0; transform: translateY(-4px); animation: entra 400ms ease-out forwards; animation-delay: calc(2400ms + var(--f) * 180ms); }
 
       @media (prefers-reduced-motion: reduce) {
         .letra, .faixa { animation: none; opacity: 1; transform: none; }

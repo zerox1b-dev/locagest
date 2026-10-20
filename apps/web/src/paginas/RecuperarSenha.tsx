@@ -5,7 +5,7 @@ import {
   type CodigoEnviadoDto,
 } from "@locagest/shared";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Loader2, Warehouse } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import {
 import { FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Campo } from "@/componentes/Campo";
+import { Marca } from "@/componentes/Marca";
 import { Carregando } from "@/componentes/Carregando";
 import { RodapeVersao } from "@/componentes/RodapeVersao";
 import { api, ApiError } from "@/lib/api";
@@ -104,9 +105,8 @@ export function RecuperarSenha() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center justify-center gap-2">
-          <Warehouse className="size-6 text-primary" aria-hidden />
-          <span className="text-xl font-semibold tracking-tight">LocaGest</span>
+        <div className="mb-6 flex justify-center">
+          <Marca className="h-9" />
         </div>
         <Card>
           <CardHeader>
