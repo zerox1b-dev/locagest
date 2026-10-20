@@ -540,9 +540,9 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
   e só então pede a chave de acesso. A conta vai para o `admin-inicial.txt` (modo 600) e a API o consome como antes (cria o administrador e apaga o arquivo); o e-mail segue
   na ativação. Se a janela for fechada no meio, ao reabrir volta ao passo que falta. Um `admin-inicial.txt` deixado por instalador antigo continua valendo (vai direto à chave).
   Com banco existente (atualização ou reinstalação) a tela de boas-vindas não aparece.
-  Rodando do código-fonte (sem `LOCAGEST_EXIGIR_LICENCA=1`) as boas-vindas só criam o administrador: não há passo da chave.
-- **Abertura animada e marca:** a cada abertura do desktop, uma janela sem moldura (`src/abertura/abertura.html`, fundo azul) desenha a marca (anel do "o", letras e galpão) por cerca de 3 s
-  enquanto o sistema carrega. A janela seguinte (boas-vindas/ativação ou o sistema) só aparece depois de 3,2 s e então a abertura fecha (`mostrarAposAbertura` no `main.mjs`);
+  Rodando do código-fonte (sem o argumento `--exigir-licenca`) as boas-vindas só criam o administrador: não há passo da chave.
+- **Abertura animada e marca:** a cada abertura do desktop, uma janela sem moldura (`src/abertura/abertura.html`, fundo azul) desenha a marca (anel do "o", letras e galpão) por cerca de 4 s
+  enquanto o sistema carrega. A janela seguinte (boas-vindas/ativação ou o sistema) só aparece depois de 5 s (a marca pronta fica uns 1 s na tela) e então a abertura fecha (`mostrarAposAbertura` no `main.mjs`);
   com `prefers-reduced-motion` a marca já aparece pronta. A marca é o texto "LocaGest" (Inter 650) com um galpão (o do ícone) dentro do "o"; está no SVG da abertura e no componente
   `apps/web/src/componentes/Marca.tsx` (sidebar), com as mesmas medidas. O ícone do app (`build/icone.png`) e o `favicon.svg` são o anel aberto com o galpão sobre azul `#1d4ed8`.
   `LOCAGEST_PASTA_APP` troca a pasta do app (`%APPDATA%\LocaGest`) em testes manuais, para não tocar nos dados reais.

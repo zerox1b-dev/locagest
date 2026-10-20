@@ -236,14 +236,14 @@ function registrarPonteDaLicenca() {
   });
 }
 
-// O instalado exige licença ativada. Rodando do código-fonte (pnpm dev) não exige, a não ser que se peça para testar.
-const EXIGE_LICENCA = app.isPackaged || process.env.LOCAGEST_EXIGIR_LICENCA === '1';
+// O instalado exige licença ativada. Rodando do código-fonte (pnpm dev) não exige, a não ser que se peça para testar com o argumento `--exigir-licenca` (uma variável de ambiente ficaria ligada no terminal e enganaria).
+const EXIGE_LICENCA = app.isPackaged || process.argv.includes('--exigir-licenca');
 
 /**
  * Abertura animada (a marca se desenha) enquanto o sistema carrega. Dura pelo menos `ABERTURA_MIN_MS`, que é o tempo da animação:
  * a janela seguinte (ativação ou sistema) só aparece depois disso e então a abertura fecha (fechar antes encerraria o app sem janelas).
  */
-const ABERTURA_MIN_MS = 3200;
+const ABERTURA_MIN_MS = 5000;
 let aberturaDesde = 0;
 
 function abrirAbertura() {
