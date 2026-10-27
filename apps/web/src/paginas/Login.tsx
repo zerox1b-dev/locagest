@@ -69,7 +69,7 @@ export function Login() {
           </Campo>
           <label className="flex cursor-pointer items-center gap-2.5 text-sm">
             <Checkbox checked={manterConectado} onChange={(e) => setManterConectado(e.target.checked)} />
-            Manter conectado por 30 dias
+            Manter conectado
           </label>
           {erro && <FieldError role="alert">{erro}</FieldError>}
           <Button type="submit" size="lg" disabled={enviando} className="w-full">
