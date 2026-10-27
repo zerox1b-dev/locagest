@@ -29,6 +29,15 @@ Plano completo em `docs/plano.md`; arquitetura e modelo de dados em `docs/arquit
   instalador mostra esse texto na tela de atualização.
 - Nunca apagar `apps/api/data` (banco do usuário); testes manuais usam `DATA_DIR` e porta próprios.
 
+## Graphify
+
+- O grafo do código fica em `graphify-out/` (ignorado pelo git, então cada computador tem o seu).
+- **Consultar primeiro, sempre**: toda consulta, alteração ou qualquer tarefa que envolva o código (perguntas, buscas, correções, novas funções, refatoração, análise de impacto)
+  começa pelo grafo (`/graphify query`, `path`, `explain` ou `graphify-out/GRAPH_REPORT.md`). Só depois abrir os arquivos que o grafo apontar.
+- **Atualizar sempre**: a cada mudança (código ou docs), atualizar o grafo antes de encerrar a etapa: `/graphify . --update`.
+- Se não houver `graphify-out/graph.json` naquele computador, gerar o grafo completo (`/graphify .`).
+- Se o graphify não estiver instalado, instalar (`uv tool install graphifyy`, ou `pip install graphifyy` se não houver `uv`) e só então gerar.
+
 ## Produto
 
 - Login sempre obrigatório (sem modo "sem login"). O instalador não cria usuário: na primeira abertura (sem usuário), uma tela de boas-vindas pede login, senha e **e-mail** do

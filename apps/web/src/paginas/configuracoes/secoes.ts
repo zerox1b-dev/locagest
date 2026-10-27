@@ -1,5 +1,5 @@
 import type { Permissao, UsuarioDto } from '@locagest/shared';
-import { Building2, Database, Download, History, KeyRound, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { Building2, CircleHelp, Database, Download, History, KeyRound, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { pode } from '@/lib/permissoes';
 
 export interface Secao {
@@ -7,8 +7,8 @@ export interface Secao {
   rotulo: string;
   descricao: string;
   icone: LucideIcon;
-  /** Permissão do perfil de acesso que libera a seção (o administrador sempre vê). */
-  permissao: Permissao;
+  /** Permissão do perfil de acesso que libera a seção (o administrador sempre vê). Sem ela, a seção é de todos os usuários. */
+  permissao?: Permissao;
   /** Só aparece no aplicativo desktop instalado. */
   soDesktop?: boolean;
 }
@@ -48,11 +48,15 @@ export const GRUPOS: GrupoDeSecoes[] = [
       { para: 'atualizacao', rotulo: 'Atualização', descricao: 'Versão instalada e busca por versão nova', icone: Download, permissao: 'admin.configuracoes', soDesktop: true },
     ],
   },
+  {
+    titulo: 'Ajuda',
+    secoes: [{ para: 'ajuda', rotulo: 'Ajuda', descricao: 'Manuais de uso do sistema, para ler aqui ou baixar em PDF', icone: CircleHelp }],
+  },
 ];
 
 /** Os grupos com o que existe neste ambiente e o que o perfil libera (sem as seções só do desktop quando roda no navegador). */
 export function gruposVisiveis(desktop: boolean, usuario?: UsuarioDto | null): GrupoDeSecoes[] {
-  return GRUPOS.map((g) => ({ ...g, secoes: g.secoes.filter((s) => (!s.soDesktop || desktop) && pode(usuario, s.permissao)) })).filter((g) => g.secoes.length > 0);
+  return GRUPOS.map((g) => ({ ...g, secoes: g.secoes.filter((s) => (!s.soDesktop || desktop) && (!s.permissao || pode(usuario, s.permissao))) })).filter((g) => g.secoes.length > 0);
 }
 
 export const todasAsSecoes = (): Secao[] => GRUPOS.flatMap((g) => g.secoes);

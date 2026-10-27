@@ -492,6 +492,12 @@ function Editor({ modelo }: { modelo?: ModeloContratoDto }) {
               <li>O modo Markdown não guarda fonte, tamanho, cor nem alinhamento. Para isso, troque para o modo Normal.</li>
             </ul>
           )}
+          <p className="mt-2">
+            <Link to="/configuracoes/ajuda" className="font-medium underline underline-offset-2">
+              Abrir o manual completo
+            </Link>{' '}
+            (lista de campos, exemplos e PDF para baixar).
+          </p>
         </details>
 
         {!somenteLeitura && (

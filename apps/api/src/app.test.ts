@@ -59,6 +59,35 @@ describe('login e sessão', () => {
     expect((await entrar('naoexiste', 'x')).json().erro).toBe('Login ou senha incorretos.');
   });
 
+  it('"Manter conectado" faz o cookie durar 30 dias; sem marcar, vale o padrão do servidor', async () => {
+    const expira = (res: Awaited<ReturnType<typeof entrar>>) =>
+      new Date(res.cookies.find((c) => c.name === 'locagest_sessao')!.expires!).getTime() - Date.now();
+    const comum = await entrar('admin', senhaAdmin);
+    expect(expira(comum)).toBeLessThanOrEqual(3_600_000);
+    const longa = await app.fastify.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { login: 'admin', senha: senhaAdmin, manterConectado: true },
+    });
+    const dias = expira(longa) / 86_400_000;
+    expect(dias).toBeGreaterThan(29.9);
+    expect(dias).toBeLessThanOrEqual(30);
+  });
+
+  it('trocar a senha encerra as outras sessões e mantém a atual', async () => {
+    const outra = cookieDe(await entrar('admin', senhaAdmin));
+    const atual = cookieDe(await entrar('admin', senhaAdmin));
+    const troca = await app.fastify.inject({
+      method: 'POST',
+      url: '/api/auth/trocar-senha',
+      cookies: atual,
+      payload: { senhaAtual: senhaAdmin, novaSenha: 'nova-senha-123' },
+    });
+    expect(troca.statusCode).toBe(200);
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/auth/me', cookies: atual })).statusCode).toBe(200);
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/auth/me', cookies: outra })).statusCode).toBe(401);
+  });
+
   it('obriga a trocar a senha provisória antes de qualquer outra coisa', async () => {
     const res = await entrar('admin', senhaAdmin);
     const cookies = cookieDe(res);

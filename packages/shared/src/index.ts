@@ -22,3 +22,4 @@ export * from './auditoria';
 export * from './backup';
 export * from './inicio';
 export * from './formato-corpo';
+export * from './manual-editor';

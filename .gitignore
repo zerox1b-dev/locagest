@@ -39,3 +39,6 @@ release/
 .chave-privada-atualizacao-linux.txt
 .wrangler/
 .dev.vars
+
+# graphify (grafo gerado localmente)
+graphify-out/

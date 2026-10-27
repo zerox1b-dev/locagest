@@ -52,7 +52,7 @@ export class AuthServico {
       bloqueadoAte: null,
       ultimoAcessoEm: agora.toISOString(),
     });
-    const { token, expiraEm } = this.sessoes.criar(usuario.id);
+    const { token, expiraEm } = this.sessoes.criar(usuario.id, entrada.manterConectado);
     return { usuario: this.dtoDe(atualizado ?? usuario), token, expiraEm };
   }
 
