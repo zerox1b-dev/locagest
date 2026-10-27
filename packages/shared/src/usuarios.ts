@@ -39,6 +39,8 @@ const emailOpcional = z.preprocess((v) => (typeof v === 'string' && v.trim() ===
 export const loginSchema = z.object({
   login: z.string().trim().toLowerCase().min(1, 'Informe o login.'),
   senha: z.string().min(1, 'Informe a senha.'),
+  /** "Manter conectado": a sessão dura 30 dias em vez do padrão do servidor. */
+  manterConectado: z.boolean().optional(),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 

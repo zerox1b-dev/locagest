@@ -4,3 +4,4 @@
 - Perfis de acesso: o administrador define o que cada usuário pode fazer. Orçamento e contrato só se excluem pelos Arquivados.
 - Nova tela de login e abertura animada com a nova marca e o novo ícone. A imagem do login segue o ramo da empresa (CNPJ) ou a que você escolher em Configurações > Aparência.
 - Taxa de entrega no orçamento e no contrato; marca do equipamento em coluna própria; assinaturas no orçamento em PDF.
+- Login: caixa "Manter conectado por 30 dias". Ao trocar a senha, as outras sessões abertas são encerradas.

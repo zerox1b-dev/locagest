@@ -40,6 +40,9 @@ export function rotasAuth(app: FastifyInstance, { auth, sessoes }: Deps): void {
   app.post('/api/auth/trocar-senha', async (req) => {
     const entrada = validar(trocarSenhaSchema, req.body);
     const usuario = await auth.trocarSenha(req.usuario!.id, entrada);
+    // Quem tinha a senha antiga (ou uma sessão de 30 dias esquecida) perde o acesso; a sessão de agora continua.
+    const token = req.cookies[COOKIE_SESSAO];
+    if (token) sessoes.encerrarOutrasDoUsuario(req.usuario!.id, token);
     const corpo: SessaoDto = { usuario };
     return corpo;
   });

@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Campo } from '@/componentes/Campo';
@@ -17,6 +18,7 @@ export function Login() {
   const recuperacao = useQuery({ queryKey: ['recuperacao-disponivel'], queryFn: () => api<{ disponivel: boolean }>('/auth/recuperacao') });
   const [login, setLogin] = useState('');
   const [senha, setSenha] = useState('');
+  const [manterConectado, setManterConectado] = useState(false);
   const [campos, setCampos] = useState<Record<string, string>>({});
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -24,7 +26,7 @@ export function Login() {
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setErro('');
-    const r = loginSchema.safeParse({ login, senha });
+    const r = loginSchema.safeParse({ login, senha, manterConectado });
     if (!r.success) {
       setCampos(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
       return;
@@ -65,6 +67,10 @@ export function Login() {
               aria-invalid={!!campos.senha}
             />
           </Campo>
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+            <Checkbox checked={manterConectado} onChange={(e) => setManterConectado(e.target.checked)} />
+            Manter conectado por 30 dias
+          </label>
           {erro && <FieldError role="alert">{erro}</FieldError>}
           <Button type="submit" size="lg" disabled={enviando} className="w-full">
             {enviando && <Loader2 className="animate-spin" />}

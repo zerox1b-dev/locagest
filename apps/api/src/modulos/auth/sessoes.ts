@@ -1,9 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { eq, lt } from 'drizzle-orm';
+import { and, eq, lt, ne } from 'drizzle-orm';
 import type { Db } from '../../db/conexao';
 import { sessoes, usuarios, type UsuarioRow } from '../../db/schema';
 
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
+/** Duração da sessão quando o usuário marca "Manter conectado". */
+export const DURACAO_MANTER_CONECTADO_MS = 30 * 24 * 3_600_000;
+
+const hashToken =(token: string) => createHash('sha256').update(token).digest('hex');
 
 /** Sessões ficam no banco: a API não guarda estado do usuário em memória. */
 export class SessoesRepositorio {
@@ -12,10 +15,10 @@ export class SessoesRepositorio {
     private readonly duracaoMs: number,
   ) {}
 
-  criar(usuarioId: number): { token: string; expiraEm: Date } {
+  criar(usuarioId: number, manterConectado = false): { token: string; expiraEm: Date } {
     const token = randomBytes(32).toString('base64url');
     const agora = new Date();
-    const expiraEm = new Date(agora.getTime() + this.duracaoMs);
+    const expiraEm = new Date(agora.getTime() + (manterConectado ? DURACAO_MANTER_CONECTADO_MS : this.duracaoMs));
     this.db
       .insert(sessoes)
       .values({
@@ -46,6 +49,14 @@ export class SessoesRepositorio {
 
   encerrarTodasDoUsuario(usuarioId: number): void {
     this.db.delete(sessoes).where(eq(sessoes.usuarioId, usuarioId)).run();
+  }
+
+  /** Encerra as sessões do usuário em outros navegadores e computadores, mantendo a do token informado. */
+  encerrarOutrasDoUsuario(usuarioId: number, tokenAtual: string): void {
+    this.db
+      .delete(sessoes)
+      .where(and(eq(sessoes.usuarioId, usuarioId), ne(sessoes.id, hashToken(tokenAtual))))
+      .run();
   }
 
   limparExpiradas(): void {
