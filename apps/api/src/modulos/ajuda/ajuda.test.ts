@@ -11,8 +11,18 @@ beforeEach(async () => {
 
 describe('manual do editor de modelos', () => {
   it('lista todos os campos do catálogo no PDF', () => {
-    const html = manualEditorHtml({ corDestaque: '#0067C0', fonte: 'inter' });
+    const html = manualEditorHtml({ aparencia: { corDestaque: '#0067C0', fonte: 'inter' }, empresa: null, versao: '1.1.1', geradoEm: '27/10/2026' });
     for (const c of CAMPOS_MODELO) expect(html).toContain(`{{${c.chave}}}`);
+  });
+
+  it('traz capa com a versão, sumário numerado e as caixas de aviso', () => {
+    const html = manualEditorHtml({ aparencia: { corDestaque: '#0067C0', fonte: 'inter' }, empresa: null, versao: '1.1.1', geradoEm: '27/10/2026' });
+    expect(html).toContain('class="capa"');
+    expect(html).toContain('1.1.1');
+    expect(html).toContain('27/10/2026');
+    expect(html).toContain('Sumário');
+    expect(html).toContain('class="aviso dica"');
+    expect(html).toContain('class="aviso atencao"');
   });
 
   it('entrega o PDF a qualquer usuário logado, mesmo sem permissões administrativas', async () => {

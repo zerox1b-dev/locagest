@@ -4,5 +4,5 @@
 - Perfis de acesso: o administrador define o que cada usuário pode fazer. Orçamento e contrato só se excluem pelos Arquivados.
 - Nova tela de login e abertura animada com a nova marca.
 - Taxa de entrega no orçamento e no contrato; marca do equipamento em coluna própria; assinaturas no orçamento em PDF.
-- Login: "Manter conectado por 30 dias". Ao trocar a senha, as outras sessões abertas são encerradas.
-- Configurações > Ajuda: manual do editor de modelos de contrato, para ler na tela ou baixar em PDF.
+- Login: opção "Manter conectado" (30 dias). Ao trocar a senha, as outras sessões abertas são encerradas.
+- Configurações > Ajuda: manual do editor de modelos com índice e busca, e PDF com capa e sumário.

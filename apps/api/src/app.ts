@@ -239,7 +239,7 @@ export function criarApp(
     }),
   );
 
-  rotasAjuda(fastify, db, opcoes.gerador);
+  rotasAjuda(fastify, { db, gerador: opcoes.gerador, armazenamento: opcoes.armazenamento, versao: opcoes.versao ?? 'dev', relogio });
 
   fastify.addHook('onClose', async () => {
     await opcoes.gerador.fechar();

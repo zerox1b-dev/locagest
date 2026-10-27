@@ -9,12 +9,19 @@ export interface ExemploManual {
   codigo: string;
 }
 
+/** Caixa de destaque dentro de uma seção: dica (azul) ou atenção (âmbar). */
+export interface AvisoManual {
+  tipo: 'dica' | 'atencao';
+  texto: string;
+}
+
 export interface SecaoManual {
   id: string;
   titulo: string;
   paragrafos?: string[];
   itens?: string[];
   exemplos?: ExemploManual[];
+  avisos?: AvisoManual[];
 }
 
 export interface ManualEditor {
@@ -24,6 +31,25 @@ export interface ManualEditor {
   antes: SecaoManual[];
   /** Seções depois da lista de campos. */
   depois: SecaoManual[];
+}
+
+/** Seção do índice (a lista de campos é gerada do catálogo e entra entre `antes` e `depois`). */
+export interface EntradaIndiceManual {
+  id: string;
+  titulo: string;
+  /** Número da seção, a partir de 1. */
+  numero: number;
+}
+
+export const ID_SECAO_CAMPOS = 'campos';
+
+export function indiceManual(manual: ManualEditor): EntradaIndiceManual[] {
+  const titulos = [
+    ...manual.antes.map((s) => ({ id: s.id, titulo: s.titulo })),
+    { id: ID_SECAO_CAMPOS, titulo: 'Lista de campos' },
+    ...manual.depois.map((s) => ({ id: s.id, titulo: s.titulo })),
+  ];
+  return titulos.map((t, i) => ({ ...t, numero: i + 1 }));
 }
 
 export const NOME_ARQUIVO_MANUAL_EDITOR = 'manual-editor-de-modelos.pdf';
@@ -41,6 +67,7 @@ export const MANUAL_EDITOR: ManualEditor = {
         'Clique em Novo modelo, dê um nome e escreva o texto. Para criar ou alterar modelos, o seu perfil de acesso precisa ter essa permissão; sem ela, o texto aparece só para leitura.',
         'Alterar um modelo não muda os contratos cujo PDF já foi gerado: cada contrato guarda o texto que foi usado nele no momento da geração.',
       ],
+      avisos: [{ tipo: 'dica', texto: 'Antes de mexer no modelo padrão, duplique o texto em um modelo novo. Assim você sempre tem o original para voltar.' }],
     },
     {
       id: 'modos',
@@ -65,6 +92,7 @@ export const MANUAL_EDITOR: ManualEditor = {
       exemplos: [
         { legenda: 'Frase com campos', codigo: 'Pelo presente instrumento, {{empresa.qualificacao}} aluga a {{cliente.qualificacao}} os equipamentos abaixo.' },
       ],
+      avisos: [{ tipo: 'atencao', texto: 'Um campo com o nome errado aparece em vermelho no editor. Corrija antes de salvar.' }],
     },
     {
       id: 'markdown',
@@ -88,6 +116,7 @@ export const MANUAL_EDITOR: ManualEditor = {
     {
       id: 'condicional',
       titulo: 'Trecho que só aparece quando há valor',
+      avisos: [{ tipo: 'dica', texto: 'Use o bloco condicional em tudo que é opcional (caução, multa, observações). Assim o contrato não fica com frases soltas quando o dado não existe.' }],
       paragrafos: [
         'Alguns dados são opcionais, como a caução, a multa ou as observações. Para o trecho inteiro sumir quando o campo estiver vazio, envolva-o com {{#se campo}} e {{/se}}. No modo Normal, escolha Só se preenchido ao inserir o campo.',
         'O bloco condicional não pode ser colocado dentro de outro.',
