@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Carregando } from '@/componentes/Carregando';
 import { Protegida, podeAlguma } from '@/lib/permissoes';
+import { Ajuda } from '@/paginas/configuracoes/Ajuda';
 import { gruposVisiveis } from '@/paginas/configuracoes/secoes';
 import { ponteDesktop } from '@/lib/desktop';
 import { Layout } from '@/componentes/Layout';
@@ -116,6 +117,7 @@ export function App() {
             <Route path="licenca" element={<Protegida permissao="admin.configuracoes"><Licenca /></Protegida>} />
             <Route path="atualizacao" element={<Protegida permissao="admin.configuracoes"><Atualizacao /></Protegida>} />
             <Route path="dados" element={<Protegida permissao="admin.dados"><Dados /></Protegida>} />
+            <Route path="ajuda" element={<Ajuda />} />
             <Route path="auditoria" element={<Protegida permissao="admin.auditoria"><Auditoria /></Protegida>} />
           </Route>
         )}

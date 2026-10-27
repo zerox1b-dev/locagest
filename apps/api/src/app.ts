@@ -14,6 +14,7 @@ import { rotasCep } from './modulos/cep/rotas';
 import { BrasilApiCnpj, ConsultaCnpjComCache, type ConsultaCnpj } from './modulos/clientes/consulta-cnpj';
 import { rotasClientes } from './modulos/clientes/rotas';
 import { ClientesServico, type VinculosCliente } from './modulos/clientes/servico';
+import { rotasAjuda } from './modulos/ajuda/rotas';
 import { rotasModelosContrato } from './modulos/modelos-contrato/rotas';
 import { ModelosContratoServico, type VinculosModelo } from './modulos/modelos-contrato/servico';
 import { registrarGanchoDeAuditoria } from './modulos/auditoria/gancho';
@@ -237,6 +238,8 @@ export function criarApp(
       relogio,
     }),
   );
+
+  rotasAjuda(fastify, db, opcoes.gerador);
 
   fastify.addHook('onClose', async () => {
     await opcoes.gerador.fechar();
