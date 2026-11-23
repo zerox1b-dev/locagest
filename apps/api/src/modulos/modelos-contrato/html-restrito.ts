@@ -19,7 +19,7 @@ const OPCOES: sanitizeHtml.IOptions = {
   allowedStyles: {
     '*': {
       'text-align': [/^(left|center|right|justify)$/],
-      color: [/^#[0-9a-f]{6}$/i],
+      color: [/^#[0-9a-f]{6}$/i, /^rgb\(\s*(?:\d{1,3}\s*,\s*){2}\d{1,3}\s*\)$/i],
       'font-size': [/^\d{1,2}pt$/],
       'font-family': [/^[\w\s,"'-]{1,80}$/],
     },

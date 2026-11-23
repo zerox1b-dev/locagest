@@ -89,6 +89,7 @@ html.mica body {
   font-size: 0.9375rem;
   line-height: 1.6;
   outline: none;
+  white-space: pre-wrap;
 }
 .editor-documento p {
   margin: 0 0 0.5rem;

@@ -114,7 +114,7 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
   @font-face { font-family: 'FonteDoSistema'; font-weight: 100 900; src: url(data:font/woff2;base64,${fonteEmbutida(d.fonte)}) format('woff2'); }
   :root { --destaque: ${destaque}; --texto: #1f2937; --suave: #6b7280; --linha: #e5e7eb; --fundo-suave: #f3f4f6; }
   * { box-sizing: border-box; }
-  body { font-family: 'FonteDoSistema', sans-serif; font-size: 10.5pt; color: var(--texto); margin: 0; line-height: 1.45; font-variant-numeric: tabular-nums; }
+  body { font-family: 'FonteDoSistema', sans-serif; font-size: 10.5pt; color: var(--texto); margin: 0; line-height: 1.45; font-variant-numeric: tabular-nums; white-space: pre-wrap; }
   h1, h2, p { margin: 0; }
   .topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 14px; border-bottom: 2px solid var(--destaque); }
   .empresa { display: flex; gap: 12px; align-items: center; }

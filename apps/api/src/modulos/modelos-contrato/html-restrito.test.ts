@@ -13,6 +13,14 @@ describe('limpeza do HTML restrito', () => {
     expect(sanitizarCorpoHtml(html)).toBe(html);
   });
 
+  it('mantém cor hex e rgb válida na ida e volta do editor para o PDF', () => {
+    const html = '<p><span style="color:#b91c1c">hex</span> <span style="color:rgb(29, 78, 216)">rgb</span></p>';
+    const limpo = sanitizarCorpoHtml(html);
+    expect(limpo).toBe(html);
+    expect(normalizarCorpoDoModelo(comMarcaHtml(limpo))).toContain('style="color:#b91c1c"');
+    expect(normalizarCorpoDoModelo(comMarcaHtml(limpo))).toContain('style="color:rgb(29, 78, 216)"');
+  });
+
   it('aceita a família de fonte como o navegador escreve (com aspas) e grava sem aspas', () => {
     const doNavegador = '<p style="text-align: center;"><span style="font-family: Georgia, &quot;Times New Roman&quot;, serif; font-size: 14pt;">x</span></p>';
     const limpo = sanitizarCorpoHtml(doNavegador);
@@ -128,7 +136,7 @@ describe('API dos modelos com HTML restrito', () => {
   });
 
   it('um contrato gerado com modelo HTML usa os dados reais e guarda o texto no formato HTML', async () => {
-    const corpo = comMarcaHtml('<h1>CONTRATO {{contrato.numero}}</h1><p>Locatário: <strong>{{cliente.nome}}</strong></p><p>{{tabela_itens}}</p><p>{{assinaturas}}</p>');
+    const corpo = comMarcaHtml('<h1>CONTRATO {{contrato.numero}}</h1><p>Locatário: <strong>{{cliente.nome}}</strong></p><p><span style="color:#b91c1c">Cor vermelha</span></p><p>.                    .</p><p>{{tabela_itens}}</p><p>{{assinaturas}}</p>');
     const modelo = await amb.enviar('POST', '/api/modelos-contrato', { nome: 'Modelo HTML', corpo, ativo: true });
     expect(modelo.status).toBe(201);
     const criado = await amb.enviar('POST', '/api/contratos', {
@@ -145,6 +153,8 @@ describe('API dos modelos com HTML restrito', () => {
     const html = amb.gerador.ultimoHtml!;
     expect(html).toContain('<h1>CONTRATO CTR-2026-0001</h1>');
     expect(html).toContain('<strong>Maria da Silva</strong>');
+    expect(html).toContain('style="color:#b91c1c"');
+    expect(html).toContain('.                    .');
     expect(html).toContain('<table class="itens">');
     // Mudar o modelo depois não muda o contrato já gerado: o texto fica guardado no formato em que foi gerado.
     await amb.enviar('PUT', `/api/modelos-contrato/${modelo.corpo.id}`, { nome: 'Modelo HTML', corpo: comMarcaHtml('<p>outro texto</p>'), ativo: true });
