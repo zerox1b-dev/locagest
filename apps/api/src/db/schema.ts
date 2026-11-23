@@ -256,7 +256,7 @@ export const orcamentos = sqliteTable(
     observacoes: text('observacoes'),
     subtotalCentavos: integer('subtotal_centavos').notNull().default(0),
     descontoCentavos: integer('desconto_centavos').notNull().default(0),
-    /** Taxa de entrega: somada ao total depois do desconto. */
+    /** Deslocamento de entrega e retirada: somado ao total depois do desconto. */
     entregaCentavos: integer('entrega_centavos').notNull().default(0),
     totalCentavos: integer('total_centavos').notNull().default(0),
     criadoPor: integer('criado_por')
@@ -386,7 +386,7 @@ export const contratos = sqliteTable(
     meiaDiariaAte: text('meia_diaria_ate'),
     subtotalCentavos: integer('subtotal_centavos').notNull().default(0),
     descontoCentavos: integer('desconto_centavos').notNull().default(0),
-    /** Taxa de entrega: somada ao total depois do desconto. */
+    /** Deslocamento de entrega e retirada: somado ao total depois do desconto. */
     entregaCentavos: integer('entrega_centavos').notNull().default(0),
     totalCentavos: integer('total_centavos').notNull().default(0),
     multaAtrasoTipo: text('multa_atraso_tipo', { enum: ['percentual', 'valor'] }),

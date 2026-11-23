@@ -352,7 +352,7 @@ function Formulario({ orcamento, padroes, clienteInicial }: { orcamento?: Orcame
                 <div className="flex items-center justify-between gap-4">
                   <dt>
                     <Label htmlFor="taxa-entrega" className="font-normal text-muted-foreground">
-                      Taxa de entrega
+                      Deslocamento de entrega e retirada
                     </Label>
                   </dt>
                   <dd className="w-32">

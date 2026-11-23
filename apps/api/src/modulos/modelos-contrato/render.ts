@@ -41,7 +41,7 @@ export interface DadosContrato {
   totalCentavos: number;
   /** Desconto geral do contrato, já abatido no total (aparece na tabela de equipamentos). */
   descontoGeralCentavos?: number;
-  /** Taxa de entrega, já somada ao total (aparece na tabela de equipamentos). */
+  /** Deslocamento de entrega e retirada, já somado ao total (aparece na tabela de equipamentos). */
   entregaCentavos?: number;
   /** Condições já em forma de texto (ex.: "50% do valor do contrato"); vazio some do texto. */
   multaAtraso: string | null;
@@ -176,7 +176,7 @@ function tabelaItensHtml(d: DadosContrato): string {
         : ''
     }${
       (d.entregaCentavos ?? 0) > 0
-        ? `<tr class="desconto"><td colspan="4">Taxa de entrega</td><td class="num">${formatarReais(d.entregaCentavos!)}</td></tr>`
+        ? `<tr class="desconto"><td colspan="4">Deslocamento de entrega e retirada</td><td class="num">${formatarReais(d.entregaCentavos!)}</td></tr>`
         : ''
     }<tr><td colspan="4">Valor total</td><td class="num">${formatarReais(d.totalCentavos)}</td></tr></tfoot>
   </table>`;

@@ -55,7 +55,7 @@ beforeEach(async () => {
   await amb.enviar('POST', `/api/produtos/${notebook}/unidades`, { unidades: [{}, {}, {}] });
 });
 
-describe('taxa de entrega', () => {
+describe('deslocamento de entrega e retirada', () => {
   it('soma ao total e volta no orçamento; sem taxa, vale zero', async () => {
     const sem = await criar();
     expect(sem.entregaCentavos).toBe(0);

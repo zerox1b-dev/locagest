@@ -219,7 +219,7 @@ export const salvarContratoSchema = z
     meiaDiariaDe: z.string().nullish().transform((v) => v ?? null),
     meiaDiariaAte: z.string().nullish().transform((v) => v ?? null),
     descontoCentavos: centavos.default(0),
-    /** Taxa de entrega (só o valor; vale 0 quando não há entrega). */
+    /** Deslocamento de entrega e retirada (só o valor; vale 0 quando não há entrega). */
     entregaCentavos: centavos.default(0),
     itens: z.array(itemContratoSchema).max(200, 'Use no máximo 200 itens.'),
   })
@@ -379,7 +379,7 @@ export interface ContratoDto extends ContratoResumoDto {
   itens: ItemContratoDto[];
   subtotalCentavos: number;
   descontoCentavos: number;
-  /** Taxa de entrega, somada ao total. */
+  /** Deslocamento de entrega e retirada, somado ao total. */
   entregaCentavos: number;
   condicoes: CondicoesContrato;
   /** As condições já foram revisadas e salvas no passo a passo. */

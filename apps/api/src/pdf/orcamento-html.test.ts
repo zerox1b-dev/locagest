@@ -59,11 +59,11 @@ describe('montarHtmlOrcamento: marca em coluna', () => {
   });
 });
 
-describe('montarHtmlOrcamento: taxa de entrega', () => {
+describe('montarHtmlOrcamento: deslocamento de entrega e retirada', () => {
   it('mostra a linha só quando há taxa', () => {
-    expect(montarHtmlOrcamento(dados())).not.toContain('Taxa de entrega');
+    expect(montarHtmlOrcamento(dados())).not.toContain('Deslocamento de entrega e retirada');
     const html = montarHtmlOrcamento(dados({ entregaCentavos: 25_000, totalCentavos: 25_000 }));
-    expect(html).toContain('Taxa de entrega');
+    expect(html).toContain('Deslocamento de entrega e retirada');
     expect(html).toContain('250,00');
   });
 });

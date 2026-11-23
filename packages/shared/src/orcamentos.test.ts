@@ -25,7 +25,7 @@ describe('totais', () => {
     expect(Number.isInteger(t.totalCentavos)).toBe(true);
   });
 
-  it('a taxa de entrega soma ao total depois do desconto', () => {
+  it('o deslocamento de entrega e retirada soma ao total depois do desconto', () => {
     const t = totaisDoOrcamento([item()], 1_000, 25_000);
     expect(t).toMatchObject({ subtotalCentavos: 950_000, descontoCentavos: 1_000, entregaCentavos: 25_000, totalCentavos: 950_000 - 1_000 + 25_000 });
   });

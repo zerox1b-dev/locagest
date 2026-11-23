@@ -284,7 +284,7 @@ export function DetalheOrcamento() {
                   </Linha>
                 )}
                 {o.entregaCentavos > 0 && (
-                  <Linha rotulo="Taxa de entrega">
+                  <Linha rotulo="Deslocamento de entrega e retirada">
                     <span className="tabular-nums">{formatarReais(o.entregaCentavos)}</span>
                   </Linha>
                 )}

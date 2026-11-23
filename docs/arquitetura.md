@@ -172,7 +172,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
 - **orcamentos**: id, numero (`ORC-2026-0001`), cliente_id, status (`rascunho` | `gerado` |
   `aprovado` | `recusado` | `expirado`), validade_ate, inicio_previsto, fim_previsto,
   observacoes, **arquivado_em** (arquivar só oculta da lista normal, sem mudar o status; só orçamento
-  recusado, expirado ou aprovado que já virou contrato), subtotal_centavos, desconto_centavos, **entrega_centavos** (taxa de entrega, só o valor; total = subtotal − desconto + entrega), total_centavos, criado_por,
+  recusado, expirado ou aprovado que já virou contrato), subtotal_centavos, desconto_centavos, **entrega_centavos** (deslocamento de entrega e retirada, só o valor; total = subtotal − desconto + entrega), total_centavos, criado_por,
   **aprovado_em**, **reserva_aprovacao_ate** (aprovado_em + dias configurados, padrão 7
   corridos) e **reserva_liberada_em** (liberação manual). Gerar o orçamento **não reserva**; a
   reserva só existe após a aprovação: está ativa quando `status = 'aprovado'`,
@@ -195,7 +195,7 @@ documentos sem pontuação (o CNPJ pode ter letras), exclusão lógica (`ativo`)
   modelo_versao, corpo_retrato (texto do modelo gravado ao gerar o PDF), status (`rascunho` |
   `gerado` | `ativo` | `encerrado` | `cancelado`), inicio_em, vencimento_em, subtotal/desconto/total
   (centavos), observacoes, criado_por, gerado_em, **ativado_em**, **ativado_via** (`manual` |
-  `pdf_assinado`), **entrega_centavos** (taxa de entrega; o contrato vindo de orçamento recebe o valor do orçamento, editável), encerrado_em, cancelado_em. Pode existir sem orçamento (`orcamento_id` nulo). A
+  `pdf_assinado`), **entrega_centavos** (deslocamento de entrega e retirada; o contrato vindo de orçamento recebe o valor do orçamento, editável), encerrado_em, cancelado_em. Pode existir sem orçamento (`orcamento_id` nulo). A
   reserva de estoque vale desde `gerado`. **Condições**, preenchidas antes de gerar:
   multa_atraso_tipo (`percentual` | `valor`) e multa_atraso_valor (pontos-base se percentual,
   centavos se valor), juros_mora_bp (pontos-base ao mês), caucao_centavos, caucao_condicoes, **arquivado_em** (só contrato encerrado ou cancelado), **retirada_hora** (hora cheia combinada para a retirada do material, "09:00"; variáveis `contrato.hora_retirada` e `contrato.retirada`),
