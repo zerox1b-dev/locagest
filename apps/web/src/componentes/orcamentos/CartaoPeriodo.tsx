@@ -10,7 +10,7 @@ interface Props {
   inicio: string;
   fim: string;
   aoMudar(inicio: string, fim: string): void;
-  minimo: string;
+  minimo?: string;
   erro?: string;
   /** Meia diária (só quando início e fim são o mesmo dia): período dentro das 24 horas. */
   meia: MeiaDiaria | null;

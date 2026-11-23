@@ -146,6 +146,12 @@ describe('criar e numerar', () => {
     expect((await amb.get('/api/contratos/9999')).status).toBe(404);
   });
 
+  it('permite período anterior ao dia atual e mantém a regra da data final', async () => {
+    const retroativo = await criar({ inicioEm: '2026-09-01', vencimentoEm: '2026-09-10' });
+    expect(retroativo).toMatchObject({ inicioEm: '2026-09-01', vencimentoEm: '2026-09-10', status: 'rascunho' });
+    expect((await amb.enviar('POST', '/api/contratos', dados({ inicioEm: '2026-09-10', vencimentoEm: '2026-09-01' }))).status).toBe(400);
+  });
+
   it('produto por quantidade não aceita unidades, e por unidade não aceita mais que a quantidade', async () => {
     const [a, b] = unidadesNotebook;
     const comUnidade = await amb.enviar('POST', '/api/contratos', dados({ itens: [{ produtoId: andaime, quantidade: 1, periodos: [diaria(15)], unidadeIds: [a!.id] }] }));
