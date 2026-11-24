@@ -356,15 +356,14 @@ describe('testemunhas', () => {
     expect(ruim.corpo.campos['testemunhas.0.cpf']).toBe('CPF inválido.');
   });
 
-  it('entram no bloco de assinaturas do contrato; a que falta fica em branco', async () => {
+  it('não mostra testemunhas no bloco de assinaturas do contrato', async () => {
     const c = await criar();
     await preparar(c.id);
     await salvar(c.id, [{ nome: 'João Pereira', cpf: '11144477735' }]);
     const html = (await amb.get(`/api/contratos/${c.id}/previa`)).corpo.html as string;
-    expect(html).toContain('João Pereira');
-    expect(html).toContain('CPF 111.444.777-35');
-    expect(html).toContain('Testemunha 2');
-    expect(html).toContain('>Nome:<');
+    expect(html).not.toContain('João Pereira');
+    expect(html).not.toContain('CPF 111.444.777-35');
+    expect(html).not.toContain('Testemunha');
   });
 
   it('mudar as testemunhas reabre o contrato gerado; contrato ativo não se altera', async () => {
