@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { paginacaoSchema } from './paginacao';
+import { dataValida, diferencaEmDias } from './periodo';
 import { PREFIXO_REGEX } from './prefixo';
 
 export const CONTROLES = ['unidade', 'quantidade'] as const;
@@ -134,6 +135,23 @@ export const listarProdutosSchema = paginacaoSchema.extend({
   situacao: z.enum(['ativos', 'inativos', 'todos']).default('ativos'),
   ordem: z.enum(['nome', 'codigo', 'categoria']).default('nome'),
   direcao: z.enum(['asc', 'desc']).default('asc'),
+  disponivelDe: z.string().optional(),
+  disponivelAte: z.string().optional(),
+}).superRefine((p, ctx) => {
+  const temInicio = p.disponivelDe !== undefined;
+  const temFim = p.disponivelAte !== undefined;
+  if (temInicio !== temFim) {
+    ctx.addIssue({ code: 'custom', path: [temInicio ? 'disponivelAte' : 'disponivelDe'], message: 'Informe a data inicial e final da faixa.' });
+  }
+  if (temInicio && temFim) {
+    const inicioValida = /^\d{4}-\d{2}-\d{2}$/.test(p.disponivelDe!) && dataValida(p.disponivelDe!);
+    const fimValido = /^\d{4}-\d{2}-\d{2}$/.test(p.disponivelAte!) && dataValida(p.disponivelAte!);
+    if (!inicioValida) ctx.addIssue({ code: 'custom', path: ['disponivelDe'], message: 'Informe uma data inicial válida.' });
+    if (!fimValido) ctx.addIssue({ code: 'custom', path: ['disponivelAte'], message: 'Informe uma data final válida.' });
+    if (inicioValida && fimValido && diferencaEmDias(p.disponivelDe!, p.disponivelAte!) < 0) {
+      ctx.addIssue({ code: 'custom', path: ['disponivelAte'], message: 'A data final não pode ser antes da inicial.' });
+    }
+  }
 });
 export type ListarProdutosParams = z.infer<typeof listarProdutosSchema>;
 
@@ -162,6 +180,8 @@ export interface ProdutoDto {
   temFoto: boolean;
   precos: Precos;
   estoque: EstoqueResumo;
+  /** Disponível na faixa consultada; presente somente com `disponivelDe` e `disponivelAte`. */
+  disponivelNaFaixa?: number;
   /** O prefixo só pode mudar enquanto não existe nenhuma unidade. */
   prefixoTravado: boolean;
   /** Vinculado a orçamento ou contrato: não pode ser excluído, só baixado ou desativado. */

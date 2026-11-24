@@ -172,7 +172,7 @@ export function criarApp(
   rotasPerfis(fastify, new PerfisServico(db, relogio));
   rotasProdutos(
     fastify,
-    new ProdutosServico(db, opcoes.vinculos ?? vinculosDocumentos, opcoes.armazenamento),
+    new ProdutosServico(db, opcoes.vinculos ?? vinculosDocumentos, opcoes.armazenamento, relogio, opcoes.contratos ?? contratosEstoque),
     new FotosProdutoServico(db, opcoes.armazenamento),
   );
 

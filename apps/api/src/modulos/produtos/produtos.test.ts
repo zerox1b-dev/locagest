@@ -223,11 +223,14 @@ describe('produtos por quantidade', () => {
 });
 
 describe('listagem', () => {
+  let maquinaId: number;
+  let notebookId: number;
   beforeEach(async () => {
     const cat = (await amb.enviar('POST', '/api/categorias', { nome: 'Informática' })).corpo;
     const notebook = await criarProduto(produtoUnidade({ categoriaId: cat.id }));
-    await amb.enviar('POST', `/api/produtos/${notebook.id}/unidades`, { unidades: [{}, {}] });
-    await criarProduto(produtoQuantidade({ nome: 'Máquina de solda', prefixo: 'MAQ' }));
+    notebookId = notebook.id;
+    await amb.enviar('POST', `/api/produtos/${notebookId}/unidades`, { unidades: [{}, {}] });
+    maquinaId = (await criarProduto(produtoQuantidade({ nome: 'Máquina de solda', prefixo: 'MAQ' }))).id;
     await criarProduto(produtoQuantidade({ nome: 'Betoneira', prefixo: 'BET', ativo: false }));
   });
 
@@ -275,6 +278,72 @@ describe('listagem', () => {
 
   it('limita o tamanho da página', async () => {
     expect((await amb.get('/api/produtos?porPagina=1000')).status).toBe(400);
+  });
+
+  it('valida a faixa de disponibilidade', async () => {
+    expect((await amb.get('/api/produtos?disponivelDe=2026-11-01')).status).toBe(400);
+    expect((await amb.get('/api/produtos?disponivelAte=2026-11-10')).status).toBe(400);
+    expect((await amb.get('/api/produtos?disponivelDe=2026-11-10&disponivelAte=2026-11-01')).status).toBe(400);
+    expect((await amb.get('/api/produtos?disponivelDe=2026-02-30&disponivelAte=2026-11-10')).status).toBe(400);
+  });
+
+  it('mostra disponibilidade sem reservas e desconta reserva aprovada sobreposta', async () => {
+    const semReserva = await amb.get('/api/produtos?disponivelDe=2026-11-01&disponivelAte=2026-11-16');
+    expect(semReserva.status).toBe(200);
+    const maquina = semReserva.corpo.itens.find((p: { id: number }) => p.id === maquinaId);
+    const notebook = semReserva.corpo.itens.find((p: { id: number }) => p.id === notebookId);
+    expect(maquina.disponivelNaFaixa).toBe(20);
+    expect(notebook.disponivelNaFaixa).toBe(2);
+
+    const cliente = (await amb.enviar('POST', '/api/clientes', { tipo: 'PF', documento: '529.982.247-25', nome: 'Maria da Silva' })).corpo.id;
+    const orcamento = await amb.enviar('POST', '/api/orcamentos', {
+      clienteId: cliente,
+      validadeAte: '2026-10-20',
+      inicioPrevisto: '2026-11-10',
+      fimPrevisto: '2026-11-20',
+      itens: [{ produtoId: maquinaId, quantidade: 7, periodos: [{ periodo: 'diaria', quantidade: 10, valorUnitarioCentavos: 1500 }] }],
+    });
+    await amb.enviar('POST', `/api/orcamentos/${orcamento.corpo.id}/gerar-pdf`);
+    expect((await amb.enviar('POST', `/api/orcamentos/${orcamento.corpo.id}/aprovar`)).status).toBe(200);
+
+    const comReserva = await amb.get('/api/produtos?disponivelDe=2026-11-01&disponivelAte=2026-11-16');
+    expect(comReserva.corpo.itens.find((p: { id: number }) => p.id === maquinaId).disponivelNaFaixa).toBe(13);
+  });
+
+  it('não conta reserva fora da faixa nem uma reserva expirada', async () => {
+    const cliente = (await amb.enviar('POST', '/api/clientes', { tipo: 'PF', documento: '529.982.247-25', nome: 'Maria da Silva' })).corpo.id;
+    const fora = await amb.enviar('POST', '/api/orcamentos', {
+      clienteId: cliente,
+      validadeAte: '2026-10-20',
+      inicioPrevisto: '2026-12-01',
+      fimPrevisto: '2026-12-10',
+      itens: [{ produtoId: maquinaId, quantidade: 8, periodos: [{ periodo: 'diaria', quantidade: 9, valorUnitarioCentavos: 1500 }] }],
+    });
+    await amb.enviar('POST', `/api/orcamentos/${fora.corpo.id}/gerar-pdf`);
+    await amb.enviar('POST', `/api/orcamentos/${fora.corpo.id}/aprovar`);
+    amb.definirHoje('2026-12-20');
+
+    const faixa = await amb.get('/api/produtos?disponivelDe=2026-12-01&disponivelAte=2026-12-10');
+    expect(faixa.corpo.itens.find((p: { id: number }) => p.id === maquinaId).disponivelNaFaixa).toBe(20);
+  });
+
+  it('desconta contrato sobreposto e aplica datas retroativas', async () => {
+    const cliente = (await amb.enviar('POST', '/api/clientes', { tipo: 'PF', documento: '529.982.247-25', nome: 'Maria da Silva' })).corpo.id;
+    const contrato = await amb.enviar('POST', '/api/contratos', {
+      clienteId: cliente,
+      inicioEm: '2026-09-01',
+      vencimentoEm: '2026-09-10',
+      itens: [{ produtoId: maquinaId, quantidade: 5, periodos: [{ periodo: 'diaria', quantidade: 9, valorUnitarioCentavos: 1500 }] }],
+    });
+    const { garantirModeloPadrao } = await import('../modelos-contrato/modelo-padrao');
+    garantirModeloPadrao(amb.app.db);
+    const modelo = (await amb.get('/api/modelos-contrato')).corpo.itens[0];
+    await amb.enviar('PUT', `/api/contratos/${contrato.corpo.id}/condicoes`, { modeloId: modelo.id, condicoes: {} });
+    expect((await amb.enviar('POST', `/api/contratos/${contrato.corpo.id}/gerar-pdf`)).status).toBe(200);
+
+    const faixa = await amb.get('/api/produtos?disponivelDe=2026-09-05&disponivelAte=2026-09-07');
+    expect(faixa.status).toBe(200);
+    expect(faixa.corpo.itens.find((p: { id: number }) => p.id === maquinaId).disponivelNaFaixa).toBe(15);
   });
 });
 
