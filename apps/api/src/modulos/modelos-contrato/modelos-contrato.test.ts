@@ -23,7 +23,7 @@ describe('renderizarCorpo', () => {
     expect(r).toContain('<table class="itens">');
     expect(r).toContain('NB-0001, NB-0002');
     expect(r).toContain('class="assinaturas"');
-    expect(r).toContain('Testemunha 2');
+    expect(r).not.toContain('Testemunha');
   });
 
   it('mostra o patrimônio e nunca o código interno na tabela', () => {

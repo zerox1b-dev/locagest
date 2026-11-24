@@ -190,22 +190,11 @@ function assinaturasHtml(d: DadosContrato, documentoCliente: string): string {
       <div>${escapar(nome)}</div>
       ${documento ? `<div class="suave">${escapar(documento)}</div>` : ''}
     </div>`;
-  const testemunha = (n: number) => {
-    const t = d.testemunhas?.[n - 1];
-    const cpf = t?.cpf ? formatarCpf(t.cpf) : '';
-    return `<div class="assina">
-      <div class="traco"></div>
-      <div class="papel">Testemunha ${n}</div>
-      <div${t ? '' : ' class="suave"'}>${t ? escapar(t.nome) : 'Nome:'}</div>
-      <div class="suave">${cpf ? `CPF ${cpf}` : 'CPF:'}</div>
-    </div>`;
-  };
   return `<div class="assinaturas">
     <div class="par">
       ${parte('LOCADORA', ou(e?.razaoSocial), ou(e?.cnpj) ? `CNPJ ${ou(e?.cnpj)}` : '')}
       ${parte('LOCATÁRIO(A)', d.cliente.nome, `${d.cliente.tipo === 'PF' ? 'CPF' : 'CNPJ'} ${documentoCliente}`)}
     </div>
-    <div class="par">${testemunha(1)}${testemunha(2)}</div>
   </div>`;
 }
 

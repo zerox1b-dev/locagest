@@ -6,3 +6,5 @@
 - Deslocamento de entrega e retirada no orçamento e no contrato; marca do equipamento em coluna própria; assinaturas no orçamento em PDF.
 - Login: opção "Manter conectado" (30 dias). Ao trocar a senha, as outras sessões abertas são encerradas.
 - Configurações > Ajuda: manual do editor de modelos com índice e busca, e PDF com capa e sumário.
+- Editor de modelos: cores do texto chegam ao PDF e espaços repetidos ficam preservados. Contratos podem usar datas anteriores.
+- Assinaturas: removidas as linhas de testemunhas do modelo padrão e do assistente de contrato.

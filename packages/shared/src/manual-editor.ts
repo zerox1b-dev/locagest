@@ -134,7 +134,7 @@ export const MANUAL_EDITOR: ManualEditor = {
       paragrafos: ['Dois blocos já vêm formatados pelo sistema e devem ficar sozinhos em um parágrafo (ou numa linha, no modo Markdown):'],
       itens: [
         '{{tabela_itens}}: tabela de equipamentos, com colunas de equipamento, marca, patrimônio, quantidade e valor.',
-        '{{assinaturas}}: local de assinaturas da locadora, do locatário e das testemunhas.',
+        '{{assinaturas}}: local de assinaturas da locadora e do locatário.',
       ],
     },
     {

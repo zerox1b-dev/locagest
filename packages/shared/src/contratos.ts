@@ -385,7 +385,7 @@ export interface ContratoDto extends ContratoResumoDto {
   /** As condições já foram revisadas e salvas no passo a passo. */
   condicoesDefinidas: boolean;
   testemunhas: TestemunhaDto[];
-  /** O passo "Cliente e testemunhas" já foi confirmado no passo a passo. */
+  /** O passo antigo de testemunhas foi confirmado em contratos anteriores. */
   testemunhasDefinidas: boolean;
   /** O que falta para gerar o PDF (vazio = pronto). */
   pendencias: string[];

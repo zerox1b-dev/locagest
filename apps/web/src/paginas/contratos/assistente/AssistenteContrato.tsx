@@ -19,10 +19,9 @@ import { PassoCondicoes } from './PassoCondicoes';
 import { PassoDados } from './PassoDados';
 import { PassoModelo } from './PassoModelo';
 import { PassoRevisao } from './PassoRevisao';
-import { formParaTestemunhas, PassoTestemunhas, testemunhasParaForm, type TestemunhaForm } from './PassoTestemunhas';
 
 /**
- * Passo a passo do contrato: dados e equipamentos, modelo, condições, cliente e testemunhas, e revisão com o PDF.
+ * Passo a passo do contrato: dados e equipamentos, modelo, condições e revisão com o PDF.
  * Rotas: /contratos/novo (opcionalmente ?orcamentoId= ou ?clienteId=) e /contratos/:id/editar?passo=N.
  */
 export function AssistenteContrato() {
@@ -59,15 +58,13 @@ function Assistente({ contrato, orcamento, clienteInicial, dados }: { contrato?:
 
   const editavel = !contrato || contrato.status === 'rascunho' || contrato.status === 'gerado';
   const pedido = Number(params.get('passo'));
-  const passo = !contrato ? 1 : pedido >= 1 && pedido <= 5 ? pedido : proximoPasso(contrato);
+  const passo = !contrato ? 1 : pedido >= 1 && pedido <= 4 ? pedido : proximoPasso(contrato);
 
   const [modeloId, setModeloId] = useState<number | null>(contrato?.modelo?.id ?? null);
   const [condicoes, setCondicoes] = useState<CondicoesForm>(() =>
     condicoesParaForm(contrato?.condicoesDefinidas ? contrato.condicoes : condicoesPadrao(dados.padroes, contrato?.totalCentavos ?? 0)),
   );
   const [errosCondicoes, setErrosCondicoes] = useState<Record<string, string>>({});
-  const [testemunhas, setTestemunhas] = useState<TestemunhaForm[]>(() => testemunhasParaForm(contrato ?? { testemunhas: [] }));
-  const [errosTestemunhas, setErrosTestemunhas] = useState<Record<string, string>>({});
 
   const irParaPasso = (n: number) => {
     if (contrato) void navegar(`/contratos/${contrato.id}/editar?passo=${n}`);
@@ -96,29 +93,6 @@ function Assistente({ contrato, orcamento, clienteInicial, dados }: { contrato?:
     },
   });
 
-  const salvarTestemunhas = useMutation({
-    mutationFn: () => {
-      const { testemunhas: lista, erros } = formParaTestemunhas(testemunhas);
-      if (Object.keys(erros).length > 0) throw new ApiError('Confira os campos destacados.', 400, erros);
-      return api<ContratoDto>(`/contratos/${contrato!.id}/testemunhas`, { metodo: 'PUT', corpo: { testemunhas: lista } });
-    },
-    onSuccess: (salvo) => {
-      qc.setQueryData(['contrato', String(salvo.id)], salvo);
-      void qc.invalidateQueries({ queryKey: ['contratos'] });
-      setErrosTestemunhas({});
-      void navegar(`/contratos/${salvo.id}/editar?passo=5`);
-    },
-    onError: (e) => {
-      if (e instanceof ApiError && Object.keys(e.campos).length > 0) {
-        // Os erros do servidor vêm como "testemunhas.0.cpf"; a tela usa "0.cpf".
-        setErrosTestemunhas(Object.fromEntries(Object.entries(e.campos).map(([k, v]) => [k.replace(/^testemunhas\./, ''), v])));
-      } else {
-        setErrosTestemunhas({});
-        toast.error(e instanceof ApiError ? e.message : 'Não foi possível salvar. Tente novamente.');
-      }
-    },
-  });
-
   const voltarPara = contrato ? `/contratos/${contrato.id}` : orcamento ? `/orcamentos/${orcamento.id}` : '/contratos';
 
   return (
@@ -141,7 +115,7 @@ function Assistente({ contrato, orcamento, clienteInicial, dados }: { contrato?:
         </div>
       ) : (
         <>
-          <ol className="mb-6 grid gap-2 sm:grid-cols-5" aria-label="Passos do contrato">
+          <ol className="mb-6 grid gap-2 sm:grid-cols-4" aria-label="Passos do contrato">
             {PASSOS_DO_CONTRATO.map((p) => {
               const feito = p.numero < passo;
               const atual = p.numero === passo;
@@ -199,18 +173,7 @@ function Assistente({ contrato, orcamento, clienteInicial, dados }: { contrato?:
               aoSalvar={() => (modeloId === null ? irParaPasso(2) : salvarCondicoes.mutate())}
             />
           )}
-          {passo === 4 && contrato && (
-            <PassoTestemunhas
-              contrato={contrato}
-              valor={testemunhas}
-              aoMudar={setTestemunhas}
-              erros={errosTestemunhas}
-              salvando={salvarTestemunhas.isPending}
-              aoVoltar={() => irParaPasso(3)}
-              aoSalvar={() => salvarTestemunhas.mutate()}
-            />
-          )}
-          {passo === 5 && contrato && <PassoRevisao contrato={contrato} irParaPasso={irParaPasso} />}
+          {passo === 4 && contrato && <PassoRevisao contrato={contrato} irParaPasso={irParaPasso} />}
         </>
       )}
     </div>
