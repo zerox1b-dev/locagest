@@ -85,6 +85,9 @@ usuários ao mesmo tempo, mais dados e, no futuro, outro banco ou outro servidor
   não venderem a mesma unidade ao mesmo tempo.
 - **Listagens sempre paginadas, com filtro, ordenação e índices** (documento, número, status,
   vencimento). Nunca carregar uma tabela inteira para filtrar no front.
+- Na listagem de produtos, `disponivelDe` e `disponivelAte` são um filtro opcional de faixa
+  inclusiva. A resposta usa `DisponibilidadeServico.consultar()`, a mesma fonte que orçamentos
+  e contratos usam. Não cria estado em memória nem SQL específico do banco fora dos repositórios.
 - **Banco trocável**: Drizzle + repositórios; sem SQL específico de SQLite fora da camada de
   dados; migrations testadas para também rodar em Postgres quando chegar a hora.
 - **Arquivos atrás de uma interface** (`Armazenamento`): hoje grava em disco (`storage/`);

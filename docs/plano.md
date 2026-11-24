@@ -102,6 +102,11 @@ revisto).
   Nos dois modos a tabela de preços do item é **editável** antes de gerar.
 - **Disponibilidade na hora**: ao adicionar um produto o sistema mostra quantos estão livres
   no período escolhido e não deixa passar da disponibilidade.
+- **Filtro de disponibilidade na lista de produtos**: uma faixa com data inicial e final mostra
+  a quantidade disponível em cada produto para aquele calendário. A faixa é inclusiva nas pontas.
+  Produtos por unidade contam somente unidades ativas que não estejam reservadas no período;
+  produtos por quantidade descontam reservas vigentes de orçamentos aprovados e contratos
+  `gerado`/`ativo` sobrepostos. Reserva aprovada vencida ou liberada não bloqueia.
 - **Gerar o orçamento não reserva estoque.** Orçamento `gerado` só mostra a disponibilidade do
   momento e não segura nada.
 - **Aprovar o orçamento reserva** as quantidades, por tempo limitado: **7 dias corridos** a

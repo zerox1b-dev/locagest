@@ -1,6 +1,6 @@
 import type { Pagina, ProdutoDto } from '@locagest/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, Package, Plus, Search, Tags } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarX2, Package, Plus, Search, Tags } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Carregando } from '@/componentes/Carregando';
 import { Paginacao } from '@/componentes/Paginacao';
 import { Seletor, type OpcaoSeletor } from '@/componentes/Seletor';
+import { SeletorPeriodo } from '@/componentes/SeletorData';
 import { GerenciarCategorias } from '@/componentes/produtos/Categorias';
 import { EstoqueTexto } from '@/componentes/produtos/EstoqueResumo';
 import { FotoProduto } from '@/componentes/produtos/FotoProduto';
@@ -45,6 +46,8 @@ export function ListaProdutos() {
   const categoria = params.get('categoria') ?? TODAS;
   const controle = params.get('controle') ?? TODAS;
   const situacao = params.get('situacao') ?? 'ativos';
+  const disponivelDe = params.get('disponivelDe') ?? '';
+  const disponivelAte = params.get('disponivelAte') ?? '';
   const ordem = (params.get('ordem') ?? 'nome') as Ordem;
   const direcao = params.get('direcao') === 'desc' ? 'desc' : 'asc';
   const pagina = Math.max(1, Number(params.get('pagina')) || 1);
@@ -89,6 +92,8 @@ export function ListaProdutos() {
   if (busca) consulta.set('busca', busca);
   if (categoria !== TODAS) consulta.set('categoriaId', categoria);
   if (controle !== TODAS) consulta.set('controle', controle);
+  if (disponivelDe) consulta.set('disponivelDe', disponivelDe);
+  if (disponivelAte) consulta.set('disponivelAte', disponivelAte);
 
   const { data, isPending, isPlaceholderData, error } = useQuery({
     queryKey: ['produtos', consulta.toString()],
@@ -96,7 +101,7 @@ export function ListaProdutos() {
     placeholderData: keepPreviousData,
   });
 
-  const filtrando = busca !== '' || categoria !== TODAS || controle !== TODAS || situacao !== 'ativos';
+  const filtrando = busca !== '' || categoria !== TODAS || controle !== TODAS || situacao !== 'ativos' || !!disponivelDe || !!disponivelAte;
 
   function ordenarPor(coluna: Ordem) {
     atualizar({ ordem: coluna === 'nome' ? null : coluna, direcao: ordem === coluna && direcao === 'asc' ? 'desc' : null });
@@ -148,6 +153,27 @@ export function ListaProdutos() {
         <Seletor valor={categoria} opcoes={opcoesCategoria} aoMudar={(v) => atualizar({ categoria: v === TODAS ? null : v })} />
         <Seletor valor={controle} opcoes={OPCOES_CONTROLE} aoMudar={(v) => atualizar({ controle: v === TODAS ? null : v })} />
         <Seletor valor={situacao} opcoes={OPCOES_SITUACAO} aoMudar={(v) => atualizar({ situacao: v === 'ativos' ? null : v })} />
+      </div>
+      <div className="mb-4 flex flex-wrap items-end gap-2">
+        <div>
+          <p className="mb-1 text-xs text-muted-foreground">Faixa de disponibilidade</p>
+          <SeletorPeriodo
+            id="faixa-disponibilidade"
+            inicio={disponivelDe}
+            fim={disponivelAte}
+            aoMudar={(inicio, fim) => atualizar({ disponivelDe: inicio, disponivelAte: fim })}
+          />
+        </div>
+        {(disponivelDe || disponivelAte) && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => atualizar({ disponivelDe: null, disponivelAte: null })}
+          >
+            <CalendarX2 />
+            Limpar datas
+          </Button>
+        )}
       </div>
 
       {isPending ? (
@@ -218,7 +244,18 @@ export function ListaProdutos() {
                       {p.patrimoniado && <p className="text-xs text-muted-foreground">Patrimoniado</p>}
                     </TableCell>
                     <TableCell>
-                      <EstoqueTexto estoque={p.estoque} />
+                      {p.disponivelNaFaixa !== undefined ? (
+                        <div className="leading-tight">
+                          <span className={p.disponivelNaFaixa === 0 ? 'font-medium text-destructive' : 'font-medium tabular-nums'}>
+                            Disponível: {p.disponivelNaFaixa}
+                          </span>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {p.estoque.ativas} ativo{p.estoque.ativas === 1 ? '' : 's'} no estoque
+                          </p>
+                        </div>
+                      ) : (
+                        <EstoqueTexto estoque={p.estoque} />
+                      )}
                     </TableCell>
                     <TableCell className="hidden text-sm xl:table-cell">
                       <PrecosTexto precos={p.precos} />
