@@ -101,7 +101,7 @@ beforeEach(async () => {
   modeloId = (await amb.get('/api/modelos-contrato')).corpo.itens[0].id;
 });
 
-describe('taxa de entrega', () => {
+describe('deslocamento de entrega e retirada', () => {
   it('soma ao total do contrato criado direto', async () => {
     const c = await criar({ descontoCentavos: 10_000, entregaCentavos: 25_000 });
     expect(c).toMatchObject({ subtotalCentavos: 450_000, descontoCentavos: 10_000, entregaCentavos: 25_000, totalCentavos: 465_000 });
@@ -144,6 +144,12 @@ describe('criar e numerar', () => {
     expect(sobra.status).toBe(409);
     expect(sobra.corpo.campos['itens.0.quantidade']).toContain('disponível');
     expect((await amb.get('/api/contratos/9999')).status).toBe(404);
+  });
+
+  it('permite período anterior ao dia atual e mantém a regra da data final', async () => {
+    const retroativo = await criar({ inicioEm: '2026-09-01', vencimentoEm: '2026-09-10' });
+    expect(retroativo).toMatchObject({ inicioEm: '2026-09-01', vencimentoEm: '2026-09-10', status: 'rascunho' });
+    expect((await amb.enviar('POST', '/api/contratos', dados({ inicioEm: '2026-09-10', vencimentoEm: '2026-09-01' }))).status).toBe(400);
   });
 
   it('produto por quantidade não aceita unidades, e por unidade não aceita mais que a quantidade', async () => {
@@ -350,15 +356,14 @@ describe('testemunhas', () => {
     expect(ruim.corpo.campos['testemunhas.0.cpf']).toBe('CPF inválido.');
   });
 
-  it('entram no bloco de assinaturas do contrato; a que falta fica em branco', async () => {
+  it('não mostra testemunhas no bloco de assinaturas do contrato', async () => {
     const c = await criar();
     await preparar(c.id);
     await salvar(c.id, [{ nome: 'João Pereira', cpf: '11144477735' }]);
     const html = (await amb.get(`/api/contratos/${c.id}/previa`)).corpo.html as string;
-    expect(html).toContain('João Pereira');
-    expect(html).toContain('CPF 111.444.777-35');
-    expect(html).toContain('Testemunha 2');
-    expect(html).toContain('>Nome:<');
+    expect(html).not.toContain('João Pereira');
+    expect(html).not.toContain('CPF 111.444.777-35');
+    expect(html).not.toContain('Testemunha');
   });
 
   it('mudar as testemunhas reabre o contrato gerado; contrato ativo não se altera', async () => {
@@ -458,7 +463,7 @@ describe('contrato a partir de um orçamento aprovado', () => {
     expect((await amb.enviar('POST', '/api/contratos', dados({ orcamentoId: 9999 }))).status).toBe(400);
   });
 
-  it('o contrato vindo de orçamento aprovado guarda a taxa de entrega enviada pelo passo a passo', async () => {
+  it('o contrato vindo de orçamento aprovado guarda o deslocamento enviado pelo passo a passo', async () => {
     const o = await orcamentoAprovado(2, { entregaCentavos: 30_000 });
     expect(o.entregaCentavos).toBe(30_000);
     const c = await criar({ orcamentoId: o.id, entregaCentavos: o.entregaCentavos, itens: [{ produtoId: andaime, quantidade: 2, periodos: [diaria(15)] }] });

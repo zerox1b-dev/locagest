@@ -73,7 +73,7 @@ export const CAMPOS_MODELO: readonly CampoModelo[] = [
   { chave: 'contrato.observacoes', rotulo: 'Observações', grupo: 'Contrato', exemplo: 'Retirar na loja matriz.' },
 
   { chave: 'tabela_itens', rotulo: 'Tabela de equipamentos (com patrimônio)', grupo: 'Blocos prontos', exemplo: 'tabela', bloco: true },
-  { chave: 'assinaturas', rotulo: 'Local de assinaturas (locadora, locatário e testemunhas)', grupo: 'Blocos prontos', exemplo: 'assinaturas', bloco: true },
+  { chave: 'assinaturas', rotulo: 'Local de assinaturas (locadora e locatário)', grupo: 'Blocos prontos', exemplo: 'assinaturas', bloco: true },
 ] as const;
 
 export const GRUPOS_CAMPOS: readonly GrupoCampo[] = ['Cliente', 'Empresa (locadora)', 'Contrato', 'Blocos prontos'];

@@ -24,6 +24,9 @@ import type { Armazenamento } from '../../armazenamento/armazenamento';
 import type { Db } from '../../db/conexao';
 import type { ProdutoRow, UnidadeRow } from '../../db/schema';
 import { ErroNegocio, naoEncontrado } from '../../erros';
+import { ContratosEstoque } from '../contratos/estoque';
+import { DisponibilidadeServico, type EstoqueEmContratos } from '../estoque/disponibilidade';
+import { hojeIso, relogioDoSistema, type Relogio } from '../sistema/relogio';
 import {
   ProdutosRepositorio,
   type ContagemUnidades,
@@ -54,6 +57,8 @@ export class ProdutosServico {
     private readonly db: Db,
     private readonly vinculos: Vinculos = semVinculos,
     private readonly armazenamento?: Armazenamento,
+    private readonly relogio: Relogio = relogioDoSistema,
+    private readonly contratos: EstoqueEmContratos = new ContratosEstoque(db, () => hojeIso(relogio)),
   ) {}
 
   private get repo() {
@@ -101,7 +106,7 @@ export class ProdutosServico {
   listar(params: ListarProdutosParams): Pagina<ProdutoDto> {
     const { linhas, total } = this.repo.listarProdutos(params);
     return {
-      itens: this.montarDtos(this.repo, linhas),
+      itens: this.montarDtos(this.repo, linhas, params),
       total,
       pagina: params.pagina,
       porPagina: params.porPagina,
@@ -409,11 +414,15 @@ export class ProdutosServico {
   }
 
   /** Monta os DTOs da página com poucas consultas (preços, unidades e ajustes agrupados). */
-  private montarDtos(repo: ProdutosRepositorio, linhas: ProdutoComCategoria[]): ProdutoDto[] {
+  private montarDtos(repo: ProdutosRepositorio, linhas: ProdutoComCategoria[], params?: ListarProdutosParams): ProdutoDto[] {
     const ids = linhas.map((l) => l.produto.id);
     const precos = repo.precosDosProdutos(ids);
     const unidadesPorProduto = repo.contagemUnidades(ids);
     const ajustesPorProduto = repo.totaisAjustes(ids);
+    const disponibilidade =
+      params?.disponivelDe && params.disponivelAte
+        ? new DisponibilidadeServico(this.db, this.contratos).consultar(ids, params.disponivelDe, params.disponivelAte, hojeIso(this.relogio))
+        : null;
 
     return linhas.map(({ produto: p, categoriaNome }) => {
       const preco = precos.get(p.id) ?? {};
@@ -431,7 +440,7 @@ export class ProdutosServico {
           baixa: a.baixas,
         };
       }
-      return {
+      const dto: ProdutoDto = {
         id: p.id,
         prefixo: p.prefixo,
         nome: p.nome,
@@ -452,6 +461,8 @@ export class ProdutosServico {
         criadoEm: p.criadoEm,
         atualizadoEm: p.atualizadoEm,
       };
+      if (disponibilidade) dto.disponivelNaFaixa = disponibilidade.get(p.id)?.disponivel ?? 0;
+      return dto;
     });
   }
 }

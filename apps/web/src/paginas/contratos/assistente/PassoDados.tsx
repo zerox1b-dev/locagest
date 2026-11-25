@@ -258,7 +258,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
         <div className="min-w-0 space-y-5">
           <div className="grid gap-5 lg:grid-cols-2">
             <CartaoCliente cliente={cliente} erro={erros.clienteId} aoEscolher={() => setEscolhendoCliente(true)} />
-            <CartaoPeriodo inicio={inicio} fim={fim} aoMudar={mudarPeriodo} minimo={hoje} erro={erros.vencimentoEm ?? erros.inicioEm} meia={meia} aoMudarMeia={mudarMeia} erroMeia={erros.meiaDiariaDe} />
+            <CartaoPeriodo inicio={inicio} fim={fim} aoMudar={mudarPeriodo} minimo={undefined} erro={erros.vencimentoEm ?? erros.inicioEm} meia={meia} aoMudarMeia={mudarMeia} erroMeia={erros.meiaDiariaDe} />
           </div>
 
           <section aria-labelledby="titulo-itens">
@@ -346,7 +346,7 @@ export function PassoDados({ contrato, orcamento, clienteInicial, hoje, cancelar
                 <div className="flex items-center justify-between gap-4">
                   <dt>
                     <Label htmlFor="taxa-entrega" className="font-normal text-muted-foreground">
-                      Taxa de entrega
+                      Deslocamento de entrega e retirada
                     </Label>
                   </dt>
                   <dd className="w-32">

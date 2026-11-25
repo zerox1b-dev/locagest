@@ -71,7 +71,7 @@ export function markdownParaHtml(markdown: string): string {
   };
 
   for (const bruta of texto.split('\n')) {
-    const linha = bruta.trimEnd();
+    const linha = bruta;
     if (linha.trim() === '') {
       fecharParagrafo();
       fecharLista();
@@ -97,7 +97,7 @@ export function markdownParaHtml(markdown: string): string {
       continue;
     }
     fecharLista();
-    paragrafo.push(linha.trim());
+    paragrafo.push(linha);
   }
   fecharParagrafo();
   fecharLista();
@@ -171,7 +171,7 @@ export function htmlParaMarkdown(html: string): MarkdownDoHtml {
   }
 
   // Junta negritos que ficaram colados por causa da separação em trechos (**a****b** -> **ab**).
-  const limpa = (t: string) => t.replace(/\*\*\*\*/g, '').replace(/[ \t]+\n/g, '\n').trim();
+  const limpa = (t: string) => t.replace(/\*\*\*\*/g, '').replace(/[ \t]+\n/g, '\n').trimStart().replace(/\n$/, '');
   const linhas: string[] = [];
   let anteriorLista = false;
   for (const b of blocos) {

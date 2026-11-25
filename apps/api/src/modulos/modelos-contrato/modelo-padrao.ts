@@ -116,7 +116,7 @@ Observações: {{contrato.observacoes}}
 
 10.1. As partes elegem o foro da comarca do domicílio da LOCADORA para dirimir quaisquer dúvidas ou controvérsias decorrentes deste contrato, com renúncia a qualquer outro, por mais privilegiado que seja.
 
-E, por estarem de pleno acordo, as partes assinam este contrato em 2 (duas) vias de igual teor, na presença de duas testemunhas.
+E, por estarem de pleno acordo, as partes assinam este contrato em 2 (duas) vias de igual teor.
 
 {{contrato.data_emissao_extenso}}.
 

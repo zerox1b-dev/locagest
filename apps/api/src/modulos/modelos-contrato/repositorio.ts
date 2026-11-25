@@ -46,14 +46,9 @@ export class ModelosContratoRepositorio {
 
   /** Troca o texto do modelo padrão só se ele ainda for exatamente o original (quem editou o padrão não é tocado). */
   converterCorpoDoPadrao(antigo: string, novo: string): boolean {
-    return (
-      this.db
-        .update(modelosContrato)
-        .set({ corpo: novo })
-        .where(and(eq(modelosContrato.padrao, true), eq(modelosContrato.corpo, antigo)))
-        .returning({ id: modelosContrato.id })
-        .all().length > 0
-    );
+    const atual = this.db.select({ id: modelosContrato.id, corpo: modelosContrato.corpo, versao: modelosContrato.versao }).from(modelosContrato).where(eq(modelosContrato.padrao, true)).get();
+    if (!atual || atual.corpo !== antigo || atual.corpo === novo) return false;
+    return this.db.update(modelosContrato).set({ corpo: novo, versao: atual.versao + 1 }).where(eq(modelosContrato.id, atual.id)).returning({ id: modelosContrato.id }).all().length > 0;
   }
 
   inserir(valores: NovoModeloRow): ModeloContratoRow {

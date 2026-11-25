@@ -389,7 +389,7 @@ export function DetalheContrato() {
                   </Linha>
                 )}
                 {c.entregaCentavos > 0 && (
-                  <Linha rotulo="Taxa de entrega">
+                  <Linha rotulo="Deslocamento de entrega e retirada">
                     <span className="tabular-nums">{formatarReais(c.entregaCentavos)}</span>
                   </Linha>
                 )}

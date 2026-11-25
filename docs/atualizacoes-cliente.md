@@ -16,12 +16,12 @@ Anotação de 2026-10-20. Os três itens abaixo foram implementados na `desenvol
 - Afeta o modelo de contrato padrão (`modelo-padrao.ts`) e a versão dos modelos instalados.
   `nomeComMarca` fica só para busca e seletores.
 
-## 3. Taxa de entrega (antes "deslocamento")
+## 3. Deslocamento de entrega e retirada
 
 - Valor **editável por orçamento e por contrato**; por enquanto **só o valor** é editável, sem
   tabela de regras automática. O cliente cobra taxa fixa dentro da cidade e valor x distância
   fora dela, mas isso fica para depois (possível fase 2: configuração de taxa fixa e valor por km).
-- Entra como linha própria "Taxa de entrega" no PDF e na tela; total = subtotal - desconto + entrega.
+- Entra como linha própria "Deslocamento de entrega e retirada" no PDF e na tela; total = subtotal - desconto + entrega.
 - Valor em centavos, calculado na camada de serviço. Contrato vindo de orçamento copia a entrega.
 - Já houve uma entrega no orçamento (valor e local), removida na migration `0015_remove_entrega`;
   agora volta em orçamento **e** contrato, com migration nova.
@@ -31,5 +31,5 @@ Anotação de 2026-10-20. Os três itens abaixo foram implementados na `desenvol
 
 1. Assinatura no orçamento.
 2. Marca em coluna separada.
-3. Taxa de entrega (migration, serviço, testes, tela e PDF).
+3. Deslocamento de entrega e retirada (migration, serviço, testes, tela e PDF).
 4. Atualizar `docs/plano.md`, `docs/arquitetura.md` e `apps/desktop/build/novidades.txt`.

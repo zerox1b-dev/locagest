@@ -42,12 +42,12 @@ export const totalDoItem = (item: ItemParaCalculo) => subtotalDoItem(item) - ite
 export interface TotaisOrcamento {
   subtotalCentavos: number;
   descontoCentavos: number;
-  /** Taxa de entrega, somada ao total depois do desconto. */
+  /** Deslocamento de entrega e retirada, somado ao total depois do desconto. */
   entregaCentavos: number;
   totalCentavos: number;
 }
 
-/** Subtotal = soma dos itens (já com o desconto de cada um); total = subtotal − desconto do orçamento + taxa de entrega. */
+/** Subtotal = soma dos itens (já com o desconto de cada um); total = subtotal − desconto do orçamento + deslocamento de entrega e retirada. */
 export function totaisDoOrcamento(itens: ItemParaCalculo[], descontoCentavos: number, entregaCentavos = 0): TotaisOrcamento {
   const subtotalCentavos = itens.reduce((soma, i) => soma + totalDoItem(i), 0);
   return { subtotalCentavos, descontoCentavos, entregaCentavos, totalCentavos: subtotalCentavos - descontoCentavos + entregaCentavos };
@@ -100,7 +100,7 @@ export const salvarOrcamentoSchema = z
     meiaDiariaDe: z.string().nullish().transform((v) => v ?? null),
     meiaDiariaAte: z.string().nullish().transform((v) => v ?? null),
     descontoCentavos: centavos().default(0),
-    /** Taxa de entrega (só o valor; vale 0 quando não há entrega). */
+    /** Deslocamento de entrega e retirada (só o valor; vale 0 quando não há entrega). */
     entregaCentavos: centavos().default(0),
     itens: z.array(itemOrcamentoSchema).max(200, 'Use no máximo 200 itens.'),
   })
@@ -205,7 +205,7 @@ export interface OrcamentoDto extends OrcamentoResumoDto {
   observacoes: string | null;
   subtotalCentavos: number;
   descontoCentavos: number;
-  /** Taxa de entrega, somada ao total. */
+  /** Deslocamento de entrega e retirada, somado ao total. */
   entregaCentavos: number;
   itens: ItemOrcamentoDto[];
   documentos: DocumentoGeradoDto[];

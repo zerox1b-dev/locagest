@@ -52,9 +52,20 @@ describe('markdownParaHtml', () => {
     expect(markdownParaHtml('a < b & c\nsegunda linha')).toBe('<p>a &lt; b &amp; c<br>segunda linha</p>');
     expect(markdownParaHtml('<script>alert(1)</script>')).toBe('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>');
   });
+
+  it('preserva vinte espaços entre pontos', () => {
+    const texto = `.                    .`;
+    const html = markdownParaHtml(texto);
+    expect(html).toBe('<p>.                    .</p>');
+  });
 });
 
 describe('htmlParaMarkdown', () => {
+  it('preserva espaços repetidos ao voltar para Markdown', () => {
+    const { markdown } = htmlParaMarkdown('<p>.                    .</p>');
+    expect(markdown).toBe('.                    .');
+  });
+
   it('volta ao mesmo Markdown de um texto sem formatação especial', () => {
     const { markdown, perdas } = htmlParaMarkdown(markdownParaHtml(MD));
     expect(perdas).toEqual([]);

@@ -83,15 +83,13 @@ export const PASSOS_DO_CONTRATO = [
   { numero: 1, rotulo: 'Dados e equipamentos' },
   { numero: 2, rotulo: 'Modelo' },
   { numero: 3, rotulo: 'Condições' },
-  { numero: 4, rotulo: 'Cliente e testemunhas' },
-  { numero: 5, rotulo: 'Revisão e PDF' },
+  { numero: 4, rotulo: 'Revisão e PDF' },
 ] as const;
 
 /** Em que passo do assistente retomar um rascunho: o primeiro que ainda não foi feito. */
-export function proximoPasso(c: Pick<ContratoDto, 'itens' | 'modelo' | 'condicoesDefinidas' | 'testemunhasDefinidas'>): number {
+export function proximoPasso(c: Pick<ContratoDto, 'itens' | 'modelo' | 'condicoesDefinidas'>): number {
   if (c.itens.length === 0) return 1;
   if (c.modelo === null) return 2;
   if (!c.condicoesDefinidas) return 3;
-  if (!c.testemunhasDefinidas) return 4;
-  return 5;
+  return 4;
 }
