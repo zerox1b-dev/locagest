@@ -2,3 +2,4 @@
 - Editor de modelos: cores do texto chegam ao PDF e espaços repetidos ficam preservados. Contratos podem usar datas anteriores.
 - Assinaturas: removidas as linhas de testemunhas do modelo padrão e do assistente de contrato.
 - Produtos: filtro por faixa de datas mostra quanto está disponível, sem contar reservas vencidas.
+- Correções
