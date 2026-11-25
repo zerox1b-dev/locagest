@@ -4,9 +4,7 @@ compatibility_date = "2026-10-01"
 preview_urls = false
 
 [vars]
-# Chave pública que confere os tokens (a mesma embutida no aplicativo). Não é segredo.
-CHAVE_PUBLICA = "MCowBQYDK2VwAyEAkkdKhlJgrbqZ6TuDTuSSSOewITxnbjcBwbEK0+6bNVs="
-# Remetente dos e-mails (domínio verificado no Resend).
+CHAVE_PUBLICA = "RTfJgQTZfrfJYnjWjgpHq0Tk5H+pCY0n3sxeblZUb6w="
 EMAIL_REMETENTE = "LocaGest <licencas@zerox1b.dev>"
 
 [[d1_databases]]
