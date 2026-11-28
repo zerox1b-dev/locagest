@@ -2,7 +2,7 @@
 //  - a tela vem do servidor do Vite (salvou um arquivo do front, a janela atualiza sozinha);
 //  - mexeu na API ou no Electron (apps/api/src, apps/desktop/src), o script recompila e reabre o app.
 // Os dados ficam numa pasta no temp, nunca em %APPDATA%\LocaGest. `--zerar` apaga essa pasta antes
-// (volta ao primeiro acesso); `--exigir-licenca` liga a ativação. `LOCAGEST_PASTA_APP` troca a pasta.
+// (volta ao primeiro acesso). `LOCAGEST_PASTA_APP` troca a pasta.
 import { spawn, spawnSync } from 'node:child_process';
 import { rmSync, watch } from 'node:fs';
 import { tmpdir } from 'node:os';

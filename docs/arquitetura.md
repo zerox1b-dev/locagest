@@ -492,36 +492,9 @@ Implementado na etapa 7 (`modulos/avisos`).
 
 ## 8. Licença do desktop (chave + até N computadores)
 
-Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. Código: servidor em `apps/licencas`
-(Cloudflare Worker + D1) e cliente em `apps/desktop/src/licenca`.
-
-- **Chave:** 12 caracteres aleatórios (`XXXX-XXXX-XXXX`, sem I/O/0/1), emitida por `pnpm --filter @locagest/licencas chave:gerar --cliente "Nome" --maquinas 5`.
-  No D1 guarda-se só o hash (SHA-256) da chave, o cliente e o limite de computadores.
-- **Ativação (única vez que usa a internet):** no primeiro acesso o app pede a chave e um nome para o computador e chama `POST /ativar`.
-  O servidor identifica o computador por um hash do MachineGuid do Windows (o valor cru não sai da máquina).
-  - Mesmo computador de novo (reinstalação): reaproveita a vaga.
-  - Há vaga: registra e devolve um **token** assinado (Ed25519) preso àquele computador.
-  - Sem vaga: responde 409 com a lista dos computadores; o usuário escolhe qual remover e o app repete o pedido com `substituir`.
-    A troca (apagar + inserir) é uma única transação, e o INSERT só ocorre se ainda houver vaga, então ativações simultâneas não passam do limite.
-- **Uso:** o token fica em `%APPDATA%LocaGestlicenca.json`. A cada abertura o app só confere a assinatura (chave pública embutida) e se o token é deste computador, sem internet.
-- **E-mail do administrador e recuperação de senha:** a tela de boas-vindas da primeira abertura (sem usuário) exige login, senha e **e-mail** do administrador, antes da chave (não existe mais "sem login").
-  Na primeira ativação da chave, o e-mail é enviado ao servidor e **vincula-se à chave** (as ativações seguintes não o alteram; `licencas.email`).
-  "Esqueci a senha" (tela de login, só no desktop ativado): o app usa o token da licença para pedir um código de 6 dígitos ao Worker, que o envia por e-mail
-  (Resend) ao e-mail vinculado; com o código certo, a API redefine a senha do administrador principal e encerra as sessões dele.
-  **Qualquer usuário** recupera a própria senha: a tela pede o login e o código vai para o `usuarios.email` dele (cadastrado pelo administrador em Usuários);
-  o Worker aceita um `email` de destino no `/recuperar/solicitar` e devolve o destino no `/recuperar/confirmar`, e a API só troca a senha se o código foi para o e-mail
-  daquele usuário. O administrador principal sem e-mail próprio usa o da licença. Login inexistente, inativo ou sem e-mail recebe a mesma recusa.
-  **O Worker precisa de novo deploy** (`apps/licencas`) para valer; sem ele, só o administrador sem e-mail próprio continua recuperando.
-  Códigos valem 15 minutos, uso único, 5 tentativas cada e no máximo 5 pedidos por hora por licença; só o hash do código fica no banco (`codigos`).
-- **Trocar o e-mail** (Configurações > E-mail de recuperação): o código de confirmação vai para o endereço **novo**, a troca só vale depois de digitá-lo,
-  e o e-mail atual recebe um aviso. A cópia local fica em `usuarios.email` (administrador principal); a fonte da verdade é o servidor.
-- **Chave e desativação (Configurações > Licença, só no desktop):** ao ativar, o app guarda a chave cifrada pelo Windows (`safeStorage`/DPAPI) em `licenca.json`;
-  a tela mostra computador, data de ativação e a chave (escondida, com "Mostrar" e "Copiar"). "Desativar este computador" chama `POST /desativar` (vale o token
-  assinado, é idempotente) e **só apaga a licença local se o servidor confirmar**; depois o app reinicia e volta a pedir a chave. A ponte é `window.locagestDesktop`
-  (preload do Electron), aceita só da janela do próprio sistema; no navegador (web) a aba não aparece.
-- **Limites assumidos:** licença perpétua; remover um computador da lista não o desativa (ele nunca mais consulta o servidor); revogar a chave só impede novas ativações.
-  É dissuasão contra o compartilhamento casual, não proteção contra quem altera o app.
-- **Segurança:** a chave privada de assinatura é segredo do Worker (`CHAVE_PRIVADA`) e fica fora do git; há limite de tentativas por IP contra adivinhação de chaves.
+O aplicativo não exige chave de ativação, validação por servidor ou limite de computadores.
+O desktop (Electron) e a versão web têm o mesmo fluxo de acesso local. No primeiro uso, o instalador pede login, senha e e-mail
+do administrador; não há uma etapa separada de ativação.
 - **Privacidade (LGPD):** o servidor recebe o hash do computador, o nome dado a ele, o IP da requisição e o **e-mail do administrador** (dado pessoal, necessário à recuperação de senha); nenhum dado de cliente ou de locação.
   Segredos do Worker: `CHAVE_PRIVADA` e `RESEND_API_KEY`; o remetente (`EMAIL_REMETENTE`) precisa de domínio verificado no Resend.
 
@@ -545,14 +518,13 @@ Só o instalado (Electron) exige licença; a versão web e o `pnpm dev` não. C�
 - **Versão e chave do Linux:** a base da versão do Linux vem de `versaoBase.linux` no `apps/desktop/package.json` (hoje sem valor próprio: Windows e Linux seguem a mesma `version`, 1.1.1; se uma plataforma precisar de outra linha, volta a usar `versaoBase`). O Linux estável tem chave de
   assinatura própria (`.chave-privada-atualizacao-linux.txt`, gerada com `gerar-chave-atualizacao.mjs --linux`, fora do git); a beta é a mesma chave nos dois sistemas.
 - **Boas-vindas (Windows e Linux):** o instalador do Windows não pergunta mais pelo administrador. Na primeira abertura, sem banco e sem `admin-inicial.txt`,
-  a janela de ativação (`src/licenca/ativacao.html`) começa nas **boas-vindas**, segue para "Crie o usuário administrador" (login, senha e e-mail, regras em `src/conta-inicial.mjs`)
-  e só então pede a chave de acesso. A conta vai para o `admin-inicial.txt` (modo 600) e a API o consome como antes (cria o administrador e apaga o arquivo); o e-mail segue
-  na ativação. Se a janela for fechada no meio, ao reabrir volta ao passo que falta. Um `admin-inicial.txt` deixado por instalador antigo continua valendo (vai direto à chave).
+  a janela inicial (`src/licenca/ativacao.html`) começa nas **boas-vindas** e segue para "Crie o usuário administrador" (login, senha e e-mail,
+  regras em `src/conta-inicial.mjs`). A conta vai para o `admin-inicial.txt` (modo 600) e a API o consome como antes (cria o administrador e apaga o arquivo).
+  Não há chave de acesso. Se a janela for fechada no meio, ao reabrir volta ao passo que falta. Um `admin-inicial.txt` deixado por instalador antigo continua valendo.
   Com banco existente (atualização ou reinstalação) a tela de boas-vindas não aparece.
   A janela (940×640) tem duas colunas: à esquerda o painel azul da marca (wordmark que se desenha e três destaques do sistema), à direita a trilha de progresso
-  (Boas-vindas, Administrador, Chave de acesso; só os passos que valem naquela abertura) e o passo atual, com transição e um selo animado em "Tudo pronto".
-  Rodando do código-fonte (sem o argumento `--exigir-licenca`) as boas-vindas só criam o administrador: não há passo da chave.
-  **Terminando de configurar:** depois da chave (ou de criar o administrador, no modo sem licença) a janela mostra "Terminando de configurar", com barra de progresso e a etapa atual
+  (Boas-vindas e Administrador) e o passo atual, com transição e um selo animado em "Tudo pronto".
+  **Terminando de configurar:** depois de criar o administrador, a janela mostra "Terminando de configurar", com barra de progresso e a etapa atual
   (banco, sistema, entrando) enquanto o main cria o banco e sobe a API; fica no mínimo 3 s (`PREPARANDO_MIN_MS`) e só fecha com o sistema visível.
   **Login automático:** o main guarda o login e a senha do administrador recém-criado só na memória (`credenciaisIniciais`), entra na API (`src/login-automatico.mjs`) e coloca o cookie
   `locagest_sessao` na janela do sistema antes de carregar; depois apaga as credenciais. Falhou? O sistema abre na tela de login.

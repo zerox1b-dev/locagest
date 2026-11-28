@@ -3,10 +3,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('locagestDesktop', {
-  licenca: {
-    info: () => ipcRenderer.invoke('licenca:info'),
-    desativar: () => ipcRenderer.invoke('licenca:desativar'),
-  },
   janela: {
     /** Ajusta a cor dos botões da janela ao tema do sistema ('claro' ou 'escuro'). */
     aplicarTema: (modo) => ipcRenderer.invoke('janela:tema', modo),

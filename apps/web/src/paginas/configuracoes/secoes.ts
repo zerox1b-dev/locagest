@@ -1,5 +1,5 @@
 import type { Permissao, UsuarioDto } from '@locagest/shared';
-import { Building2, CircleHelp, Database, Download, History, KeyRound, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { Building2, CircleHelp, Database, Download, History, Mail, Palette, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { pode } from '@/lib/permissoes';
 
 export interface Secao {
@@ -44,7 +44,6 @@ export const GRUPOS: GrupoDeSecoes[] = [
   {
     titulo: 'Aplicativo',
     secoes: [
-      { para: 'licenca', rotulo: 'Licença', descricao: 'Chave de ativação e liberação deste computador', icone: KeyRound, permissao: 'admin.configuracoes', soDesktop: true },
       { para: 'atualizacao', rotulo: 'Atualização', descricao: 'Versão instalada e busca por versão nova', icone: Download, permissao: 'admin.configuracoes', soDesktop: true },
     ],
   },

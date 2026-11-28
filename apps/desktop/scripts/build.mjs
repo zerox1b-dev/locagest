@@ -43,8 +43,8 @@ cpSync(resolve(aqui, 'src/config-local.mjs'), resolve(dist, 'config-local.mjs'))
 cpSync(resolve(aqui, 'src/conta-inicial.mjs'), resolve(dist, 'conta-inicial.mjs'));
 cpSync(resolve(aqui, 'src/login-automatico.mjs'), resolve(dist, 'login-automatico.mjs'));
 cpSync(resolve(aqui, 'src/dados'), resolve(dist, 'dados'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
-// Licença: regras, tela de ativação e ponte (os testes ficam de fora).
-cpSync(resolve(aqui, 'src/licenca'), resolve(dist, 'licenca'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
+// Tela da configuração inicial e ponte do primeiro acesso (os testes ficam de fora).
+cpSync(resolve(aqui, 'src/licenca'), resolve(dist, 'licenca'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') && !origem.endsWith('licenca.mjs') });
 // Atualização automática: controlador e chave pública que confere as versões publicadas.
 cpSync(resolve(aqui, 'src/atualizacao'), resolve(dist, 'atualizacao'), { recursive: true, filter: (origem) => !origem.endsWith('.test.mjs') });
 // Abertura animada (marca) mostrada enquanto o sistema carrega.
