@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, Notification, safeStorage, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, Notification, shell } from 'electron';
 import { release } from 'node:os';
 import electronUpdater from 'electron-updater';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,6 @@ import { assumirPasta, bater, caminhoDeRede, copiarDados, inspecionarPasta, INTE
 import { lerSenhaProvisoria } from './senha-provisoria.mjs';
 import { textoDaContaInicial, validarContaInicial } from './conta-inicial.mjs';
 import { entrarAutomaticamente } from './login-automatico.mjs';
-import { ativar, desativar, emailDoAdminInicial, estaLicenciado, lerInfo, nomeSugerido, URL_LICENCAS } from './licenca/licenca.mjs';
 
 const HOST = '127.0.0.1';
 
@@ -33,15 +32,8 @@ const participaDoBeta = () => lerConfigLocal(PASTA_DO_APP).participarDoBeta ?? e
 let janela;
 let janelaAtivacao;
 let janelaAbertura;
-/** Origem (http://127.0.0.1:porta) do sistema aberto na janela principal; só ela pode usar a ponte da licença. */
+/** Origem (http://127.0.0.1:porta) do sistema aberto na janela principal; só ela pode usar as pontes do desktop. */
 let origemDoSistema;
-
-/** A chave de licença é guardada cifrada pelo Windows (DPAPI), para o administrador poder revê-la em Configurações. */
-const protecao = {
-  disponivel: () => safeStorage.isEncryptionAvailable(),
-  cifrar: (texto) => safeStorage.encryptString(texto).toString('base64'),
-  decifrar: (base64) => safeStorage.decryptString(Buffer.from(base64, 'base64')),
-};
 
 /** Só a janela do sistema (a origem aberta nela) pode usar as pontes do desktop. */
 function doSistema(evento) {
@@ -227,25 +219,6 @@ async function prepararDados() {
   return true;
 }
 
-/** Ponte da janela principal (Configurações > Licença): ver os dados da licença e liberar a vaga deste computador. */
-function registrarPonteDaLicenca() {
-  const pastaDados = app.getPath('userData');
-  ipcMain.handle('licenca:info', async (evento) => (doSistema(evento) ? lerInfo(pastaDados, protecao) : { ativado: false }));
-  ipcMain.handle('licenca:desativar', async (evento) => {
-    if (!doSistema(evento)) return { erro: 'Ação não permitida.' };
-    const r = await desativar(pastaDados);
-    // Vaga liberada: reinicia o app, que volta a pedir a chave (os dados do sistema continuam neste computador).
-    if (r.ok) setTimeout(() => {
-      app.relaunch();
-      app.exit(0);
-    }, 800);
-    return r;
-  });
-}
-
-// O instalado exige licença ativada. Rodando do código-fonte (pnpm dev) não exige, a não ser que se peça para testar com o argumento `--exigir-licenca` (uma variável de ambiente ficaria ligada no terminal e enganaria).
-const EXIGE_LICENCA = app.isPackaged || process.argv.includes('--exigir-licenca');
-
 /**
  * Abertura animada (a marca se desenha) enquanto o sistema carrega. Dura pelo menos `ABERTURA_MIN_MS`, que é o tempo da animação:
  * a janela seguinte (ativação ou sistema) só aparece depois disso e então a abertura fecha (fechar antes encerraria o app sem janelas).
@@ -283,7 +256,7 @@ async function mostrarAposAbertura(janelaPronta) {
 
 /**
  * Primeira abertura: o instalador não cria mais o administrador. Sem banco e sem `admin-inicial.txt` (instalação antiga que
- * ainda o deixou pendente), a janela começa pelas boas-vindas e pela criação do administrador e só então pede a chave.
+ * ainda o deixou pendente), a janela começa pelas boas-vindas e pela criação do administrador.
  * A conta vai para o mesmo `admin-inicial.txt`, que a API consome (cria o administrador e apaga o arquivo).
  */
 const ARQUIVO_ADMIN_INICIAL = join(app.getPath('userData'), 'admin-inicial.txt');
@@ -308,48 +281,27 @@ let credenciaisIniciais = null;
 const PREPARANDO_MIN_MS = 3000;
 let preparandoDesde = 0;
 
-/** Conta para a tela de ativação em que etapa o sistema está sendo preparado (a barra de progresso e a mensagem). */
+/** Conta para a tela inicial em que etapa o sistema está sendo preparado (a barra de progresso e a mensagem). */
 function informarProgresso(etapa) {
-  if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.webContents.send('licenca:progresso', etapa);
+  if (janelaAtivacao && !janelaAtivacao.isDestroyed()) janelaAtivacao.webContents.send('configuracao:progresso', etapa);
 }
 
 /**
- * Abre a janela de boas-vindas e ativação: [boas-vindas e administrador, se ainda não há usuário] e depois a chave.
+ * Abre a janela de boas-vindas e criação do administrador, se ainda não houver usuário.
  * Resolve `true` quando tudo foi concluído e `false` se a janela for fechada antes.
  */
-function pedirAtivacao({ comConta, comLicenca }) {
-  const pastaDados = app.getPath('userData');
+function pedirConfiguracaoInicial(comConta) {
   return new Promise((resolver) => {
     let precisaConta = comConta;
-    ipcMain.handle('licenca:estado', () => ({ precisaConta, precisaLicenca: comLicenca }));
-    ipcMain.handle('licenca:salvar-conta', async (_evento, pedido) => {
+    ipcMain.handle('configuracao:estado', () => ({ precisaConta }));
+    ipcMain.handle('configuracao:salvar-conta', async (_evento, pedido) => {
       const gravada = gravarContaInicial(pedido);
       if (gravada.erro) return { erro: gravada.erro };
       credenciaisIniciais = { login: gravada.login, senha: gravada.senha };
       precisaConta = false;
-      // Sem licença a exigir (rodando do código-fonte) ou já licenciado (reinstalação com a licença no lugar): não há o que ativar.
-      const licenciado = !comLicenca || (await estaLicenciado(pastaDados));
-      if (licenciado) {
-        preparandoDesde = Date.now();
-        resolver(true);
-      }
-      return { ok: true, licenciado };
-    });
-    ipcMain.handle('licenca:nome', () => nomeSugerido());
-    ipcMain.handle('licenca:ativar', async (_evento, pedido) => {
-      const texto = (v) => (typeof v === 'string' ? v : '');
-      const r = await ativar(pastaDados, {
-        chave: texto(pedido?.chave),
-        nome: texto(pedido?.nome).trim(),
-        // E-mail do administrador escolhido na criação da conta: o servidor o vincula à chave na primeira ativação.
-        email: emailDoAdminInicial(join(pastaDados, 'admin-inicial.txt')),
-        substituir: pedido?.substituir === undefined ? undefined : texto(pedido.substituir),
-      }, { protecao });
-      if (r.ok) {
-        preparandoDesde = Date.now();
-        resolver(true);
-      }
-      return r;
+      preparandoDesde = Date.now();
+      resolver(true);
+      return { ok: true };
     });
     Menu.setApplicationMenu(null);
     janelaAtivacao = new BrowserWindow({
@@ -410,9 +362,6 @@ async function iniciarApi() {
   process.env.MIGRATIONS_DIR = join(import.meta.dirname, 'drizzle');
   process.env.APP_VERSION = app.getVersion();
   process.env.ADMIN_INICIAL_ARQUIVO = join(app.getPath('userData'), 'admin-inicial.txt');
-  // Habilita "Esqueci a senha": a API usa o token da licença para pedir ao servidor de licenças o código por e-mail.
-  process.env.LICENCAS_URL = URL_LICENCAS;
-  process.env.LICENCA_ARQUIVO = join(app.getPath('userData'), 'licenca.json');
   // Se o sistema criar o administrador padrão (sem login escolhido na instalação), a senha provisória só
   // sai no terminal; aqui ela é capturada para ser mostrada ao usuário.
   let senhaProvisoria;
@@ -493,15 +442,13 @@ app.on('second-instance', () => {
 app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {
-  registrarPonteDaLicenca();
   registrarPonteDaAtualizacao();
   registrarPonteDosDados();
   registrarPonteDaJanela();
   abrirAbertura();
   try {
     const comConta = precisaDeContaInicial();
-    const comLicenca = EXIGE_LICENCA && !(await estaLicenciado(app.getPath('userData')));
-    if ((comConta || comLicenca) && !(await pedirAtivacao({ comConta, comLicenca }))) return app.quit();
+    if (comConta && !(await pedirConfiguracaoInicial(comConta))) return app.quit();
     informarProgresso('banco');
     if (!(await prepararDados())) return app.quit();
     informarProgresso('sistema');

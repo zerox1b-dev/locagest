@@ -10,8 +10,8 @@ import { Carregando } from '@/componentes/Carregando';
 import { api, ApiError } from '@/lib/api';
 
 /**
- * E-mail para onde vai o código de "Esqueci a senha". Está vinculado à licença; para trocar, o código de
- * confirmação é enviado ao endereço NOVO, e a troca só vale depois de digitá-lo aqui.
+ * E-mail para onde vai o código de "Esqueci a senha". Para trocar, o código de confirmação é enviado ao
+ * endereço novo, e a troca só vale depois de digitá-lo aqui.
  */
 export function EmailRecuperacao() {
   const qc = useQueryClient();

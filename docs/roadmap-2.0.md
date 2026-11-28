@@ -23,8 +23,8 @@ Hoje o sistema usa SQLite local (`docs/arquitetura.md` §1.1). Na 2.0, o cliente
 
 - Migrations: hoje são versionadas para SQLite; precisariam existir também para Postgres (um conjunto por dialeto, ou geração a partir de um esquema único).
 - Armazenamento dos arquivos (`ArmazenamentoEmDisco` já fica atrás de uma interface): continuar em disco local, ou também na nuvem (por exemplo, o armazenamento do Supabase).
-- Vários computadores usando o mesmo banco na nuvem: hoje "um só computador por vez abre o mesmo banco"; a 2.0 muda isso e traz conflitos de edição, sessões e a licença por computador.
+- Vários computadores usando o mesmo banco na nuvem: hoje "um só computador por vez abre o mesmo banco"; a 2.0 muda isso e traz conflitos de edição e sessões.
 - Segurança da conexão: onde guardar a credencial do banco na nuvem (nunca em texto no repositório), e dados pessoais (LGPD) fora do computador do cliente.
 - Backup automático e restauração com banco na nuvem (o backup atual copia o arquivo SQLite).
 - Migração de quem já usa banco local para a nuvem (e o caminho de volta).
-- Recuperação de senha, licença e atualização: como ficam com o banco fora do computador.
+- Recuperação de senha e atualização: como ficam com o banco fora do computador.

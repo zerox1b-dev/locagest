@@ -16,7 +16,6 @@ import { Dados } from '@/paginas/configuracoes/Dados';
 import { Auditoria } from '@/paginas/configuracoes/Auditoria';
 import { EmailRecuperacao } from '@/paginas/configuracoes/EmailRecuperacao';
 import { Empresa } from '@/paginas/configuracoes/Empresa';
-import { Licenca } from '@/paginas/configuracoes/Licenca';
 import { LayoutConfiguracoes } from '@/paginas/configuracoes/LayoutConfiguracoes';
 import { Padroes } from '@/paginas/configuracoes/Padroes';
 import { AssistenteInicial } from '@/paginas/configuracao-inicial/AssistenteInicial';
@@ -114,7 +113,6 @@ export function App() {
             <Route path="aparencia" element={<Protegida permissao="admin.configuracoes"><Aparencia /></Protegida>} />
             <Route path="padroes" element={<Protegida permissao="admin.configuracoes"><Padroes /></Protegida>} />
             <Route path="email" element={<Protegida permissao="admin.configuracoes"><EmailRecuperacao /></Protegida>} />
-            <Route path="licenca" element={<Protegida permissao="admin.configuracoes"><Licenca /></Protegida>} />
             <Route path="atualizacao" element={<Protegida permissao="admin.configuracoes"><Atualizacao /></Protegida>} />
             <Route path="dados" element={<Protegida permissao="admin.dados"><Dados /></Protegida>} />
             <Route path="ajuda" element={<Ajuda />} />
