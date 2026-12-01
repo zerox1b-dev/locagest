@@ -69,15 +69,16 @@ describe('montarHtmlOrcamento: deslocamento de entrega e retirada', () => {
 });
 
 describe('montarHtmlOrcamento: assinaturas', () => {
-  it('traz a linha da empresa e a do cliente, com local e data', () => {
+  it('mostra apenas os papéis nas assinaturas, com local e data', () => {
     const html = montarHtmlOrcamento(dados());
-    expect(html).toContain('class="assinaturas"');
-    expect(html).toContain('LOCADORA');
-    expect(html).toContain('Locadora Exemplo Ltda');
-    expect(html).toContain('CNPJ 11.222.333/0001-81');
-    expect(html).toContain('CLIENTE');
-    expect(html).toContain('CPF 529.982.247-25');
-    expect(html).toContain('Local e data:');
+    const assinaturas = html.slice(html.indexOf('<div class="assinaturas">'), html.indexOf('<div class="rodape">'));
+    expect(assinaturas).toContain('LOCADOR(A)');
+    expect(assinaturas).toContain('LOCATÁRIO(A)');
+    expect(assinaturas).toContain('Local e data:');
+    expect(assinaturas).not.toContain('Locadora Exemplo Ltda');
+    expect(assinaturas).not.toContain('CNPJ');
+    expect(assinaturas).not.toContain('Maria');
+    expect(assinaturas).not.toContain('CPF');
   });
 
   it('escapa o nome do cliente e usa CNPJ para pessoa jurídica', () => {
@@ -87,8 +88,9 @@ describe('montarHtmlOrcamento: assinaturas', () => {
     expect(html).toContain('CNPJ 11.222.333/0001-81');
   });
 
-  it('sem dados da empresa, a linha da empresa fica só com o papel', () => {
+  it('mostra os papéis mesmo sem dados da empresa', () => {
     const html = montarHtmlOrcamento(dados({ empresa: null }));
-    expect(html).toContain('LOCADORA');
+    expect(html).toContain('LOCADOR(A)');
+    expect(html).toContain('LOCATÁRIO(A)');
   });
 });

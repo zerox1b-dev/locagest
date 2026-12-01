@@ -2,4 +2,5 @@
 - Removida a exigência de chave de licença: o aplicativo instalado abre sem ativação.
 - Assinaturas: removidas as linhas de testemunhas do modelo padrão e do assistente de contrato.
 - Produtos: filtro por faixa de datas mostra quanto está disponível, sem contar reservas vencidas.
+- PDFs: removido o espaço excessivo no topo dos contratos; assinaturas mostram apenas locador(a) e locatário(a).
 - Correções

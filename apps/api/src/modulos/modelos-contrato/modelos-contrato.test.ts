@@ -26,6 +26,16 @@ describe('renderizarCorpo', () => {
     expect(r).not.toContain('Testemunha');
   });
 
+  it('mostra apenas os papéis nas assinaturas, sem nomes ou documentos', () => {
+    const r = html('{{assinaturas}}');
+    expect(r).toContain('LOCADOR(A)');
+    expect(r).toContain('LOCATÁRIO(A)');
+    expect(r).not.toContain('Locadora Modelo Ltda');
+    expect(r).not.toContain('CNPJ');
+    expect(r).not.toContain('Construtora Exemplo Ltda');
+    expect(r).not.toContain('CPF');
+  });
+
   it('mostra o patrimônio e nunca o código interno na tabela', () => {
     const r = html('{{tabela_itens}}');
     expect(r).toContain('NB-0001');

@@ -19,6 +19,17 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
   const destaque = corValida(d.corDestaque);
   const e = d.empresa;
   const empresaPreenchida = e && (e.razaoSocial || e.cnpj || e.endereco || e.telefone || e.email || e.logotipo);
+  const marcaLogo = e?.logotipo && e.logotipoMarcaDagua ? `<img class="marca-logo" src="${escapar(e.logotipo)}" alt="">` : '';
+  const marca = d.marca ? `<div class="marca">${escapar(d.marca.titulo)}${d.marca.subtitulo ? `<small>${escapar(d.marca.subtitulo)}</small>` : ''}</div>` : '';
+  const empresaHtml = empresaPreenchida
+    ? `<div class="empresa">
+      ${e!.logotipo ? `<img src="${escapar(e!.logotipo)}" alt="">` : ''}
+      <div>
+        ${e!.razaoSocial ? `<div class="nome">${escapar(e!.razaoSocial)}</div>` : ''}
+        <div class="dados">${[e!.cnpj ? `CNPJ ${escapar(e!.cnpj)}` : '', escapar(e!.endereco), escapar(e!.telefone), escapar(e!.email)].filter(Boolean).join(' · ')}</div>
+      </div>
+    </div>`
+    : '';
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -35,7 +46,7 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
     html { background: #e5e7eb; }
   }
   p, h1, h2, h3, ul, ol { margin: 0; }
-  .empresa { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 2px solid var(--destaque); }
+  .empresa { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 2px solid var(--destaque); white-space: normal; }
   .empresa img { max-height: 48px; max-width: 140px; object-fit: contain; }
   .empresa .nome { font-weight: 700; font-size: 11pt; }
   .empresa .dados { color: var(--suave); font-size: 8.5pt; }
@@ -67,21 +78,7 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
   .marca small { display: block; font-size: 18pt; letter-spacing: 0.1em; }
 </style>
 </head>
-<body>
-  ${e?.logotipo && e.logotipoMarcaDagua ? `<img class="marca-logo" src="${escapar(e.logotipo)}" alt="">` : ''}
-  ${d.marca ? `<div class="marca">${escapar(d.marca.titulo)}${d.marca.subtitulo ? `<small>${escapar(d.marca.subtitulo)}</small>` : ''}</div>` : ''}
-  ${
-    empresaPreenchida
-      ? `<div class="empresa">
-    ${e!.logotipo ? `<img src="${escapar(e!.logotipo)}" alt="">` : ''}
-    <div>
-      ${e!.razaoSocial ? `<div class="nome">${escapar(e!.razaoSocial)}</div>` : ''}
-      <div class="dados">${[e!.cnpj ? `CNPJ ${escapar(e!.cnpj)}` : '', escapar(e!.endereco), escapar(e!.telefone), escapar(e!.email)].filter(Boolean).join(' · ')}</div>
-    </div>
-  </div>`
-      : ''
-  }
-  ${d.corpoHtml}
+<body>${marcaLogo}${marca}${empresaHtml}${d.corpoHtml}
 </body>
 </html>`;
 }

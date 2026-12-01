@@ -64,20 +64,17 @@ function descreverComposicao(item: ItemOrcamentoDto): string {
 const dataHora = (d: Date) =>
   `${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 
-/** Bloco de assinaturas no mesmo estilo do contrato: empresa e cliente, com local e data para preencher. */
-export function assinaturasOrcamentoHtml(d: DadosOrcamentoPdf, documentoCliente: string): string {
-  const e = d.empresa;
-  const parte = (papel: string, nome: string, documento: string) => `<div class="assina">
+/** Bloco de assinaturas no mesmo estilo do contrato, com local e data para preencher. */
+export function assinaturasOrcamentoHtml(): string {
+  const parte = (papel: string) => `<div class="assina">
       <div class="traco"></div>
       <div class="papel">${papel}</div>
-      <div>${escapar(nome)}</div>
-      ${documento ? `<div class="suave">${escapar(documento)}</div>` : ''}
     </div>`;
   return `<div class="assinaturas">
     <div class="local">Local e data: ______________________________, ____ / ____ / ________</div>
     <div class="par">
-      ${parte('LOCADORA', (e?.razaoSocial ?? '').trim(), e?.cnpj?.trim() ? `CNPJ ${escapar(e.cnpj.trim())}` : '')}
-      ${parte('CLIENTE', d.cliente.nome, `${d.cliente.tipo === 'PF' ? 'CPF' : 'CNPJ'} ${escapar(documentoCliente)}`)}
+      ${parte('LOCADOR(A)')}
+      ${parte('LOCATÁRIO(A)')}
     </div>
   </div>`;
 }
@@ -218,7 +215,7 @@ export function montarHtmlOrcamento(d: DadosOrcamentoPdf): string {
 
   <div class="validade">Orçamento válido até <strong>${formatarDataIso(d.validadeAte)}</strong>.</div>
 
-  ${assinaturasOrcamentoHtml(d, documento)}
+  ${assinaturasOrcamentoHtml()}
 
   <div class="rodape">
     <span>${escapar(e?.rodape ?? '')}</span>

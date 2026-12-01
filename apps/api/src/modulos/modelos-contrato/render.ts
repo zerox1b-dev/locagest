@@ -152,7 +152,7 @@ export function valoresDoContrato(d: DadosContrato): ValoresRender {
     'contrato.observacoes': ou(d.observacoes),
   };
 
-  return { campos, blocos: { tabela_itens: tabelaItensHtml(d), assinaturas: assinaturasHtml(d, documento) } };
+  return { campos, blocos: { tabela_itens: tabelaItensHtml(d), assinaturas: assinaturasHtml() } };
 }
 
 function tabelaItensHtml(d: DadosContrato): string {
@@ -182,18 +182,15 @@ function tabelaItensHtml(d: DadosContrato): string {
   </table>`;
 }
 
-function assinaturasHtml(d: DadosContrato, documentoCliente: string): string {
-  const e = d.empresa;
-  const parte = (papel: string, nome: string, documento: string) => `<div class="assina">
+function assinaturasHtml(): string {
+  const parte = (papel: string) => `<div class="assina">
       <div class="traco"></div>
       <div class="papel">${papel}</div>
-      <div>${escapar(nome)}</div>
-      ${documento ? `<div class="suave">${escapar(documento)}</div>` : ''}
     </div>`;
   return `<div class="assinaturas">
     <div class="par">
-      ${parte('LOCADORA', ou(e?.razaoSocial), ou(e?.cnpj) ? `CNPJ ${ou(e?.cnpj)}` : '')}
-      ${parte('LOCATÁRIO(A)', d.cliente.nome, `${d.cliente.tipo === 'PF' ? 'CPF' : 'CNPJ'} ${documentoCliente}`)}
+      ${parte('LOCADOR(A)')}
+      ${parte('LOCATÁRIO(A)')}
     </div>
   </div>`;
 }
