@@ -502,9 +502,10 @@ do administrador; não há uma etapa separada de ativação.
 
 - A versão aparece na tela de login e no rodapé de todas as telas ("LocaGest versão X", "Desenvolvido por
   Nidus Soluções Digitais"), vinda de `GET /api/versao` (pública).
-- No instalador desktop a versão segue o padrão semântico (`scripts/versao.mjs`): a base `M.m.p` é a `version` do `apps/desktop/package.json` (hoje 1.1.1). Depois de lançar a estável 1.1.0, a base sobe para 1.1.1, senão a beta 1.1.0-beta.N fica abaixo da 1.1.0 e o app oferece a estável como atualização.
+- No instalador desktop a versão segue o padrão semântico (`scripts/versao.mjs`): a base `M.m.p` é a `version` do `apps/desktop/package.json` (hoje 1.5.2). Depois de lançar a estável 1.1.0, a base sobe para 1.1.1, senão a beta 1.1.0-beta.N fica abaixo da 1.1.0 e o app oferece a estável como atualização.
   A **beta** é `M.m.p-beta.N` (1.0.0-beta.1, 1.0.0-beta.2, ...), com N = a próxima depois das betas dessa base já publicadas (conta as tags `v<base>-beta.N` do repositório de downloads);
   a **final** é a própria base (1.0.0). Correções depois do lançamento: edite o `package.json` para 1.0.1, 1.0.2... A numeração antiga (`0.1.N`) é anterior a qualquer 1.x.
+- Antes de cada novo build, confira as versões publicadas e a versão do último build local; incremente o patch da base em `apps/desktop/package.json` para não reutilizar uma versão de instalador, mesmo quando o build anterior ainda não foi publicado.
 - **Mudança de banco muda a linha de versão.** Quando uma versão precisar de migration nova, ela sobe a base (por exemplo 1.1.0) e as betas dela são `1.1.0-beta.N`; essa linha não oferece
   retorno automático para a anterior depois que o banco mudou. Enquanto não houver migration nova, betas e finais da mesma linha são intercambiáveis.
 - Fora do desktop (`pnpm dev`) a versão mostrada é a do `package.json` da raiz com o sufixo `-dev`;
@@ -515,7 +516,7 @@ do administrador; não há uma etapa separada de ativação.
 - **Publicação automática (`.github/workflows/publicar.yml`):** o GitHub Actions testa e publica Windows (`windows-latest`) e Linux (`ubuntu-latest`), cada um no seu repositório de releases. **Beta**: só pelo botão
   "Run workflow" na branch `desenvolvimento`. **Estável**: sozinho quando uma mudança em `apps/desktop/package.json` entra na `master` (se a versão já tem Release, não faz nada); também pode ser disparado à mão na `master`.
   Segredos do repositório: `TOKEN_RELEASES` (escrita nos dois repositórios de releases), `CHAVE_BETA`, `CHAVE_ESTAVEL_WINDOWS` e `CHAVE_ESTAVEL_LINUX` (o conteúdo dos `.chave-privada-atualizacao*.txt`). A chave vai para um arquivo temporário só durante o job.
-- **Versão e chave do Linux:** a base da versão do Linux vem de `versaoBase.linux` no `apps/desktop/package.json` (hoje sem valor próprio: Windows e Linux seguem a mesma `version`, 1.1.1; se uma plataforma precisar de outra linha, volta a usar `versaoBase`). O Linux estável tem chave de
+- **Versão e chave do Linux:** a base da versão do Linux vem de `versaoBase.linux` no `apps/desktop/package.json` (hoje sem valor próprio: Windows e Linux seguem a mesma `version`, 1.5.2; se uma plataforma precisar de outra linha, volta a usar `versaoBase`). O Linux estável tem chave de
   assinatura própria (`.chave-privada-atualizacao-linux.txt`, gerada com `gerar-chave-atualizacao.mjs --linux`, fora do git); a beta é a mesma chave nos dois sistemas.
 - **Boas-vindas (Windows e Linux):** o instalador do Windows não pergunta mais pelo administrador. Na primeira abertura, sem banco e sem `admin-inicial.txt`,
   a janela inicial (`src/licenca/ativacao.html`) começa nas **boas-vindas** e segue para "Crie o usuário administrador" (login, senha e e-mail,
