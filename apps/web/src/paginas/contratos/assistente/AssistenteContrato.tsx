@@ -10,6 +10,7 @@ import { ArrowLeft, Check } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useAvisoSaidaNaoSalva } from '@/lib/saida';
 import { Carregando } from '@/componentes/Carregando';
 import { BadgeStatusContrato } from '@/componentes/contratos/BadgeStatusContrato';
 import { api, ApiError } from '@/lib/api';
@@ -55,6 +56,7 @@ function Assistente({ contrato, orcamento, clienteInicial, dados }: { contrato?:
   const navegar = useNavigate();
   const qc = useQueryClient();
   const [params] = useSearchParams();
+  useAvisoSaidaNaoSalva(true);
 
   const editavel = !contrato || contrato.status === 'rascunho' || contrato.status === 'gerado';
   const pedido = Number(params.get('passo'));

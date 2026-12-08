@@ -12,6 +12,7 @@ import { ArrowLeft, ImagePlus, Loader2, Tags, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useAvisoSaidaNaoSalva } from '@/lib/saida';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError, FieldGroup } from '@/components/ui/field';
@@ -51,6 +52,7 @@ export function FormProduto() {
 
 function Formulario({ produto }: { produto?: ProdutoDto }) {
   const editando = produto !== undefined;
+  useAvisoSaidaNaoSalva(true);
   const navegar = useNavigate();
   const qc = useQueryClient();
   const { data: categorias } = useCategorias();

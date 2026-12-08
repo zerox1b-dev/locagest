@@ -22,6 +22,7 @@ import { AlertCircle, ArrowLeft, Building2, Loader2, Plus, RefreshCw, Trash2, Us
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useAvisoSaidaNaoSalva } from '@/lib/saida';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError, FieldGroup } from '@/components/ui/field';
@@ -79,6 +80,7 @@ export function FormCliente() {
 
 function Formulario({ cliente }: { cliente?: ClienteDto }) {
   const editando = cliente !== undefined;
+  useAvisoSaidaNaoSalva(true);
   const navegar = useNavigate();
   const qc = useQueryClient();
   const proximaChave = useRef(1);

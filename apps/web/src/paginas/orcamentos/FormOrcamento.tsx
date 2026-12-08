@@ -14,6 +14,7 @@ import { AlertCircle, ArrowLeft, FileText, Loader2, Plus, Save } from 'lucide-re
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useAvisoSaidaNaoSalva } from '@/lib/saida';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError } from '@/components/ui/field';
@@ -49,6 +50,7 @@ interface Padroes {
 
 export function FormOrcamento() {
   const { id } = useParams();
+  useAvisoSaidaNaoSalva(true);
   const [params] = useSearchParams();
   const clienteIdUrl = params.get('clienteId');
 
