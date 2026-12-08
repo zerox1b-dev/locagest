@@ -220,13 +220,22 @@ export class ContratosServico {
     const c = this.repo.porId(id);
     if (!c) throw naoEncontrado('Contrato');
     if (!c.arquivadoEm) throw new ErroNegocio('Arquive o contrato antes: a exclusão só existe na lista de arquivados.', 409);
-    const caminhos = this.db.transaction((tx) => {
+    const caminhos = [
+      ...this.repo.documentosDoContrato(id, 'contrato').map(({ documento }) => documento.caminho),
+      ...this.repo.documentosDoContrato(id, 'contrato_assinado').map(({ documento }) => documento.caminho),
+    ];
+    for (const caminho of caminhos) {
+      try {
+        await this.armazenamento.remover(caminho);
+      } catch {
+        throw new ErroNegocio('Não foi possível remover todos os arquivos do contrato. A exclusão foi cancelada.', 500);
+      }
+    }
+    this.db.transaction((tx) => {
       const repo = new ContratosRepositorio(tx);
-      const removidos = repo.removerDocumentos(id);
+      repo.removerDocumentos(id);
       repo.excluir(id);
-      return removidos;
     });
-    for (const caminho of caminhos) await this.armazenamento.remover(caminho).catch(() => undefined);
   }
 
   // ---------- Pré-visualização e PDF ----------

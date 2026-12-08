@@ -226,13 +226,19 @@ export class OrcamentosServico {
     if (!o.arquivadoEm) throw new ErroNegocio('Arquive o orçamento antes: a exclusão só existe na lista de arquivados.', 409);
     const numero = this.repo.numeroDeContratoDoOrcamento(id);
     if (numero) throw new ErroNegocio(`Este orçamento deu origem ao contrato ${numero}. Exclua o contrato antes.`, 409);
-    const caminhos = this.db.transaction((tx) => {
+    const caminhos = this.repo.documentosDoOrcamento(id).map(({ documento }) => documento.caminho);
+    for (const caminho of caminhos) {
+      try {
+        await this.armazenamento.remover(caminho);
+      } catch {
+        throw new ErroNegocio('Não foi possível remover todos os arquivos do orçamento. A exclusão foi cancelada.', 500);
+      }
+    }
+    this.db.transaction((tx) => {
       const repo = new OrcamentosRepositorio(tx);
-      const removidos = repo.removerDocumentos(id);
+      repo.removerDocumentos(id);
       repo.excluir(id);
-      return removidos;
     });
-    for (const caminho of caminhos) await this.armazenamento.remover(caminho).catch(() => undefined);
   }
 
   // ---------- PDF ----------
