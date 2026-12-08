@@ -11,7 +11,7 @@
     "empacotar": "node scripts/empacotar.mjs",
     "publicar": "node scripts/publicar.mjs",
     "test": "node --test \"src/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
-    "typecheck": "echo \"sem TypeScript no desktop ainda\""
+    "typecheck": "node scripts/validar-sintaxe.mjs"
   },
   "devDependencies": {
     "electron": "^44.7.2",
