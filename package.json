@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @locagest/api --filter @locagest/web dev",
+    "dev": "pnpm --parallel --filter @locagest/api --filter @locagest/desktop dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
