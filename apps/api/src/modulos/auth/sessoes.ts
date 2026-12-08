@@ -59,7 +59,23 @@ export class SessoesRepositorio {
       .run();
   }
 
-  limparExpiradas(): void {
-    this.db.delete(sessoes).where(lt(sessoes.expiraEm, new Date().toISOString())).run();
+  limparExpiradas(): number {
+    return this.db.delete(sessoes).where(lt(sessoes.expiraEm, new Date().toISOString())).run().changes;
   }
+}
+
+export interface AgendadorSessoes {
+  limpar(): number;
+  parar(): void;
+}
+
+export function iniciarLimpezaSessoesExpiradas(
+  repo: SessoesRepositorio,
+  opcoes: { intervaloMs?: number } = {},
+): AgendadorSessoes {
+  const limpar = () => repo.limparExpiradas();
+  limpar();
+  const temporizador = setInterval(limpar, opcoes.intervaloMs ?? 60 * 60_000);
+  temporizador.unref();
+  return { limpar, parar: () => clearInterval(temporizador) };
 }

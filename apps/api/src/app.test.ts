@@ -6,6 +6,7 @@ import { abrirBanco } from './db/conexao';
 import { aplicarMigrations } from './db/migrar';
 import { BLOQUEIO_MINUTOS, MAX_TENTATIVAS } from './modulos/auth/servico';
 import { criarAdminPadrao } from './seed';
+import { sessoes } from './db/schema';
 
 let app: App;
 let senhaAdmin: string;
@@ -42,6 +43,13 @@ async function entrarComoAdmin() {
 }
 
 describe('login e sessão', () => {
+  it('remove sessões expiradas', async () => {
+    const cookies = await entrarComoAdmin();
+    app.db.update(sessoes).set({ expiraEm: '2000-01-01T00:00:00.000Z' }).run();
+    expect(app.sessoesRepo.limparExpiradas()).toBe(1);
+    expect((await app.fastify.inject({ method: 'GET', url: '/api/auth/me', cookies })).statusCode).toBe(401);
+  });
+
   it('cria o administrador padrão só na primeira execução', async () => {
     expect(senhaAdmin).toHaveLength(14);
     expect(await criarAdminPadrao(app.usuariosRepo)).toBeNull();

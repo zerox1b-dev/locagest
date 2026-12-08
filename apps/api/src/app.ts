@@ -88,6 +88,7 @@ export interface App {
   fastify: FastifyInstance;
   db: Db;
   usuariosRepo: UsuariosRepositorio;
+  sessoesRepo: SessoesRepositorio;
   avisos: AvisosServico;
   /** Só existe com pasta de dados (sem ela, como nos testes com banco em memória, não há backup). */
   backup?: BackupServico;
@@ -245,5 +246,5 @@ export function criarApp(
     await opcoes.gerador.fechar();
   });
 
-  return { fastify, db, usuariosRepo, avisos, backup };
+  return { fastify, db, usuariosRepo, sessoesRepo: sessoes, avisos, backup };
 }

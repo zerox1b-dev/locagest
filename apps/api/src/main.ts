@@ -10,6 +10,7 @@ import { garantirModeloPadrao } from './modulos/modelos-contrato/modelo-padrao';
 import { ServidorLicencasHttp } from './modulos/recuperacao/servidor-licencas';
 import { iniciarAgendadorDeAvisos } from './modulos/avisos/agendador';
 import { iniciarAgendadorDeBackup } from './modulos/backup/agendador';
+import { iniciarLimpezaSessoesExpiradas } from './modulos/auth/sessoes';
 import { criarAdminInformado, criarAdminPadrao, LOGIN_ADMIN_PADRAO, marcarConfiguracaoInicialPendente } from './seed';
 
 carregarArquivoEnv();
@@ -27,7 +28,7 @@ aplicarMigrations(db);
 if (garantirModeloPadrao(db)) console.log('Modelo de contrato padrão instalado.');
 
 const gerador = new GeradorPdfChromium();
-const { fastify, usuariosRepo, avisos, backup } = criarApp(db, config, {
+const { fastify, usuariosRepo, sessoesRepo, avisos, backup } = criarApp(db, config, {
   armazenamento: new ArmazenamentoEmDisco(`${config.dataDir}/storage`),
   gerador,
   pastaWeb: config.pastaWeb,
@@ -59,6 +60,7 @@ if (senhaInicial) {
 }
 
 console.log(`Dados em: ${config.dataDir} (${bancoJaExistia ? 'banco existente, nada foi apagado' : 'banco novo criado'})`);
+iniciarLimpezaSessoesExpiradas(sessoesRepo);
 iniciarAgendadorDeAvisos(avisos, {
   aoRodar: (novos) => novos > 0 && console.log(`Avisos de vencimento: ${novos} contrato${novos === 1 ? '' : 's'} com aviso novo.`),
   aoFalhar: (erro) => console.error('Falha ao verificar os vencimentos (tenta de novo em alguns minutos):', erro),
