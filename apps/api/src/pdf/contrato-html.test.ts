@@ -24,4 +24,14 @@ describe('montarHtmlContrato', () => {
     expect(html).toContain('CNPJ 11.222.333/0001-81');
     expect(html).toMatch(/\.empresa\s*\{[^}]*white-space:\s*normal;/);
   });
+
+  it('não preserva as quebras de linha entre os blocos do contrato', () => {
+    const html = montarHtmlContrato({
+      titulo: 'Contrato',
+      corpoHtml: '<p>Texto</p>\n<div class="assinaturas">Assinaturas</div>',
+      empresa: null,
+    });
+
+    expect(html).not.toMatch(/body\s*\{[^}]*white-space:\s*pre-wrap;/);
+  });
 });

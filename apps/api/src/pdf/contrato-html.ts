@@ -40,7 +40,7 @@ export function montarHtmlContrato(d: DadosLayoutContrato): string {
   @font-face { font-family: 'FonteDoSistema'; font-weight: 100 900; src: url(data:font/woff2;base64,${fonteEmbutida(d.fonte)}) format('woff2'); }
   :root { --destaque: ${destaque}; --texto: #1f2937; --suave: #6b7280; --linha: #d1d5db; }
   * { box-sizing: border-box; }
-  body { font-family: 'FonteDoSistema', sans-serif; font-size: 10pt; color: var(--texto); margin: 0; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: pre-wrap; }
+  body { font-family: 'FonteDoSistema', sans-serif; font-size: 10pt; color: var(--texto); margin: 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
   @media screen {
     body { max-width: 794px; margin: 0 auto; padding: 48px 53px; background: #fff; }
     html { background: #e5e7eb; }

@@ -3,4 +3,5 @@
 - Assinaturas: removidas as linhas de testemunhas do modelo padrão e do assistente de contrato.
 - Produtos: filtro por faixa de datas mostra quanto está disponível, sem contar reservas vencidas.
 - PDFs: removido o espaço excessivo no topo dos contratos; assinaturas mostram apenas locador(a) e locatário(a).
+- PDFs: corrigido o espaço excessivo antes das assinaturas e páginas em branco extras nos contratos.
 - Correções
