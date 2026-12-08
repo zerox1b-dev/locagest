@@ -283,24 +283,29 @@ export class OrcamentosServico {
     const caminho = `orcamentos/${id}/orcamento-v${versao}.pdf`;
     await this.armazenamento.salvar(caminho, pdf);
 
-    this.db.transaction((tx) => {
-      const repo = new OrcamentosRepositorio(tx);
-      const atual = repo.porId(id);
-      if (!atual || atual.atualizadoEm !== o.atualizadoEm) {
-        throw new ErroNegocio('O orçamento foi alterado enquanto o PDF era gerado. Gere de novo.', 409);
-      }
-      repo.inserirDocumento({
-        tipo: 'orcamento',
-        referenciaId: id,
-        versao: repo.proximaVersaoDoDocumento(id),
-        caminho,
-        hash: createHash('sha256').update(pdf).digest('hex'),
-        tamanhoBytes: pdf.length,
-        geradoEm: this.agoraIso(),
-        geradoPor: usuarioId,
+    try {
+      this.db.transaction((tx) => {
+        const repo = new OrcamentosRepositorio(tx);
+        const atual = repo.porId(id);
+        if (!atual || atual.atualizadoEm !== o.atualizadoEm) {
+          throw new ErroNegocio('O orçamento foi alterado enquanto o PDF era gerado. Gere de novo.', 409);
+        }
+        repo.inserirDocumento({
+          tipo: 'orcamento',
+          referenciaId: id,
+          versao: repo.proximaVersaoDoDocumento(id),
+          caminho,
+          hash: createHash('sha256').update(pdf).digest('hex'),
+          tamanhoBytes: pdf.length,
+          geradoEm: this.agoraIso(),
+          geradoPor: usuarioId,
+        });
+        repo.atualizar(id, { status: 'gerado' });
       });
-      repo.atualizar(id, { status: 'gerado' });
-    });
+    } catch (erro) {
+      await this.armazenamento.remover(caminho);
+      throw erro;
+    }
     return this.obter(id);
   }
 
